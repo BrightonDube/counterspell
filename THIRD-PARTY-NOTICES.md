@@ -162,6 +162,10 @@ Added by break-room T01 (the break-room pages only; both pinned and loaded from 
 - **chess.js 1.4.0** - Jeff Hlywa - BSD-2-Clause - <https://www.npmjs.com/package/chess.js> (move generation and legality for the daily puzzle and the chess bot)
 - **cm-chessboard 8.15.8** - Stefan Haack - MIT - <https://www.npmjs.com/package/cm-chessboard> (the board UI on the break-room pages)
 
+Added by chess-bot-experience issue #160 (owner-approved Stockfish exception; lazy-loaded only by `/break/bot`):
+
+- **stockfish.js 19.0.1 (`stockfish-19-lite-single`)** — T. Romstad, M. Costalba, J. Kiiski, G. Linscott and Stockfish contributors — GPL-3.0 — <https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.1>. The served files are unmodified upstream release assets with SHA-256 `ccb130d7ff29408531c47d859a49f91d59d4f482d05a53eb1a3231a4f624c91a` (JS) and `ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de` (WASM). GPL text: `web/static/break/stockfish/v19.0.1/COPYING.txt`. Corresponding source: <https://github.com/nmrugg/stockfish.js/tree/v19.0.1>; upstream engine source: <https://github.com/official-stockfish/Stockfish>.
+
 Added by dashboard-fsrs T11 (server dependency for the spaced-repetition scheduler, kept behind the reviews adapter):
 
 - **fsrs 7.0.0** — Open Spaced Repetition — BSD-3-Clause — <https://crates.io/crates/fsrs>

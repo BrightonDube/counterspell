@@ -10,9 +10,10 @@
 ## Allowed dependency licences
 MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unicode-3.0, 0BSD, CC0-1.0, MPL-2.0 (as a dependency only), and OFL-1.1 (fonts).
 - **Accepted exception:** **GSAP** (Webflow's proprietary "Standard No Charge" licence, which allows commercial use; we must not build a visual no-code animation builder that competes with Webflow). Use it as an npm dependency only, never vendor its source, and keep its notices.
+- **Accepted exception:** **`stockfish-19-lite-single`** (GPL-3.0) is approved for issue #160 only as unmodified, pinned browser WASM/JS assets lazy-loaded by the chess bot. Keep the GPL licence text and corresponding-source pointer in third-party notices. Do not modify Stockfish or add any other GPL/AGPL chess engine.
 
 ## Never add
-- Stockfish or chessground (GPL);
+- chessground (GPL);
 - Judge0 (GPL);
 - any GPL or AGPL library linked or copied into our code;
 - code from `lichess-org/database` (AGPL; only the **CC0 puzzle CSV** is allowed);

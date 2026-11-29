@@ -1,7 +1,7 @@
 <script>
   import AppShell from '../../../lib/shell/AppShell.svelte';
   import { resolve } from '$app/paths';
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import 'cm-chessboard/assets/chessboard.css';
   import { mountThemedBoard, showLastMove } from '#lib/break/chess/theme.js';
   import SkullSentinel from '#lib/break/chess/SkullSentinel.svelte';
@@ -26,7 +26,7 @@
 
   function refreshStatus() {
     if (!puzzleState) return;
-    statusLine = `${puzzleState.game.turn() === 'w' ? 'White' : 'Black'} to move. FEN ${puzzleState.game.fen()}`;
+    statusLine = `${puzzleState.game.turn() === 'w' ? 'White' : 'Black'} to move.`;
   }
 
   /** Frames the latest applied move — user move or auto opponent reply. */
@@ -134,6 +134,10 @@
     refreshStatus();
     feedback = 'Your move.';
   });
+
+  onDestroy(() => {
+    board?.destroy();
+  });
 </script>
 
 <Seo
@@ -168,6 +172,12 @@
     <output class="block text-sm text-text-muted" aria-live="polite">
       {statusLine}
     </output>
+    {#if puzzleState}
+      <details class="text-xs text-text-muted">
+        <summary>Position details</summary>
+        <code class="font-mono break-all">{puzzleState.game.fen()}</code>
+      </details>
+    {/if}
     <p role="status" class="text-sm">{feedback}</p>
     {#if saveResult}<p role="status" class="text-sm text-text-muted">
         {saveResult}

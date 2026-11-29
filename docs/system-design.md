@@ -562,7 +562,8 @@ The worker concurrency defaults to **`JUDGE_CONCURRENCY=2`** until benchmarked o
 | **GSAP** | Proprietary "Standard No Charge" (commercial use allowed; no visual-animation-builder competing with Webflow) | ⚠ OK to use as a dependency. Fallback: Motion (MIT) |
 | Lichess puzzle DB | CC0 | ✅. **Not** the AGPL `lichess-org/database` code |
 | CPython / Node.js / OpenJDK / GCC (run inside sandboxes only) | PSF / MIT / GPL-2.0+CPE / GPL-3.0+Runtime Exception | ✅ only executed, never distributed or linked |
-| **Excluded:** Stockfish, chessground, Judge0, `rs-fsrs` (non-standard licence) | GPL / AGPL / non-standard | ❌ keep out |
+| `stockfish-19-lite-single` browser WASM assets | GPL-3.0 | ⚠ owner-approved exception for issue #160 only; unmodified, pinned, lazy-loaded, licence and corresponding-source pointer required |
+| **Excluded:** chessground, Judge0, `rs-fsrs` (non-standard licence) and other GPL/AGPL libraries | GPL / AGPL / non-standard | ❌ keep out |
 
 Run `cargo deny check licenses` in CI with an allow-list of MIT, Apache-2.0, BSD-2/3, ISC, Unicode-3.0, Zlib, MPL-2.0 (file-level copyleft, fine as a dependency) and CC0-1.0. The allow-list is my proposal; adjust it when the first `cargo deny` run reports.
 

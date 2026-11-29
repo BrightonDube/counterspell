@@ -8,6 +8,11 @@ import { describe, expect, it } from 'vitest';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(resolve(here, '../../../app.css'), 'utf8');
+const botCss = readFileSync(
+  resolve(here, '../../../routes/break/bot/+page.svelte'),
+  'utf8'
+);
+const skullCss = readFileSync(resolve(here, 'SkullSentinel.svelte'), 'utf8');
 
 describe('chess board sizing (CH03)', () => {
   it('bounds the board by content width and viewport height', () => {
@@ -70,16 +75,26 @@ describe('steel-night board theme (CH04)', () => {
 
 describe('skull opponent motion (CH06)', () => {
   it('keeps the hover loop on the compositor with long pauses', () => {
-    const keyframes = css.match(/@keyframes skull-hover\s*\{([\s\S]*?)\n\}/);
+    const keyframes = skullCss.match(
+      /@keyframes skull-hover\s*\{([\s\S]*?)\n {2}\}/
+    );
     expect(keyframes, 'skull-hover keyframes').not.toBeNull();
     const props = [
       ...(keyframes?.[1].matchAll(/^\s+([a-z-]+)\s*:/gm) ?? [])
     ].map((m) => m[1]);
     expect(new Set(props)).toEqual(new Set(['transform']));
     // "Spaced": most of the cycle is still — a long dwell dominates.
-    const rule = css.match(/\.skull-sentinel\s*\{([^}]*)\}/);
+    const rule = skullCss.match(/\.skull-sentinel\s*\{([^}]*)\}/);
     expect(rule, '.skull-sentinel').not.toBeNull();
     expect(rule?.[1]).toMatch(/pointer-events:\s*none/);
     expect(rule?.[1]).toMatch(/animation:\s*skull-hover\s+([6-9]|\d\d)s/);
+  });
+
+  it('keeps the skull beside the board rather than obscuring pieces', () => {
+    const rule = botCss.match(/\.skull-wrap\s*\{([^}]*)\}/);
+    expect(rule, '.skull-wrap').not.toBeNull();
+    const body = rule?.[1] ?? '';
+    expect(body).toMatch(/pointer-events:\s*none/);
+    expect(body).not.toMatch(/margin-bottom:\s*-/);
   });
 });
