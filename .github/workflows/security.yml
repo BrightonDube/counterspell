@@ -117,8 +117,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Scan code (blocks on findings)
+        # web/static/break/stockfish/ is pinned, hash-verified third-party
+        # engine code (GPL-3.0); it cannot be patched, so SAST is scoped to
+        # first-party source.
         run: >-
           semgrep scan --metrics=off --error
+          --exclude 'web/static/break/stockfish/*'
           --config p/default --config p/rust --config p/javascript --config p/typescript
           --config p/secrets --config p/github-actions --config p/dockerfile
 
