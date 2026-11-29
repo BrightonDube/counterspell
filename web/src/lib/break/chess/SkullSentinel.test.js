@@ -6,45 +6,47 @@ import SkullSentinel from './SkullSentinel.svelte';
 afterEach(cleanup);
 
 describe('SkullSentinel', () => {
-  it('renders original layered SVG anatomy instead of raster art', () => {
+  it('renders the approved raster skull art, not drawn geometry', () => {
     const { container } = render(SkullSentinel, {
       props: { state: 'watching' }
     });
-    const svg = container.querySelector('svg.skull-sentinel');
-    expect(svg).toBeTruthy();
-    expect(container.querySelector('img')).toBeNull();
-    expect(svg?.getAttribute('data-state')).toBe('watching');
-    for (const part of [
-      'cranium',
-      'left-socket',
-      'right-socket',
-      'left-eye',
-      'right-eye',
-      'nose',
-      'left-cheek',
-      'right-cheek',
-      'jaw',
-      'teeth'
-    ]) {
-      expect(svg?.querySelector(`[data-part="${part}"]`)).toBeTruthy();
-    }
-    expect(
-      svg?.querySelectorAll('[data-part="teeth"] path').length
-    ).toBeGreaterThan(5);
+    const root = container.querySelector('.skull-sentinel');
+    const img = root?.querySelector('img');
+    expect(root).toBeTruthy();
+    expect(container.querySelector('svg')).toBeNull();
+    expect(img?.getAttribute('src')).toBe(
+      '/art/creatures/skull-green-eyes.webp'
+    );
+    expect(root?.getAttribute('data-state')).toBe('watching');
   });
 
-  it('keeps the head and pupils angled down toward the board', () => {
+  it('swaps to blood-red eyes only when the bot wins', () => {
     const { container } = render(SkullSentinel, {
-      props: { state: 'watching' }
+      props: { state: 'victorious' }
     });
-    const svg = container.querySelector('svg');
-    const head = svg?.querySelector('[data-part="head"]');
-    const pupils = svg?.querySelector('[data-part="pupils"]');
-    expect(head?.getAttribute('transform')).toContain('rotate');
-    expect(pupils?.getAttribute('transform')).toContain('translate');
-    expect(
-      svg?.querySelector('[data-part="left-pupil"]')?.getAttribute('cy')
-    ).toBe('75');
+    expect(container.querySelector('img')?.getAttribute('src')).toBe(
+      '/art/creatures/skull-blood-eyes.webp'
+    );
+  });
+
+  it('keeps green eyes for every non-victory state including defeat', () => {
+    /** @type {Array<'defeated' | 'draw' | 'thinking' | 'capture' | 'check'>} */
+    const nonVictoryStates = [
+      'defeated',
+      'draw',
+      'thinking',
+      'capture',
+      'check'
+    ];
+    for (const state of nonVictoryStates) {
+      const { container, unmount } = render(SkullSentinel, {
+        props: { state }
+      });
+      expect(container.querySelector('img')?.getAttribute('src'), state).toBe(
+        '/art/creatures/skull-green-eyes.webp'
+      );
+      unmount();
+    }
   });
 
   it('exposes state classes for thinking, victory, defeat and draw reactions', () => {
@@ -61,17 +63,44 @@ describe('SkullSentinel', () => {
       const { container, unmount } = render(SkullSentinel, {
         props: { state }
       });
-      const svg = container.querySelector('svg');
-      expect(svg?.getAttribute('data-state')).toBe(state);
-      expect(svg?.classList.contains(`skull-${state}`)).toBe(true);
+      const root = container.querySelector('.skull-sentinel');
+      expect(root?.getAttribute('data-state')).toBe(state);
+      expect(root?.classList.contains(`skull-${state}`)).toBe(true);
       unmount();
     }
   });
 
-  it('marks the decorative vector inaccessible to assistive technology', () => {
+  it('points its gaze through a clamped CSS custom property', () => {
+    const { container } = render(SkullSentinel, {
+      props: { state: 'watching', gaze: 0.5 }
+    });
+    const track = container.querySelector('.skull-track');
+    expect(track?.getAttribute('style')).toContain('--gaze: 0.5');
+
+    const { container: wild } = render(SkullSentinel, {
+      props: { state: 'watching', gaze: 9 }
+    });
+    expect(wild.querySelector('.skull-track')?.getAttribute('style')).toContain(
+      '--gaze: 1;'
+    );
+  });
+
+  it('supports the large variant used by the result overlay', () => {
+    const { container } = render(SkullSentinel, {
+      props: { state: 'victorious', large: true }
+    });
+    expect(
+      container
+        .querySelector('.skull-sentinel')
+        ?.classList.contains('skull-large')
+    ).toBe(true);
+  });
+
+  it('marks the decorative opponent inaccessible to assistive technology', () => {
     const { container } = render(SkullSentinel);
-    const svg = container.querySelector('svg');
-    expect(svg?.getAttribute('aria-hidden')).toBe('true');
-    expect(svg?.getAttribute('focusable')).toBe('false');
+    const root = container.querySelector('.skull-sentinel');
+    const img = container.querySelector('img');
+    expect(root?.getAttribute('aria-hidden')).toBe('true');
+    expect(img?.getAttribute('alt')).toBe('');
   });
 });

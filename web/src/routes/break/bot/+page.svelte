@@ -97,6 +97,18 @@
                 ? 'watching'
                 : 'idle'
   );
+  // The skull's gaze follows the displayed move's destination file, in the
+  // board's on-screen orientation — live play and history review alike.
+  let skullGaze = $derived.by(() => {
+    const ply = reviewPly ?? livePly;
+    const move = ply > 0 ? timeline.moves[ply - 1] : null;
+    const file = move?.to ? move.to.charCodeAt(0) - 97 : 3.5;
+    const onScreen =
+      (playing || outcome ? userColor : selectedColor) === 'b'
+        ? 7 - file
+        : file;
+    return (onScreen - 3.5) / 3.5;
+  });
 
   function syncTimeline() {
     timeline = buildTimeline(initialFen, game.history({ verbose: true }));
@@ -393,7 +405,6 @@
         <p class="eyebrow">Break room</p>
         <h1>Chess bot</h1>
       </div>
-      <p class="engine-note">Stockfish runs locally in your browser.</p>
     </header>
 
     <div class="bot-controls" aria-label="Game setup">
@@ -444,7 +455,7 @@
       <section class="board-column" aria-label="Chess game">
         {#if playing || outcome}
           <div class="skull-wrap" aria-hidden="true">
-            <SkullSentinel state={skullState} />
+            <SkullSentinel state={skullState} gaze={skullGaze} />
           </div>
         {/if}
         <div class="board-shell">
@@ -497,9 +508,9 @@
 
   {#if outcome === 'win'}
     <div class="confetti" aria-hidden="true">
-      {#each Array.from({ length: 28 }, (_, i) => i) as piece (piece)}
+      {#each Array.from({ length: 44 }, (_, i) => i) as piece (piece)}
         <i
-          style={`--x:${(piece * 37) % 100}; --delay:${(piece % 8) * 45}ms; --turn:${piece * 17}deg`}
+          style={`--dx:${(Math.cos(piece * 2.4) * (14 + (piece % 5) * 7)).toFixed(1)}vmin; --dy:${(Math.sin(piece * 2.4) * (10 + (piece % 4) * 6)).toFixed(1)}vmin; --delay:${(piece % 7) * 38}ms; --turn:${((piece * 137) % 720) - 360}deg`}
         ></i>
       {/each}
     </div>
@@ -563,7 +574,6 @@
     line-height: 1.1;
   }
 
-  .engine-note,
   .bot-footer {
     font-size: 0.8125rem;
     color: var(--text-muted);
@@ -783,28 +793,56 @@
 
   .confetti i {
     position: absolute;
-    top: -1rem;
-    left: calc(var(--x) * 1%);
+    top: 50%;
+    left: 50%;
     inline-size: 0.45rem;
     block-size: 0.7rem;
     border-radius: 0.1rem;
     background: var(--accent-candle);
-    animation: confetti-fall 1.8s cubic-bezier(0.2, 0.7, 0.35, 1) forwards;
+    animation: confetti-burst 3.4s cubic-bezier(0.12, 0.8, 0.3, 1) forwards;
     animation-delay: var(--delay);
     transform: rotate(var(--turn));
   }
 
-  .confetti i:nth-child(3n) {
-    background: var(--accent-moss);
+  .confetti i:nth-child(4n + 1) {
+    background: var(--danger);
   }
 
-  .confetti i:nth-child(4n) {
-    background: var(--info);
+  .confetti i:nth-child(4n + 2) {
+    background: var(--success);
   }
 
-  @keyframes confetti-fall {
-    to {
-      transform: translateY(110vh) rotate(260deg);
+  .confetti i:nth-child(4n + 3) {
+    background: var(--text);
+  }
+
+  .confetti i:nth-child(6n) {
+    border-radius: 50%;
+    background: var(--accent-candle-glow);
+  }
+
+  /* Halloween burst: shards pop from the centre of the board, fly out on
+     their own vectors, then sink and gutter out like embers. */
+  @keyframes confetti-burst {
+    0% {
+      transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+      opacity: 0;
+    }
+    4% {
+      opacity: 1;
+    }
+    38% {
+      transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)))
+        scale(1) rotate(calc(var(--turn) * 0.55));
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.55, 0.1, 0.8, 0.4);
+    }
+    100% {
+      transform: translate(
+          calc(-50% + var(--dx) * 1.05),
+          calc(-50% + var(--dy) + 22vh)
+        )
+        scale(0.85) rotate(var(--turn));
       opacity: 0;
     }
   }
