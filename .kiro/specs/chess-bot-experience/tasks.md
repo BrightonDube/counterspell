@@ -10,4 +10,4 @@ Tracking: #160. Unchecked means not complete.
 - [x] T6 Create original realistic Halloween SVG skull with downward gaze and state-driven reactions, using Steel Night tokens; remove bouncing raster behavior. Test reduced motion and non-obstruction.
 - [x] T7 Test and implement terminal outcome feedback, bounded win confetti, centered red-eyed defeat skull and draw reason; ensure single score submission and accessible dismissal.
 - [x] T8 Run regression, lint, type checks, build and browser tests at multiple sizes. Document actual results and outstanding limitations.
-- [ ] T9 Commit/push branch, open PR referencing #160, wait for required CI, merge only after verified checks pass, verify deployment and live behavior.
+- [x] T9 Commit/push branch, open PR referencing #160, wait for required CI, merge only after verified checks pass, verify deployment and live behavior. (PR #161 → squash merge `27ccceb5`; publish-images + deploy green; verified live at https://counterspel.online/break/bot — Stockfish WASM served with immutable caching, engine played `1...d5` in a real browser.)
