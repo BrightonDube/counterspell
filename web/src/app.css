@@ -177,8 +177,9 @@ body {
   fill: var(--danger);
 }
 
-/* The chess opponent skull is an inline SVG component; its state-driven,
-   bounded motion and reduced-motion handling are scoped in SkullSentinel. */
+/* The chess opponent skull is the approved raster sentinel; its gaze,
+   state-driven bounded motion and reduced-motion handling are scoped in
+   SkullSentinel. */
 .skull-sentinel {
   pointer-events: none;
   user-select: none;

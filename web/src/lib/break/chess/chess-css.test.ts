@@ -74,20 +74,31 @@ describe('steel-night board theme (CH04)', () => {
 });
 
 describe('skull opponent motion (CH06)', () => {
-  it('keeps the hover loop on the compositor with long pauses', () => {
+  it('patrols side to side on the compositor instead of bouncing', () => {
     const keyframes = skullCss.match(
-      /@keyframes skull-hover\s*\{([\s\S]*?)\n {2}\}/
+      /@keyframes skull-patrol\s*\{([\s\S]*?)\n {2}\}/
     );
-    expect(keyframes, 'skull-hover keyframes').not.toBeNull();
+    expect(keyframes, 'skull-patrol keyframes').not.toBeNull();
     const props = [
       ...(keyframes?.[1].matchAll(/^\s+([a-z-]+)\s*:/gm) ?? [])
     ].map((m) => m[1]);
     expect(new Set(props)).toEqual(new Set(['transform']));
-    // "Spaced": most of the cycle is still — a long dwell dominates.
-    const rule = skullCss.match(/\.skull-sentinel\s*\{([^}]*)\}/);
-    expect(rule, '.skull-sentinel').not.toBeNull();
-    expect(rule?.[1]).toMatch(/pointer-events:\s*none/);
-    expect(rule?.[1]).toMatch(/animation:\s*skull-hover\s+([6-9]|\d\d)s/);
+    // The loop sweeps laterally across the board — a downward lean may be
+    // present, but it must never become a vertical bounce.
+    expect(keyframes?.[1]).toMatch(/translateX/);
+    expect(keyframes?.[1]).not.toMatch(/translateY/);
+    const rule = skullCss.match(/\.skull-img\s*\{([^}]*)\}/);
+    expect(rule, '.skull-img').not.toBeNull();
+    expect(rule?.[1]).toMatch(/animation:\s*skull-patrol\s+([6-9]|\d\d)s/);
+  });
+
+  it('leans the skull down toward the board and keeps it untouchable', () => {
+    const rule = skullCss.match(/\.skull-img\s*\{([^}]*)\}/);
+    expect(rule, '.skull-img').not.toBeNull();
+    expect(rule?.[1]).toMatch(/rotateX\(-\d+deg\)/);
+    const root = skullCss.match(/\.skull-sentinel\s*\{([^}]*)\}/);
+    expect(root, '.skull-sentinel').not.toBeNull();
+    expect(root?.[1]).toMatch(/pointer-events:\s*none/);
   });
 
   it('keeps the skull beside the board rather than obscuring pieces', () => {
@@ -96,5 +107,37 @@ describe('skull opponent motion (CH06)', () => {
     const body = rule?.[1] ?? '';
     expect(body).toMatch(/pointer-events:\s*none/);
     expect(body).not.toMatch(/margin-bottom:\s*-/);
+  });
+});
+
+describe('victory confetti (CH07)', () => {
+  it('explodes outward from the centre instead of raining from the top', () => {
+    const piece = botCss.match(/\.confetti i\s*\{([^}]*)\}/);
+    expect(piece, '.confetti i').not.toBeNull();
+    const body = piece?.[1] ?? '';
+    // Every shard originates at the centre of the viewport and flies
+    // outward along its own vector — no top-edge raindrop spawn.
+    expect(body).toMatch(/left:\s*50%/);
+    expect(body).toMatch(/top:\s*50%/);
+    expect(body).not.toMatch(/top:\s*-/);
+    const keyframes = botCss.match(
+      /@keyframes confetti-[\w-]+\s*\{([\s\S]*?)\n {2}\}/
+    );
+    expect(keyframes, 'confetti keyframes').not.toBeNull();
+    expect(keyframes?.[1]).not.toMatch(/translateY\(\s*110vh\s*\)/);
+  });
+
+  it('runs for at least three seconds in Halloween palette tokens', () => {
+    const piece = botCss.match(/\.confetti i\s*\{([^}]*)\}/);
+    expect(piece, '.confetti i').not.toBeNull();
+    const duration = piece?.[1].match(
+      /animation:\s*confetti-[\w-]+\s+([\d.]+)s/
+    );
+    expect(duration, 'confetti duration').not.toBeNull();
+    expect(Number(duration?.[1])).toBeGreaterThanOrEqual(3);
+    // Pumpkin candle, blood, witch-green and bone — not a generic rainbow.
+    for (const token of ['--accent-candle', '--danger', '--success']) {
+      expect(botCss).toContain(`var(${token}`);
+    }
   });
 });
