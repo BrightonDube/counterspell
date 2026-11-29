@@ -391,7 +391,9 @@ async fn static_response_policy(
                 HeaderValue::from_static("application/xml"),
             );
         }
-        let policy = if decoded_path.starts_with("/_app/immutable/") {
+        let policy = if decoded_path.starts_with("/_app/immutable/")
+            || decoded_path.starts_with("/break/stockfish/")
+        {
             Some("public, max-age=31536000, immutable")
         } else if decoded_path.starts_with("/art/")
             || decoded_path.starts_with("/fonts/")

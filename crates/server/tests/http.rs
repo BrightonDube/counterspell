@@ -76,6 +76,30 @@ async fn immutable_build_assets_receive_a_year_cache_policy() {
 }
 
 #[tokio::test]
+async fn pinned_stockfish_assets_receive_a_year_cache_policy() {
+    // test-change: chess-bot-experience-160
+    let fixture = Fixture::new();
+    let address = serve(build_router(state_for(&fixture.dir))).await;
+
+    let reply = get(
+        address,
+        "/break/stockfish/v19.0.1/stockfish-19-lite-single.wasm",
+        &[],
+    )
+    .await;
+
+    assert_eq!(reply.status, 200);
+    assert!(
+        reply
+            .headers
+            .to_lowercase()
+            .contains("cache-control: public, max-age=31536000, immutable"),
+        "{}",
+        reply.headers
+    );
+}
+
+#[tokio::test]
 async fn named_site_assets_receive_a_week_cache_policy() {
     // test-change: OPS-PERF-STATIC-CACHE
     let fixture = Fixture::new();

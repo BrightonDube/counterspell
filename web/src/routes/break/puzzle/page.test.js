@@ -22,7 +22,8 @@ const boardMock = vi.hoisted(() => ({
   /** @type {Record<string, any> | undefined} */
   props: undefined,
   /** @type {[any, string][]} */
-  added: /** @type {[any, string][]} */ ([])
+  added: /** @type {[any, string][]} */ ([]),
+  destroyed: 0
 }));
 
 vi.mock('cm-chessboard', () => ({
@@ -41,6 +42,9 @@ vi.mock('cm-chessboard', () => ({
       boardMock.added.push([type, square]);
     }
     removeMarkers() {}
+    destroy() {
+      boardMock.destroyed += 1;
+    }
   },
   INPUT_EVENT_TYPE: { validateMoveInput: 'validateMoveInput' }
 }));
@@ -103,11 +107,31 @@ afterEach(() => {
   vi.clearAllMocks();
   boardMock.props = undefined;
   boardMock.added.length = 0;
+  boardMock.destroyed = 0;
   themeMock.gate = undefined;
   themeMock.called = false;
   session.user = null;
   session.capabilities = null;
   session.status = 'unknown';
+});
+
+describe('daily puzzle presentation', () => {
+  it('keeps raw FEN out of the default status and offers optional details', async () => {
+    session.status = 'signed_in';
+    api.fetchDaily.mockResolvedValue(DAILY);
+    render(PuzzlePage);
+    await screen.findByText('Your move.');
+
+    expect(screen.getByText(/Black to move\./)).toBeTruthy();
+    expect(screen.queryByText(new RegExp(DAILY.puzzle.fen))).toBeNull();
+    const details = screen.getByText('Position details');
+    await fireEvent.click(details);
+    expect(
+      screen.getByText(
+        'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1'
+      )
+    ).toBeTruthy();
+  });
 });
 
 describe('daily puzzle session handling', () => {
@@ -166,6 +190,15 @@ describe('steel-night board presentation (CH02–CH06)', () => {
     const skull = container.querySelector('.skull-sentinel');
     expect(skull).toBeTruthy();
     expect(skull?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('destroys board resources when leaving the page', async () => {
+    session.status = 'signed_in';
+    api.fetchDaily.mockResolvedValue(DAILY);
+    const { unmount } = render(PuzzlePage);
+    await screen.findByText('Your move.');
+    unmount();
+    expect(boardMock.destroyed).toBe(1);
   });
 
   it('frames the opponent opening and the applied solution moves', async () => {

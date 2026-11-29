@@ -54,3 +54,6 @@ web/blob-report/
 web/vite.config.js.timestamp-*
 *.tsbuildinfo
 npm-debug.log*
+
+# Generated browser-verification captures and reports
+/verification/

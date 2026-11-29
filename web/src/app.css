@@ -177,34 +177,11 @@ body {
   fill: var(--danger);
 }
 
-/* The skull opponent (CH06): a quiet sentinel above the board. Motion is a
-   long-paused hover — mostly still, with a slow drift every cycle — on the
-   compositor only. The global reduced-motion collapse stills it. */
-@keyframes skull-hover {
-  0%,
-  72%,
-  100% {
-    transform: translateY(0);
-  }
-  78% {
-    transform: translateY(-7px);
-  }
-  86% {
-    transform: translateY(-5px);
-  }
-  92% {
-    transform: translateY(0);
-  }
-}
+/* The chess opponent skull is an inline SVG component; its state-driven,
+   bounded motion and reduced-motion handling are scoped in SkullSentinel. */
 .skull-sentinel {
-  display: block;
-  inline-size: 96px;
-  block-size: 96px;
-  margin-inline: auto;
   pointer-events: none;
   user-select: none;
-  animation: skull-hover 12s ease-in-out infinite;
-  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.45));
 }
 
 /* landing: begin */

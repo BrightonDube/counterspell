@@ -22,4 +22,7 @@ Tracking: #160. Owner alignment completed 2026-11-28.
 4. THE SYSTEM SHALL honour reduced motion and provide equivalent static outcome feedback. Result overlays SHALL be dismissible and keyboard accessible.
 
 ## R4 — Reliability
-Preserve legal chess play, scoring, board orientation, signed-in and signed-out behavior, existing theme and assets outside requested scope. Bound search time on the worker; handle errors and stale responses. Verify regression, responsive browser checks and deployment before declaring completion.
+1. THE SYSTEM SHALL use a pinned, single-threaded Stockfish WebAssembly build as the primary browser-side opponent, lazy-loaded in a Web Worker and bounded by explicit search settings. chess.js SHALL remain authoritative for legality and game state.
+2. THE SYSTEM SHALL retain the existing local minimax worker as a graceful fallback when Stockfish cannot initialize, respond, or return a legal move. THE SYSTEM SHALL reject stale replies from restarted games and terminate workers and timers on navigation.
+3. THE SYSTEM SHALL NOT introduce server-side chess computation or request-time calls to external chess services.
+4. Preserve legal chess play, scoring, board orientation, signed-in and signed-out behavior, existing theme and assets outside requested scope. Verify regression, responsive browser checks and deployment before declaring completion.

@@ -1,7 +1,7 @@
 <script>
   import AppShell from '../../../lib/shell/AppShell.svelte';
   import { resolve } from '$app/paths';
-  import { onMount, onDestroy } from 'svelte';
+  import { onDestroy, onMount, tick } from 'svelte';
   import { Chess } from 'chess.js';
   import 'cm-chessboard/assets/chessboard.css';
   import {
@@ -11,141 +11,357 @@
     showLastMove
   } from '#lib/break/chess/theme.js';
   import SkullSentinel from '#lib/break/chess/SkullSentinel.svelte';
+  import MoveHistory from '#lib/break/MoveHistory.svelte';
   import { saveScore } from '#lib/break/api.js';
   import { session } from '#lib/auth/session.svelte.js';
   import BotWorker from '#lib/break/bot.worker.js?worker';
+  import { BotEngine, MinimaxWorkerClient } from '#lib/break/bot-engine.js';
+  import {
+    DIFFICULTY_LEVELS,
+    getDifficulty
+  } from '#lib/break/engine-config.js';
+  import {
+    buildMoveRows,
+    buildTimeline,
+    timelinePosition
+  } from '#lib/break/move-history.js';
+  import {
+    loadBotPreferences,
+    saveBotPreferences
+  } from '#lib/break/preferences.js';
+  import { terminalResult } from '#lib/break/game-result.js';
+  import { isLegalUci } from '#lib/break/legal.js';
+  import { StockfishClient } from '#lib/break/stockfish-client.js';
   import Seo from '../../../lib/seo/Seo.svelte';
+
+  const initialFen = new Chess().fen();
 
   /** @type {HTMLDivElement | undefined} */
   let boardEl = $state();
+  /** @type {HTMLElement | undefined} */
+  let outcomeEl = $state();
   let game = new Chess();
   /** @type {import('cm-chessboard').Chessboard | undefined} */
   let board;
-  /** @type {Worker | undefined} */
-  let worker = $state();
+  /** @type {StockfishClient | undefined} */
+  let stockfish;
+  /** @type {MinimaxWorkerClient | undefined} */
+  let fallback;
+  /** @type {BotEngine | undefined} */
+  let engine;
+  /** @type {'w' | 'b'} */
+  let selectedColor = $state('w');
   /** @type {'w' | 'b'} */
   let userColor = $state('w');
-  let status = $state('Pick a colour to start.');
-  let statusLine = $state('');
+  let difficultyId = $state('intermediate');
+  let activeDifficulty = $state(getDifficulty('intermediate'));
+  let status = $state('Choose your side and start a game.');
+  let statusLine = $state('White to move.');
   let playing = $state(false);
+  let botThinking = $state(false);
+  /** @type {'move' | 'capture' | 'check' | null} */
+  let skullReaction = $state(null);
   let fallbackNote = $state('');
+  let timeline = $state(buildTimeline(initialFen, []));
+  /** @type {number | null} */
+  let reviewPly = $state(null);
+  /** @type {'win' | 'loss' | 'draw' | null} */
+  let outcome = $state(null);
+  let drawReason = $state('');
+  let showOutcomeOverlay = $state(false);
   let seed = String(Date.now());
+  let gameGeneration = 0;
+  let requestSeq = 0;
+  let scoreRecordedGeneration = -1;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let botTimer;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let reactionTimer;
 
-  function refreshStatus() {
-    statusLine = `${game.turn() === 'w' ? 'White' : 'Black'} to move. FEN ${game.fen()}`;
-    if (game.isCheckmate()) {
-      playing = false;
-      const won = game.turn() !== userColor;
-      status = won ? 'You win. Well played.' : 'The bot wins this one.';
-      void recordEnd({
-        game: 'chess_bot',
-        result: won ? 'win' : 'loss',
-        moves: game.moveNumber()
-      });
-    } else if (game.isDraw() || game.isStalemate()) {
-      playing = false;
-      status = 'A draw.';
-      void recordEnd({
-        game: 'chess_bot',
-        result: 'draw',
-        moves: game.moveNumber()
-      });
-    }
+  let moveRows = $derived(buildMoveRows(timeline.moves));
+  let livePly = $derived(timeline.moves.length);
+  let displayFen = $derived(timelinePosition(timeline, reviewPly));
+  /** @type {'idle' | 'watching' | 'thinking' | 'move' | 'capture' | 'check' | 'victorious' | 'defeated' | 'draw'} */
+  let skullState = $derived(
+    outcome === 'win'
+      ? 'defeated'
+      : outcome === 'loss'
+        ? 'victorious'
+        : outcome === 'draw'
+          ? 'draw'
+          : skullReaction
+            ? skullReaction
+            : botThinking
+              ? 'thinking'
+              : playing
+                ? 'watching'
+                : 'idle'
+  );
+
+  function syncTimeline() {
+    timeline = buildTimeline(initialFen, game.history({ verbose: true }));
   }
 
-  // Await the session answer before deciding — a probe still in flight must
-  // not drop a signed-in player's result (AUD-19/AUD-20).
-  /** @param {Record<string, unknown>} payload */
-  function recordEnd(payload) {
+  /** @param {string} uci */
+  function applyUci(uci) {
+    const move = game.move({
+      from: uci.slice(0, 2),
+      to: uci.slice(2, 4),
+      promotion: uci[4]
+    });
+    if (!move) return null;
+    syncTimeline();
+    return move;
+  }
+
+  /** @param {{ captured?: string }} move */
+  function reactToMove(move) {
+    clearTimeout(reactionTimer);
+    skullReaction = move.captured
+      ? 'capture'
+      : game.isCheck()
+        ? 'check'
+        : 'move';
+    const generation = gameGeneration;
+    reactionTimer = setTimeout(() => {
+      if (generation === gameGeneration) skullReaction = null;
+    }, 900);
+  }
+
+  function refreshStatus() {
+    if (reviewPly != null) {
+      statusLine = `Reviewing move ${reviewPly}. Move input is paused.`;
+    } else {
+      statusLine = `${game.turn() === 'w' ? 'White' : 'Black'} to move${
+        game.isCheck() ? ' — check' : ''
+      }.`;
+    }
+    if (!playing) return;
+    const terminal = terminalResult(game, userColor);
+    if (!terminal) return;
+    playing = false;
+    outcome = terminal.outcome;
+    drawReason = terminal.outcome === 'draw' ? terminal.reason : '';
+    status =
+      terminal.outcome === 'win'
+        ? 'You win. Well played.'
+        : terminal.outcome === 'loss'
+          ? 'You lose. Better luck next time.'
+          : `A draw. ${drawReason}`;
+    showOutcomeOverlay = terminal.outcome !== 'win';
+    recordEnd(
+      {
+        game: 'chess_bot',
+        result: terminal.outcome,
+        moves: game.moveNumber()
+      },
+      gameGeneration
+    );
+  }
+
+  /** @param {Record<string, unknown>} payload @param {number} generation */
+  function recordEnd(payload, generation) {
+    if (scoreRecordedGeneration === generation) return;
+    scoreRecordedGeneration = generation;
     void session
       .load()
       .then(() => {
-        if (session.status === 'signed_in') void saveScore(payload);
+        if (session.status === 'signed_in') {
+          void saveScore(payload).catch(() => {});
+        }
       })
       .catch(() => {});
   }
 
-  function botMove() {
-    if (!playing) return;
-    if (!worker) {
-      const moves = game.moves({ verbose: true });
-      const pick = moves[Math.floor(Math.random() * moves.length)];
-      if (pick) {
-        game.move(pick);
-        showLastMove(board, pick.from, pick.to);
+  function ensureEngine() {
+    fallback ??= new MinimaxWorkerClient({
+      createWorker: () => new BotWorker()
+    });
+    if (!stockfish) {
+      try {
+        stockfish = new StockfishClient();
+      } catch {
+        stockfish = undefined;
       }
-      fallbackNote = 'Bot is resting, a simple move was played.';
-      board?.setPosition(game.fen(), true);
-      refreshStatus();
-      return;
     }
-    worker.onmessage = (event) => {
-      const data = event.data || {};
-      if (data.ok && data.uci) {
-        game.move({
-          from: data.uci.slice(0, 2),
-          to: data.uci.slice(2, 4),
-          promotion: data.uci[4]
-        });
-        showLastMove(board, data.uci.slice(0, 2), data.uci.slice(2, 4));
-      } else {
-        const moves = game.moves({ verbose: true });
-        const pick = moves[Math.floor(Math.random() * moves.length)];
-        if (pick) {
-          game.move(pick);
-          showLastMove(board, pick.from, pick.to);
-        }
-        fallbackNote = 'Bot is resting, a simple move was played.';
+    engine ??= new BotEngine({ stockfish, fallback });
+    return engine;
+  }
+
+  function playRandomFallback() {
+    const moves = game.moves({ verbose: true });
+    const pick = moves[Math.floor(Math.random() * moves.length)];
+    if (pick) {
+      game.move(pick);
+      showLastMove(board, pick.from, pick.to);
+      syncTimeline();
+    }
+    fallbackNote = 'Stockfish is unavailable; a simple local move was played.';
+    if (reviewPly == null) board?.setPosition(game.fen(), true);
+    refreshStatus();
+  }
+
+  async function botMove() {
+    if (!playing || game.turn() === userColor) return;
+    const generation = gameGeneration;
+    const requestId = ++requestSeq;
+    botThinking = true;
+    status = 'The bot is thinking.';
+    try {
+      const result = await ensureEngine().chooseMove({
+        fen: game.fen(),
+        difficulty: activeDifficulty,
+        seed,
+        requestId,
+        isLegal: (/** @type {string} */ uci) => isLegalUci(game, uci)
+      });
+      if (generation !== gameGeneration) return;
+      const move = result?.uci ? applyUci(result.uci) : null;
+      if (!move) throw new Error('engine returned no legal move');
+      botThinking = false;
+      reactToMove(move);
+      if (result.engine === 'minimax') {
+        fallbackNote =
+          'Stockfish is unavailable; the local fallback is playing.';
       }
-      board?.setPosition(game.fen(), true);
+      showLastMove(board, move.from, move.to);
+      if (reviewPly == null) board?.setPosition(game.fen(), true);
       refreshStatus();
-    };
-    worker.postMessage({ fen: game.fen(), seed });
+      if (playing) status = 'Your move.';
+    } catch {
+      if (generation !== gameGeneration) return;
+      botThinking = false;
+      playRandomFallback();
+    }
+  }
+
+  function scheduleBotMove() {
+    clearTimeout(botTimer);
+    const generation = gameGeneration;
+    botTimer = setTimeout(() => {
+      if (generation === gameGeneration) void botMove();
+    }, 50);
   }
 
   /** @param {'w' | 'b'} color */
-  function start(color) {
-    userColor = color;
-    game = new Chess();
-    clearLastMove(board);
-    board?.setPosition(game.fen());
-    setBoardOrientation(board, color);
-    playing = true;
-    status = color === 'w' ? 'Your move.' : 'The bot opens.';
-    refreshStatus();
-    if (game.turn() !== userColor) botMove();
+  function selectColor(color) {
+    selectedColor = color;
+    saveBotPreferences(
+      { color: selectedColor, difficulty: difficultyId },
+      globalThis.localStorage
+    );
+    if (!playing) setBoardOrientation(board, color);
   }
 
-  onDestroy(() => worker?.terminate());
+  function selectDifficulty() {
+    saveBotPreferences(
+      { color: selectedColor, difficulty: difficultyId },
+      globalThis.localStorage
+    );
+  }
+
+  function startGame() {
+    gameGeneration += 1;
+    requestSeq += 1;
+    clearTimeout(botTimer);
+    engine?.stop();
+    userColor = selectedColor;
+    activeDifficulty = getDifficulty(difficultyId);
+    game = new Chess();
+    timeline = buildTimeline(initialFen, []);
+    reviewPly = null;
+    outcome = null;
+    drawReason = '';
+    showOutcomeOverlay = false;
+    fallbackNote = '';
+    seed = `${Date.now()}-${gameGeneration}`;
+    botThinking = false;
+    skullReaction = null;
+    clearTimeout(reactionTimer);
+    playing = true;
+    clearLastMove(board);
+    board?.setPosition(game.fen());
+    setBoardOrientation(board, userColor);
+    status = userColor === 'w' ? 'Your move.' : 'The bot opens.';
+    refreshStatus();
+    if (game.turn() !== userColor) void botMove();
+  }
+
+  /** @param {number} ply */
+  function reviewMove(ply) {
+    reviewPly = Math.max(0, Math.min(ply, livePly));
+    board?.setPosition(timelinePosition(timeline, reviewPly));
+    status = 'Reviewing history. Return to live to continue.';
+    refreshStatus();
+  }
+
+  function previousMove() {
+    reviewMove(reviewPly == null ? livePly - 1 : reviewPly - 1);
+  }
+
+  function nextMove() {
+    if (reviewPly == null) return;
+    if (reviewPly >= livePly - 1) returnToLive();
+    else reviewMove(reviewPly + 1);
+  }
+
+  function returnToLive() {
+    reviewPly = null;
+    board?.setPosition(game.fen(), true);
+    if (playing) {
+      status =
+        game.turn() === userColor ? 'Your move.' : 'The bot is thinking.';
+    } else if (outcome === 'win') {
+      status = 'You win. Well played.';
+    } else if (outcome === 'loss') {
+      status = 'You lose. Better luck next time.';
+    } else if (outcome === 'draw') {
+      status = `A draw. ${drawReason}`;
+    }
+    refreshStatus();
+  }
+
+  function closeOutcome() {
+    showOutcomeOverlay = false;
+  }
+
+  onDestroy(() => {
+    gameGeneration += 1;
+    clearTimeout(botTimer);
+    clearTimeout(reactionTimer);
+    board?.destroy();
+    void engine?.dispose();
+    fallback?.dispose();
+  });
+
+  $effect(() => {
+    if (!showOutcomeOverlay || !outcomeEl) return;
+    void tick().then(() => outcomeEl?.focus());
+  });
 
   onMount(async () => {
-    // Session copy is honest about who is playing: anonymous players see the
-    // sign-in nudge; signed-in players never get told their result is unsaved.
+    const saved = loadBotPreferences(globalThis.localStorage);
+    selectedColor = saved.color;
+    difficultyId = saved.difficulty;
+    activeDifficulty = getDifficulty(difficultyId);
     void session.load().catch(() => {});
     if (!boardEl) return;
     const container = boardEl;
-    // Shared Steel Night mount: theme class, piece sprite, markers extension
-    // and the aria-hidden svg fix all live in #lib/break/chess/theme.js (CH02–CH05).
     const { board: themed, INPUT_EVENT_TYPE } = await mountThemedBoard(
       container,
-      () => game.fen()
+      () =>
+        reviewPly == null ? game.fen() : timelinePosition(timeline, reviewPly),
+      userColor
     );
     if (!themed) return;
-    try {
-      worker = new BotWorker();
-    } catch {
-      worker = undefined;
-    }
     board = themed;
-    // A colour picked before the imports resolved still gets its side.
-    setBoardOrientation(board, userColor);
-    // A game can start while the imports were pending (Play Black's fallback
-    // opening) — surface that move's frame on the fresh board.
+    setBoardOrientation(board, playing ? userColor : selectedColor);
     const last = game.history({ verbose: true }).at(-1);
     if (last) showLastMove(board, last.from, last.to);
     board.enableMoveInput((event) => {
       if (event.type !== INPUT_EVENT_TYPE.validateMoveInput) return true;
-      if (!playing || game.turn() !== userColor) return false;
+      if (!playing || reviewPly != null || game.turn() !== userColor)
+        return false;
       const move = game.move({
         from: event.squareFrom ?? '',
         to: event.squareTo ?? '',
@@ -153,9 +369,11 @@
       });
       if (!move) return false;
       showLastMove(board, move.from, move.to);
+      syncTimeline();
+      reactToMove(move);
       board?.setPosition(game.fen(), true);
       refreshStatus();
-      if (playing && game.turn() !== userColor) setTimeout(botMove, 50);
+      if (playing && game.turn() !== userColor) scheduleBotMove();
       return true;
     });
     refreshStatus();
@@ -164,59 +382,481 @@
 
 <Seo
   title="Chess bot · Counterspell"
-  description="A casual game of chess against a small local engine in the break room."
+  description="A focused game of chess against a bounded Stockfish engine in the break room."
   path="/break/bot"
 />
 
 <AppShell>
-  <div class="mx-auto max-w-3xl space-y-4">
-    <h1 class="text-2xl font-bold">Chess bot</h1>
-    <div class="flex gap-2">
-      <button
-        class="rounded-md bg-accent-candle px-4 py-2 text-sm font-medium text-bg"
-        onclick={() => start('w')}
-      >
-        Play White
-      </button>
-      <button
-        class="rounded-md border border-border px-4 py-2 text-sm"
-        onclick={() => start('b')}
-      >
-        Play Black
+  <div class="bot-page">
+    <header class="bot-header">
+      <div>
+        <p class="eyebrow">Break room</p>
+        <h1>Chess bot</h1>
+      </div>
+      <p class="engine-note">Stockfish runs locally in your browser.</p>
+    </header>
+
+    <div class="bot-controls" aria-label="Game setup">
+      <div class="segmented" role="group" aria-label="Choose your side">
+        <button
+          type="button"
+          class="segment"
+          class:selected={selectedColor === 'w'}
+          aria-pressed={selectedColor === 'w'}
+          onclick={() => selectColor('w')}
+        >
+          Play White
+        </button>
+        <button
+          type="button"
+          class="segment"
+          class:selected={selectedColor === 'b'}
+          aria-pressed={selectedColor === 'b'}
+          onclick={() => selectColor('b')}
+        >
+          Play Black
+        </button>
+      </div>
+
+      <label class="difficulty-label">
+        <span>Difficulty</span>
+        <select
+          value={difficultyId}
+          onchange={(event) => {
+            difficultyId = event.currentTarget.value;
+            selectDifficulty();
+          }}
+        >
+          {#each DIFFICULTY_LEVELS as level (level.id)}
+            <option value={level.id}>
+              {level.label}
+            </option>
+          {/each}
+        </select>
+      </label>
+
+      <button type="button" class="start-button" onclick={startGame}>
+        {playing ? 'Restart' : 'Start game'}
       </button>
     </div>
-    {#if playing}
-      <SkullSentinel />
-    {/if}
-    <div
-      bind:this={boardEl}
-      class="break-board"
-      role="img"
-      aria-label="Chessboard"
-    ></div>
-    <output class="block text-sm text-text-muted" aria-live="polite">
-      {statusLine}
-    </output>
-    <p role="status" class="text-sm">{status}</p>
-    {#if fallbackNote}<p role="status" class="text-sm text-text-muted">
-        {fallbackNote}
-      </p>{/if}
-    {#if session.status === 'signed_out'}
-      <p class="text-sm text-text-muted">
-        <a
-          class="text-accent underline"
-          href={resolve('/login?return_to=/break/bot')}
-        >
-          Sign in
-        </a>
-        to save your results.
-      </p>
-    {/if}
-    <a
-      class="inline-flex min-h-6 items-center text-sm text-text-muted underline"
-      href={resolve('/break')}
-    >
-      Back to the break room
-    </a>
+
+    <div class="bot-layout">
+      <section class="board-column" aria-label="Chess game">
+        {#if playing || outcome}
+          <div class="skull-wrap" aria-hidden="true">
+            <SkullSentinel state={skullState} />
+          </div>
+        {/if}
+        <div class="board-shell">
+          <div
+            bind:this={boardEl}
+            class="break-board"
+            role="img"
+            aria-label="Chessboard"
+          ></div>
+        </div>
+        <div class="status-strip">
+          <output class="status-line" aria-live="polite">{statusLine}</output>
+          <p role="status" class="status-message">{status}</p>
+          {#if fallbackNote}
+            <p role="status" class="fallback-note">{fallbackNote}</p>
+          {/if}
+        </div>
+      </section>
+
+      <aside class="history-column">
+        <MoveHistory
+          rows={moveRows}
+          {reviewPly}
+          {livePly}
+          onReview={reviewMove}
+          onPrevious={previousMove}
+          onNext={nextMove}
+          onLive={returnToLive}
+        />
+        <details class="position-details">
+          <summary>Position details</summary>
+          <code>{displayFen}</code>
+        </details>
+      </aside>
+    </div>
+
+    <div class="bot-footer">
+      {#if session.status === 'signed_out'}
+        <p>
+          <a href={resolve('/login?return_to=/break/bot')}>Sign in</a>
+          to save your results.
+        </p>
+      {/if}
+      <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.1">
+        Engine licence and source
+      </a>
+      <a href={resolve('/break')}>Back to the break room</a>
+    </div>
   </div>
+
+  {#if outcome === 'win'}
+    <div class="confetti" aria-hidden="true">
+      {#each Array.from({ length: 28 }, (_, i) => i) as piece (piece)}
+        <i
+          style={`--x:${(piece * 37) % 100}; --delay:${(piece % 8) * 45}ms; --turn:${piece * 17}deg`}
+        ></i>
+      {/each}
+    </div>
+  {/if}
+
+  {#if showOutcomeOverlay}
+    <div class="result-scrim">
+      <div
+        bind:this={outcomeEl}
+        class="result-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="result-title"
+        tabindex="-1"
+        onkeydown={(event) => event.key === 'Escape' && closeOutcome()}
+      >
+        <div class="result-skull">
+          <SkullSentinel
+            state={outcome === 'loss' ? 'victorious' : 'draw'}
+            large={true}
+          />
+        </div>
+        <h2 id="result-title">
+          {outcome === 'loss' ? 'You lose. Better luck next time.' : 'A draw.'}
+        </h2>
+        {#if outcome === 'draw'}<p>{drawReason}</p>{/if}
+        <button type="button" class="dismiss" onclick={closeOutcome}>
+          Close result
+        </button>
+      </div>
+    </div>
+  {/if}
 </AppShell>
+
+<style>
+  .bot-page {
+    width: min(100%, 1120px);
+    margin-inline: auto;
+  }
+
+  .bot-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .eyebrow {
+    margin-bottom: 0.125rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  h1 {
+    font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+    font-weight: 650;
+    line-height: 1.1;
+  }
+
+  .engine-note,
+  .bot-footer {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .bot-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .segmented {
+    display: inline-flex;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 0.625rem;
+    background: var(--surface);
+  }
+
+  .segment {
+    min-height: 2.25rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .segment + .segment {
+    border-left: 1px solid var(--border);
+  }
+
+  .segment.selected {
+    background: var(--accent-moss-deep);
+    color: var(--text);
+  }
+
+  .difficulty-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    border: 1px solid var(--border);
+    border-radius: 0.625rem;
+    padding-inline: 0.625rem;
+    background: var(--surface);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  select {
+    min-height: 2rem;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+  }
+
+  .start-button {
+    min-height: 2.25rem;
+    border-radius: 0.625rem;
+    padding: 0.375rem 0.875rem;
+    background: var(--accent-candle);
+    color: var(--bg);
+    font-size: 0.8125rem;
+    font-weight: 650;
+  }
+
+  .segment:focus-visible,
+  select:focus-visible,
+  .start-button:focus-visible,
+  .dismiss:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .bot-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .board-column {
+    min-width: 0;
+  }
+
+  .skull-wrap {
+    display: flex;
+    justify-content: center;
+    height: 9rem;
+    margin-bottom: 0.375rem;
+    pointer-events: none;
+  }
+
+  .board-shell {
+    min-width: 0;
+  }
+
+  .status-strip {
+    display: grid;
+    gap: 0.125rem;
+    margin-top: 0.625rem;
+    font-size: 0.8125rem;
+  }
+
+  .status-line {
+    color: var(--text-muted);
+  }
+
+  .status-message {
+    color: var(--text);
+  }
+
+  .bot-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 0.75rem;
+  }
+
+  .fallback-note,
+  .bot-footer a {
+    color: var(--text-muted);
+  }
+
+  .history-column {
+    min-width: 0;
+    padding-top: 8.5rem;
+  }
+
+  .position-details {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--text-faint);
+  }
+
+  .position-details summary {
+    cursor: pointer;
+    color: var(--text-muted);
+  }
+
+  .position-details code {
+    display: block;
+    overflow-wrap: anywhere;
+    margin-top: 0.375rem;
+    font-family: var(--font-mono);
+  }
+
+  .bot-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .bot-footer a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .result-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgb(4 8 9 / 0.78);
+    backdrop-filter: blur(6px);
+  }
+
+  .result-dialog {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    width: min(100%, 28rem);
+    border: 1px solid var(--border-strong);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    background:
+      radial-gradient(
+        circle at 50% 0%,
+        rgb(217 162 91 / 0.12),
+        transparent 44%
+      ),
+      var(--surface);
+    box-shadow: 0 24px 80px rgb(0 0 0 / 0.55);
+    text-align: center;
+  }
+
+  .result-dialog h2 {
+    font-size: 1.25rem;
+    font-weight: 650;
+  }
+
+  .result-skull :global(.skull-sentinel) {
+    inline-size: 13rem;
+    block-size: 13rem;
+  }
+
+  .dismiss {
+    min-height: 2.25rem;
+    border: 1px solid var(--border);
+    border-radius: 0.625rem;
+    padding: 0.375rem 0.75rem;
+    color: var(--text);
+  }
+
+  .confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .confetti i {
+    position: absolute;
+    top: -1rem;
+    left: calc(var(--x) * 1%);
+    inline-size: 0.45rem;
+    block-size: 0.7rem;
+    border-radius: 0.1rem;
+    background: var(--accent-candle);
+    animation: confetti-fall 1.8s cubic-bezier(0.2, 0.7, 0.35, 1) forwards;
+    animation-delay: var(--delay);
+    transform: rotate(var(--turn));
+  }
+
+  .confetti i:nth-child(3n) {
+    background: var(--accent-moss);
+  }
+
+  .confetti i:nth-child(4n) {
+    background: var(--info);
+  }
+
+  @keyframes confetti-fall {
+    to {
+      transform: translateY(110vh) rotate(260deg);
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .bot-header {
+      align-items: start;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .bot-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .history-column {
+      padding-top: 0;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .bot-controls,
+    .segmented,
+    .difficulty-label,
+    .start-button {
+      width: 100%;
+    }
+
+    .segment,
+    .difficulty-label {
+      flex: 1;
+    }
+
+    .difficulty-label {
+      justify-content: space-between;
+    }
+
+    .skull-wrap {
+      height: 7rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .skull-wrap :global(.skull-sentinel) {
+      width: 7rem;
+      height: 7rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .confetti i {
+      animation: none;
+      opacity: 0;
+    }
+  }
+</style>
