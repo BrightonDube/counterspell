@@ -298,6 +298,13 @@ Conventions:
   - Depends on: T33.
   - Verify: each checkpoint line recorded in `OPERATIONS-LOG.md` with the date and the result.
 
+- [x] **T35 [S] (25 min) Enable the built-in judge demo account in production env**
+  - Files: `infra/ansible/roles/app/templates/server.env.j2`, `infra/ansible/inventory/group_vars/counterspell/vault.example.yml`, `infra/ansible/tests/check-app-env.sh`, `infra/ansible/tests/render_app_env_test.yml`, optionally `deploy/auth-setup.md`.
+  - Steps: emit `DEMO_ACCOUNT_EMAIL` and `DEMO_ACCOUNT_PASSWORD` from `server.env.j2` only when both `vault_demo_account_email` and `vault_demo_account_password` are defined and non-empty. Add those vault variable names to `vault.example.yml` with placeholder values only. When either variable is absent, `server.env` omits both keys so the server stays OAuth-only. Extend the app env render checks so the absent and present cases are both tested, using fixture values only. Optionally correct the stale Resend wording in `deploy/auth-setup.md` that still treats mail as required in production (email sign-in is retired; the demo account is the password path).
+  - Requirements: auth R16 (the demo account is optional and seeded when both env vars are set).
+  - Depends on: T12.
+  - Verify: `infra/ansible/tests/check-app-env.sh` is green for the absent and present cases; `ansible-lint` and `ansible-playbook --syntax-check` still pass; no real demo password is committed.
+
 ## Dependency summary and parallel waves
 
 - **Wave 0:** T00 (gate) first. T01 after T00.

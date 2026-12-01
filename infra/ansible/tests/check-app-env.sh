@@ -9,7 +9,9 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ANSIBLE_DIR="$HERE/.."
 RENDER_DIR="$(mktemp -d)"
-trap 'rm -rf "$RENDER_DIR"' EXIT
+DEMO_DIR="$(mktemp -d)"
+PARTIAL_DIR="$(mktemp -d)"
+trap 'rm -rf "$RENDER_DIR" "$DEMO_DIR" "$PARTIAL_DIR"' EXIT
 failures=0
 
 fail() { echo "FAIL: $*" >&2; failures=$((failures + 1)); }
@@ -49,6 +51,21 @@ check_grep "$sv" "GITHUB_OAUTH_CLIENT_ID=fixture-gh-id" "server.env carries the 
 check_grep "$sv" "GITHUB_OAUTH_CLIENT_SECRET=fixture-gh-secret" "server.env carries the GitHub secret"
 check_grep "$sv" "GOOGLE_OAUTH_CLIENT_ID=fixture-google-id" "server.env carries the Google client id"
 check_grep "$sv" "GOOGLE_OAUTH_CLIENT_SECRET=fixture-google-secret" "server.env carries the Google secret"
+check_absent "$sv" "DEMO_ACCOUNT_EMAIL" "server.env omits demo email when vault demo vars are unset"
+check_absent "$sv" "DEMO_ACCOUNT_PASSWORD" "server.env omits demo password when vault demo vars are unset"
+
+# With both demo vault vars, server.env offers the built-in demo account (auth R16).
+ansible-playbook "$HERE/render_app_env_test.yml"   -e "render_dir=$DEMO_DIR"   -e "vault_demo_account_email=fixture-demo@example.test"   -e "vault_demo_account_password=fixture-demo-password-ok" > /dev/null
+dsv="$DEMO_DIR/server.env"
+check_grep "$dsv" "DEMO_ACCOUNT_EMAIL=fixture-demo@example.test" "server.env emits demo email when both vault vars are set"
+check_grep "$dsv" "DEMO_ACCOUNT_PASSWORD=fixture-demo-password-ok" "server.env emits demo password when both vault vars are set"
+check_absent "$dsv" "{{" "no unrendered marker in demo server.env"
+
+# If only one demo vault var is set, omit both keys so AuthConfig is not half-configured.
+ansible-playbook "$HERE/render_app_env_test.yml"   -e "render_dir=$PARTIAL_DIR"   -e "vault_demo_account_email=fixture-demo@example.test" > /dev/null
+psv="$PARTIAL_DIR/server.env"
+check_absent "$psv" "DEMO_ACCOUNT_EMAIL" "server.env omits demo email when the demo password is unset"
+check_absent "$psv" "DEMO_ACCOUNT_PASSWORD" "server.env omits demo password when the demo password is unset"
 
 # judge.env feeds counterspell-judge (its own config plus DATABASE_URL).
 jg="$RENDER_DIR/judge.env"
