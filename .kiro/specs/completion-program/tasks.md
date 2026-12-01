@@ -59,16 +59,16 @@
 
 ## Wave 4: catalogue
 
-- [ ] **CP16 Author, review, sandbox-validate and publish batches 01 through 05**
-- [ ] **CP17 Author, review, sandbox-validate and publish batches 06 through 10**
-- [ ] **CP18 Author, review, sandbox-validate and publish batches 11 through 15**
-- [ ] **CP19 Author, review, sandbox-validate and publish batches 16 through 20**
+- [x] **CP16 Author, review, sandbox-validate and publish batches 01 through 05**
+- [x] **CP17 Author, review, sandbox-validate and publish batches 06 through 10**
+- [x] **CP18 Author, review, sandbox-validate and publish batches 11 through 15**
+- [x] **CP19 Author, review, sandbox-validate and publish batches 16 through 20**
 
 ## Wave 5: final evidence
 
 - [ ] **CP20 Run the full public production audit**
 - [ ] **CP21 Run the full authenticated production audit**
-- [ ] **CP22 Verify the 200 new packs contain 80 easy, 80 medium and 40 hard packs with four-language coverage**
+- [x] **CP22 Verify the 200 new packs contain 80 easy, 80 medium and 40 hard packs with four-language coverage**
 - [ ] **CP23 Record human-gated infrastructure and operational evidence**
 - [ ] **CP24 Reconcile every child-spec checkbox against direct evidence**
 - [ ] **CP25 Publish the final production verification summary**

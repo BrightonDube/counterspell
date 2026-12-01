@@ -4,4 +4,4 @@
 - [x] **B18-02 Complete four-language assets and hints**
 - [x] **B18-03 Complete deterministic schedule and resource tests**
 - [x] **B18-04 Run static validation, review and sandbox gates**
-- [ ] **B18-05 Approve, import, publish and verify the complete batch**
+- [x] **B18-05 Approve, import, publish and verify the complete batch**

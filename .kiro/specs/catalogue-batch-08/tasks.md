@@ -4,4 +4,4 @@
 - [x] **B08-02 Complete four-language assets and hints**
 - [x] **B08-03 Complete character-boundary tests, generators and ghosts**
 - [x] **B08-04 Run static validation, review and sandbox gates**
-- [ ] **B08-05 Approve, import, publish and verify the complete batch**
+- [x] **B08-05 Approve, import, publish and verify the complete batch**

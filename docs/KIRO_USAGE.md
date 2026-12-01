@@ -507,3 +507,7 @@ Other tools used are disclosed separately in README.md (rules: "must disclose an
 
 - The T16 scripted find/fix/re-verify session ran over JSON-RPC stdio against the release `counterspell-mcp` binary: `find_ghost_input` on `packs/_demo/mcp-dogfood`'s `incorrect/never-negative.py` returned `Found` with a minimized counterexample `[[-1], 1]` (buggy 0 vs reference -1, 4 shrink steps, `found_via = "known_ghost"`); `validate_pack` passed; a second hunt on the fixed `incorrect/fixed-never-negative.py` returned `NotFound: CandidateBudget` after 500 candidates.
 - Transcript: `docs/kiro-log/chats/counterspell-mcp-dogfood-stdio.log`. The kiro-cli model session was blocked by the monthly request quota (`ServiceQuotaExceededException`).
+
+### 2026-12-01 11:54-11:58 SAST: tick-reconcile (Kiro CLI, claude-haiku-5.5, mode default)
+- Prompt: `docs/kiro-prompts/tick-reconcile-2026-12-01.md`. Transcript: `docs/kiro-log/2026-12-01T1154-tick-reconcile.log`. Exit 0.
+- Plan credits used (from /usage): 2.57 (plan credits used now 2.97/1000).
