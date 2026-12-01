@@ -511,3 +511,7 @@ Other tools used are disclosed separately in README.md (rules: "must disclose an
 ### 2026-12-01 11:54-11:58 SAST: tick-reconcile (Kiro CLI, claude-haiku-5.5, mode default)
 - Prompt: `docs/kiro-prompts/tick-reconcile-2026-12-01.md`. Transcript: `docs/kiro-log/2026-12-01T1154-tick-reconcile.log`. Exit 0.
 - Plan credits used (from /usage): 2.57 (plan credits used now 2.97/1000).
+
+### 2026-12-01 12:30-12:31 SAST: spec-lifecycle-steering (Kiro CLI, claude-haiku-5.5, mode default)
+- Prompt: `docs/kiro-prompts/spec-lifecycle-steering-2026-12-01.md`. Transcript: `docs/kiro-log/2026-12-01T1230-spec-lifecycle-steering.log`. Exit 0.
+- Plan credits: `scripts/kiro-run.sh` still scrapes the exhausted kiroween-2026 bonus pool, so it reported 0.00/4000. A direct `/usage` read showed 3.28/1000 plan credits both immediately before and after this run (delta too small to register, or not yet settled).
