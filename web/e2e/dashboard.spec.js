@@ -129,10 +129,8 @@ test('the deterministic comparison fixture keeps stable baseline counts', async 
   previous.setUTCDate(previous.getUTCDate() - 1);
   const previousText = previous.toISOString().slice(0, 10);
   await page.keyboard.press('ArrowUp');
-  await expect(page.locator(':focus')).toHaveAttribute(
-    'aria-label',
-    new RegExp(`^${previousText}`)
-  );
+  const focusedLabel = await page.locator(':focus').getAttribute('aria-label');
+  expect(focusedLabel?.startsWith(previousText)).toBe(true);
   await context.close();
 });
 

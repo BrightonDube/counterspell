@@ -67,7 +67,7 @@ describe('ContributionHeatmap', () => {
       props: { activityStats: stats, today: '2026-11-26' }
     });
     const cell = (date: string) =>
-      screen.getByRole('button', { name: new RegExp(date) });
+      screen.getByRole('button', { name: (name) => name.includes(date) });
     const expectFocus = async (date: string) => {
       await waitFor(() => {
         expect(document.activeElement).toBe(cell(date));
@@ -96,7 +96,7 @@ describe('ContributionHeatmap', () => {
       props: { activityStats: stats, today: '2026-11-26' }
     });
     const cell = (date: string) =>
-      screen.getByRole('button', { name: new RegExp(date) });
+      screen.getByRole('button', { name: (name) => name.includes(date) });
 
     await fireEvent.keyDown(cell('2026-11-26'), { key: 'ArrowUp' });
     await fireEvent.keyDown(cell('2026-11-25'), { key: 'ArrowUp' });
