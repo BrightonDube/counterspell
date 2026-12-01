@@ -11,6 +11,6 @@
   social={false}
 />
 
-<AppShell>
+<AppShell wide>
   <DashboardScreen />
 </AppShell>

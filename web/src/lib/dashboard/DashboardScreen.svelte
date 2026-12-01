@@ -1,22 +1,27 @@
 <script lang="ts">
-  // The signed-in learner's dashboard. It loads once, shows one of four phases (loading, signed out, error or
-  // the data), and retries on request. Every status is written in words. Colour only adds emphasis.
+  // Compact signed-in dashboard (dashboard-redesign T09, DR-1/DR-2/DR-5). It keeps the existing
+  // four load phases, but presents only factual backend data in a scanable hierarchy.
   import { untrack } from 'svelte';
   import { resolve } from '$app/paths';
   import { ApiRequestError } from '../api/client';
   import { session } from '../auth/session.svelte.js';
   import { loadDashboard } from './client';
   import {
-    cardStateLabel,
     reasonLabel,
-    reviewKindLabel,
-    runStatusLabel
+    runStatusLabel,
+    submissionModeLabel,
+    submissionResultLine,
+    submissionToneClass
   } from './labels';
-  import type { DashboardView, RecentSubmission } from './types';
+  import type { DashboardSubmission, DashboardView } from './types';
   import NavEntry from '../nav/NavEntry.svelte';
   import AnimatedJacko from '../familiar/AnimatedJacko.svelte';
-  import ProgressRing from '../art/ProgressRing.svelte';
-  import PracticeCalendar from './PracticeCalendar.svelte';
+  import ContributionHeatmap from './ContributionHeatmap.svelte';
+  import {
+    difficultyDistribution,
+    selectPrimaryAction,
+    summariseActivity
+  } from './summary';
 
   let { load = loadDashboard }: { load?: () => Promise<DashboardView> } =
     $props();
@@ -32,9 +37,6 @@
   async function refresh(): Promise<void> {
     phase = { kind: 'loading' };
     try {
-      // A known-signed-out visitor skips the dashboard request entirely — the
-      // shared session answer is enough, and no expected-401 hits the console
-      // (AUD-19/AUD-20). The check shares AppShell's in-flight request.
       await untrack(() => session.load()).catch(() => {});
       if (session.status === 'signed_out') {
         phase = { kind: 'signed_out' };
@@ -64,55 +66,46 @@
     return (
       view.solved.total === 0 &&
       view.recentSubmissions.length === 0 &&
+      view.activeSubmissions.length === 0 &&
       view.activityDays.length === 0
     );
-  }
-
-  function streakLine(view: DashboardView): string {
-    const { currentDays, activeToday, lastActivityDate } = view.streak;
-    if (currentDays === 0) {
-      return lastActivityDate
-        ? `No streak. Last practised on ${lastActivityDate}.`
-        : 'No streak yet.';
-    }
-    const days = `${currentDays}-day streak`;
-    return activeToday
-      ? `${days}. Practised today.`
-      : `${days}. Practise today to keep it.`;
-  }
-
-  function resultLine(run: RecentSubmission): string | null {
-    if (run.passed === null || run.total === null) return null;
-    return `${run.passed} of ${run.total} tests passed`;
   }
 
   function failureText(count: number): string {
     return count === 1 ? '1 failed attempt' : `${count} failed attempts`;
   }
 
-  function verdictTone(run: RecentSubmission): string {
-    if (run.verdict === 'accepted') return 'text-success';
-    if (run.status !== 'completed') return 'text-text-muted';
-    return 'text-danger';
+  function judgedSubmissionMeta(run: DashboardSubmission): string {
+    const resultLine = submissionResultLine(run);
+    return resultLine
+      ? `${run.lang} · Submit · ${resultLine}`
+      : `${run.lang} · Submit`;
   }
 
+  function titleCase(value: string): string {
+    return value.charAt(0).toUpperCase() + value.slice(1);
+  }
+
+  function activePracticeRuns(view: DashboardView): DashboardSubmission[] {
+    return view.activeSubmissions;
+  }
+
+  const INLINE_SPACE = ' ';
   const LINK_FOCUS =
     'rounded-sm underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:outline-none';
-
-  const PANEL =
-    'rounded-xl border border-border bg-surface/80 p-5 shadow-[0_18px_44px_-16px_rgba(0,0,0,0.7)] backdrop-blur-sm sm:p-6';
+  const QUIET_PANEL =
+    'rounded-xl border border-border/70 bg-surface/72 backdrop-blur-sm';
 </script>
 
-<section
-  class="mx-auto max-w-4xl space-y-6 text-text"
-  aria-labelledby="dashboard-title"
->
+<section class="space-y-7 text-text" aria-labelledby="dashboard-title">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
       <h1 id="dashboard-title" class="text-2xl font-semibold tracking-tight">
         Dashboard
       </h1>
-      <p class="mt-1 text-sm text-text-muted">Your practice, at a glance.</p>
+      <p class="mt-1 text-sm text-text-muted">
+        What to practise next, and what your practice shows.
+      </p>
     </div>
     {#if phase.kind === 'ready'}
       <NavEntry />
@@ -120,14 +113,16 @@
   </div>
 
   {#if phase.kind === 'loading'}
-    <div class="{PANEL} flex flex-col items-center gap-4 py-8 text-center">
+    <div
+      class="{QUIET_PANEL} flex flex-col items-center gap-4 py-8 text-center"
+    >
       <AnimatedJacko mood="orange" size={96} />
       <p role="status" class="text-text-muted">Loading dashboard</p>
     </div>
   {:else if phase.kind === 'signed_out'}
-    <div class="{PANEL} space-y-3">
+    <div class="{QUIET_PANEL} space-y-3 p-5">
       <p class="text-text-muted">
-        Sign in to see your progress, recent runs and next problems.
+        Sign in to see your progress, recent submissions and next problems.
       </p>
       <a
         href={resolve('/login?return_to=/dashboard')}
@@ -137,7 +132,7 @@
       </a>
     </div>
   {:else if phase.kind === 'error'}
-    <div class="{PANEL} space-y-3">
+    <div class="{QUIET_PANEL} space-y-3 p-5">
       <p role="alert" class="text-danger">{phase.message}</p>
       <button
         type="button"
@@ -149,151 +144,194 @@
     </div>
   {:else}
     {@const view = phase.view}
+    {@const distribution = difficultyDistribution(
+      view.solved.byDifficulty,
+      view.solved.total
+    )}
+    {@const activity = summariseActivity(view.activityStats)}
+    {@const action = selectPrimaryAction(view)}
+    {@const reviewCount = view.reviewSummary?.dueCount ?? 0}
+    {@const activeRuns = activePracticeRuns(view)}
 
     {#if hasNoActivity(view)}
       <div
-        class="{PANEL} flex flex-col items-center gap-4 py-8 text-center sm:flex-row sm:items-start sm:text-left"
+        class="{QUIET_PANEL} flex flex-col items-center gap-4 p-5 text-center sm:flex-row sm:items-start sm:text-left"
       >
-        <AnimatedJacko mood="orange" size={96} />
-        <div class="space-y-3">
+        <AnimatedJacko mood="orange" size={96} centre={false} />
+        <div class="space-y-2">
           <h2 class="text-lg font-semibold">No practice yet</h2>
           <p class="text-text-muted">
-            Run a problem to see your solved count, streak and recent runs here.
+            Run a problem to see truthful counts, streaks and submissions here.
           </p>
         </div>
       </div>
     {/if}
 
-    <section
-      class="{PANEL} panel-in space-y-4"
-      style="animation-delay: 60ms"
-      aria-labelledby="solved-title"
-    >
-      <div class="flex items-center justify-between gap-3">
-        <h2 id="solved-title" class="text-lg font-semibold">Solved</h2>
-        {#if view.recentSubmissions[0]?.verdict === 'accepted'}
-          <div class="flex items-center gap-3">
-            <AnimatedJacko mood="poison" size={40} />
-            <p class="text-sm text-success">Your newest run was accepted.</p>
-          </div>
-        {/if}
-      </div>
-      <div class="flex flex-wrap items-center gap-6">
-        <ProgressRing
-          segments={[
-            { value: view.solved.byDifficulty.easy, color: 'var(--success)' },
-            {
-              value: view.solved.byDifficulty.medium,
-              color: 'var(--accent-candle)'
-            },
-            { value: view.solved.byDifficulty.hard, color: 'var(--danger)' }
-          ]}
-          goal={Math.max(view.solved.total, 1)}
-        />
-        <p class="text-4xl font-semibold tabular-nums">
-          {view.solved.total}
-          <span class="text-base font-normal text-text-muted">problems</span>
-        </p>
-      </div>
-      <dl class="grid grid-cols-3 gap-3 text-sm">
-        <div class="rounded-lg border border-border bg-raised px-4 py-3">
-          <dt class="text-text-muted">Easy</dt>
-          <dd class="mt-1 text-xl font-semibold tabular-nums">
-            {view.solved.byDifficulty.easy}
-          </dd>
-        </div>
-        <div class="rounded-lg border border-border bg-raised px-4 py-3">
-          <dt class="text-text-muted">Medium</dt>
-          <dd class="mt-1 text-xl font-semibold tabular-nums">
-            {view.solved.byDifficulty.medium}
-          </dd>
-        </div>
-        <div class="rounded-lg border border-border bg-raised px-4 py-3">
-          <dt class="text-text-muted">Hard</dt>
-          <dd class="mt-1 text-xl font-semibold tabular-nums">
-            {view.solved.byDifficulty.hard}
-          </dd>
-        </div>
-      </dl>
-      <p class="text-text-muted">
-        <span class="text-accent-candle" aria-hidden="true">●</span>
-        {streakLine(view)}
-      </p>
-    </section>
-
-    <section
-      class="{PANEL} panel-in"
-      style="animation-delay: 90ms"
-      aria-labelledby="calendar-title"
-    >
-      <PracticeCalendar activityDays={view.activityDays} />
-    </section>
-
-    <section
-      class="{PANEL} panel-in space-y-4"
-      style="animation-delay: 120ms"
-      aria-labelledby="review-title"
-      aria-live="polite"
-    >
-      <div class="flex items-center justify-between gap-3">
-        <h2 id="review-title" class="text-lg font-semibold">Review due</h2>
-        <span
-          class="rounded-full border border-border bg-raised px-3 py-1 text-xs font-medium text-accent-candle"
-        >
-          Spaced repetition
-        </span>
-      </div>
-      {#if view.reviewSummary === null}
-        <p class="text-text-muted">No reviews due.</p>
-      {:else}
-        {@const summary = view.reviewSummary}
-        <p class="text-sm text-text-muted">
-          {summary.dueCount}
-          {summary.dueCount === 1 ? 'card' : 'cards'} due
-        </p>
+    <section aria-label="Practice summary" class="{QUIET_PANEL} p-4 sm:p-5">
+      {#if view.recentJudgedSubmissions[0]?.verdict === 'accepted'}
         <div
-          class="space-y-2 rounded-lg border border-border bg-raised px-4 py-3"
+          class="mb-4 flex items-center gap-3 border-b border-border/60 pb-3"
         >
-          <p class="font-medium">{summary.nextReview.concept.name}</p>
-          <p class="text-sm text-text-muted">
-            {cardStateLabel(summary.nextReview.card.state)} · due {summary
-              .nextReview.card.due}
+          <AnimatedJacko mood="poison" size={40} />
+          <p class="text-sm text-success">
+            Your newest judged submission was accepted.
           </p>
-          {#if summary.nextReview.challenge}
-            {@const challenge = summary.nextReview.challenge}
-            <div>
-              <a
-                href={resolve('/problems/[slug]', { slug: challenge.slug })}
-                class="font-medium text-accent-moss {LINK_FOCUS}"
-              >
-                {challenge.title}
-              </a>
-              <p class="text-sm text-text-muted">
-                {challenge.difficulty} · {reviewKindLabel(challenge.kind)}
-              </p>
-            </div>
-          {/if}
         </div>
       {/if}
+      {#if activeRuns.length > 0}
+        <div
+          class="mb-4 border-b border-border/60 pb-3 text-sm text-text-muted"
+        >
+          <span class="font-medium text-text">Active now:</span>
+          {#each activeRuns as run, index (run.id)}
+            {#if index > 0}<span aria-hidden="true"> · </span>{/if}
+            {#if run.problem}
+              {@const problem = run.problem}
+              <a
+                href={resolve('/problems/[slug]', { slug: problem.slug })}
+                class="text-accent-moss {LINK_FOCUS}"
+              >
+                {problem.title}
+              </a>
+            {:else}
+              <span class="font-medium text-text">{run.problemSlug}</span>
+              <span aria-hidden="true"> · </span><span>
+                Problem details unavailable
+              </span>
+            {/if}
+            <span>
+              · {submissionModeLabel(run.mode)} · {runStatusLabel(
+                run.status,
+                run.verdict
+              )}
+            </span>
+          {/each}
+        </div>
+      {/if}
+      <div class="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4">
+        <div>
+          <p class="text-sm text-text-muted">Problems solved</p>
+          <p class="mt-1 text-3xl font-semibold tabular-nums">
+            {view.solved.total}
+          </p>
+        </div>
+        <div>
+          <p class="text-sm text-text-muted">Current streak</p>
+          <p class="mt-1 text-3xl font-semibold tabular-nums">
+            {view.streak.currentDays}{INLINE_SPACE}<span
+              class="text-sm font-normal text-text-muted"
+            >
+              {view.streak.currentDays === 1 ? 'day' : 'days'}
+            </span>
+          </p>
+          <p class="mt-1 text-xs text-text-muted">
+            {view.streak.activeToday
+              ? 'Practised today'
+              : view.streak.lastActivityDate
+                ? `Last practised ${view.streak.lastActivityDate}`
+                : 'No streak yet'}
+          </p>
+        </div>
+        <div>
+          <p class="text-sm text-text-muted">Active days · 12 months</p>
+          <p class="mt-1 text-3xl font-semibold tabular-nums">
+            {activity.activeDays12Months}
+          </p>
+        </div>
+        <div>
+          <p class="text-sm text-text-muted">Reviews due</p>
+          <p class="mt-1 text-3xl font-semibold tabular-nums">{reviewCount}</p>
+          {#if reviewCount > 0}<p class="mt-1 text-xs text-accent-candle">
+              Spaced repetition
+            </p>{/if}
+        </div>
+      </div>
+      <div class="mt-5 border-t border-border/60 pt-4">
+        <div
+          role="img"
+          aria-label={`Difficulty distribution: Easy ${distribution[0].count}, Medium ${distribution[1].count}, Hard ${distribution[2].count}`}
+          class="flex h-2 overflow-hidden rounded-full bg-raised"
+        >
+          {#each distribution as slice (slice.difficulty)}
+            <span
+              class={slice.difficulty === 'easy'
+                ? 'bg-accent-moss'
+                : slice.difficulty === 'medium'
+                  ? 'bg-accent-candle'
+                  : 'bg-info'}
+              style:width={`${slice.percent}%`}
+            ></span>
+          {/each}
+        </div>
+        <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-text-muted">
+          {#each distribution as slice (slice.difficulty)}
+            <div class="flex gap-1.5">
+              <dt>{titleCase(slice.difficulty)}</dt>
+              <dd class="font-medium text-text tabular-nums">{slice.count}</dd>
+            </div>
+          {/each}
+        </dl>
+      </div>
     </section>
 
-    <div
-      class="grid gap-6 lg:grid-cols-2 panel-in"
-      style="animation-delay: 140ms"
+    <section
+      aria-label="Next practice"
+      class="rounded-xl border border-border-strong bg-raised/88 p-5 sm:p-6"
     >
-      <section class="{PANEL} space-y-4" aria-labelledby="weak-title">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="max-w-2xl">
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="text-xl font-semibold">
+              <a
+                href={action.primary.slug
+                  ? resolve('/problems/[slug]', { slug: action.primary.slug })
+                  : resolve('/problems')}
+                class="text-text {LINK_FOCUS}"
+              >
+                {action.primary.title}
+              </a>
+            </h2>
+            {#if action.primary.kind === 'review'}
+              <span
+                class="text-xs font-medium tracking-wide text-accent-candle uppercase"
+              >
+                Spaced repetition
+              </span>
+            {/if}
+          </div>
+          <p class="mt-2 text-sm text-text-muted">
+            {action.primary.supportText}
+          </p>
+          {#if action.primary.difficulty}
+            <p class="mt-1 text-sm text-text-muted">
+              {titleCase(action.primary.difficulty)}
+            </p>
+          {/if}
+        </div>
+        <a
+          href={action.primary.slug
+            ? resolve('/problems/[slug]', { slug: action.primary.slug })
+            : resolve('/problems')}
+          class="rounded-md bg-accent-candle px-4 py-2 font-medium text-bg hover:bg-accent-candle-glow focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:outline-none"
+        >
+          {action.primary.ctaLabel}
+        </a>
+      </div>
+    </section>
+
+    <ContributionHeatmap activityStats={view.activityStats} />
+
+    <div class="grid items-start gap-7 lg:grid-cols-2">
+      <section aria-labelledby="weak-title" class="space-y-3">
         <h2 id="weak-title" class="text-lg font-semibold">
           Concepts to revisit
         </h2>
         {#if view.weakConcepts.length === 0}
-          <p class="text-text-muted">No failed concepts yet.</p>
+          <p class="text-sm text-text-muted">No failed concepts yet.</p>
         {:else}
-          <ul class="space-y-2">
-            {#each view.weakConcepts as concept, weakIdx (concept.slug)}
-              <li
-                class="row-in flex flex-wrap items-baseline justify-between gap-2 rounded-lg border border-border bg-raised px-4 py-3 transition-all duration-150 hover:-translate-y-0.5 hover:border-accent-candle"
-                style="animation-delay: {200 + weakIdx * 50}ms"
-              >
+          <ul class="divide-y divide-border/60 border-y border-border/60">
+            {#each view.weakConcepts as concept (concept.slug)}
+              <li class="flex items-baseline justify-between gap-3 py-3">
                 <span class="font-medium">{concept.name}</span>
                 <span class="text-sm text-text-muted">
                   {failureText(concept.failureCount)}
@@ -304,29 +342,55 @@
         {/if}
       </section>
 
-      <section class="{PANEL} space-y-4" aria-labelledby="recent-title">
-        <h2 id="recent-title" class="text-lg font-semibold">Recent runs</h2>
-        {#if view.recentSubmissions.length === 0}
-          <p class="text-text-muted">No runs yet.</p>
+      <section aria-labelledby="recent-title" class="space-y-3">
+        <div class="flex items-baseline justify-between gap-3">
+          <h2 id="recent-title" class="text-lg font-semibold">
+            Recent submissions
+          </h2>
+          <a
+            href={resolve('/dashboard/submissions')}
+            class="text-sm text-accent-moss {LINK_FOCUS}"
+          >
+            View all submissions
+          </a>
+        </div>
+        {#if view.recentJudgedSubmissions.length === 0}
+          <p class="text-sm text-text-muted">No judged submissions yet.</p>
         {:else}
-          <ol class="space-y-2">
-            {#each view.recentSubmissions as run, runIdx (run.id)}
-              <li
-                class="row-in space-y-1 rounded-lg border border-border bg-raised px-4 py-3 transition-all duration-150 hover:-translate-y-0.5 hover:border-accent-candle"
-                style="animation-delay: {200 + runIdx * 50}ms"
-              >
-                <a
-                  href={resolve('/problems/[slug]', { slug: run.problem.slug })}
-                  class="font-medium text-accent-moss {LINK_FOCUS}"
+          <ol class="divide-y divide-border/60 border-y border-border/60">
+            {#each view.recentJudgedSubmissions.slice(0, 5) as run (run.id)}
+              <li class="py-3">
+                <div
+                  class="flex flex-wrap items-baseline justify-between gap-2"
                 >
-                  {run.problem.title}
-                </a>
-                <p class="text-sm text-text-muted">
-                  {run.lang} · {run.mode} ·
-                  <span class={verdictTone(run)}>
+                  {#if run.problem}
+                    {@const problem = run.problem}
+                    <a
+                      href={resolve('/problems/[slug]', {
+                        slug: problem.slug
+                      })}
+                      class="font-medium text-accent-moss {LINK_FOCUS}"
+                    >
+                      {problem.title}
+                    </a>
+                  {:else}
+                    <span class="font-medium text-text">
+                      {run.problemSlug}
+                    </span>
+                  {/if}
+                  <span
+                    class={`text-sm font-medium ${submissionToneClass(run)}`}
+                  >
                     {runStatusLabel(run.status, run.verdict)}
                   </span>
-                  {#if resultLine(run)}· {resultLine(run)}{/if}
+                </div>
+                {#if run.problem === null}
+                  <p class="mt-1 text-sm text-text-muted">
+                    Problem details unavailable
+                  </p>
+                {/if}
+                <p class="mt-1 text-sm text-text-muted">
+                  {judgedSubmissionMeta(run)}
                 </p>
               </li>
             {/each}
@@ -335,38 +399,42 @@
       </section>
     </div>
 
-    <section
-      class="{PANEL} panel-in space-y-4"
-      style="animation-delay: 220ms"
-      aria-labelledby="next-title"
-    >
-      <h2 id="next-title" class="text-lg font-semibold">Try next</h2>
-      {#if view.suggestedChallenges.length === 0}
-        <p class="text-text-muted">
-          No suggestions right now. Browse the catalogue for more.
+    <section aria-labelledby="more-title" class="space-y-3">
+      <div class="flex items-baseline justify-between gap-3">
+        <h2 id="more-title" class="text-lg font-semibold">More challenges</h2>
+        <a
+          href={resolve('/problems')}
+          class="text-sm text-accent-moss {LINK_FOCUS}"
+        >
+          Browse catalogue
+        </a>
+      </div>
+      {#if action.secondary.length === 0}
+        <p class="text-sm text-text-muted">
+          No further recommendations right now.
         </p>
       {:else}
-        <ol class="grid gap-3 sm:grid-cols-2">
-          {#each view.suggestedChallenges as challenge, chIdx (challenge.slug)}
+        <ol class="divide-y divide-border/60 border-y border-border/60">
+          {#each action.secondary as challenge (challenge.slug)}
             <li
-              class="row-in space-y-1 rounded-lg border border-border bg-raised px-4 py-3 transition-all duration-150 hover:-translate-y-0.5 hover:border-accent-candle"
-              style="animation-delay: {260 + chIdx * 50}ms"
+              class="flex flex-wrap items-baseline justify-between gap-3 py-3"
             >
-              <a
-                href={resolve('/problems/[slug]', { slug: challenge.slug })}
-                class="font-medium text-accent-moss {LINK_FOCUS}"
-              >
-                {challenge.title}
-              </a>
-              <p class="text-sm text-text-muted">
-                {challenge.difficulty} ·
-                <span class="text-text">{reasonLabel(challenge.reason)}</span>
-              </p>
+              <div>
+                <a
+                  href={resolve('/problems/[slug]', { slug: challenge.slug })}
+                  class="font-medium text-accent-moss {LINK_FOCUS}"
+                >
+                  {challenge.title}
+                </a>
+                <p class="mt-1 text-sm text-text-muted">
+                  {titleCase(challenge.difficulty)} · {reasonLabel(
+                    challenge.reason
+                  )}
+                </p>
+              </div>
               {#if challenge.concepts.length > 0}
                 <p class="text-sm text-text-muted">
-                  Concepts: {challenge.concepts
-                    .map((concept) => concept.name)
-                    .join(', ')}
+                  {challenge.concepts.map((concept) => concept.name).join(', ')}
                 </p>
               {/if}
             </li>

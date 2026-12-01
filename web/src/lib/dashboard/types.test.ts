@@ -9,8 +9,11 @@ const emptyDashboard = {
   streak: { current_days: 0, active_today: false, last_activity_date: null },
   weak_concepts: [],
   recent_submissions: [],
+  active_submissions: [],
   suggested_challenges: [],
-  activity_days: []
+  activity_days: [],
+  activity_stats: [],
+  recent_judged_submissions: []
 };
 
 const populatedDashboard = {
@@ -60,7 +63,51 @@ const populatedDashboard = {
       finished_at: null
     }
   ],
+  active_submissions: [
+    {
+      id: '00000000-0000-0000-0000-00000000ef01',
+      problem_slug: 'lookup-pairs',
+      problem: {
+        slug: 'lookup-pairs',
+        title: 'Lookup Pairs',
+        difficulty: 'medium'
+      },
+      lang: 'javascript',
+      mode: 'run',
+      status: 'queued',
+      verdict: null,
+      passed: null,
+      total: null,
+      score: null,
+      created_at: '2026-11-15T09:00:00Z',
+      finished_at: null
+    }
+  ],
   activity_days: ['2026-11-15', '2026-11-14'],
+  activity_stats: [
+    {
+      date: '2026-11-15',
+      distinct_problems: 2,
+      completed_submits: 3,
+      accepted_submits: 1
+    }
+  ],
+  recent_judged_submissions: [
+    {
+      id: '00000000-0000-0000-0000-00000000abcd',
+      problem_slug: 'two-sum',
+      problem: { slug: 'two-sum', title: 'Two Sum', difficulty: 'easy' },
+      lang: 'python',
+      mode: 'submit',
+      status: 'completed',
+      verdict: 'wrong_answer',
+      passed: 3,
+      total: 12,
+      score: 25,
+      created_at: '2026-11-15T08:00:00Z',
+      finished_at: '2026-11-15T08:00:02Z'
+    }
+  ],
   suggested_challenges: [
     {
       slug: 'pairs-four',
@@ -106,6 +153,51 @@ describe('parseDashboard', () => {
     });
     expect(view.suggestedChallenges[0]?.reason).toBe('practice_weak_concept');
     expect(view.activityDays).toEqual(['2026-11-15', '2026-11-14']);
+  });
+
+  // Breaks if heatmap facts or judged submissions are dropped, so the redesign would silently fall back to less truthful data (DR-4/DR-5).
+  it('maps per-day activity statistics and recent judged submissions', () => {
+    const view = parseDashboard(populatedDashboard);
+    expect(view.activityStats).toEqual([
+      {
+        date: '2026-11-15',
+        distinctProblems: 2,
+        completedSubmits: 3,
+        acceptedSubmits: 1
+      }
+    ]);
+    expect(view.recentJudgedSubmissions).toHaveLength(1);
+    expect(view.recentJudgedSubmissions[0]?.mode).toBe('submit');
+    expect(view.activeSubmissions).toHaveLength(1);
+    expect(view.activeSubmissions[0]?.status).toBe('queued');
+  });
+
+  // Breaks if additive dashboard feeds join away or fabricate catalogue metadata for a legacy problem (DR-5).
+  it('keeps additive rows with null problem metadata and their durable recorded slug', () => {
+    const legacy = {
+      ...structuredClone(populatedDashboard),
+      active_submissions: [
+        {
+          ...structuredClone(populatedDashboard.active_submissions[0]),
+          problem_slug: 'retired-active',
+          problem: null
+        }
+      ],
+      recent_judged_submissions: [
+        {
+          ...structuredClone(populatedDashboard.recent_judged_submissions[0]),
+          problem_slug: 'retired-judged',
+          problem: null
+        }
+      ]
+    };
+
+    const view = parseDashboard(legacy);
+
+    expect(view.activeSubmissions[0]?.problemSlug).toBe('retired-active');
+    expect(view.activeSubmissions[0]?.problem).toBeNull();
+    expect(view.recentJudgedSubmissions[0]?.problemSlug).toBe('retired-judged');
+    expect(view.recentJudgedSubmissions[0]?.problem).toBeNull();
   });
 
   // Breaks if an active run shows an invented verdict or a finish time it does not have.
@@ -197,6 +289,13 @@ describe('parseDashboard', () => {
   it('rejects a run status the lifecycle does not define', () => {
     const broken = structuredClone(populatedDashboard);
     broken.recent_submissions[0].status = 'half_done';
+    expect(() => parseDashboard(broken)).toThrow(ContractError);
+  });
+
+  // Breaks if an unknown execution mode is silently shown as Run, inventing a mode the server did not send (DR-6/DR-8).
+  it('rejects a run mode the lifecycle does not define', () => {
+    const broken = structuredClone(populatedDashboard);
+    broken.recent_submissions[0].mode = 'preview';
     expect(() => parseDashboard(broken)).toThrow(ContractError);
   });
 

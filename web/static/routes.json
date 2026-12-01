@@ -6,6 +6,7 @@
     "/break/memory",
     "/break/puzzle",
     "/dashboard",
+    "/dashboard/submissions",
     "/login",
     "/onboarding",
     "/problems",

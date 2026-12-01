@@ -96,6 +96,7 @@ async fn pg_new_learner_gets_the_stable_empty_dashboard(pool: PgPool) {
             "streak": {"current_days": 0, "active_today": false, "last_activity_date": null},
             "weak_concepts": [],
             "recent_submissions": [],
+            "active_submissions": [],
             "suggested_challenges": [{
                 "slug": "two-sum",
                 "title": "Two Sum",
@@ -104,7 +105,9 @@ async fn pg_new_learner_gets_the_stable_empty_dashboard(pool: PgPool) {
                 "reason": "continue_track"
             }],
             "review_summary": null,
-            "activity_days": []
+            "activity_days": [],
+            "activity_stats": [],
+            "recent_judged_submissions": []
         })
     );
 }
@@ -236,6 +239,220 @@ async fn pg_an_accepted_sample_run_is_not_a_solved_problem(pool: PgPool) {
     assert_eq!(response.solved.by_difficulty.easy, 0);
 }
 
+/// DR-4: repeated practice of one problem contributes one distinct-problem point to the heatmap,
+/// while completed Submit counts remain factual execution counts.
+#[ignore = "needs DATABASE_URL"]
+#[sqlx::test(migrations = "../../migrations")]
+async fn pg_activity_stats_count_distinct_problems_and_completed_submit_facts(pool: PgPool) {
+    insert_published_fixture(&pool, "two-sum", 1)
+        .await
+        .expect("two-sum");
+    insert_published_fixture(&pool, "lookup-pairs", 1)
+        .await
+        .expect("lookup-pairs");
+    let learner = make_user(&pool, 601).await;
+    save_completed(
+        &pool,
+        learner,
+        "two-sum",
+        "accepted",
+        "2026-11-14T10:00:00Z",
+    )
+    .await;
+    save_completed(
+        &pool,
+        learner,
+        "two-sum",
+        "wrong_answer",
+        "2026-11-14T11:00:00Z",
+    )
+    .await;
+    save_completed(
+        &pool,
+        learner,
+        "lookup-pairs",
+        "accepted",
+        "2026-11-14T12:00:00Z",
+    )
+    .await;
+
+    let response = read_dashboard(&pool, learner, now())
+        .await
+        .expect("dashboard reads");
+
+    assert_eq!(response.activity_stats.len(), 1);
+    assert_eq!(response.activity_stats[0].date, "2026-11-14");
+    assert_eq!(response.activity_stats[0].distinct_problems, 2);
+    assert_eq!(response.activity_stats[0].completed_submits, 3);
+    assert_eq!(response.activity_stats[0].accepted_submits, 2);
+}
+
+/// DR-5: the dashboard's judged-submission list contains final Submit-mode judgements only;
+/// queued Submits and sample-only Runs stay in the complete history instead.
+#[ignore = "needs DATABASE_URL"]
+#[sqlx::test(migrations = "../../migrations")]
+async fn pg_recent_judged_submissions_exclude_queued_submits_and_run_mode(pool: PgPool) {
+    insert_published_fixture(&pool, "two-sum", 1)
+        .await
+        .expect("two-sum");
+    let learner = make_user(&pool, 602).await;
+    save_completed(
+        &pool,
+        learner,
+        "two-sum",
+        "accepted",
+        "2026-11-14T10:00:00Z",
+    )
+    .await;
+    save_completed_run_mode(&pool, learner, "two-sum", "accepted").await;
+    sqlx::query(
+        "INSERT INTO submissions (id, user_id, problem_slug, lang, mode, code, code_sha256, status, created_at)          VALUES ($1, $2, 'two-sum', 'python', 'submit', 'pass', $3, 'queued', '2026-11-15T10:00:00Z'::timestamptz)",
+    )
+    .bind(Uuid::new_v4())
+    .bind(learner.as_uuid())
+    .bind(vec![9u8; 32])
+    .execute(&pool)
+    .await
+    .expect("queued submit row");
+
+    let response = read_dashboard(&pool, learner, now())
+        .await
+        .expect("dashboard reads");
+
+    assert_eq!(response.recent_judged_submissions.len(), 1);
+    let judged = &response.recent_judged_submissions[0];
+    assert_eq!(judged.mode, "submit");
+    assert_eq!(judged.status, "completed");
+    assert_eq!(judged.verdict.as_deref(), Some("accepted"));
+    assert_eq!(
+        response.recent_submissions.len(),
+        3,
+        "the compatibility/history feed still includes the queued submit and the run"
+    );
+}
+
+/// DR-4: activity statistics are a rolling 366-date window ending on the dashboard's UTC date.
+/// Sparse practice before that window must not inflate the "12 months" count.
+#[ignore = "needs DATABASE_URL"]
+#[sqlx::test(migrations = "../../migrations")]
+async fn pg_activity_stats_are_limited_to_the_rolling_366_date_window(pool: PgPool) {
+    insert_published_fixture(&pool, "two-sum", 1)
+        .await
+        .expect("two-sum");
+    let learner = make_user(&pool, 604).await;
+    save_completed(
+        &pool,
+        learner,
+        "two-sum",
+        "accepted",
+        "2025-11-14T10:00:00Z",
+    )
+    .await;
+    save_completed(
+        &pool,
+        learner,
+        "two-sum",
+        "accepted",
+        "2025-11-15T10:00:00Z",
+    )
+    .await;
+    save_completed(
+        &pool,
+        learner,
+        "two-sum",
+        "accepted",
+        "2026-11-15T10:00:00Z",
+    )
+    .await;
+
+    let response = read_dashboard(&pool, learner, now())
+        .await
+        .expect("dashboard reads");
+
+    let dates: Vec<&str> = response
+        .activity_stats
+        .iter()
+        .map(|day| day.date.as_str())
+        .collect();
+    assert_eq!(dates, ["2026-11-15", "2025-11-15"]);
+}
+
+/// DR-4: the 366-row transport bound applies to real database rows, not only response mapping.
+#[ignore = "needs DATABASE_URL"]
+#[sqlx::test(migrations = "../../migrations")]
+async fn pg_activity_stats_are_bounded_to_366_days_and_owner_scoped(pool: PgPool) {
+    insert_published_fixture(&pool, "two-sum", 1)
+        .await
+        .expect("two-sum");
+    let learner = make_user(&pool, 605).await;
+    let other = make_user(&pool, 606).await;
+    sqlx::query(
+        "INSERT INTO submissions (id, user_id, problem_slug, lang, mode, code, code_sha256, status,
+                                  verdict, passed, total, score, created_at, finished_at)
+         SELECT gen_random_uuid(), $1, 'two-sum', 'python', 'submit', 'pass', decode(md5(n::text), 'hex'),
+                'completed', 'accepted', 1, 1, 1,
+                ('2024-11-15T10:00:00Z'::timestamptz + make_interval(days => n)),
+                ('2024-11-15T10:00:00Z'::timestamptz + make_interval(days => n))
+         FROM generate_series(0, 730) AS n",
+    )
+    .bind(learner.as_uuid())
+    .execute(&pool)
+    .await
+    .expect("two years of activity");
+
+    let response = read_dashboard(&pool, learner, now())
+        .await
+        .expect("dashboard reads");
+    assert_eq!(response.activity_stats.len(), 366);
+    assert_eq!(response.activity_stats[0].date, "2026-11-15");
+    assert_eq!(response.activity_stats[365].date, "2025-11-15");
+
+    let other_response = read_dashboard(&pool, other, now())
+        .await
+        .expect("other dashboard reads");
+    assert_eq!(other_response.activity_stats, Vec::new());
+}
+
+/// DR-4: unfinished rows and non-completed endings do not create activity statistics.
+#[ignore = "needs DATABASE_URL"]
+#[sqlx::test(migrations = "../../migrations")]
+async fn pg_unfinished_and_infrastructure_rows_do_not_create_activity_stats(pool: PgPool) {
+    insert_published_fixture(&pool, "two-sum", 1)
+        .await
+        .expect("two-sum");
+    let learner = make_user(&pool, 603).await;
+    let cases: [(&str, Option<&str>, Option<&str>, bool); 3] = [
+        ("queued", None, None, false),
+        ("expired", None, Some("expired"), true),
+        ("internal_error", None, Some("retries_exhausted"), true),
+    ];
+    for (status, verdict, reason, finished) in cases {
+        sqlx::query(
+            "INSERT INTO submissions (id, user_id, problem_slug, lang, mode, code, code_sha256, status, verdict, failure_reason, created_at, finished_at)
+             VALUES ($1, $2, 'two-sum', 'python', 'submit', 'pass', $3, $4, $5, $6,
+                     '2026-11-14T10:00:00Z'::timestamptz,
+                     CASE WHEN $7 THEN '2026-11-14T10:00:00Z'::timestamptz END)"
+        )
+        .bind(Uuid::new_v4())
+        .bind(learner.as_uuid())
+        .bind(vec![9u8; 32])
+        .bind(status)
+        .bind(verdict)
+        .bind(reason)
+        .bind(finished)
+        .execute(&pool)
+        .await
+        .expect("non-completed row");
+    }
+
+    let response = read_dashboard(&pool, learner, now())
+        .await
+        .expect("dashboard reads");
+    assert_eq!(response.activity_stats, Vec::new());
+    assert_eq!(response.activity_days, Vec::<String>::new());
+    assert_eq!(response.recent_judged_submissions, Vec::new());
+}
+
 /// T17: a due review card owned by the learner produces the additive `review_summary`; another
 /// learner's card and a sibling already solved by the owner are excluded.
 #[ignore = "needs DATABASE_URL"]
@@ -363,5 +580,135 @@ async fn pg_a_solved_sibling_falls_back_to_a_normal_challenge(pool: PgPool) {
             "three-sum",
             counterspell_server::reviews::types::ReviewChallengeKind::Normal
         )
+    );
+}
+
+/// DR-1: active practice is not tied to the compatibility-limited newest ten rows. A stuck active
+/// row older than ten newer completions must still reach the dashboard without inventing a verdict.
+#[ignore = "needs DATABASE_URL"]
+#[sqlx::test(migrations = "../../migrations")]
+async fn pg_active_submissions_survive_outside_the_recent_ten(pool: PgPool) {
+    insert_published_fixture(&pool, "two-sum", 1)
+        .await
+        .expect("two-sum");
+    let learner = make_user(&pool, 607).await;
+    let active_id = Uuid::new_v4();
+    sqlx::query(
+        "INSERT INTO submissions (id, user_id, problem_slug, lang, mode, code, code_sha256, status, created_at)
+         VALUES ($1, $2, 'two-sum', 'python', 'submit', 'pass', $3, 'running', '2026-11-10T10:00:00Z'::timestamptz)",
+    )
+    .bind(active_id)
+    .bind(learner.as_uuid())
+    .bind(vec![9u8; 32])
+    .execute(&pool)
+    .await
+    .expect("active row");
+    for minute in 0..10 {
+        save_completed(
+            &pool,
+            learner,
+            "two-sum",
+            "accepted",
+            &format!("2026-11-14T10:{minute:02}:00Z"),
+        )
+        .await;
+    }
+
+    let response = read_dashboard(&pool, learner, now())
+        .await
+        .expect("dashboard reads");
+    let body = to_json(&response);
+    assert_eq!(
+        body["recent_submissions"]
+            .as_array()
+            .expect("recent rows")
+            .len(),
+        10,
+        "the compatibility feed remains capped at the newest ten"
+    );
+    let active = body["active_submissions"]
+        .as_array()
+        .expect("the dashboard carries active rows independently");
+    assert_eq!(active.len(), 1);
+    assert_eq!(active[0]["id"], active_id.to_string());
+    assert_eq!(active[0]["status"], "running");
+    assert_eq!(active[0]["verdict"], serde_json::Value::Null);
+}
+
+/// DR-5: the additive active and judged dashboard feeds must not join away legacy rows whose
+/// catalogue problem no longer exists. The durable slug remains visible and missing metadata is
+/// null rather than fabricated.
+#[ignore = "needs DATABASE_URL"]
+#[sqlx::test(migrations = "../../migrations")]
+async fn pg_active_and_judged_rows_survive_missing_catalogue_metadata(pool: PgPool) {
+    let learner = make_user(&pool, 608).await;
+    sqlx::query("ALTER TABLE submissions DROP CONSTRAINT submissions_problem_fk")
+        .execute(&pool)
+        .await
+        .expect("drop the catalogue key only inside this throwaway test database");
+    sqlx::query(
+        "INSERT INTO submissions (id, user_id, problem_slug, lang, mode, code, code_sha256, status, created_at)
+         VALUES ($1, $2, 'retired-active', 'python', 'submit', 'pass', $3, 'compiling', '2026-11-15T10:00:00Z'::timestamptz)",
+    )
+    .bind(Uuid::new_v4())
+    .bind(learner.as_uuid())
+    .bind(vec![9u8; 32])
+    .execute(&pool)
+    .await
+    .expect("active legacy row");
+    sqlx::query(
+        "INSERT INTO submissions (id, user_id, problem_slug, lang, mode, code, code_sha256, status, verdict, passed, total, score, created_at, finished_at)
+         VALUES ($1, $2, 'retired-judged', 'python', 'submit', 'pass', $3, 'completed', 'accepted', 1, 1, 100,
+                 '2026-11-14T10:00:00Z'::timestamptz, '2026-11-14T10:00:01Z'::timestamptz)",
+    )
+    .bind(Uuid::new_v4())
+    .bind(learner.as_uuid())
+    .bind(vec![9u8; 32])
+    .execute(&pool)
+    .await
+    .expect("judged legacy row");
+
+    let response = read_dashboard(&pool, learner, now())
+        .await
+        .expect("dashboard reads legacy rows without catalogue metadata");
+    let body = to_json(&response);
+
+    assert_eq!(
+        body["active_submissions"]
+            .as_array()
+            .expect("active rows")
+            .len(),
+        1
+    );
+    assert_eq!(
+        body["active_submissions"][0]["problem_slug"],
+        "retired-active"
+    );
+    assert_eq!(
+        body["active_submissions"][0]["problem"],
+        serde_json::Value::Null
+    );
+    assert_eq!(
+        body["recent_judged_submissions"]
+            .as_array()
+            .expect("judged rows")
+            .len(),
+        1
+    );
+    assert_eq!(
+        body["recent_judged_submissions"][0]["problem_slug"],
+        "retired-judged"
+    );
+    assert_eq!(
+        body["recent_judged_submissions"][0]["problem"],
+        serde_json::Value::Null
+    );
+    assert_eq!(
+        body["recent_submissions"]
+            .as_array()
+            .expect("compatibility rows")
+            .len(),
+        0,
+        "the pre-existing compatibility feed keeps its catalogue-metadata contract"
     );
 }
