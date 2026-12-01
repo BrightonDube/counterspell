@@ -49,7 +49,7 @@
     body/protocol bound, starter-query DB errors propagate as 500, drafts
     restore regardless of the advertised cap. Live-verified: `enabled_languages`
     on prod reflects real starter rows.
-- [ ] **CP12 Implement accessibility, SEO and authenticated quality in focused tracer-bullet pull requests**
+- [x] **CP12 Implement accessibility, SEO and authenticated quality in focused tracer-bullet pull requests**
 
 ## Wave 3: core product polish
 
