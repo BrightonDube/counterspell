@@ -9,7 +9,7 @@ use counterspell_common::ids::UserId;
 use serde::Deserialize;
 use serde_json::Value;
 use sqlx::PgPool;
-use time::{Date, OffsetDateTime};
+use time::{Date, Duration as TimeDuration, OffsetDateTime, PrimitiveDateTime, Time};
 use uuid::Uuid;
 
 use crate::reviews::{
@@ -20,8 +20,9 @@ use crate::reviews::{
 use super::recommendations::{rank_suggestions, Candidate, WeakSignal};
 use super::streak::streak_from_dates;
 use super::types::{
-    ConceptRef, DashboardResponse, Difficulty, DifficultyCounts, ProblemSummary, RecentSubmission,
-    ReviewSummary, SolvedSummary, StreakSummary, WeakConcept,
+    ActivityDayStats, ConceptRef, DashboardResponse, DashboardSubmission, Difficulty,
+    DifficultyCounts, ProblemSummary, RecentSubmission, ReviewSummary, SolvedSummary,
+    StreakSummary, WeakConcept,
 };
 
 /// The most suggested problems the dashboard shows.
@@ -67,6 +68,34 @@ recent AS (
     WHERE s.user_id = $1
     ORDER BY s.created_at DESC, s.id DESC
     LIMIT 10
+),
+active AS (
+    SELECT s.id, s.created_at, s.finished_at, s.lang, s.mode, s.status, s.verdict,
+           s.passed, s.total, s.score, s.problem_slug, p.slug, p.title, p.difficulty
+    FROM submissions s
+    LEFT JOIN problems p ON p.slug = s.problem_slug
+    WHERE s.user_id = $1
+      AND s.status IN ('queued', 'claimed', 'compiling', 'running', 'ghost_hunting')
+    ORDER BY s.created_at DESC, s.id DESC
+    LIMIT 100
+),
+recent_judged AS (
+    SELECT s.id, s.created_at, s.finished_at, s.lang, s.mode, s.status, s.verdict,
+           s.passed, s.total, s.score, s.problem_slug, p.slug, p.title, p.difficulty
+    FROM submissions s
+    LEFT JOIN problems p ON p.slug = s.problem_slug
+    WHERE s.user_id = $1 AND s.mode = 'submit' AND s.status = 'completed'
+    ORDER BY s.created_at DESC, s.id DESC
+    LIMIT 5
+),
+activity_stats AS (
+    SELECT (finished_at AT TIME ZONE 'UTC')::date AS date,
+           count(DISTINCT problem_slug) AS distinct_problems,
+           count(*) FILTER (WHERE mode = 'submit') AS completed_submits,
+           count(*) FILTER (WHERE mode = 'submit' AND verdict = 'accepted') AS accepted_submits
+    FROM owned_completed
+    WHERE finished_at >= $3
+    GROUP BY 1
 ),
 candidates AS (
     SELECT p.slug, p.title, p.difficulty,
@@ -136,6 +165,49 @@ SELECT jsonb_build_object(
                    'finished_at', to_char(finished_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
                ORDER BY created_at DESC, id DESC), '[]'::jsonb)
                FROM recent),
+    'active_submissions', (SELECT COALESCE(jsonb_agg(jsonb_build_object(
+                   'id', id,
+                   'problem_slug', problem_slug,
+                   'problem', CASE WHEN slug IS NULL THEN NULL::jsonb ELSE jsonb_build_object(
+                       'slug', slug,
+                       'title', title,
+                       'difficulty', difficulty) END,
+                   'lang', lang,
+                   'mode', mode,
+                   'status', status,
+                   'verdict', verdict,
+                   'passed', passed,
+                   'total', total,
+                   'score', score,
+                   'created_at', to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+                   'finished_at', to_char(finished_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
+               ORDER BY created_at DESC, id DESC), '[]'::jsonb)
+               FROM active),
+    'recent_judged_submissions', (SELECT COALESCE(jsonb_agg(jsonb_build_object(
+                   'id', id,
+                   'problem_slug', problem_slug,
+                   'problem', CASE WHEN slug IS NULL THEN NULL::jsonb ELSE jsonb_build_object(
+                       'slug', slug,
+                       'title', title,
+                       'difficulty', difficulty) END,
+                   'lang', lang,
+                   'mode', mode,
+                   'status', status,
+                   'verdict', verdict,
+                   'passed', passed,
+                   'total', total,
+                   'score', score,
+                   'created_at', to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+                   'finished_at', to_char(finished_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
+               ORDER BY created_at DESC, id DESC), '[]'::jsonb)
+               FROM recent_judged),
+    'activity_stats', (SELECT COALESCE(jsonb_agg(jsonb_build_object(
+                   'date', date,
+                   'distinct_problems', distinct_problems,
+                   'completed_submits', completed_submits,
+                   'accepted_submits', accepted_submits)
+               ORDER BY date DESC), '[]'::jsonb)
+               FROM activity_stats),
     'candidates', (SELECT COALESCE(jsonb_agg(jsonb_build_object(
                    'slug', slug,
                    'title', title,
@@ -178,9 +250,13 @@ pub async fn read_dashboard(
     owner: UserId,
     now: OffsetDateTime,
 ) -> Result<DashboardResponse, sqlx::Error> {
+    let window_start_date = now.date() - TimeDuration::days(365);
+    let activity_window_start =
+        PrimitiveDateTime::new(window_start_date, Time::MIDNIGHT).assume_utc();
     let (dashboard, activity_days): (Value, Vec<Date>) = sqlx::query_as(DASHBOARD_SQL)
         .bind(owner.as_uuid())
         .bind(now)
+        .bind(activity_window_start)
         .fetch_one(pool)
         .await?;
     build_response(dashboard, &activity_days, now.date())
@@ -192,6 +268,9 @@ struct RawDashboard {
     solved: RawSolved,
     weak_concepts: Vec<RawWeakConcept>,
     recent_submissions: Vec<RawRecentRun>,
+    active_submissions: Vec<RawDashboardSubmission>,
+    recent_judged_submissions: Vec<RawDashboardSubmission>,
+    activity_stats: Vec<RawActivityStats>,
     candidates: Vec<RawCandidate>,
     review_summary: Option<RawReviewSummary>,
 }
@@ -227,6 +306,30 @@ struct RawRecentRun {
     score: Option<i32>,
     created_at: String,
     finished_at: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct RawDashboardSubmission {
+    id: Uuid,
+    problem_slug: String,
+    problem: Option<ProblemSummary>,
+    lang: String,
+    mode: String,
+    status: String,
+    verdict: Option<String>,
+    passed: Option<i32>,
+    total: Option<i32>,
+    score: Option<i32>,
+    created_at: String,
+    finished_at: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct RawActivityStats {
+    date: String,
+    distinct_problems: u32,
+    completed_submits: u32,
+    accepted_submits: u32,
 }
 
 #[derive(Deserialize)]
@@ -335,9 +438,30 @@ fn build_response(
             .into_iter()
             .map(recent_submission)
             .collect(),
+        active_submissions: raw
+            .active_submissions
+            .into_iter()
+            .map(dashboard_submission)
+            .collect(),
         suggested_challenges: rank_suggestions(&candidates, &weak, SUGGESTION_LIMIT),
         review_summary: raw.review_summary.map(review_summary).transpose()?,
         activity_days: public_days.iter().map(|day| iso_date(*day)).collect(),
+        activity_stats: raw
+            .activity_stats
+            .into_iter()
+            .take(366)
+            .map(|day| ActivityDayStats {
+                date: day.date,
+                distinct_problems: day.distinct_problems,
+                completed_submits: day.completed_submits,
+                accepted_submits: day.accepted_submits,
+            })
+            .collect(),
+        recent_judged_submissions: raw
+            .recent_judged_submissions
+            .into_iter()
+            .map(dashboard_submission)
+            .collect(),
     })
 }
 
@@ -384,6 +508,23 @@ fn recent_submission(run: RawRecentRun) -> RecentSubmission {
     }
 }
 
+fn dashboard_submission(run: RawDashboardSubmission) -> DashboardSubmission {
+    DashboardSubmission {
+        id: run.id,
+        problem_slug: run.problem_slug,
+        problem: run.problem,
+        lang: run.lang,
+        mode: run.mode,
+        status: run.status,
+        verdict: run.verdict,
+        passed: run.passed,
+        total: run.total,
+        score: run.score,
+        created_at: run.created_at,
+        finished_at: run.finished_at,
+    }
+}
+
 /// Formats a UTC date as `YYYY-MM-DD`, the form the response uses for activity dates.
 fn iso_date(date: Date) -> String {
     format!(
@@ -409,6 +550,9 @@ mod tests {
             "solved": {"total": 0, "easy": 0, "medium": 0, "hard": 0},
             "weak_concepts": [],
             "recent_submissions": [],
+            "active_submissions": [],
+            "recent_judged_submissions": [],
+            "activity_stats": [],
             "candidates": []
         })
     }
@@ -425,9 +569,12 @@ mod tests {
                 "streak": {"current_days": 0, "active_today": false, "last_activity_date": null},
                 "weak_concepts": [],
                 "recent_submissions": [],
+                "active_submissions": [],
                 "suggested_challenges": [],
                 "review_summary": null,
-                "activity_days": []
+                "activity_days": [],
+                "activity_stats": [],
+                "recent_judged_submissions": []
             })
         );
     }

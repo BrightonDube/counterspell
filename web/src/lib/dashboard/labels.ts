@@ -1,6 +1,6 @@
 // Plain-words labels for run states and suggestion reasons. Status is always text, so colour is never the only
 // signal. An active run shows its lifecycle status and no verdict.
-import type { CardState, ReviewKind, SuggestionReason } from './types';
+import type { CardState, ReviewKind, RunMode, SuggestionReason } from './types';
 
 const VERDICT_LABELS: Record<string, string> = {
   accepted: 'Accepted',
@@ -14,10 +14,10 @@ const VERDICT_LABELS: Record<string, string> = {
 
 const ACTIVE_LABELS: Record<string, string> = {
   queued: 'Queued',
-  claimed: 'Running',
-  compiling: 'Running',
+  claimed: 'Starting',
+  compiling: 'Compiling',
   running: 'Running',
-  ghost_hunting: 'Running'
+  ghost_hunting: 'Checking'
 };
 
 /**
@@ -34,9 +34,33 @@ export function runStatusLabel(status: string, verdict: string | null): string {
   return ACTIVE_LABELS[status] ?? 'In progress';
 }
 
+/** The display label for the execution mode, with no guessing outside the contract union. */
+export function submissionModeLabel(mode: RunMode): string {
+  return mode === 'submit' ? 'Submit' : 'Run';
+}
+
+/** The factual passed/total fragment shown beside a finished submission. */
+export function submissionResultLine(run: {
+  passed: number | null;
+  total: number | null;
+}): string | null {
+  if (run.passed === null || run.total === null) return null;
+  return `${run.passed}/${run.total} tests`;
+}
+
+/** The semantic text colour class supporting, never replacing, the textual status. */
+export function submissionToneClass(run: {
+  status: string;
+  verdict: string | null;
+}): string {
+  if (run.verdict === 'accepted') return 'text-success';
+  if (run.status !== 'completed') return 'text-text-muted';
+  return 'text-danger';
+}
+
 const REASON_LABELS: Record<SuggestionReason, string> = {
   practice_weak_concept: 'Practise a concept you missed',
-  continue_track: 'Continue your track'
+  continue_track: 'Follow the learning track'
 };
 
 /** The words that say why a problem was suggested. */

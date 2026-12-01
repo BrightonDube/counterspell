@@ -22,6 +22,7 @@ pub mod reviews;
 pub mod runs;
 pub mod seams;
 pub mod spa;
+pub mod submissions;
 #[cfg(feature = "testkit")]
 pub mod testkit;
 pub mod validate;
@@ -244,6 +245,10 @@ pub fn build_router(state: AppState) -> Router {
             get(catalogue::handlers::get_problem),
         )
         .route("/api/dashboard", get(dashboard::handler::get_dashboard))
+        .route(
+            "/api/submissions",
+            get(submissions::handler::get_submissions),
+        )
         .route("/api/reviews/due", get(reviews::handler::get_due_reviews))
         .route(
             "/api/reviews/{concept}",
