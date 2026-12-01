@@ -612,3 +612,8 @@
  docs/kiro-log/spec-driver-runs.md |  25 ++++++
  web/package-lock.json             | 167 +-------------------------------------
  3 files changed, 84 insertions(+), 164 deletions(-)
+- 2026-12-01T10:31:06Z | model: not reported | last commit: 3463f6f5 chore: tick catalogue publish tasks and CPX02
+ | diff stat:
+ AGENTS.md                 | 1 +
+ docs/kiro-log/sessions.md | 2 ++
+ 2 files changed, 3 insertions(+)

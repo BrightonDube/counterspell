@@ -4,4 +4,4 @@
 - [x] **B04-02 Complete four-language assets, hints and references**
 - [x] **B04-03 Complete tests, generators and known ghosts**
 - [x] **B04-04 Run static validation, pack review and sandbox validation**
-- [ ] **B04-05 Approve, import, publish and verify the complete batch**
+- [x] **B04-05 Approve, import, publish and verify the complete batch**
