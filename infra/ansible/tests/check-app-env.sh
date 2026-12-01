@@ -57,9 +57,23 @@ check_absent "$sv" "DEMO_ACCOUNT_PASSWORD" "server.env omits demo password when 
 # With both demo vault vars, server.env offers the built-in demo account (auth R16).
 ansible-playbook "$HERE/render_app_env_test.yml"   -e "render_dir=$DEMO_DIR"   -e "vault_demo_account_email=fixture-demo@example.test"   -e "vault_demo_account_password=fixture-demo-password-ok" > /dev/null
 dsv="$DEMO_DIR/server.env"
-check_grep "$dsv" "DEMO_ACCOUNT_EMAIL=fixture-demo@example.test" "server.env emits demo email when both vault vars are set"
-check_grep "$dsv" "DEMO_ACCOUNT_PASSWORD=fixture-demo-password-ok" "server.env emits demo password when both vault vars are set"
+check_grep "$dsv" "DEMO_ACCOUNT_EMAIL='fixture-demo@example.test'" "server.env emits quoted demo email when both vault vars are set"
+check_grep "$dsv" "DEMO_ACCOUNT_PASSWORD='fixture-demo-password-ok'" "server.env emits quoted demo password when both vault vars are set"
 check_absent "$dsv" "{{" "no unrendered marker in demo server.env"
+
+# Compose env_file would otherwise interpolate an unquoted $VAR in the password.
+SPECIAL_DIR="$(mktemp -d)"
+SPECIAL_VARS="$(mktemp)"
+trap 'rm -rf "$RENDER_DIR" "$DEMO_DIR" "$PARTIAL_DIR" "$SPECIAL_DIR"; rm -f "$SPECIAL_VARS"' EXIT
+cat > "$SPECIAL_VARS" <<'YAML'
+vault_demo_account_email: fixture-demo@example.test
+vault_demo_account_password: "fixture-$WORD-pass-ok"
+YAML
+ansible-playbook "$HERE/render_app_env_test.yml" \
+  -e "render_dir=$SPECIAL_DIR" \
+  -e "@$SPECIAL_VARS" > /dev/null
+ssv="$SPECIAL_DIR/server.env"
+check_grep "$ssv" "DEMO_ACCOUNT_PASSWORD='fixture-\$WORD-pass-ok'" "server.env single-quotes a password containing \$"
 
 # If only one demo vault var is set, omit both keys so AuthConfig is not half-configured.
 ansible-playbook "$HERE/render_app_env_test.yml"   -e "render_dir=$PARTIAL_DIR"   -e "vault_demo_account_email=fixture-demo@example.test" > /dev/null
