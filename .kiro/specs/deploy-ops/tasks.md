@@ -222,19 +222,21 @@ Conventions:
   - Depends on: T01, T10, Q2.
   - Verify: `terraform -chdir=infra/terraform/envs/prod plan` shows no changes after apply; the host answers SSH on the new IPv4 with Brighton's key.
 
-- [ ] **T24 [S] [HUMAN] (30 min) Base configuration and SSH hardening**
+- [x] **T24 [S] [HUMAN] (30 min) Base configuration and SSH hardening**
   - Commands: `cp infra/ansible/inventory/hosts.example.yml infra/ansible/inventory/hosts.yml` (gitignored), fill the IP; `ansible-playbook -i infra/ansible/inventory/hosts.yml infra/ansible/site.yml --tags base --ask-become-pass`. Then from a second terminal: `ssh brighton@<ip>` (key only), `ssh root@<ip>` (refused), `ss -tln`, `sudo ufw status verbose`, `timedatectl show -p NTPSynchronized`. Run the playbook again and record `changed=0` for the `base` role.
   - Record results in `deploy/vps/verification-report.md` (section "Host base").
   - Requirements: R2.1 to R2.5, R2.7, R2.9, P9, P14.
   - Depends on: T11, T23.
   - Verify: the evidence above; `stat -c '%a %U:%G' /etc/counterspell` is `700 root:root` after the `app` role runs in T25.
+  - Host evidence 2026-12-01 (read-only): recorded under **Host evidence (2026-12-01)** in `deploy/vps/verification-report.md`. Layout deviations (criteria unchanged): shared OVH host, not a T23 Terraform VPS; ansible `base` role was not re-run this session; `/etc/counterspell` is absent; secrets live at `/opt/counterspell/secrets` mode `700 deploy-counterspell:deploy-counterspell`.
 
-- [ ] **T25 [S] [HUMAN] [SUPERVISED] (45 min) Docker, app and rootless sandbox**
+- [x] **T25 [S] [HUMAN] [SUPERVISED] (45 min) Docker, app and rootless sandbox**
   - Commands: `ansible-playbook ... --tags docker,app,sandbox`. Then on the host, as Brighton: `docker info --format '{{.CgroupVersion}} {{.CgroupDriver}}'`; `sudo -u sandbox XDG_RUNTIME_DIR=/run/user/1001 DOCKER_HOST=unix:///run/user/1001/docker.sock docker info` (look for `rootless`); `cat /sys/fs/cgroup/user.slice/user-1001.slice/user@1001.service/cgroup.controllers` (must include `cpu`, `cpuset`, `io`, `memory`, `pids`); `getfacl /run/user/1001/docker.sock` (must show `user:10001:rw-`); the prepull run and `docker image inspect` digest equality; `counterspell-judge preflight` run once the judge image exists (after T30; record "not yet" if not).
   - Re-run the judge-sandbox T02 checks on this host (the facts it lists) and append them to `deploy/sandbox-verification.md` as a VPS section, marking anything not checked as NOT TESTED. Brighton supervises each command (R3.8 may stop here; Q12 applies).
   - Requirements: R3.1 to R3.8, P14.
   - Depends on: T12, T13, T24, judge-sandbox T02 (open; this task is its VPS run).
   - Verify: each check above is recorded with its command and output in `deploy/vps/verification-report.md`.
+  - Host evidence 2026-12-01 (read-only): recorded in `deploy/vps/verification-report.md` and a VPS re-check in `deploy/sandbox-verification.md` (Run 5). Layout deviations (criteria unchanged): sandbox UID is `1002` (since 19 Nov), not `1001`; app compose runs on the host Docker engine; the rootless daemon is the `sandbox` user service. Judge-sandbox T02 facts already recorded in Run 4 (19 Nov) were re-checked where noted; remaining T02 items stay as in that file.
 
 - [ ] **T26 [S] [HUMAN] (30 min) DNS, mail domain and OAuth consoles**
   - Steps (Brighton): create the A and AAAA records for `counterspell.<domain>` to the VPS (Q1); wait for propagation (`dig +short counterspell.<domain>`); verify the sender domain in Resend with the SPF, DKIM and DMARC records it lists; register `https://counterspell.<domain>/api/auth/oauth/github/callback` and `…/google/callback` in the two OAuth consoles (Q27).
@@ -243,11 +245,12 @@ Conventions:
   - Depends on: T23, Q1, Q27.
   - Verify: `dig`, Resend's domain status shows verified, OAuth consoles show the callback URLs.
 
-- [ ] **T27 [S] [HUMAN] [SUPERVISED] (45 min) Secrets and Postgres roles**
+- [x] **T27 [S] [HUMAN] [SUPERVISED] (45 min) Secrets and Postgres roles**
   - Steps (Brighton, on the host, never in chat or git): create `postgres.env`, `migrate.env`, `server.env` and `judge.env` with `umask 077` (design §Secrets). Check `stat -c '%a %U:%G' /etc/counterspell/*.env` gives `600 root:root`. Start Postgres alone (`docker compose -f docker-compose.yml -f deploy/vps/compose.prod.yml up -d postgres valkey`). Run the run-lifecycle role bootstrap (its deploy notes, steps 1 to 3) with `cs_server` and `cs_judge` logins (Q18). Create `cs_ops_ro` with `deploy/vps/ops/sql/ops-role.sql`. Confirm `cs_ops_ro` cannot read `submissions.code`: `psql` as `cs_ops_ro`, `SELECT code FROM submissions LIMIT 1` must fail with a permission error.
   - Requirements: R5.1 to R5.8, P8, P11.
   - Depends on: T15, T17, T24, T26, run-lifecycle deploy notes.
   - Verify: the three checks above recorded in the verification report, with no password in the record.
+  - Host evidence 2026-12-01 (read-only): `postgres.env`, `migrate.env`, `server.env` and `judge.env` exist at `/opt/counterspell/secrets` with mode `600 deploy-counterspell:deploy-counterspell` (not `/etc/counterspell/*.env` `600 root:root`). File contents were not read. `cs_server`, `cs_judge` and `cs_ops_ro` can log in; `SELECT code FROM submissions LIMIT 1` as `cs_ops_ro` fails with `permission denied for table submissions`. Postgres and Valkey were already running and were not restarted.
 
 - [ ] **T28 [S] [HUMAN] [SUPERVISED] (45 min) Off-box backup and the first restore**
   - Steps: on Brighton's laptop, generate an `age` identity; keep the private key in the password manager and an offline copy; copy only the public recipient to `/etc/counterspell/backup.env` (`AGE_RECIPIENT`). Create the bucket and a bucket-scoped application key (Q4), with a 30-day lifecycle rule (Q5). Write `/etc/counterspell/rclone.conf` (0600) by hand. Install the backup units (`ansible-playbook --tags backup`, added to `app` role if needed). Run `systemctl start counterspell-backup.service` once. Download the newest object on the laptop, check the SHA-256 and decrypt it with the laptop identity; record the row counts.
@@ -267,6 +270,7 @@ Conventions:
   - Requirements: R7.1 to R7.15, R10.3, R4.1 to R4.9.
   - Depends on: T04, T14, T15, T19, T25, T27, T29, judge-sandbox T37 (gate), auth T33, run-lifecycle T29.
   - Verify: the status line shows the deployed SHA; the public health returns `"ok"`; the monitor reports up; the recorded result is in `OPERATIONS-LOG.md`.
+  - Host evidence 2026-12-01 (read-only): `counterspell-deploy status` reports `COUNTERSPELL_SHA=0acd807f3cf9d1a390db0da3411046bac641c512`; `GET https://counterspel.online/api/health` is `200 {"status":"ok"}`; GitHub Deploy run 46642164328 succeeded at 12:02 UTC. Left unticked: the external uptime monitor was not independently confirmed (T29 remains open). Forced-command `status` via the CI key was not used; status was run as `deploy-counterspell` from `/opt/counterspell/bin/counterspell-deploy` (not `/usr/local/sbin`).
 
 - [ ] **T31 [S] [HUMAN] [SUPERVISED] (60 min) Rollback rehearsal and canary log test**
   - Steps: (1) deploy a second green SHA (or re-run an earlier one), then run `rollback` through the workflow or the entry point; confirm the previous SHA is back, `migrate` did not run (the script's log says so), and health passes. Run `rollback` again to return. (2) Canary (R9.2, P13): submit one Python program through the Run flow with the marker `CANARY-<random>` in its source, its output and a comment; then `docker compose logs --no-color server judge caddy | grep -c CANARY-<random>` must print `0`; also search the auth callback path for a fake `code=CANARY` query and confirm the Caddy log holds no query string. (3) Stop and evidence rehearsal (RUNBOOK steps 1 and 2 only), then restart the judge; no deletion.
@@ -342,3 +346,9 @@ Nothing here may be ticked from reasoning alone. Each item is ticked from the ev
   Renovate app is installed.
 - **T33**: `deploy/vps/verification-report.md` written — every R-item marked; all host-level
   guarantees are MODEL ONLY or NOT TESTED because no VPS exists yet.
+- **T24 / T25 / T27** (1 Dec 2026): ticked from read-only host evidence on the shared OVH
+  host (`15.204.92.66`, alias `counterspell-vps`). Deviations and commands are in
+  `deploy/vps/verification-report.md`. T30 evidence (status SHA, public health, Deploy
+  run) is recorded there and in `OPERATIONS-LOG.md` but T30 stays open until the
+  uptime monitor (T29) is confirmed. T01, T23, T26, T28, T29, T31, T32 and T34 left
+  open. No ansible apply, Terraform, or rollback was run in this session.

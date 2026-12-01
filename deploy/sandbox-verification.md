@@ -82,3 +82,25 @@ Date (UTC): 2026-11-19 11:43. Docker version: 29.9.3.
 | 5.3 | `--memory 64m --memory-swap 64m`; `python3 -c "x=bytearray(200*1024*1024)"` | exec rc `137`, `memory.events`: `max 37`, `oom 1`, `oom_kill 1`, `OOMKilled=true` | **PASS** |
 | 5.4 | `for c in sleep tar cat touch; do command -v $c; done` | `/usr/bin/sleep /usr/bin/tar /usr/bin/cat /usr/bin/touch` | **PASS** |
 | 5.5 | `stat -c "%u %g %a" /box` | `65534 65534 700` | **PASS** (rootless tmpfs uid/gid/mode honored) |
+
+## Run 5: shared host re-check (T25, 1 Dec 2026)
+
+Host: `shared-vps` (`15.204.92.66`). User for the checks: `ansible` with passwordless sudo,
+then `sudo -u sandbox` for the rootless daemon. Date (UTC): 2026-12-01 12:05–12:08.
+Read-only: no daemon restart, no ansible apply. This re-checks facts from Run 4 (19 Nov)
+plus live judge preflight and app image digest equality. Remaining T02 rows that were not
+repeated stay as in Run 4 / NOT TESTED.
+
+| # | Command / Check | Output (trimmed) | Result |
+|---|---|---|---|
+| 1 | sandbox passwd / uid | `sandbox` uid `1002` (not the T25 write-up's `1001`) | **PASS** (documented deviation) |
+| 2 | `XDG_RUNTIME_DIR=/run/user/1002 DOCKER_HOST=unix:///run/user/1002/docker.sock docker info` | Server 29.9.3; Cgroup v2 systemd; Security Options include `rootless`; Docker Root Dir `/home/sandbox/.local/share/docker` | **PASS** |
+| 3 | `cgroup.controllers` for `user@1002.service` | `cpuset cpu io memory pids` | **PASS** |
+| 4 | `getfacl /run/user/1002/docker.sock` | `user:10001:rw-`; owner `sandbox` | **PASS** |
+| 5 | `loginctl show-user sandbox -p Linger` and user Docker service | `Linger=yes`; service `active` | **PASS** |
+| 6 | rootless `docker images` (names/ids only) | `python`, `gcc`, `node`, `eclipse-temurin` present | **PASS** (store populated) |
+| 7 | `docker exec counterspell-judge-1 counterspell-judge preflight` | exit 0; recorded checks `ok: true` | **PASS** |
+| 8 | `docker image inspect` vs `counterspell-deploy status` / compose pins | server/judge/postgres/valkey digests match (see `deploy/vps/verification-report.md`) | **PASS** |
+
+Judge-sandbox T37 (the deploy gate that repeats the trusted-probe / OOM checks) was not
+re-run in this session; Run 4 already recorded those on this host on 19 Nov.
