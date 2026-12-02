@@ -77,7 +77,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- pipeline`, then `npm --prefix web run check`.
   - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8_
 
-- [ ] 7. **T05 Pipeline Property 2 and the test-count label (Property 3)**
+- [x] 7. **T05 Pipeline Property 2 and the test-count label (Property 3)**
   - Files: `web/src/lib/workspace/pipeline.property.test.ts` (new), `web/src/lib/workspace/pipeline.ts`, `web/src/lib/workspace/pipeline.test.ts`.
   - Red: Property 2 (at most one active and one stopped step; `done` completes all four; `error` stops the stage step; `restarted` activates Queued; stage moves only forward except on `restarted`). Property 3 (`Running tests (n of m)` for Run, `Running tests (n done)` for Submit, `n` equal to the distinct reported ordinals).
   - Green: fix `pipeline.ts` only where a property finds a gap.
