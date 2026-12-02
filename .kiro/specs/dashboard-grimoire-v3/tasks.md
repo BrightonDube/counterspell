@@ -258,7 +258,7 @@ Every server change is additive. Existing fields keep their names, types and mea
 
 ### Wave 4: familiar and dashboard hero
 
-- [ ] 28. **T26 Familiar: reaction decision and marker store**
+- [x] 28. **T26 Familiar: reaction decision and marker store**
   - Files: `web/src/lib/familiar/seen-result.ts` (new), `web/src/lib/familiar/seen-result.test.ts` (new).
   - Red: examples for `decideReaction`. A null latest id never reacts. A null marker stores the id and does not react (first visit). The same id does not react. A new id reacts and sets the marker. Storage that throws yields null and no reaction. The key is `counterspell:familiar-seen:{userKey}`. A missing user key skips the store.
   - Green: implement the pure function and `localStorageMarkerStore`, with try/catch.
