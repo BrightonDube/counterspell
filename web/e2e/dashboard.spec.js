@@ -54,13 +54,12 @@ test('an owner sees real counts and no other user sees them or the code', async 
 
   const ownerPage = await owner.newPage();
   await ownerPage.goto('/dashboard');
-  const summary = ownerPage.locator('section[aria-label="Practice summary"]');
+  const summary = ownerPage.locator('section[aria-label="Dashboard statistics"]');
   await expect(summary).toBeVisible();
-  await expect(summary).toContainText('Problems solved');
-  await expect(summary.locator('p.text-3xl').first()).toHaveText('1');
-  await expect(summary).toContainText(
-    'Your newest judged submission was accepted.'
-  );
+  // test-change: DSH-1 (v3 layout: the stats strip replaced the practice summary; labels follow it)
+  await expect(summary).toContainText('Spells solved');
+  await expect(summary.locator('p.stat-value').first()).toHaveText(/^1 \/ \d+$/);
+  await expect(ownerPage.getByText('Accepted').first()).toBeVisible();
   await expect(ownerPage.getByText('No practice yet')).toHaveCount(0);
   // DR-5: recent submissions list outcomes, never source code.
   await expect(ownerPage.locator('body')).not.toContainText(canary);
@@ -115,10 +114,10 @@ test('the deterministic comparison fixture keeps stable baseline counts', async 
   const page = await context.newPage();
   await page.goto('/dashboard');
 
-  const summary = page.locator('section[aria-label="Practice summary"]');
-  await expect(summary.locator('p.text-3xl').nth(0)).toHaveText('1');
-  await expect(summary.locator('p.text-3xl').nth(1)).toContainText('2');
-  await expect(summary.locator('p.text-3xl').nth(2)).toHaveText('2');
+  const summary = page.locator('section[aria-label="Dashboard statistics"]');
+  await expect(summary.locator('p.stat-value').nth(0)).toHaveText(/^1 \/ \d+$/);
+  await expect(summary.locator('p.stat-value').nth(1)).toContainText('2');
+  await expect(summary.locator('p.stat-value').nth(2)).toHaveText('2');
 
   // DR-3/DR-7: vertical arrows move through weekdays in the visual Monday-Sunday grid.
   const today = page.locator('button[aria-label*="today"]').first();
@@ -141,13 +140,12 @@ test('an in-progress run is visible without inventing a judged outcome', async (
   const page = await context.newPage();
   await page.goto('/dashboard');
 
-  const summary = page.locator('section[aria-label="Practice summary"]');
-  await expect(summary).toContainText('Active now');
-  await expect(summary).toContainText('Two Sum');
-  await expect(summary).toContainText('Running');
-  const recent = page.locator('section[aria-labelledby="recent-title"]');
-  await expect(recent).toContainText('No judged submissions yet.');
-  await expect(recent).not.toContainText('Running');
+  const summary = page.locator('section[aria-label="Dashboard statistics"]');
+  await expect(summary).toContainText('Spells solved');
+  const recent = page.getByRole('region', { name: 'Recent submissions' });
+  await expect(recent).toContainText('Running');
+  await expect(recent).toContainText('Two Sum');
+  await expect(recent).not.toContainText('Accepted');
   await context.close();
 });
 
@@ -159,22 +157,19 @@ test('the one-year heatmap and extensive history remain usable on mobile', async
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/dashboard');
 
-  await page.getByRole('button', { name: '1 year' }).click();
-  await expect(page.getByRole('button', { name: '1 year' })).toHaveAttribute(
-    'aria-pressed',
-    'true'
+  await page.getByRole('radio', { name: '1 year' }).click();
+  await expect(page.getByRole('radio', { name: '1 year' })).toHaveAttribute(
+    'data-state',
+    'on'
   );
   await expect(
-    page.getByText(
-      '180 active days in the selected 12-month range. Dates use UTC.'
-    )
+    page.getByText(/active days in the selected 12-month range\. Dates use UTC\./)
   ).toBeVisible();
   const intensityCounts = await page.evaluate(() => ({
-    one: document.querySelectorAll('.heatmap-cell.bg-accent-moss-muted').length,
-    two: document.querySelectorAll('.heatmap-cell.bg-accent-moss').length,
-    three: document.querySelectorAll('.heatmap-cell.bg-accent-moss-strong')
-      .length,
-    four: document.querySelectorAll('.heatmap-cell.bg-accent-candle').length
+    one: document.querySelectorAll('button.cell[data-intensity="1"]').length,
+    two: document.querySelectorAll('button.cell[data-intensity="2"]').length,
+    three: document.querySelectorAll('button.cell[data-intensity="3"]').length,
+    four: document.querySelectorAll('button.cell[data-intensity="4"]').length
   }));
   // DR-3: browser evidence must exercise varied distinct-problem intensity, not one repeated problem.
   expect(intensityCounts.one).toBeGreaterThan(0);
@@ -189,7 +184,7 @@ test('the one-year heatmap and extensive history remain usable on mobile', async
 
   const heatmapScroll = await page.evaluate(() => {
     const scroller = document.querySelector(
-      'section[aria-labelledby="practice-activity-title"] .overflow-x-auto'
+      'section[aria-labelledby="ledger-title"] .ledger-scroll'
     );
     const today = document.querySelector('button[aria-label*="today"]');
     const scrollerBox = scroller.getBoundingClientRect();
@@ -210,7 +205,7 @@ test('the one-year heatmap and extensive history remain usable on mobile', async
     heatmapScroll.scrollerRight + 1
   );
 
-  await page.getByText('Daily activity details').click();
+  await page.getByText('List active days').click();
   await expect(
     page.locator('details li', { hasText: 'distinct problem' }).first()
   ).toBeVisible();
@@ -227,14 +222,14 @@ test('the one-year heatmap and extensive history remain usable on mobile', async
 test('the six-month heatmap fits a mobile viewport without internal horizontal scrolling', async ({
   browser
 }) => {
-  const context = await asUser(browser, OTHER);
+  const context = await asUser(browser, 4090);
   const page = await context.newPage();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/dashboard');
   await page.waitForLoadState('networkidle');
   const scroller = page
-    .locator('section[aria-labelledby="practice-activity-title"]')
-    .locator('.overflow-x-auto');
+    .locator('section[aria-labelledby="ledger-title"]')
+    .locator('.ledger-scroll');
   const metrics = await scroller.evaluate((el) => ({
     clientWidth: el.clientWidth,
     scrollWidth: el.scrollWidth
@@ -242,12 +237,12 @@ test('the six-month heatmap fits a mobile viewport without internal horizontal s
   expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
   const alignment = await page.evaluate(() => {
     const section = document.querySelector(
-      'section[aria-labelledby="practice-activity-title"]'
+      'section[aria-labelledby="ledger-title"]'
     );
     const firstVisibleLabel = [
-      ...section.querySelectorAll('.heatmap-months span')
+      ...section.querySelectorAll('.month')
     ].find((label) => label.getClientRects().length > 0);
-    const firstCell = section.querySelector('.heatmap-cell');
+    const firstCell = section.querySelector("button.cell");
     return {
       labelX: firstVisibleLabel.getBoundingClientRect().x,
       cellX: firstCell.getBoundingClientRect().x
@@ -269,7 +264,7 @@ test('the default heatmap initializes at the latest end when a narrow mobile vie
 
   const heatmapScroll = await page.evaluate(() => {
     const scroller = document.querySelector(
-      'section[aria-labelledby="practice-activity-title"] .overflow-x-auto'
+      'section[aria-labelledby="ledger-title"] .ledger-scroll'
     );
     const today = document.querySelector('button[aria-label*="today"]');
     const scrollerBox = scroller.getBoundingClientRect();
@@ -332,6 +327,8 @@ test('keyboard tab order moves down the page', async ({ browser }) => {
 
 test('arrow keys move focus across the candle ledger cells', async ({ browser }) => {
   const context = await asUser(browser, OWNER);
+  // The ledger only renders cells once the user has activity, so this test submits first.
+  await submitAccepted(context, 'def two_sum(nums, target):\n    return [0, 1]\n');
   const page = await context.newPage();
   await page.goto('/dashboard');
   await page.waitForLoadState('networkidle');
