@@ -49,7 +49,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
 
 ### Wave A: pure models and data contracts (no spec-1 import; may start now)
 
-- [ ] 3. **T01 Viewport classes and Property 1**
+- [x] 3. **T01 Viewport classes and Property 1**
   - Files: `web/src/lib/workspace/viewport.ts` (new), `web/src/lib/workspace/viewport.test.ts` (new), `web/src/lib/workspace/viewport.property.test.ts` (new), `web/package.json` and `web/package-lock.json` (only if `fast-check` is absent; add as a dev dependency).
   - Red: examples at 767/768, 1023/1024 and 1279/1280. Property 1: for any width, `viewportClass` returns exactly one class, monotone with width.
   - Green: export `BREAKPOINTS` (768, 1024, 1280) and `viewportClass(width)`.
