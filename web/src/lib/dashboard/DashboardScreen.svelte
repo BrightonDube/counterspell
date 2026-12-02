@@ -14,6 +14,7 @@
   import DashboardHero from './DashboardHero.svelte';
   import StatsStrip from './StatsStrip.svelte';
   import CandleLedger from './CandleLedger.svelte';
+  import ConceptChips from './ConceptChips.svelte';
   import RecentSubmissions from './RecentSubmissions.svelte';
   import ExtraChallenges from './ExtraChallenges.svelte';
   import { selectPrimaryAction } from './summary';
@@ -173,6 +174,7 @@
     <div class="dash-split">
       <div class="{QUIET_PANEL} p-4 sm:p-5">
         <CandleLedger activityStats={view.activityStats} {today} />
+        <ConceptChips weakConcepts={view.weakConcepts} />
       </div>
       <div class="{QUIET_PANEL} p-4 sm:p-5">
         <RecentSubmissions
