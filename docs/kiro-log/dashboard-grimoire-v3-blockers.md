@@ -118,3 +118,18 @@ Not fixed in this pass, on purpose:
 - The Playwright config hard-codes port 5198. Moving to another port would mean editing the config and starting a second cargo build beside the running one, which the one-workflow rule also forbids.
 
 Next step (for Brighton or the next run): when no other workflow is active, stop pid 290264 or wait for it to exit, then rerun `npm --prefix web run e2e` for this spec. Also re-run `e2e/a11y.spec.js -g "Grimoire in the"` (open item 3 above).
+
+## Gate fix pass (e2e step, 3 Dec 2026)
+
+Ran the four failing e2e files against HEAD with a fresh `web/build`: `a11y`, `dashboard`, `landing`, `workspace-perf`. Result before the fixes below: 36 passed, 3 failed (the landing failures in the first log were already fixed by commits cfb90620 and 0eecf1cf; the log predates them).
+
+| Test | Cause | Fix |
+|---|---|---|
+| `a11y`: public routes ship title in HTML (`/problems`) | `/problems` had `prerender = false`, so its HTML had no route `<title>`. It was set to false because the route read `url.searchParams` while prerendering. | `+page.js` prerenders again. `+page.svelte` reads `?concept=` only in the browser. |
+| `dashboard`: six-month heatmap fits 390 px | The test asserted the ledger's own scroller had no overflow. Requirement 2.2 defaults to 3 months below 768 px, and 20 to 22 px cells overflow 390 px. Requirement 20.7 is the page-level rule. | Test now asserts the page has no horizontal scroll at 390 px. test-change: DSH-1. |
+| `dashboard`: keyboard tab order | The test compared viewport tops. Focusing a control scrolls the page, so the top can fall while the control moves down the reading order. | Test compares document positions (`top + scrollY`). test-change: DSH-1. |
+
+Still failing, not fixed:
+
+- **`workspace-perf`: workspace readiness ordering under mobile shaping.** 3,000,246 bytes of script before Monaco ready, budget 3,000,000 (246 bytes over). This budget belongs to the workspace-performance-costume spec, and the workspace page is out of scope for this spec. The Svelte runtime chunk grew about 4.5 KB across this branch, and the total moved past the budget. Not traced to one import. Needs one of: a size reduction in shared code loaded by the workspace route, or a budget decision from Brighton. The budget was not changed.
+- `.kiro/specs/workspace-performance-costume/baseline-latest.json` is rewritten by every run of that test. It is left unstaged and uncommitted.
