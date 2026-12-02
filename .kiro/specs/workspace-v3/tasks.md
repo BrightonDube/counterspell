@@ -265,7 +265,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- seen-result`, then `npm --prefix web run check`.
   - _Requirements: 22.5, 22.6, 22.7, 22.8, 20.9_
 
-- [ ] 33. **T31 Loop budget and Property 18**
+- [x] 33. **T31 Loop budget and Property 18**
   - Files: `web/src/lib/motion/loop-budget.ts` (new, next to spec-1 `motion-core.ts`), `web/src/lib/motion/loop-budget.test.ts` (new), `web/src/lib/motion/loop-budget.property.test.ts` (new).
   - Red: examples for `activeLoops`. Property 18: at most one scene group and three other groups; `wraith` only while searching; `familiar-bob` only when not muted; empty list when `loopsRunning` is false.
   - Green: implement `LOOP_BUDGET` and `activeLoops` using spec-1 `loopsRunning`.
