@@ -293,7 +293,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- DashboardHero`, then `npm --prefix web run check`.
   - _Requirements: 10.1, 10.2, 10.6, 10.7, 1.4, 2.2, 3.5_
 
-- [ ] 33. **T31 Random unsolved picker and property test**
+- [x] 33. **T31 Random unsolved picker and property test**
   - Files: `web/src/lib/catalogue/random-unsolved.ts` (new), `web/src/lib/catalogue/random-unsolved.test.ts` (new), `web/src/lib/catalogue/random-unsolved.property.test.ts` (new).
   - Red: examples and Property 6. `null` when no problem is `attempted` or `unattempted`. The `rng = i / k` value returns the i-th pool element. The result is always from the pool.
   - Green: implement `unsolvedPool` and `pickRandomUnsolved(problems, rng)`. Inject `rng`. Do not call `Math.random` inside.
