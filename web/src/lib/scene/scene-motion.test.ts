@@ -15,18 +15,28 @@ interface Rule {
 const keyframeLines = css.split('\n').filter((line) => line.startsWith('@keyframes'));
 const rules: Rule[] = css
 	.split('\n')
-	.filter((line) => line.includes('{') && !line.startsWith('@keyframes'))
+	.filter((line) => line.includes('{') && !line.startsWith('@'))
 	.map((line) => {
 		const match = /^(.+?)\s*\{(.*)\}\s*$/.exec(line.trim());
 		if (!match) throw new Error(`unparsed rule: ${line}`);
 		return { selector: match[1].trim(), body: match[2] };
 	});
 
-/** Returns the body of the rule for an exact selector. */
+/** Returns the body of the first rule for an exact selector. */
 function bodyOf(selector: string): string {
 	const rule = rules.find((r) => r.selector === selector);
 	if (!rule) throw new Error(`no rule for ${selector}`);
 	return rule.body;
+}
+
+/** The reduced-motion block: every line from the media query to the end of the file. */
+const reducedBlock = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+
+/** Returns the body of the rule for an exact selector inside the reduced-motion block. */
+function reducedBodyOf(selector: string): string {
+	const line = reducedBlock.split('\n').find((l) => l.trim().startsWith(`${selector} {`));
+	if (!line) throw new Error(`no reduced-motion rule for ${selector}`);
+	return /\{(.*)\}/.exec(line)?.[1].trim() ?? '';
 }
 
 /** Returns the property names declared in a body, without their values. */
@@ -93,5 +103,47 @@ describe('scene-motion.css', () => {
 				'.scene .smoke-ghost'
 			].sort()
 		);
+	});
+
+	// dashboard-grimoire-v3 T22: pause when the stage is off screen or the tab is hidden, and a still composition under
+	// reduced motion (Requirements 7.2, 7.4, 7.5, 7.6).
+	it('pauses every scene animation when data-motion is off', () => {
+		expect(bodyOf('.scene[data-motion="off"] *')).toContain('animation-play-state: paused');
+	});
+
+	it('starts the reduced-motion block with the prefers-reduced-motion query', () => {
+		expect(css).toContain('@media (prefers-reduced-motion: reduce) {');
+	});
+
+	it('stops every animation and transition under reduced motion', () => {
+		expect(reducedBodyOf('.scene *, .scene *::before, .scene *::after')).toContain(
+			'animation: none !important'
+		);
+	});
+
+	it('holds the moon glow at mid-pulse opacity 0.55 under reduced motion', () => {
+		expect(reducedBodyOf('.scene .moon-glow')).toContain('opacity: 0.55');
+	});
+
+	it('stops the fog, trees and smoke from moving under reduced motion', () => {
+		for (const selector of [
+			'.scene .fog-far, .scene .fog-mid, .scene .fog-near',
+			'.scene .tree-left, .scene .tree-right, .scene .smoke-main'
+		]) {
+			expect(reducedBodyOf(selector), selector).toContain('transform: none');
+		}
+	});
+
+	it('hides the smoke ghost and distant bats under reduced motion', () => {
+		expect(reducedBodyOf('.scene .smoke-ghost, .scene .bat-distant')).toContain('display: none');
+	});
+
+	it('keeps only the mid-wing frame of the near bat under reduced motion', () => {
+		expect(reducedBodyOf('.scene .bat-near .f1, .scene .bat-near .f3, .scene .bat-near .f4')).toContain('display: none');
+		expect(reducedBodyOf('.scene .bat-near .f2')).toContain('visibility: visible');
+	});
+
+	it('parks near bat a at 60 percent of the stage width under reduced motion', () => {
+		expect(reducedBodyOf('.scene .bat-near[data-bat="a"]')).toContain('transform: translateX(60cqw)');
 	});
 });

@@ -226,7 +226,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- SceneStage`, then `npm --prefix web run check`.
   - _Requirements: 6.4, 5.2_
 
-- [ ] 24. **T22 SceneStage pause and reduced-motion still composition**
+- [x] 24. **T22 SceneStage pause and reduced-motion still composition**
   - Files: `web/src/lib/scene/scene-motion.css`, `web/src/lib/scene/SceneStage.svelte`, `web/src/lib/scene/SceneStage.test.ts`, `web/src/lib/scene/scene-motion.test.ts`.
   - Red: test that `data-motion="off"` on the root sets `animation-play-state: paused`. Test that the `prefers-reduced-motion` block sets `animation: none`, the moon glow at opacity 0.55, the smoke ghost and distant bats hidden, and near bat A parked at `translateX(60cqw)`.
   - Green: copy the reduced-motion block from the notes verbatim, scoped to `.scene`. Bind `data-motion` from `createMotion` (T16).

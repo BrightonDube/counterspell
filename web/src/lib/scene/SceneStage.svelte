@@ -7,6 +7,7 @@
 	import './scene-motion.css';
 	import './bats.css';
 	import { SCENE_LAYERS } from './layers';
+	import { createMotion } from '../motion/motion.svelte';
 
 	type NearBatId = 'a' | 'b' | 'c';
 
@@ -47,10 +48,15 @@
 	}
 
 	const batArt = (name: string) => `/art/scene/${name}`;
+
+	/** The stage element, watched for viewport position. */
+	let stageEl = $state<HTMLElement | undefined>();
+	/** Loops run only while the stage is on screen, the tab is visible and reduced motion is off (T22). */
+	const motion = createMotion(() => stageEl);
 </script>
 
 <div class="scene-crop" data-variant={variant}>
-	<div class="scene" style:background-color="#0d1214">
+	<div class="scene" bind:this={stageEl} data-motion={motion.running ? 'on' : 'off'} style:background-color="#0d1214">
 		{#each SCENE_LAYERS as layer (layer.id)}
 			<img
 				class={layer.id}

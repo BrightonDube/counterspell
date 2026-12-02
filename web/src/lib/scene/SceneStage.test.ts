@@ -3,6 +3,7 @@
 // colour (Requirements 5.1, 5.2, 5.9, 4.4, 8.1 to 8.4).
 import { cleanup, fireEvent, render } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
+import { tick } from 'svelte';
 import SceneStage from './SceneStage.svelte';
 
 afterEach(() => cleanup());
@@ -141,5 +142,26 @@ describe('SceneStage bats', () => {
 		const { container } = render(SceneStage, { props: { nearBats: ['a', 'b'], distantBats: 0 } });
 		expect(container.querySelectorAll('.bat-near')).toHaveLength(2);
 		expect(container.querySelectorAll('.bat-distant')).toHaveLength(0);
+	});
+});
+
+// dashboard-grimoire-v3 T22: the stage reports whether its loops may run, so the CSS can pause them (Requirement 7.2).
+describe('SceneStage motion state', () => {
+	it('sets data-motion to on while the tab is visible', () => {
+		const { container } = render(SceneStage);
+		expect(container.querySelector('.scene')?.getAttribute('data-motion')).toBe('on');
+	});
+
+	it('sets data-motion to off when the tab is hidden, and back on when it is shown', async () => {
+		const { container } = render(SceneStage);
+		const stage = () => container.querySelector('.scene');
+		Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+		document.dispatchEvent(new Event('visibilitychange'));
+		await tick();
+		expect(stage()?.getAttribute('data-motion')).toBe('off');
+		Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+		document.dispatchEvent(new Event('visibilitychange'));
+		await tick();
+		expect(stage()?.getAttribute('data-motion')).toBe('on');
 	});
 });
