@@ -2,6 +2,7 @@
 // frame clock, a board that records every piece and position call, and a bot that plays e2e4.
 import { Chess } from 'chess.js';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { planCarry } from '#lib/break/chess/sentinel/carry-plan.js';
@@ -24,13 +25,17 @@ const boardMock = vi.hoisted(() => ({
   /** @type {Array<[any, string]>} */
   added: [],
   /** @type {((event: any) => boolean) | undefined} */
-  inputHandler: undefined
+  inputHandler: undefined,
+  /** Boards constructed so far. The page mounts its board after an async import. */
+  constructed: 0
 }));
 
 vi.mock('cm-chessboard', () => ({
   Chessboard: class {
     /** @param {HTMLElement} _el */
-    constructor(_el) {}
+    constructor(_el) {
+      boardMock.constructed += 1;
+    }
     /** @param {string} square @param {any} piece @param {boolean} animated */
     setPiece(square, piece, animated) {
       boardMock.pieceCalls.push([square, piece, animated]);
@@ -111,15 +116,24 @@ async function startBotOpening() {
   stockfishMock.chooseMove.mockResolvedValue({ uci: 'e2e4', engine: 'stockfish' });
   const view = render(BotPage);
   await screen.findByRole('heading', { name: 'Chess bot' });
+  // The board mounts after an async import. A user cannot start a game before it is there, so the
+  // test waits for it too; otherwise the bot's first move races the mount and falls back to a snap.
+  await waitFor(() => expect(boardMock.constructed).toBeGreaterThan(0));
   await fireEvent.click(screen.getByRole('button', { name: 'Play Black' }));
   boardMock.pieceCalls.length = 0;
   boardMock.positionCalls.length = 0;
   await fireEvent.click(screen.getByRole('button', { name: /start game|restart/i }));
-  await waitFor(() => expect(boardMock.pieceCalls.length).toBeGreaterThan(0));
+  // The carry is scheduled but its hooks run only on the fake frame clock, so wait for the frame.
+  await waitFor(() => expect(pendingFrame).not.toBeNull());
+  // The start itself sets the board position. Only the carry's own calls count from here on.
+  boardMock.positionCalls.length = 0;
   return view;
 }
 
 beforeEach(() => {
+  // The bot page saves the chosen colour. Without a reset, an earlier test's "Play Black" would make
+  // the bot move first in this test.
+  globalThis.localStorage.clear();
   nowMs = 0;
   pendingFrame = null;
   vi.spyOn(performance, 'now').mockImplementation(() => nowMs);
@@ -154,6 +168,7 @@ afterEach(() => {
   boardMock.positionCalls.length = 0;
   boardMock.added.length = 0;
   boardMock.inputHandler = undefined;
+  boardMock.constructed = 0;
   session.user = null;
   session.capabilities = null;
   session.status = 'unknown';
@@ -231,6 +246,7 @@ describe('bot carry input and status', () => {
     await startBotOpening();
     const reveal = e2e4Plan().hooks.find((hook) => hook.type === 'reveal');
     advanceTo(reveal.at + 1);
+    await tick();
     expect(screen.getByText('Your move.')).toBeTruthy();
   });
 });
@@ -246,13 +262,17 @@ describe('bot snap under reduced motion', () => {
     stockfishMock.chooseMove.mockResolvedValue({ uci: 'e2e4', engine: 'stockfish' });
     render(BotPage);
     await screen.findByRole('heading', { name: 'Chess bot' });
+    await waitFor(() => expect(boardMock.constructed).toBeGreaterThan(0));
     await fireEvent.click(screen.getByRole('button', { name: 'Play Black' }));
     boardMock.pieceCalls.length = 0;
     boardMock.positionCalls.length = 0;
     await fireEvent.click(screen.getByRole('button', { name: /start game|restart/i }));
     await waitFor(() => expect(boardMock.positionCalls.length).toBeGreaterThan(0));
+    // The official position lands at once, not animated, with e2 empty and e4 filled.
     expect(boardMock.positionCalls.at(-1)[1]).toBe(false);
-    expect(boardMock.pieceCalls).toContainEqual(['e2', null, false]);
+    const afterE4 = new Chess();
+    afterE4.move({ from: 'e2', to: 'e4' });
+    expect(boardMock.positionCalls.at(-1)[0]).toBe(afterE4.fen());
   });
 });
 
@@ -282,7 +302,8 @@ describe('bot carry motion gate and user focus', () => {
     const pupilX = () => Number(document.querySelector('circle.pupil-right')?.getAttribute('cx'));
     const before = pupilX();
     boardMock.inputHandler({ type: 'validateMoveInput', squareFrom: 'e2', squareTo: 'e4' });
-    await waitFor(() => expect(pupilX()).toBeGreaterThan(before));
+    await tick();
+    expect(pupilX()).toBeGreaterThan(before);
   });
 });
 

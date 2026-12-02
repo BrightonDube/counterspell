@@ -3,7 +3,7 @@
   import { resolve } from '$app/paths';
   import { onDestroy, onMount, tick } from 'svelte';
   import { Chess } from 'chess.js';
-  import 'cm-chessboard/assets/chessboard.css';
+  import '#lib/break/chess/chessboard-css.js';
   import {
     clearLastMove,
     mountThemedBoard,

@@ -1,7 +1,7 @@
 <script>
   import { Chess } from 'chess.js';
   import { onDestroy, onMount } from 'svelte';
-  import 'cm-chessboard/assets/chessboard.css';
+  import '#lib/break/chess/chessboard-css.js';
   import { mountThemedBoard } from '#lib/break/chess/theme.js';
   import SkullSentinel from '#lib/break/chess/SkullSentinel.svelte';
   import SentinelHands from '#lib/break/chess/sentinel/SentinelHands.svelte';
