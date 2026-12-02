@@ -1,3 +1,4 @@
+/* global $effect -- runes are compiled in this file; ESLint does not know them in a plain test module */
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

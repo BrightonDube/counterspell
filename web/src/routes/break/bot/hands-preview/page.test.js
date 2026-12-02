@@ -8,7 +8,6 @@ import Preview from './+page.svelte';
 
 vi.mock('cm-chessboard', () => ({
   Chessboard: class {
-    constructor() {}
     setPiece() {}
     setPosition() {}
     enableMoveInput() {}

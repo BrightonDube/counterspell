@@ -46,7 +46,6 @@ describe('Property 6: captured square holds the captured piece', () => {
 	});
 });
 
-const E7E5 = { from: 'e7', to: 'e5', piece: 'p', color: 'b', flags: 'b', san: 'e5', lan: 'e7e5' };
 const E7E5_QUIET = { from: 'e7', to: 'e5', piece: 'p', color: 'b', flags: 'n', san: 'e5', lan: 'e7e5' };
 
 describe('planCarry, quiet move', () => {
@@ -95,7 +94,7 @@ describe('planCarry, quiet move', () => {
 
 	it('rejects a missing field with TypeError and an unknown flag with TypeError', async () => {
 		const { planCarry } = await import('./carry-plan.js');
-		const { san, ...noSan } = E7E5_QUIET;
+		const { san: _san, ...noSan } = E7E5_QUIET;
 		expect(() => planCarry(noSan)).toThrow(TypeError);
 		expect(() => planCarry({ ...E7E5_QUIET, flags: 'x' })).toThrow(TypeError);
 	});
