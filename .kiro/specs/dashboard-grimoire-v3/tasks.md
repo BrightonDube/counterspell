@@ -332,7 +332,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- heatmap`, then `npm --prefix web run check`.
   - _Requirements: 12.3, 12.7, 12.9, 12.11_
 
-- [ ] 38. **T36 Ledger: property tests for tooltips, labels and month positions**
+- [x] 38. **T36 Ledger: property tests for tooltips, labels and month positions**
   - Files: `web/src/lib/dashboard/heatmap.property.test.ts` (new).
   - Red: Property 13 (tooltip and label state exactly the day's counts, and an attempts line only when `attempts` is set). Property 15 (each month label sits over the week containing day 1, except the optional first partial label at column 0). Include the existing leap-year and month-boundary behaviour.
   - Green: fix `heatmap.ts` only if a property finds a gap.
