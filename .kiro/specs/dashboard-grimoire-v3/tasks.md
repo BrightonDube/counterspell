@@ -434,7 +434,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- sort.property catalogue-view`, then `npm --prefix web run check`.
   - _Requirements: 15.7_
 
-- [ ] 52. **T50 Filter model: defaults, matching and search**
+- [x] 52. **T50 Filter model: defaults, matching and search**
   - Files: `web/src/lib/grimoire/filters.ts` (new), `web/src/lib/grimoire/filters.test.ts` (new).
   - Red: examples. Search is case-insensitive on trimmed text across title, track name and concept names. Difficulty, status (unsolved = `unattempted` or `attempted`, `null` matches as unsolved for anonymous), school, and topics (AND semantics) combine with AND.
   - Green: implement `FilterState`, `DEFAULT_FILTERS` and `matches`.
