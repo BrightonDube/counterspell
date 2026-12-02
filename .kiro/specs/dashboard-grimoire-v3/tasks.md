@@ -279,7 +279,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- dashboard-familiar`, then `npm --prefix web run check`.
   - _Requirements: 9.1, 9.2, 9.3, 9.7, 9.9, 1.4_
 
-- [ ] 31. **T29 Familiar component: stills, idle bob, one reaction, speech bubble**
+- [x] 31. **T29 Familiar component: stills, idle bob, one reaction, speech bubble**
   - Files: `web/src/lib/dashboard/DashboardFamiliar.svelte` (new), `web/src/lib/dashboard/DashboardFamiliar.test.ts` (new).
   - Red: component tests. The still matches the model. On mount with a new id, the reaction class is added once and the marker is written at once. A seen id adds no class. Under reduced motion there is no reaction and the still shows at once. The bubble has an `aria-live` text equivalent. The component never calls `setInterval` or `setTimeout` that changes mood (assert with a spy).
   - Green: implement the still, the `data-motion` bob (5 s, at most 4 px), a single 1000 ms `.react` keyframe cleared on `animationend`, and an absolutely positioned bubble inside the art zone. Use no GSAP.
