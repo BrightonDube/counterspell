@@ -417,7 +417,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- RailFamiliar WorkspaceShell`, then `npm --prefix web run build`.
   - _Requirements: 22.5, 22.6, 22.7, 22.8, 20.9, 30.3_
 
-- [ ] 54. **T52 Speech bubble states and controls in the rail**
+- [x] 54. **T52 Speech bubble states and controls in the rail**
   - Files: `web/src/lib/familiar/FamiliarRail.svelte`, `web/src/lib/familiar/FamiliarRail.test.ts`, `web/src/lib/workspace/WorkspaceShell.svelte` (speech effect kept).
   - Red: the invitation "Run your code and I'll judge how it scales." with no label before a finished run. A Skeleton line while in flight. The "AI hint" or "Measured summary" label. The fixed unavailable line on failure. The bubble stays inside the scene box. Mute and Hide save only the changed field when signed in, and keep the choice locally when signed out or when the save fails.
   - Green: wire the states and the prefs callback.
@@ -470,7 +470,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- page-source css-motion`, then `npm --prefix web run check`.
   - _Requirements: 2.5, 3.1, 4.1, 22.10, 25.5, 25.6, 26.2, 30.4_
 
-- [ ] 61. **T59 Playwright workspace spec and axe states**
+- [x] 61. **T59 Playwright workspace spec and axe states**
   - Files: `web/e2e/workspace.spec.js` (new), `web/e2e/a11y.spec.js` (add workspace states; keep the existing cases).
   - Red: the statement is readable while Monaco's request is delayed (route interception). The keyboard path runs Toolbar, pane, editor (Ctrl+M), pipeline, results and rail. No horizontal scroll at 390, 1024 and 1440 (`scrollWidth ≤ innerWidth`). No page scroll at 1440 × 900. The mobile run bar is visible at 390. Reduced motion leaves no running animation under `.scene` (`document.getAnimations()`). Axe runs in loading, ready, running, finished (wrong answer) and error states at 1440 and 390.
   - Green: fix what the specs expose.

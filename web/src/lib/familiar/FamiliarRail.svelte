@@ -2,19 +2,30 @@
 	// Familiar rail panel (workspace-v3 T49). A heading, Mute and Hide with aria-pressed, the honest description,
 	// and the "How does it judge me?" disclosure. The scene, the Familiar still and the meter go in `children`.
 	import type { Snippet } from 'svelte';
+	import type { SpeechResult } from '../api/familiar';
+	import Skeleton from '../shared/Skeleton.svelte';
+	import SpeechBubble from './bubble/SpeechBubble.svelte';
 
+	// Speech states (workspace-v3 T52): the invitation before a finished run, a skeleton while a request is in
+	// flight, then the bubble. A failed request shows the fixed line that the API layer provides.
 	let {
 		muted = false,
 		hidden = false,
 		onMute,
 		onHide,
-		children
+		children,
+		runFinished = false,
+		speechPending = false,
+		speech = null
 	}: {
 		muted?: boolean;
 		hidden?: boolean;
 		onMute: () => void;
 		onHide: () => void;
 		children?: Snippet;
+		runFinished?: boolean;
+		speechPending?: boolean;
+		speech?: SpeechResult | null;
 	} = $props();
 </script>
 
@@ -41,6 +52,16 @@
 	{#if children}
 		{@render children()}
 	{/if}
+
+	<div class="speech">
+		{#if speechPending}
+			<Skeleton height="1rem" width="80%" />
+		{:else if speech}
+			<SpeechBubble {speech} />
+		{:else if !runFinished}
+			<p class="invite">Run your code and I'll judge how it scales.</p>
+		{/if}
+	</div>
 </section>
 
 <style>
@@ -90,6 +111,15 @@
 	}
 	.description,
 	details p {
+		margin: 0;
+		color: var(--text-muted);
+	}
+	.speech {
+		min-width: 0;
+		max-width: 100%;
+		overflow-wrap: anywhere;
+	}
+	.invite {
 		margin: 0;
 		color: var(--text-muted);
 	}
