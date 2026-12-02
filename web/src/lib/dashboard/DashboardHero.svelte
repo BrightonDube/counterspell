@@ -1,16 +1,28 @@
 <script lang="ts">
-	// dashboard-grimoire-v3 T30: the hero text zone. It features one problem chosen by the shared selector, shows at
-	// most one concept chip and states the reason in plain words. Requirements 10.1, 10.2, 10.6, 10.7, 1.4, 2.2, 3.5.
+	// dashboard-grimoire-v3 T30 and T32: the dashboard hero. The text zone features one problem chosen by the shared
+	// selector, shows at most one concept chip and a random-unsolved button. The art zone holds the scene, the pale
+	// wraith and the Familiar. Requirements 10.1 to 10.8, 1.4, 2.2, 3.5, 5.5, 5.7.
 	import '../design/page-type.css';
+	import './dashboard-hero.css';
+	import { goto } from '$app/navigation';
+	import { loadCatalogue } from '../catalogue/client';
+	import { pickRandomUnsolved } from '../catalogue/random-unsolved';
+	import SceneStage from '../scene/SceneStage.svelte';
+	import Wraith from '../scene/Wraith.svelte';
+	import DashboardFamiliar from './DashboardFamiliar.svelte';
 	import { selectPrimaryAction } from './summary';
-	import type { ReviewSummary, SuggestedChallenge } from './types';
+	import type { DashboardSubmission, ReviewSummary, SuggestedChallenge } from './types';
 
 	let {
 		suggestedChallenges,
-		reviewSummary
+		reviewSummary,
+		latest = null,
+		userKey = null
 	}: {
 		suggestedChallenges: SuggestedChallenge[];
 		reviewSummary: ReviewSummary | null;
+		latest?: DashboardSubmission | null;
+		userKey?: string | null;
 	} = $props();
 
 	const action = $derived(selectPrimaryAction({ suggestedChallenges, reviewSummary }));
@@ -21,31 +33,76 @@
 		if (action.primary.kind === 'review' && reviewSummary) return reviewSummary.nextReview.concept;
 		return suggestedChallenges[0]?.concepts[0] ?? null;
 	});
+
+	let busy = $state(false);
+	let message = $state('');
+
+	/** Opens a random unsolved problem. Failures and an empty pool keep the learner on the page with a message. */
+	async function openRandomUnsolved() {
+		busy = true;
+		message = '';
+		try {
+			const list = await loadCatalogue();
+			const picked = pickRandomUnsolved(list.problems, Math.random);
+			if (picked === null) {
+				message = 'Every spell is solved.';
+			} else {
+				await goto(`/problems/${picked.slug}`);
+			}
+		} catch {
+			message = 'The catalogue could not load.';
+		} finally {
+			busy = false;
+		}
+	}
 </script>
 
-<section class="hero-text" aria-labelledby="hero-title">
-	<p class="eyebrow type-supporting">
-		{action.primary.kind === 'review' ? 'Spaced review' : action.primary.eyebrow}
-	</p>
+<section class="dashboard-hero">
+	<div class="hero-text">
+		<p class="eyebrow type-supporting">
+			{action.primary.kind === 'review' ? 'Spaced review' : action.primary.eyebrow}
+		</p>
 
-	<h2 id="hero-title" class="type-featured-title">
-		<a href={action.primary.href}>{action.primary.title}</a>
-	</h2>
-	{#if action.primary.kind === 'browse'}
-		<p class="type-body invitation">Your first spell is waiting.</p>
-	{/if}
+		<h2 id="hero-title" class="type-featured-title">
+			<a href={action.primary.href}>{action.primary.title}</a>
+		</h2>
+		{#if action.primary.kind === 'browse'}
+			<p class="type-body invitation">Your first spell is waiting.</p>
+		{/if}
 
-	{#if chip}
-		<a class="chip type-supporting" href={`/problems?concept=${chip.slug}`}>{chip.name}</a>
-	{/if}
+		{#if chip}
+			<a class="chip type-supporting" href={`/problems?concept=${chip.slug}`}>{chip.name}</a>
+		{/if}
 
-	<p class="type-body reason">{action.primary.supportText}</p>
+		<p class="type-body reason">{action.primary.supportText}</p>
 
-	{#if reviewSummary && reviewSummary.dueCount > 0}
-		<p class="type-supporting due">Reviews due: {reviewSummary.dueCount}</p>
-	{/if}
+		{#if reviewSummary && reviewSummary.dueCount > 0}
+			<p class="type-supporting due">Reviews due: {reviewSummary.dueCount}</p>
+		{/if}
 
-	<a class="cta" href={action.primary.href}>{action.primary.ctaLabel}</a>
+		<div class="hero-actions">
+			<a class="cta" href={action.primary.href}>{action.primary.ctaLabel}</a>
+			<button
+				type="button"
+				class="random-btn"
+				aria-busy={busy}
+				onclick={openRandomUnsolved}
+			>
+				Random unsolved
+			</button>
+			<span class="random-status" role="status">{message}</span>
+		</div>
+	</div>
+
+	<div class="hero-art">
+		<SceneStage variant="hero" />
+		<div class="wraith-slot">
+			<Wraith name="wraith-pale" />
+		</div>
+		<div class="familiar-slot">
+			<DashboardFamiliar {latest} {userKey} />
+		</div>
+	</div>
 </section>
 
 <style>
@@ -53,6 +110,7 @@
 		display: grid;
 		gap: 0.75rem;
 		align-content: center;
+		min-width: 0;
 	}
 
 	.eyebrow,
@@ -86,7 +144,6 @@
 	}
 
 	.cta {
-		justify-self: start;
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;

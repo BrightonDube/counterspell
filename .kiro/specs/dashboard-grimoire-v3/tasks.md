@@ -300,7 +300,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- random-unsolved`, then `npm --prefix web run check`.
   - _Requirements: 10.4, 17.9, 17.10_
 
-- [ ] 34. **T32 Hero random button and art zone sizing**
+- [x] 34. **T32 Hero random button and art zone sizing**
   - Files: `web/src/lib/dashboard/DashboardHero.svelte`, `web/src/lib/dashboard/DashboardHero.test.ts`, `web/src/lib/dashboard/dashboard-hero.css` (new).
   - Red: test that "Random unsolved" calls `loadCatalogue`, then navigates to the picked slug. A `null` result or a thrown error keeps the learner on the page and shows text in a `role="status"` span. The button sets `aria-busy` while loading. CSS test asserts the hero is 1200 px wide and 260–280 px high at 1440 px, with 32 px padding, a 55/45 grid split, and at least 24 px below the buttons.
   - Green: wire the button, add the art zone with `SceneStage variant="hero"`, `Wraith name="wraith-pale"` and `DashboardFamiliar`.

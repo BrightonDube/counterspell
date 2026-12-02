@@ -1,11 +1,31 @@
-// dashboard-grimoire-v3 T30: the hero text zone (Requirements 10.1, 10.2, 10.6, 10.7, 1.4, 2.2, 3.5). Each test names
-// the break it catches. Fixtures are hand-written, so the expected text does not come from the code under test.
-import { cleanup, render, screen } from '@testing-library/svelte';
-import { afterEach, describe, expect, it } from 'vitest';
+// dashboard-grimoire-v3 T30 and T32: the dashboard hero (Requirements 10.1 to 10.8, 1.4, 2.2, 3.5, 5.5, 5.7). Each test
+// names the break it catches. Fixtures are hand-written. The catalogue client and navigation are fakes, and the CSS is
+// read from disk because Vitest returns stylesheet imports as an empty string.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DashboardHero from './DashboardHero.svelte';
 import type { ReviewCard, ReviewSummary, SuggestedChallenge } from './types';
+import { goto } from '$app/navigation';
+import { loadCatalogue } from '../catalogue/client';
+import type { CatalogueList, CatalogueProblem } from '../catalogue/types';
 
-afterEach(() => cleanup());
+vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
+vi.mock('../catalogue/client', () => ({ loadCatalogue: vi.fn() }));
+
+const heroCss = readFileSync(join(process.cwd(), 'src/lib/dashboard/dashboard-hero.css'), 'utf8');
+
+afterEach(() => {
+	cleanup();
+	vi.clearAllMocks();
+	vi.unstubAllGlobals();
+});
+
+beforeEach(() => {
+	vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
+	vi.stubGlobal('IntersectionObserver', undefined);
+});
 
 const sliding: SuggestedChallenge = {
 	slug: 'longest-run',
@@ -31,7 +51,22 @@ function review(dueCount: number): ReviewSummary {
 	};
 }
 
-describe('DashboardHero text zone', () => {
+function problem(slug: string, status: CatalogueProblem['status']): CatalogueProblem {
+	return {
+		slug,
+		title: slug,
+		difficulty: 'easy',
+		track: { slug: 'arrays', name: 'Arrays' },
+		concepts: [],
+		status
+	};
+}
+
+function catalogue(problems: CatalogueProblem[]): CatalogueList {
+	return { problems, totalPublished: problems.length };
+}
+
+describe('DashboardHero text zone (T30)', () => {
 	// Breaks if a due review is ignored and the hero features a plain suggestion instead.
 	it('features the review challenge and labels it Spaced review', () => {
 		render(DashboardHero, {
@@ -87,8 +122,93 @@ describe('DashboardHero text zone', () => {
 			props: { suggestedChallenges: [], reviewSummary: null }
 		});
 		expect(screen.getByText('Your first spell is waiting.')).toBeTruthy();
-		expect(screen.getByRole('link', { name: /Browse the problem catalogue/ }).getAttribute('href')).toBe(
-			'/problems'
+		expect(
+			screen.getByRole('link', { name: /Browse the problem catalogue/ }).getAttribute('href')
+		).toBe('/problems');
+	});
+});
+
+describe('DashboardHero random unsolved button (T32)', () => {
+	// Breaks if the button does nothing, or opens a solved problem.
+	it('loads the catalogue and opens the single unsolved problem', async () => {
+		vi.mocked(loadCatalogue).mockResolvedValue(
+			catalogue([problem('done', 'solved'), problem('open-one', 'unattempted')])
 		);
+		render(DashboardHero, { props: { suggestedChallenges: [], reviewSummary: null } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Random unsolved' }));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/problems/open-one'));
+		expect(loadCatalogue).toHaveBeenCalledTimes(1);
+	});
+
+	// Breaks if an empty pool sends the learner somewhere, or shows nothing to explain it.
+	it('stays on the page and says so when every spell is solved', async () => {
+		vi.mocked(loadCatalogue).mockResolvedValue(catalogue([problem('done', 'solved')]));
+		render(DashboardHero, { props: { suggestedChallenges: [], reviewSummary: null } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Random unsolved' }));
+		await waitFor(() =>
+			expect(screen.getByRole('status').textContent).toBe('Every spell is solved.')
+		);
+		expect(goto).not.toHaveBeenCalled();
+	});
+
+	// Breaks if a failed catalogue request crashes the hero or leaves the learner with no message.
+	it('stays on the page and reports a failed catalogue load', async () => {
+		vi.mocked(loadCatalogue).mockRejectedValue(new Error('network down'));
+		render(DashboardHero, { props: { suggestedChallenges: [], reviewSummary: null } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Random unsolved' }));
+		await waitFor(() =>
+			expect(screen.getByRole('status').textContent).toBe('The catalogue could not load.')
+		);
+		expect(goto).not.toHaveBeenCalled();
+	});
+
+	// Breaks if the button gives no busy signal while the catalogue loads.
+	it('marks the button busy while the catalogue loads', async () => {
+		let finish: (value: CatalogueList) => void = () => {};
+		vi.mocked(loadCatalogue).mockReturnValue(new Promise((resolve) => (finish = resolve)));
+		render(DashboardHero, { props: { suggestedChallenges: [], reviewSummary: null } });
+		const button = screen.getByRole('button', { name: 'Random unsolved' });
+		await fireEvent.click(button);
+		expect(button.getAttribute('aria-busy')).toBe('true');
+		finish(catalogue([problem('open-one', 'attempted')]));
+		await waitFor(() => expect(goto).toHaveBeenCalledWith('/problems/open-one'));
+	});
+});
+
+describe('DashboardHero art zone (T32)', () => {
+	// Breaks if the hero drops the pale wraith, which the approved layout places in the hero.
+	it('shows the pale wraith as decorative art', () => {
+		const { container } = render(DashboardHero, {
+			props: { suggestedChallenges: [], reviewSummary: null }
+		});
+		const wraith = container.querySelector('img[src="/art/creatures/wraith-pale.webp"]');
+		expect(wraith?.getAttribute('alt')).toBe('');
+	});
+
+	// Breaks if the Familiar is missing from the art zone, so the mascot never appears on the dashboard.
+	it('places the Familiar inside the art zone', () => {
+		const { container } = render(DashboardHero, {
+			props: { suggestedChallenges: [], reviewSummary: null }
+		});
+		expect(container.querySelector('.hero-art .familiar')).not.toBeNull();
+	});
+
+	// Breaks if the hero size drifts from the approved 1200 by 260 to 280 pixel box at 1440 wide.
+	it('sizes the hero to 1200 pixels wide, 260 to 280 pixels high, with 32 pixel padding', () => {
+		expect(heroCss).toMatch(/\.dashboard-hero\s*\{[^}]*width:\s*min\(1200px,\s*100%\);/);
+		const height = Number(/\.dashboard-hero\s*\{[^}]*height:\s*(\d+)px;/.exec(heroCss)?.[1]);
+		expect(height).toBeGreaterThanOrEqual(260);
+		expect(height).toBeLessThanOrEqual(280);
+		expect(heroCss).toMatch(/\.dashboard-hero\s*\{[^}]*padding:\s*32px;/);
+	});
+
+	// Breaks if the text and art zones stop splitting roughly 55 to 45.
+	it('splits the hero 55 to 45 between the text zone and the art zone', () => {
+		expect(heroCss).toMatch(/grid-template-columns:\s*55fr\s+45fr;/);
+	});
+
+	// Breaks if the buttons sit too close to the hero's bottom edge.
+	it('leaves at least 24 pixels below the buttons', () => {
+		expect(heroCss).toMatch(/\.hero-actions\s*\{[^}]*margin-bottom:\s*24px;/);
 	});
 });

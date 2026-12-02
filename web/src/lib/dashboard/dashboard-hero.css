@@ -1,0 +1,71 @@
+/* dashboard-grimoire-v3 T32: hero layout at 1440 px. The hero is 1200 px wide, 270 px high, with 32 px padding and a
+   55 to 45 split between the text zone and the art zone. The buttons keep 24 px of space below them (Requirements 2.2,
+   5.5, 5.7, 10.8). */
+
+.dashboard-hero {
+  width: min(1200px, 100%);
+  height: 270px;
+  margin: 0 auto;
+  padding: 32px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 55fr 45fr;
+  gap: 32px;
+  align-items: stretch;
+}
+
+.dashboard-hero .hero-art {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+.dashboard-hero .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 24px;
+}
+
+.dashboard-hero .random-btn {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--accent-moss-muted);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dashboard-hero .random-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.dashboard-hero .random-status {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+/* The pale wraith sits at right 6 %, top 10 % of the art zone, at 96 px wide. */
+.dashboard-hero .wraith-slot {
+  position: absolute;
+  right: 6%;
+  top: 10%;
+  width: 96px;
+}
+
+.dashboard-hero .wraith-slot :global(img) {
+  width: 96px;
+  height: 128px;
+}
+
+/* The Familiar sits at the lower left of the art zone, inside it, and its speech bubble stays inside too. */
+.dashboard-hero .familiar-slot {
+  position: absolute;
+  left: 8%;
+  bottom: 6%;
+}
