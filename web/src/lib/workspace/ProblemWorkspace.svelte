@@ -7,6 +7,8 @@
   import { loadProblem } from '../api/problems';
   import type { LanguageSummary, ProblemDetail } from '../api/types';
   import WorkspaceShell from './WorkspaceShell.svelte';
+  import WorkspaceSkeleton from './WorkspaceSkeleton.svelte';
+  import WorkspaceError from './WorkspaceError.svelte';
 
   let {
     slug,
@@ -24,13 +26,17 @@
   type LoadState =
     | { kind: 'loading' }
     | { kind: 'ready'; problem: ProblemDetail; languages: LanguageSummary[] }
-    | { kind: 'error'; message: string };
+    | { kind: 'error'; message: string }
+    | { kind: 'not_found' };
 
   let state = $state<LoadState>({ kind: 'loading' });
+  /** Bumped by "Try again". A non-zero value means both loaders run again, not the route's first request. */
+  let attempt = $state(0);
 
   $effect(() => {
     const requested = slug;
-    const request = pending;
+    const retryKey = attempt;
+    const request = retryKey === 0 ? pending : undefined;
     const controller = new AbortController();
     const options = { signal: controller.signal };
     state = { kind: 'loading' };
@@ -57,6 +63,10 @@
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
+        if (error instanceof ApiRequestError && error.status === 404) {
+          state = { kind: 'not_found' };
+          return;
+        }
         // Only the server's own safe messages are shown. Anything else gets a fixed line.
         state = {
           kind: 'error',
@@ -72,9 +82,11 @@
 </script>
 
 {#if state.kind === 'loading'}
-  <p role="status" class="text-sm text-text-muted">Loading problem…</p>
+  <WorkspaceSkeleton />
+{:else if state.kind === 'not_found'}
+  <WorkspaceError notFound />
 {:else if state.kind === 'error'}
-  <p role="alert" class="text-sm text-danger">{state.message}</p>
+  <WorkspaceError message={state.message} onretry={() => (attempt += 1)} />
 {:else}
   <WorkspaceShell problem={state.problem} languages={state.languages} />
 {/if}

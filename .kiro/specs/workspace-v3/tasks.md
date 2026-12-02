@@ -290,7 +290,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
 
 ### Wave C: components (after H01; each mounts into the shell)
 
-- [ ] 36. **T34 Loading, not-found and error states for the page**
+- [x] 36. **T34 Loading, not-found and error states for the page**
   - Files: `web/src/lib/workspace/WorkspaceSkeleton.svelte` (new), `web/src/lib/workspace/WorkspaceError.svelte` (new), both with tests, `web/src/lib/workspace/ProblemWorkspace.svelte`, `web/src/lib/workspace/ProblemWorkspace.test.ts`.
   - Red: pending shows Skeleton boxes in the toolbar, pane, editor and rail. 404 shows "This spell is not in the Grimoire." with a link to `/problems`. A network or contract failure shows plain text and "Try again", which calls both loaders again. The slug-change abort test stays unchanged.
   - Green: add the two components and the 404 branch (`ApiRequestError.status === 404`).

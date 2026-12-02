@@ -1,5 +1,5 @@
 // Tests for the workspace loader: it fetches the problem and languages, then shows the shell or an honest error.
-import { cleanup, render, screen, waitFor } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiRequestError } from '../api/client';
 import type { LanguageSummary, ProblemDetail } from '../api/types';
@@ -148,10 +148,35 @@ describe('ProblemWorkspace', () => {
     render(ProblemWorkspace, { props: { slug: 'missing' } });
 
     await waitFor(() =>
+      // test-change: PRB-3
       expect(screen.getByRole('alert').textContent).toContain(
-        'That problem does not exist.'
+        'This spell is not in the Grimoire.'
       )
     );
     expect(screen.queryByRole('region', { name: 'Editor' })).toBeNull();
+  });
+
+  // workspace-v3 T34: a network or contract failure shows plain text and "Try again", which runs both loaders again.
+  it('retries both loaders from the error state', async () => {
+    api.loadProblem.mockRejectedValueOnce(new TypeError('network down'));
+    api.loadLanguages.mockResolvedValue(languages);
+    render(ProblemWorkspace, { props: { slug: 'two-sum' } });
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain('The workspace could not load.')
+    );
+    api.loadProblem.mockResolvedValueOnce(problem);
+    await fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    await waitFor(() => expect(api.loadProblem).toHaveBeenCalledTimes(2));
+    expect(api.loadLanguages).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the loading skeleton while the problem is pending', () => {
+    api.loadProblem.mockReturnValue(new Promise(() => {}));
+    api.loadLanguages.mockReturnValue(new Promise(() => {}));
+    render(ProblemWorkspace, { props: { slug: 'two-sum' } });
+    expect(screen.getByRole('status', { name: 'Loading problem' })).toBeTruthy();
+    expect(document.querySelectorAll('.skeleton-box').length).toBeGreaterThanOrEqual(4);
   });
 });
