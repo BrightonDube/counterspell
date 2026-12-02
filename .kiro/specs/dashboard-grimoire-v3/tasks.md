@@ -462,7 +462,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- CandleStatusIcon status-icon`, then `npm --prefix web run check`.
   - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 3.7_
 
-- [ ] 56. **T54 Flame flicker on row hover and focus**
+- [x] 56. **T54 Flame flicker on row hover and focus**
   - Files: `web/src/lib/grimoire/CandleStatusIcon.svelte`, `web/src/lib/grimoire/CandleStatusIcon.test.ts`, `web/src/lib/grimoire/grimoire-row.css` (new).
   - Red: CSS-text test asserts the flicker keyframes run only under `.row:hover` and `.row:focus-visible`, and never under reduced motion. Component test asserts no animation class is applied without hover.
   - Green: add the flicker CSS (opacity 0.85 to 1, scaleY 0.96 to 1).

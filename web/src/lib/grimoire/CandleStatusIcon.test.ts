@@ -1,6 +1,8 @@
 // dashboard-grimoire-v3 T53-T54 component tests (Requirements 16.1-16.5, 6.10, 3.7).
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import CandleStatusIcon from './CandleStatusIcon.svelte';
 
 afterEach(() => cleanup());
@@ -56,5 +58,25 @@ describe('CandleStatusIcon tooltip', () => {
 		expect(screen.getByRole('tooltip').textContent).toBe('Solved');
 		await fireEvent.pointerLeave(host);
 		expect(screen.queryByRole('tooltip')).toBeNull();
+	});
+});
+
+describe('CandleStatusIcon flicker (T54)', () => {
+	it('runs the flicker only under hover or focus of the row, and never under reduced motion', () => {
+		const css = readFileSync(fileURLToPath(new URL('./grimoire-row.css', import.meta.url)), 'utf8');
+		const media = css.indexOf('@media (prefers-reduced-motion: no-preference)');
+		expect(media).toBeGreaterThan(-1);
+		expect(css.indexOf('.row:hover .candle-flame')).toBeGreaterThan(media);
+		expect(css.indexOf('.row:focus-visible .candle-flame')).toBeGreaterThan(media);
+		expect(css).toContain('opacity: 0.85');
+		expect(css).toContain('scaleY(0.96)');
+	});
+
+	it('applies no animation to the flame without hover or focus', () => {
+		const { container } = render(CandleStatusIcon, { props: { status: 'solved' } });
+		const flame = container.querySelector('.candle-flame');
+		expect(flame).not.toBeNull();
+		expect(flame?.getAttribute('style')).toBeNull();
+		expect(flame?.getAttribute('class')).toBe('candle-flame');
 	});
 });

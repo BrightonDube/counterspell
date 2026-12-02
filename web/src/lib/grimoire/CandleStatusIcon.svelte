@@ -71,6 +71,7 @@
 			<!-- A teardrop flame in the success colour, with a warm core. -->
 			<path
 				data-shape="flame"
+				class="candle-flame"
 				d="M10 1.2 C 12.2 3.4, 12.6 5.2, 10 7 C 7.4 5.2, 7.8 3.4, 10 1.2 Z"
 				fill="var(--success)"
 			/>

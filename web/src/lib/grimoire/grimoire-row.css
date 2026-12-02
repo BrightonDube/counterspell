@@ -1,0 +1,21 @@
+/* dashboard-grimoire-v3 T54 (Requirements 6.10, 16.5): the solved candle's flame flickers only while its row is
+   hovered or focused, and never when the learner asks for reduced motion. Only transform and opacity animate. */
+
+@media (prefers-reduced-motion: no-preference) {
+	.row:hover .candle-flame,
+	.row:focus-visible .candle-flame {
+		animation: candle-flicker 0.9s ease-in-out infinite alternate;
+		transform-origin: 50% 100%;
+	}
+}
+
+@keyframes candle-flicker {
+	from {
+		opacity: 0.85;
+		transform: scaleY(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: scaleY(1);
+	}
+}
