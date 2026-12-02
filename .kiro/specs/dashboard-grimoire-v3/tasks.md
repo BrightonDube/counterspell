@@ -191,7 +191,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- motion.svelte`, then `npm --prefix web run check`.
   - _Requirements: 7.4, 7.5, 7.6, 23.2_
 
-- [ ] 19. **T17 Scene layer table**
+- [x] 19. **T17 Scene layer table**
   - Files: `web/src/lib/scene/layers.ts` (new), `web/src/lib/scene/layers.test.ts` (new).
   - Red: the test holds hand-copied literal values from `ANIMATION-NOTES.md` for every layer: z-order, left/top %, width %, opacity and origin. It asserts that only `sky` is eager, and every layer has an intrinsic `width` and `height`.
   - Green: export `SCENE_LAYERS` with those values and the `srcset` variants listed in the notes.
