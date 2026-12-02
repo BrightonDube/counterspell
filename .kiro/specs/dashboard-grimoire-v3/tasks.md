@@ -159,7 +159,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- catalogue`, then `npm --prefix web run check`.
   - _Requirements: 1.2, 1.6, 19.5, 19.8_
 
-- [ ] 15. **T13 Web: Grimoire route reads the catalogue through the typed client**
+- [x] 15. **T13 Web: Grimoire route reads the catalogue through the typed client**
   - Files: `web/src/routes/problems/+page.svelte`, `web/src/routes/problems/page.test.ts` (new).
   - Red: component test mocks `fetch` with a malformed body and asserts no catalogue rows render, only the existing error text. A valid body renders the same rows as before.
   - Green: replace the inline cast with `loadCatalogue()`. Keep the existing markup and styling. This is not a visual change.

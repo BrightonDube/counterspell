@@ -45,9 +45,9 @@ describe('parseCatalogue', () => {
       ...row,
       slug: `problem-${i}`
     }));
-    expect(() =>
-      parseCatalogue({ problems, total_published: 201 })
-    ).toThrow(ContractError);
+    expect(() => parseCatalogue({ problems, total_published: 201 })).toThrow(
+      ContractError
+    );
   });
 
   // Breaks if an unknown status word is shown as a real progress state.
@@ -65,8 +65,6 @@ describe('parseCatalogue', () => {
 
   // Breaks if a body without the problems array is accepted as an empty catalogue.
   it('rejects a body with no problems array', () => {
-    expect(() => parseCatalogue({ total_published: 0 })).toThrow(
-      ContractError
-    );
+    expect(() => parseCatalogue({ total_published: 0 })).toThrow(ContractError);
   });
 });
