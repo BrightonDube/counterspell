@@ -483,7 +483,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- GrimoireHeaderBand`, then `npm --prefix web run build`.
   - _Requirements: 15.1, 15.2, 15.3, 5.6, 5.7_
 
-- [ ] 59. **T57 Grimoire sidebar and streak nudge**
+- [x] 59. **T57 Grimoire sidebar and streak nudge**
   - Files: `web/src/lib/grimoire/GrimoireSidebar.svelte` (new), `web/src/lib/grimoire/GrimoireSidebar.test.ts` (new), `web/src/lib/grimoire/CandleStreakNudge.svelte` (new).
   - Red: tests. "All spells" plus one entry per school with `solved/total` in JetBrains Mono and `aria-pressed`. The topics list shows three topics and a "Show all topics ({n})" button that expands. The nudge shows "One spell a night keeps the streak alive. You're on {n} nights." when signed in with a streak, "Light a candle tonight to start a streak." at 0, and nothing when anonymous. The candle glow is gated by `data-motion` (4 s).
   - Green: implement the sidebar and nudge.
