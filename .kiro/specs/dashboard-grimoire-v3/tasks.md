@@ -240,7 +240,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- Wraith`, then `npm --prefix web run build`.
   - _Requirements: 6.3, 5.5, 5.6, 8.2_
 
-- [ ] 26. **T24 Lantern and candle glow props**
+- [x] 26. **T24 Lantern and candle glow props**
   - Files: `web/src/lib/scene/Lantern.svelte` (new), `web/src/lib/scene/props.css` (new), `web/src/lib/scene/props.test.ts` (new).
   - Red: CSS-text test asserts the lantern sways over 6 s with rotation at most ±2°, and the candle glow varies opacity over 4 s. Both are gated by `data-motion`.
   - Green: add the lantern component and the glow keyframes. The lantern is positioned with a class that the ledger panel will use later (T45).
