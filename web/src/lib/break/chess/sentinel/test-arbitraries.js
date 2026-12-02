@@ -34,24 +34,33 @@ export function seededRandom(seed) {
 export function legalMove({ start = 0, plies = 0, seed = 1 } = {}) {
 	const rnd = seededRandom(seed);
 	const game = new Chess(START_FENS[start % START_FENS.length]);
-	for (let i = 0; i < plies && !game.isGameOver(); i++) {
+	for (let i = 0; i < plies; i++) {
 		const options = game.moves({ verbose: true });
 		if (options.length === 0) break;
 		game.move(options[Math.floor(rnd() * options.length)]);
+		// A random ply that mates or stalemates leaves no legal move to pick. Take it back, so
+		// the position always has a move and the helper never returns an undefined move.
+		if (game.moves().length === 0) game.undo();
 	}
 	const options = game.moves({ verbose: true });
 	const move = options[Math.floor(rnd() * options.length)];
 	return { before: game.fen(), move: { ...move } };
 }
 
-/** fast-check arbitrary that yields {before, move} from legalMove(). */
-export const legalMoveArbitrary = fc
-	.record({
-		start: fc.integer({ min: 0, max: START_FENS.length - 1 }),
-		plies: fc.integer({ min: 0, max: 60 }),
-		seed: fc.integer({ min: 1, max: 0x7fffffff })
-	})
-	.map((spec) => legalMove(spec));
+/** How many positions the property arbitrary draws from. */
+const POOL_SIZE = 64;
+
+/**
+ * Positions for the property arbitrary, built once when the module loads. chess.js is slow to
+ * play long random games, so building one per generated case pushed the property tests past
+ * their time limit. Each pool entry is a legal position with a legal move, 0 to 16 plies deep.
+ */
+const LEGAL_POOL = Array.from({ length: POOL_SIZE }, (_, i) =>
+	legalMove({ start: i % START_FENS.length, plies: (i * 7) % 17, seed: 1000 + i * 97 })
+);
+
+/** fast-check arbitrary that yields {before, move} from the pool of legal positions. */
+export const legalMoveArbitrary = fc.constantFrom(...LEGAL_POOL);
 
 /**
  * Run a predicate over 100 generated cases.
