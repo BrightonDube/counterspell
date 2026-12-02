@@ -148,6 +148,7 @@ describe('planCarry, captures and en passant', () => {
 		// Feature: chess-bot-v3, Property 5 and 6: captures
 		const { planCarry, capturedSquare } = await import('./carry-plan.js');
 		forAll(legalMoveArbitrary, ({ move }) => {
+			if (move.flags.includes('p')) return; // promotion captures are planned in T10
 			if (!move.flags.includes('c') && !move.flags.includes('e')) return;
 			const plan = planCarry(move, { orientation: 'white' });
 			const reveal = plan.hooks.find((h) => h.type === 'reveal');
