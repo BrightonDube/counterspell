@@ -40,7 +40,7 @@ const list: CatalogueList = {
 function dashboard(currentDays: number): DashboardView {
 	return {
 		streak: { currentDays, activeToday: false, lastActivityDate: null },
-		recentSubmissions: [{ problemSlug: 'two-sum' }]
+		recentSubmissions: [{ problem: { slug: 'two-sum' } }]
 	} as unknown as DashboardView;
 }
 

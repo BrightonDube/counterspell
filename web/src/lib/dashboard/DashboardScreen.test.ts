@@ -250,12 +250,11 @@ describe('DashboardScreen', () => {
     // test-change: DSH-1 (Requirement 10: the featured challenge sits in the hero above the stats strip)
     await screen.findByRole('region', { name: 'Dashboard statistics' });
     const hero = document.querySelector<HTMLElement>('.dashboard-hero');
-    expect(hero?.textContent).toContain('Pairs Four');
-    expect(hero?.textContent).toContain('Practice a weak concept');
+    if (hero === null) throw new Error('dashboard hero is not rendered');
+    expect(hero.textContent).toContain('Pairs Four');
+    expect(hero.textContent).toContain('Practice a weak concept');
     const stats = screen.getByRole('region', { name: 'Dashboard statistics' });
-    expect(
-      hero?.compareDocumentPosition(stats) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
+    expect(hero.compareDocumentPosition(stats) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   // Breaks if dashboard history silently mixes Run rows into final judged submissions or loses the complete-history link (DR-5/DR-6).
