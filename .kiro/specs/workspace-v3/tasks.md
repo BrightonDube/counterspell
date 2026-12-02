@@ -251,7 +251,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- VerdictIcon`, then `npm --prefix web run check`.
   - _Requirements: 4.6, 27.5_
 
-- [ ] 31. **T29 Contrast rows for the workspace**
+- [x] 31. **T29 Contrast rows for the workspace**
   - Files: `web/src/lib/design/contrast.test.ts` (extend spec-1 T69).
   - Red: rows from the design "Contrast tokens" table (pipeline labels, verdict tags, rail speech bubble 14.96, ghost card text 6.66, meter markers, primary button, focus ring). Each text pair ≥ 4.5 and each control boundary ≥ 3. A tag pair that fails falls back to the `--raised` background, which the test decides.
   - Green: add the rows and the fallback only if a pair fails.

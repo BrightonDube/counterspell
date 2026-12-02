@@ -92,3 +92,37 @@ describe('decorative border tokens stay out of control boundaries (requirement 3
 		expect(contrastRatio(TOKENS.borderStrong, TOKENS.surface)).toBeLessThan(3);
 	});
 });
+
+// workspace-v3 T29: rows from the workspace "Contrast tokens" table (pipeline labels, verdict tags, rail speech
+// bubble, ghost card text, meter markers, primary button, focus ring). A tag pair that fails its text rule falls
+// back to the --raised background; these rows decide which pairs need that fallback.
+describe('workspace-v3 rows reach 4.5:1 for text and 3:1 for controls (requirements 4.2 to 4.5)', () => {
+	const textRows: [string, string, string, number][] = [
+		['rail speech bubble text on bg (14.96)', TOKENS.text, TOKENS.bg, 14.96],
+		['ghost card muted text on raised (6.66)', TOKENS.textMuted, TOKENS.raised, 6.66],
+		['pipeline label muted on surface', TOKENS.textMuted, TOKENS.surface, 7.43],
+		['pass verdict tag on success-bg', TOKENS.success, '#1f3a1c', 5.89],
+		['fail verdict tag on danger-bg', TOKENS.danger, '#3a1714', 4.77],
+		['info chip text on raised', TOKENS.info, TOKENS.raised, 7.26]
+	];
+
+	for (const [name, fg, bg, expected] of textRows) {
+		it(`${name} is at least 4.5:1`, () => {
+			const ratio = contrastRatio(fg, bg);
+			expect(ratio).toBeGreaterThanOrEqual(4.5);
+			expect(ratio).toBeCloseTo(expected, 1);
+		});
+	}
+
+	it('meter marker moss-muted on surface is at least 3:1', () => {
+		expect(contrastRatio(TOKENS.accentMossMuted, TOKENS.surface)).toBeGreaterThanOrEqual(3);
+	});
+
+	it('primary button ink on candle is at least 4.5:1 (matches 8.63)', () => {
+		expect(contrastRatio(TOKENS.bg, TOKENS.accentCandle)).toBeCloseTo(8.63, 1);
+	});
+
+	it('focus ring candle on raised is at least 3:1', () => {
+		expect(contrastRatio(TOKENS.accentCandle, TOKENS.raised)).toBeGreaterThanOrEqual(3);
+	});
+});
