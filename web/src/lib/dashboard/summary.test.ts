@@ -64,19 +64,22 @@ describe('summariseActivity', () => {
           date: '2026-11-26',
           distinctProblems: 2,
           completedSubmits: 3,
-          acceptedSubmits: 1
+          acceptedSubmits: 1,
+          attempts: null
         },
         {
           date: '2026-11-25',
           distinctProblems: 0,
           completedSubmits: 0,
-          acceptedSubmits: 0
+          acceptedSubmits: 0,
+          attempts: null
         },
         {
           date: '2026-11-24',
           distinctProblems: 1,
           completedSubmits: 1,
-          acceptedSubmits: 0
+          acceptedSubmits: 0,
+          attempts: null
         }
       ])
     ).toEqual({ activeDays12Months: 2 });

@@ -137,7 +137,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Rust lesson: explain `u64::try_from` for turning a database `i64` into an unsigned count.
   - _Requirements: 19.5, 19.6, 19.9_
 
-- [ ] 12. **T10 Web: dashboard parser accepts the four new fields**
+- [x] 12. **T10 Web: dashboard parser accepts the four new fields**
   - Files: `web/src/lib/dashboard/types.ts`, `web/src/lib/dashboard/types.test.ts`.
   - Red: example tests for each new field present, absent, `null`, and out of range (mood 0 or 6, negative count, `publishedTotal < solved.total`, `attempts < completed_submits`). Absent or `null` gives `null`. Out of range throws `ContractError`.
   - Green: add `publishedTotal`, `attempts`, `familiarMood` and `ghostFound` to the types and reader. Keep all existing keys.
