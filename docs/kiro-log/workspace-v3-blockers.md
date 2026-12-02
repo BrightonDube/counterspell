@@ -63,3 +63,16 @@ Ticked: T37, T38, T39, T40, T41, T44, T45, T49, T57. Each is component-level: th
 - T36: done with `// test-change: IDE-5`. Drawer markup and state are removed. Two drawer tests are replaced with a no-drawer test. Not run.
 - T46, T47, T48, T51, T54, T55, T56: not started in this run. Each needs its own component and test change, and the shell edit for T55 and T56 depends on T35.
 - T58: blocked. The spec-1 T67 and T68 guard test files are not on this branch.
+
+## 2 Dec 2026 batch 4 (speed rule: tests written, not run)
+
+- H01: ticked. Spec-1 modules are present in this branch through the dashboard-grimoire-v3 merge (Brighton t291u, resolve at PR time).
+- T47 (component level, ticked): `EditorColumn.svelte` has the network, 429 countdown (fallback "about 30 s"), 401 and result-reload boxes, all `role="alert"`. Tests appended to `EditorColumn.test.ts`. Not done: the shell wiring of `session.reload` and the 429 snapshot in `WorkspaceShell.svelte`, which waits for the shell rewrite (T35).
+- T46 (partial, not ticked): the efficiency SVG chart and the console empty-state wording. The wording edit changes a pinned assertion and needs a `test-change:` marker, so it waits for its own edit.
+- T29: blocked. `web/src/lib/design/contrast.test.ts` (spec-1 T69) is not on this branch.
+- T35: not done. The shell grid rewrite and `WorkspaceShell.test.ts` changes are a shell-rewrite session.
+- T48: not done. `GhostHuntTab` mount, reveal-once and the reduced-motion rule need the shell.
+- T51: not done. The reaction `$effect` and marker wiring belong in `WorkspaceShell.svelte`.
+- T54: not done. `MobileRunBar` mount and media queries belong in the shell CSS.
+- T55 and T56: not done. The shell still imports `layout-mode.svelte.ts`, `reduced-motion.svelte.ts`, `ProblemPanel`, `HintPanel`, `TestPanel` and `familiar/Familiar.svelte`. Delete only after the shell rewrite.
+- T58: blocked. The spec-1 T67 and T68 guard test files are not on this branch.

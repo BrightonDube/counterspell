@@ -382,7 +382,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- ConsolePanel EfficiencyTab`, then `npm --prefix web run build`.
   - _Requirements: 18.1, 18.2, 18.3, 18.4, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7_
 
-- [ ] 49. **T47 Request failure states in the editor column**
+- [x] 49. **T47 Request failure states in the editor column**
   - Files: `web/src/lib/workspace/EditorColumn.svelte`, `web/src/lib/workspace/EditorColumn.test.ts`, `web/src/lib/workspace/WorkspaceShell.svelte` (wire `session.reload`).
   - Red: a network failure shows the safe message and "Try again", which resends with the current source. A 429 shows "Too many runs. Try again in {s} s." and enables "Try again" only after the wait (fake timers; 30 s fallback stated as "about 30 s"). A 401 shows the sign-in link. "The result could not be loaded." with "Reload result" calls `session.reload` and never starts a run. All failure boxes use `role="alert"`. Drafts are unchanged.
   - Green: wire the failures from the session snapshot.
