@@ -58,7 +58,12 @@
 	const chips = $derived(activeChips(filters, names));
 	const streakDays = $derived(signedIn && dashboard !== null && !dashboardFailed ? dashboard.streak.currentDays : null);
 	const continueSlug = $derived(
-		continueTarget(signedIn && dashboard !== null && !dashboardFailed ? dashboard.recentSubmissions : null, problems)
+		continueTarget(
+			signedIn && dashboard !== null && !dashboardFailed
+				? dashboard.recentSubmissions.map((submission) => ({ problemSlug: submission.problem.slug }))
+				: null,
+			problems
+		)
 	);
 	const emptyKind = $derived(problems.length === 0 ? 'none-published' : 'no-matches');
 
@@ -111,7 +116,7 @@
 	}
 
 	function openSpell(slug: string) {
-		void goto(resolve(`/problems/${slug}`));
+		void goto(resolve('/problems/[slug]', { slug }));
 	}
 
 	function clearFilters() {

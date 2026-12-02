@@ -38,7 +38,7 @@ export interface CatalogueView {
  * Stable sort that puts every non-solved row before every solved row. Rows with the same solved-ness keep their
  * input order. The input array is not changed.
  */
-export function sortUnsolvedFirst(rows: readonly CatalogueProblem[]): CatalogueProblem[] {
+export function sortUnsolvedFirst<T extends CatalogueProblem>(rows: readonly T[]): T[] {
 	const rank = (problem: CatalogueProblem) => (problem.status === 'solved' ? 1 : 0);
 	return [...rows].sort((a, b) => rank(a) - rank(b));
 }

@@ -65,14 +65,14 @@
 		</p>
 
 		<h2 id="hero-title" class="type-featured-title">
-			<a href={action.primary.slug ? resolve('/problems/[slug]', { slug: action.primary.slug }) : resolve('/problems')} class:focus-candle>{action.primary.title}</a>
+			<a href={action.primary.slug ? resolve('/problems/[slug]', { slug: action.primary.slug }) : resolve('/problems')} class:focus-candle={true}>{action.primary.title}</a>
 		</h2>
 		{#if action.primary.kind === 'browse'}
 			<p class="type-body invitation">Your first spell is waiting.</p>
 		{/if}
 
 		{#if chip}
-			<a class="chip type-supporting" href={resolve(`/problems?concept=${chip.slug}`)} class:focus-candle>{chip.name}</a>
+			<a class="chip type-supporting" href={resolve(`/problems?concept=${chip.slug}`)} class:focus-candle={true}>{chip.name}</a>
 		{/if}
 
 		<p class="type-body reason">{action.primary.supportText}</p>
@@ -82,13 +82,13 @@
 		{/if}
 
 		<div class="hero-actions">
-			<a class="cta" href={action.primary.slug ? resolve('/problems/[slug]', { slug: action.primary.slug }) : resolve('/problems')} class:focus-candle>{action.primary.ctaLabel}</a>
+			<a class="cta" href={action.primary.slug ? resolve('/problems/[slug]', { slug: action.primary.slug }) : resolve('/problems')} class:focus-candle={true}>{action.primary.ctaLabel}</a>
 			<button
 				type="button"
 				class="random-btn"
 				aria-busy={busy}
 				onclick={openRandomUnsolved}
-			 class:focus-candle>
+			 class:focus-candle={true}>
 				Random unsolved
 			</button>
 			<span class="random-status">{message}</span>

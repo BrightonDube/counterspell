@@ -35,7 +35,7 @@
 				class="entry"
 				aria-pressed={selectedSchool === null}
 				onclick={() => onSelectSchool(null)}
-			 class:focus-candle>
+			 class:focus-candle={true}>
 				<span>All spells</span>
 			</button>
 		</li>
@@ -46,7 +46,7 @@
 					class="entry"
 					aria-pressed={selectedSchool === school.slug}
 					onclick={() => onSelectSchool(school.slug)}
-				 class:focus-candle>
+				 class:focus-candle={true}>
 					<span>{school.name}</span>
 					<span class="count">{school.solved}/{school.total}</span>
 				</button>
@@ -65,7 +65,7 @@
 			{/each}
 		</ul>
 		{#if topics.length > TOPIC_PREVIEW}
-			<button type="button" class="show-all" aria-expanded={showAllTopics} onclick={() => (showAllTopics = !showAllTopics)} class:focus-candle>
+			<button type="button" class="show-all" aria-expanded={showAllTopics} onclick={() => (showAllTopics = !showAllTopics)} class:focus-candle={true}>
 				{showAllTopics ? 'Show fewer topics' : `Show all topics (${topics.length})`}
 			</button>
 		{/if}

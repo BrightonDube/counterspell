@@ -41,7 +41,7 @@ describe('GrimoireList school headers', () => {
 	});
 
 	it('hides the rows of a collapsed school', () => {
-		render(GrimoireList, { props: { groups, expanded: new Set(), onToggle: () => {} } });
+		render(GrimoireList, { props: { groups, expanded: new Set<string>(), onToggle: () => {} } });
 		expect(screen.getByRole('button', { name: /Arrays/ }).getAttribute('aria-expanded')).toBe('false');
 		expect(screen.queryAllByRole('link')).toHaveLength(0);
 	});
@@ -86,7 +86,7 @@ describe('GrimoireList rows', () => {
 describe('GrimoireList states (T61)', () => {
 	it('shows skeleton rows while the catalogue loads', () => {
 		const { container } = render(GrimoireList, {
-			props: { groups: [], expanded: new Set(), onToggle: () => {}, phase: 'loading' }
+			props: { groups: [], expanded: new Set<string>(), onToggle: () => {}, phase: 'loading' }
 		});
 		expect(container.querySelectorAll('.skeleton-box')).toHaveLength(4);
 		expect(screen.queryAllByRole('link')).toHaveLength(0);
@@ -94,7 +94,7 @@ describe('GrimoireList states (T61)', () => {
 
 	it('shows a plain-text error and repeats the request on Try again', async () => {
 		const onRetry = vi.fn();
-		render(GrimoireList, { props: { groups: [], expanded: new Set(), onToggle: () => {}, phase: 'error', onRetry } });
+		render(GrimoireList, { props: { groups: [], expanded: new Set<string>(), onToggle: () => {}, phase: 'error', onRetry } });
 		expect(screen.getByText('The catalogue could not load. Try again shortly.')).toBeTruthy();
 		await fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 		expect(onRetry).toHaveBeenCalledOnce();
@@ -103,7 +103,7 @@ describe('GrimoireList states (T61)', () => {
 	it('shows the empty grimoire and a Clear filters action when no spell matches', async () => {
 		const onClearFilters = vi.fn();
 		render(GrimoireList, {
-			props: { groups: [], expanded: new Set(), onToggle: () => {}, emptyKind: 'no-matches', onClearFilters }
+			props: { groups: [], expanded: new Set<string>(), onToggle: () => {}, emptyKind: 'no-matches', onClearFilters }
 		});
 		expect(screen.getByText('No spells match these filters')).toBeTruthy();
 		await fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
@@ -111,7 +111,7 @@ describe('GrimoireList states (T61)', () => {
 	});
 
 	it('says no spells are published yet when the published list is empty', () => {
-		render(GrimoireList, { props: { groups: [], expanded: new Set(), onToggle: () => {}, emptyKind: 'none-published' } });
+		render(GrimoireList, { props: { groups: [], expanded: new Set<string>(), onToggle: () => {}, emptyKind: 'none-published' } });
 		expect(screen.getByText('No spells are published yet')).toBeTruthy();
 	});
 });
