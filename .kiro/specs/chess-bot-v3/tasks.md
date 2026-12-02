@@ -212,7 +212,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- SkullSentinel sentinel/source-check`, then `npm --prefix web run check`, then `npm --prefix web run build`.
   - _Requirements: 2.3, 2.4, 12.4, 17.5_
 
-- [ ] 25. **T21 Hand asset map and development placeholders**
+- [x] 25. **T21 Hand asset map and development placeholders**
   - Files: `web/src/lib/break/chess/sentinel/hand-assets.js` (new), `web/src/lib/break/chess/sentinel/hand-assets.test.js` (new), `web/static/art/chess/hands/placeholder/` (new folder: copies of the concept PNGs and a `README.md`).
   - Red: test that `poseForPhase` maps `grip`→`grip`, `eyes`→`grip`, `reach`→`reach`, `grasp_lift`, `carry`, `pluck` and `carry_off`→`pinch`, `place` and `hold`→`release`, `return`→`reach`. Test that `HANDS_MODE` is `'placeholder'` in dev and `'off'` otherwise (mock `import.meta.env.DEV`). Test that `handArt('off')` returns `null`. Test that the placeholder folder holds the six concept PNGs from `docs/design-refs/chess-bot-v3/refs/concept-assets/` and that its `README.md` says "concept only, not for production". Run them; they fail.
   - Green: copy `hand-idle-{left,right}.png`→`grip`, `hand-hover-{left,right}.png`→`reach` and `release`, `hand-tap-{left,right}.png`→`pinch` into the placeholder folder. `handArt(mode)` returns the per-hand, per-pose map with `src`, `width`, `height` and `anchor`. Anchors are placeholders until T33.
