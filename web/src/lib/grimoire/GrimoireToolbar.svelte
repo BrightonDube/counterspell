@@ -4,6 +4,8 @@
 	import type { SchoolSummary, TopicCount } from './catalogue-view';
 	import { removeChip, clearAll, type ChipKey, type DifficultyFilter, type FilterChip, type FilterState, type StatusFilter } from './filters';
 	import FilterChips from './FilterChips.svelte';
+	import type { CatalogueProblem } from '../catalogue/types';
+	import { pickRandomUnsolved, unsolvedPool } from '../catalogue/random-unsolved';
 
 	let {
 		filters,
@@ -21,10 +23,64 @@
 		chips: FilterChip[];
 		matchCount: number;
 		signedIn: boolean;
+		/** The loaded catalogue, used for "Random unsolved". */
+		problems?: CatalogueProblem[];
+		/** The slug from `continueTarget`, or null. */
+		continueSlug?: string | null;
+		/** True when the dashboard side-request failed, which disables "Continue". */
+		dashboardFailed?: boolean;
+		/** Opens a spell by slug. The page navigates. */
+		onOpen?: (slug: string) => void;
 	} = $props();
 
 	const statusReason = 'Sign in to filter by progress';
 	const availableTopics = $derived(topics.filter((t) => !filters.topics.includes(t.slug)));
+
+	let searchEl = $state<HTMLInputElement | undefined>();
+	let randomMessage = $state('');
+
+	const continueReason = $derived(
+		!signedIn
+			? 'Sign in to continue a spell'
+			: dashboardFailed || continueSlug === null
+				? 'No spell in progress'
+				: null
+	);
+	const randomReason = $derived(
+		!signedIn
+			? 'Sign in to pick an unsolved spell'
+			: unsolvedPool(problems).length === 0
+				? 'Every spell is solved.'
+				: null
+	);
+
+	function openContinue() {
+		if (continueSlug !== null && continueReason === null) onOpen(continueSlug);
+	}
+
+	function openRandom() {
+		const picked = pickRandomUnsolved(problems, Math.random);
+		if (picked === null) {
+			randomMessage = 'Every spell is solved.';
+			return;
+		}
+		randomMessage = '';
+		onOpen(picked.slug);
+	}
+
+	// "/" moves focus to the search field, unless the learner is already typing in a field.
+	$effect(() => {
+		function onKeydown(event: KeyboardEvent) {
+			if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+			const target = event.target as HTMLElement | null;
+			const tag = target?.tagName ?? '';
+			if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+			event.preventDefault();
+			searchEl?.focus();
+		}
+		window.addEventListener('keydown', onKeydown);
+		return () => window.removeEventListener('keydown', onKeydown);
+	});
 
 	function setSearch(value: string) {
 		onChange({ ...filters, search: value });
@@ -61,6 +117,7 @@
 		<label class="field search">
 			<span class="field-label">Search spells</span>
 			<input
+				bind:this={searchEl}
 				id="grimoire-search"
 				type="search"
 				class="control focus-candle"
@@ -119,6 +176,32 @@
 		</label>
 	</div>
 
+	<div class="actions">
+		<button
+			type="button"
+			class="action primary focus-candle"
+			disabled={continueReason !== null}
+			aria-describedby={continueReason !== null ? 'continue-reason' : undefined}
+			onclick={openContinue}>Continue</button
+		>
+		{#if continueReason !== null}
+			<span id="continue-reason" class="action-reason">{continueReason}</span>
+		{/if}
+		<button
+			type="button"
+			class="action focus-candle"
+			disabled={randomReason !== null}
+			aria-describedby={randomReason !== null ? 'random-reason' : undefined}
+			onclick={openRandom}>Random unsolved</button
+		>
+		{#if randomReason !== null}
+			<span id="random-reason" class="action-reason">{randomReason}</span>
+		{/if}
+		{#if randomMessage !== ''}
+			<span class="action-reason" role="status">{randomMessage}</span>
+		{/if}
+	</div>
+
 	<div class="summary">
 		<p class="match-count" role="status">{matchCount} matching spells</p>
 		<FilterChips {chips} onRemove={remove} onClearAll={reset} />
@@ -173,6 +256,40 @@
 	}
 
 	.control:disabled {
+		color: var(--text-subtle);
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 0.75rem;
+		align-items: center;
+	}
+
+	.action {
+		min-height: 44px;
+		padding: 0 1rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--border-strong);
+		background: var(--raised);
+		color: var(--text);
+		font-size: 0.875rem;
+	}
+
+	.action.primary {
+		background: var(--accent-candle);
+		border-color: var(--accent-candle);
+		color: var(--bg);
+	}
+
+	.action:disabled {
+		color: var(--text-subtle);
+		cursor: not-allowed;
+	}
+
+	.action-reason {
+		font-size: 0.75rem;
+		line-height: 1rem;
 		color: var(--text-subtle);
 	}
 

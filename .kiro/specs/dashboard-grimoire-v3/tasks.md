@@ -497,7 +497,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- GrimoireToolbar`, then `npm --prefix web run build`.
   - _Requirements: 17.1, 17.3, 17.4, 17.5, 16.4, 3.2_
 
-- [ ] 61. **T59 Toolbar actions: Continue, Random unsolved and the `/` shortcut**
+- [x] 61. **T59 Toolbar actions: Continue, Random unsolved and the `/` shortcut**
   - Files: `web/src/lib/grimoire/GrimoireToolbar.svelte`, `web/src/lib/grimoire/GrimoireToolbar.test.ts`.
   - Red: tests. "Continue" is disabled with `aria-describedby` text when `continueTarget` is null, anonymous, or the dashboard failed. "Random unsolved" uses `pickRandomUnsolved` and is disabled with a reason when the pool is empty or the caller is anonymous. Pressing "/" when focus is not in an input, textarea, select or contenteditable moves focus to the search field.
   - Green: wire the buttons and a window `keydown` listener in `$effect`, with cleanup.
