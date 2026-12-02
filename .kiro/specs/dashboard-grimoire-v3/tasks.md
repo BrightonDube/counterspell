@@ -561,7 +561,7 @@ Every server change is additive. Existing fields keep their names, types and mea
 
 ### Wave 8: accessibility, reduced motion and guards
 
-- [ ] 69. **T67 Source guard for both pages**
+- [x] 69. **T67 Source guard for both pages**
   - Files: `web/src/lib/guards/page-source.test.ts` (new).
   - Red: the test scans `web/src/lib/{dashboard,grimoire,scene,catalogue,familiar/dashboard-familiar.ts}` and the two routes. It fails on raw hex colours other than `#0d1214` and `rgb(190 208 245)`, on `<video>`, `.webm`, `.mp4`, a GSAP import outside `familiar/`, `font-wordmark` outside the header and shell, and the mockup strings "18 / 200", "The Calm Gaps", "6 days" and "41 nights" outside test files.
   - Green: fix any violation the scan finds in the page code.
