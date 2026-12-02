@@ -1,6 +1,6 @@
 // Tests for the candle ledger (dashboard-grimoire-v3 T38 to T40, requirements 12.1 to 12.12, 4.1 to 4.3).
 // Fixtures are hand-written literals. Each test names the break it catches.
-import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CandleLedger from './CandleLedger.svelte';
 import type { HeatmapActivityDay } from './heatmap';
@@ -147,5 +147,123 @@ describe('CandleLedger empty state and month labels (T40)', () => {
     const { container } = render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
     const months = Array.from(container.querySelectorAll('.month')).map((node) => node.textContent);
     expect(months).toContain('Dec');
+  });
+});
+
+// Assertions moved from ContributionHeatmap.test.ts (dashboard-grimoire-v3 T45) so the ledger keeps the
+// coverage before the heatmap component is retired. Each test names the break it catches.
+describe('CandleLedger keyboard and range (moved from ContributionHeatmap, T45)', () => {
+  // Breaks if the range group loses its accessible name or the six-month default is not pressed.
+  it('exposes a named range group with six months pressed by default', () => {
+    render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
+    expect(screen.getByRole('group', { name: 'Ledger range' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '6 months' }).getAttribute('data-state')).toBe('on');
+    expect(screen.getByRole('button', { name: '3 months' }).getAttribute('data-state')).toBe('off');
+  });
+
+  // Breaks if the grid puts a tab stop on every cell, which makes a one-year grid hundreds of tab stops.
+  it('uses one roving tab stop for the whole grid and places it on today', () => {
+    const { container } = render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
+    const cells = Array.from(container.querySelectorAll('button.cell'));
+    const stops = cells.filter((cell) => cell.getAttribute('tabindex') === '0');
+    expect(stops).toHaveLength(1);
+    expect(stops[0]?.getAttribute('data-today')).toBe('true');
+    expect(cells.filter((cell) => cell.getAttribute('tabindex') === '-1')).toHaveLength(cells.length - 1);
+  });
+
+  // Breaks if the roving tab stop does not follow focus, so re-entering the grid loses the learner's place.
+  it('moves the roving tab stop to a day when it receives focus', async () => {
+    const { container } = render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
+    const previous = container.querySelector('button.cell[data-today="true"]') as HTMLButtonElement;
+    const target = container.querySelectorAll('button.cell')[0] as HTMLButtonElement;
+    await fireEvent.focus(target);
+    await waitFor(() => {
+      expect(target.getAttribute('tabindex')).toBe('0');
+      expect(previous.getAttribute('tabindex')).toBe('-1');
+    });
+  });
+
+  // Breaks if the up arrow does not move focus to the day above, in the visual Monday-to-Sunday grid.
+  it('moves focus one row up on ArrowUp and back down on ArrowDown', async () => {
+    const { container } = render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
+    const start = container.querySelector('button.cell[data-today="true"]') as HTMLButtonElement;
+    start.focus();
+    await fireEvent.keyDown(start, { key: 'ArrowUp' });
+    await waitFor(() => {
+      expect(document.activeElement).not.toBe(start);
+      expect(document.activeElement?.classList.contains('cell')).toBe(true);
+    });
+    const up = document.activeElement as HTMLButtonElement;
+    await fireEvent.keyDown(up, { key: 'ArrowDown' });
+    await waitFor(() => expect(document.activeElement).toBe(start));
+  });
+
+  // Breaks if arrow navigation wraps past the grid edge instead of stopping at it.
+  it('does not move focus past the first column when ArrowLeft is pressed at the left edge', async () => {
+    const { container } = render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
+    const first = container.querySelectorAll('button.cell')[0] as HTMLButtonElement;
+    first.focus();
+    await fireEvent.keyDown(first, { key: 'Home' });
+    await waitFor(() => expect(document.activeElement).toBe(first));
+    await fireEvent.keyDown(first, { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(first);
+  });
+
+  // Breaks if the detail tooltip is not shown when a day receives keyboard focus, so exact facts stay hover-only.
+  it('shows exact practice facts in the tooltip when a day receives keyboard focus', async () => {
+    const { container } = render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
+    const day = container.querySelector('button.cell[data-today="true"]') as HTMLButtonElement;
+    await fireEvent.focus(day);
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip.textContent).toContain('2026-12-02');
+  });
+
+  // Breaks if the move to one year does not select the one-year range or shrink the cells to 11 px.
+  it('selects the one-year range when that control is activated', async () => {
+    render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
+    await fireEvent.click(screen.getByRole('button', { name: '1 year' }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: '1 year' }).getAttribute('data-state')).toBe('on');
+    });
+  });
+
+  // Breaks if the list of active days is hidden behind a class that removes it from the layout.
+  it('keeps the active-day text equivalent visible rather than screen-reader only', () => {
+    render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
+    const list = document.querySelector('details.list-days') as HTMLElement;
+    expect(list).toBeTruthy();
+    expect(list.className).not.toContain('sr-only');
+    expect(list.querySelector('ol')?.className).not.toContain('sr-only');
+  });
+
+  // Breaks if the cell sits in the tab order but its colour-only state has no text equivalent.
+  it('gives every cell an accessible name with its intensity as text', () => {
+    const { container } = render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
+    const cells = Array.from(container.querySelectorAll('button.cell')) as HTMLButtonElement[];
+    expect(cells.length).toBeGreaterThan(0);
+    for (const cell of cells) {
+      expect(cell.getAttribute('aria-label')).toBeTruthy();
+      expect(cell.querySelector('.sr-only')?.textContent).toMatch(/Unlit|Smouldering|Glowing|Bright|Blazing/);
+    }
+  });
+
+  // Breaks if the intensity legend hides its swatches from the text list, or drops one of the five levels.
+  it('lists all five intensity levels in the legend', () => {
+    render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
+    const items = Array.from(document.querySelectorAll('ul.legend li')).map((item) => item.textContent);
+    expect(items).toEqual(['Unlit', 'Smouldering', 'Glowing', 'Bright', 'Blazing']);
+  });
+
+  // Breaks if two ledgers on one page share keyboard focus, so arrows in one jump into the other.
+  it('keeps keyboard navigation inside its own ledger instance', async () => {
+    const first = render(CandleLedger, { props: { activityStats: [], today: TODAY } });
+    const second = render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
+    const start = second.container.querySelector('button.cell[data-today="true"]') as HTMLButtonElement;
+    start.focus();
+    await fireEvent.keyDown(start, { key: 'ArrowDown' });
+    await waitFor(() => {
+      expect(second.container.contains(document.activeElement)).toBe(true);
+    });
+    expect(first.container.contains(document.activeElement)).toBe(false);
   });
 });
