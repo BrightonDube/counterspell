@@ -2,7 +2,8 @@
 // real run state: it never invents progress. Every step changes only after a real run event was applied,
 // or after the session reports a failed start or a reconnect.
 import type { RunMode } from '../runs/api';
-import { runOutcomeLabel, type RunStage, type RunStreamState, type TerminalPayload } from '../runs/reducer';
+import { type RunStage, type RunStreamState, type TerminalPayload } from '../runs/reducer';
+import { runOutcomeLabel } from './test-rows';
 import type { RunView } from '../runs/types';
 import type { SessionPhase } from './run-session';
 

@@ -54,7 +54,7 @@
 		{:else if allRevealed}
 			<p class="muted">Every hint for this spell is revealed.</p>
 		{:else if nextRung !== null}
-			<button type="button" onclick={onNext} disabled={pending || status === 'loading'}>
+			<button type="button" onclick={onNext} disabled={pending}>
 				Reveal hint {nextRung}
 			</button>
 		{/if}

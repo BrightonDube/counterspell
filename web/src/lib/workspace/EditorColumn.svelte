@@ -11,7 +11,7 @@
 	const FALLBACK_WAIT_SECONDS = 30;
 
 	let {
-		state,
+		state: columnState,
 		saveStatus = '',
 		onRetry,
 		editor,
@@ -49,9 +49,9 @@
 </script>
 
 <div class="editor-column">
-	{#if state === 'loading'}
+	{#if columnState === 'loading'}
 		<EditorSkeleton />
-	{:else if state === 'failed'}
+	{:else if columnState === 'failed'}
 		<div class="failed" role="alert">
 			<p>The editor could not load.</p>
 			<p class="note">Your code is still saved in this browser.</p>

@@ -24,7 +24,8 @@
     retryKey = 0,
     onready,
     onfailed,
-    onRequest
+    onRequest,
+    onGateReport
   }: {
     problem: ProblemDetail;
     languages: LanguageSummary[];
