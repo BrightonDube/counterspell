@@ -272,7 +272,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- seen-result.property`, then `npm --prefix web run check`.
   - _Requirements: 9.4, 9.5, 9.6, 9.7_
 
-- [ ] 30. **T28 Familiar: pure dashboard model**
+- [x] 30. **T28 Familiar: pure dashboard model**
   - Files: `web/src/lib/familiar/dashboard-familiar.ts` (new), `web/src/lib/familiar/dashboard-familiar.test.ts` (new).
   - Red: examples for `familiarModel`. With a Latest_Result, the speech contains the verdict label and the problem title, or `problemSlug` when `problem` is null. The mood name is present only when `familiarMood` is set. The mood image is `moods/familiar-{n}-{name}.webp`. With no Latest_Result, the sleeping model uses the neutral orange still and the caption "The Familiar is asleep until your first run."
   - Green: implement the pure model using the existing `runStatusLabel` and `MOOD_NAMES` from `web/src/lib/familiar/types.ts`.
