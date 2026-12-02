@@ -44,7 +44,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Record each answer in `docs/kiro-log/chess-bot-v3-blockers.md`.
   - _Requirements: 18.1, 18.5, 15.6_
 
-- [ ] 3. **H03 HUMAN: confirm the open-question defaults**
+- [x] 3. **H03 HUMAN: confirm the open-question defaults**
   - Answer requirements open questions 1–11 and design N1, N2 and N5. Each has a default that the run uses until Brighton says otherwise. Defaults: N1 grip offset starts at 1.6 and the final check may tune it to 1.0–1.6; N2 the right hand carries by default; N5 orientation is read once at mount; Q1 show the moving hand static for one beat; Q2 reject board input during a carry; Q3 two-handed capture; Q4 four poses; Q5 hands stay off in production until the art lands; Q6 use the adapter until spec 1 merges; Q7 no thinking hover; Q8 keep the result-dialog skull without hands; Q9 defer puzzle replies; Q10 no speed setting; Q11 `test-change` ID is `BRK-2`.
   - Record the answers in `docs/kiro-log/chess-bot-v3-blockers.md`.
   - _Requirements: 11.3, 9.4, 10.7, 15.1, 5.6_
