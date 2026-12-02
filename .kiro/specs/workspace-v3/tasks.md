@@ -244,7 +244,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
 
 ### Wave B: extensions of spec-1 shared modules (start after H01)
 
-- [ ] 30. **T28 Verdict icons next to the candle icons**
+- [x] 30. **T28 Verdict icons next to the candle icons**
   - Files: `web/src/lib/grimoire/VerdictIcon.svelte` (new), `web/src/lib/grimoire/verdict-icon.ts` (new), `web/src/lib/grimoire/VerdictIcon.test.ts` (new). Put it beside spec-1 `CandleStatusIcon.svelte`; if that file moved to `web/src/lib/shared/` on `main`, follow it.
   - Red: `verdictIcon(kind)` gives the accessible name for pass, fail, running, queued, ghost and stopped. Shapes: check, cross, dot in ring, ring, wraith silhouette, square. Decorative when the label is visible text next to it.
   - Green: add inline SVG with the Steel Night tokens from the design table.
