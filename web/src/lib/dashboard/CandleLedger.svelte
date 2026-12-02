@@ -25,6 +25,13 @@
   let focusIndex = $state(0);
   let tooltipIndex = $state<number | null>(null);
   let cellElements: (HTMLButtonElement | undefined)[] = [];
+  let scroller = $state<HTMLElement | undefined>();
+
+  // Start each range at its latest end, so today's cells are in view on narrow screens.
+  $effect(() => {
+    void view.weeks.length;
+    if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+  });
 
   onMount(() => {
     const wide = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -114,7 +121,7 @@
   {:else}
     <p class="summary">{view.summary}</p>
 
-    <div class="scroller ledger-scroll">
+    <div class="scroller ledger-scroll" bind:this={scroller}>
       <div class="month-row" aria-hidden="true" style="height: 20px; position: relative;">
         {#each view.monthLabels as label (label.column)}
           <span class="month" style="left: {label.column * cellStep}px;">{label.text}</span>
