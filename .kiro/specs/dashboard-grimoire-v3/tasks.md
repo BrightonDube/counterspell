@@ -536,7 +536,7 @@ Every server change is additive. Existing fields keep their names, types and mea
 
 ### Wave 7: responsive layout
 
-- [ ] 66. **T64 Dashboard responsive layout**
+- [x] 66. **T64 Dashboard responsive layout**
   - Files: `web/src/lib/dashboard/dashboard-layout.css`, `web/src/lib/dashboard/dashboard-layout.test.ts` (new).
   - Red: CSS-text tests. At 1280 and wider, content is 1200 px wide and the lower split is 62:38. At 1024–1279 the margin is 24 px and the split is 60:40. At 768–1023 the ledger and submissions stack. Below 768 the layout is one column with 16 px padding, the hero art zone is above the text, the stats strip is a two-column grid with the breakdown on its own row, the ledger defaults to 3 months, and interactive targets are at least 44 px.
   - Green: add the media queries.

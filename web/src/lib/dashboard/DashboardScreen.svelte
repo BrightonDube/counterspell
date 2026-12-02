@@ -73,7 +73,7 @@
     'rounded-xl border border-border/70 bg-surface/72 backdrop-blur-sm';
 </script>
 
-<section class="space-y-7 text-text" aria-labelledby="dashboard-title">
+<section class="dash-page space-y-7 text-text" aria-labelledby="dashboard-title">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
       <h1 id="dashboard-title" class="text-2xl font-semibold tracking-tight">
