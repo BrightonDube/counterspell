@@ -286,7 +286,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/source-check`, then `npm --prefix web run check`, then `npm --prefix web run build`.
   - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 11.7_
 
-- [ ] 35. **T31 Development-only preview route (needs H02(b))**
+- [x] 35. **T31 Development-only preview route (needs H02(b))**
   - Files: `web/src/routes/break/bot/hands-preview/+page.svelte` (new), `web/src/routes/break/bot/hands-preview/+page.js` (new), `web/src/routes/break/bot/hands-preview/page.test.js` (new).
   - Red: `+page.js` throws a 404 when `import.meta.env.DEV` is false (mock it). The page heading reads "Hand motion preview (development only)". The page loads one FEN from a fixed list and plays one listed legal move through `chess.js` and `presentBotMove`. Run them; they fail.
   - Green: `+page.js` sets `prerender = false` and throws `error(404)` in production. The page mounts the real board, `SkullSentinel` and `SentinelHands`, and reuses the same `presentBotMove` code path as the bot route.
