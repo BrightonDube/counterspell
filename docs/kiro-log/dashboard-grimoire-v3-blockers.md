@@ -59,3 +59,14 @@
 - Environment note: `counterspell-mcp` unit test `tools::tests::explain_verdict_uses_the_authored_known_ghost_for_a_matching_wrong_answer` fails when `COUNTERSPELL_PACKS_PRIVATE_ROOT` is exported (the dev env file sets it). It passes with that variable unset. The full workspace suite passes with the variable unset. This is outside the spec's scope and was not changed.
 - Test-change markers added: `DSH-1` on the two legacy whole-object expectations in `dashboard/types.test.ts`; `PRB-1` on the catalogue key-set test in `tests/catalogue_api.rs`.
 - Rust RED for T09 was a compile error (the new field did not exist), not a value mismatch. The `pg_` test passed after GREEN (`pg_total_published_counts_past_the_cap_and_ignores_filters`).
+
+## Run notes (2 Dec 2026, this run: T25 to T32)
+
+- Ticked and committed: T25 (`351dc536`), T26 (`6c842fc2`), T27 (`cc0f1af6`), T28 (`4f2ec3d2`), T29 (`d2d08641`), T30 (`90a98be9`), T31 (`4bc353e3`), T32 (`9c947a40`, lint fix `4cddad7b`).
+- Stop point: the run limit of eight tasks is reached. T33 onward is not started. The final visual check (T74, Opus) is not started, as the run instructions say.
+- T27 had no RED failure: the property passed on its first run against the existing `seen-result.ts`. A temporary mutation (first visit reacts) made the property fail, and the file was restored from git.
+- `MOOD_NAMES` did not exist, although the design calls it existing. It was added to `web/src/lib/familiar/types.ts` with the lowercase mood names used by the art file names.
+- `markerStore.read/write` take a nullable user key (`string | null`), so a missing user key skips the store, as the design requires.
+- T29 test fix: a seed key was written under the wrong key in the first reaction test. The fake store is keyed by the raw user key. The test was fixed, not the component.
+- T32: lint rule `svelte/no-navigation-without-resolve` flagged the hero links. They now go through `resolve` from `$app/paths`. The concept chip uses `resolve(\`/problems?concept=...\`)`.
+- Batch gate, run once at the end: `npm run check` (0 errors), `npm run lint` (clean), `npm run test` (140 files passed, 1 skipped). No Rust changed, so `cargo test` was not run.
