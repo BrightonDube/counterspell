@@ -150,3 +150,36 @@ Ticked: T37, T38, T39, T40, T41, T44, T45, T49, T57. Each is component-level: th
 - T56 not ticked. Still imported by live code: `WorkspaceShell.svelte` mounts `ProblemPanel` (problemContent), `TestPanel` (testRows) and `HintPanel` (resultsContent). `familiar/Familiar.svelte` is no longer imported by the shell, but `familiar/Familiar.test.ts` and `workspace/safety-a11y.test.ts` still import it. `api/hints.test.ts` and `HintPanel.test.ts` import HintPanel. `ProblemPanel.test.ts` and `TestPanel.test.ts` import their panels.
 - Next steps: (1) put `ProblemPane` (Spell, Hints, Submissions tabs) in the problem aside, with `SpellTab` for Spell, `HintsTab` fed by `LadderState` (status from `ladder.error`/`pending`/`complete`), and `SubmissionsTab` for Submissions. (2) Feed `TestResultsTab` from `resultRows` (inputs: phase, mode, stream, view, previous, samples) and `outcomeModel`, replacing `testRows`. (3) Delete `ProblemPanel.svelte`, `HintPanel.svelte`, `TestPanel.svelte` and `familiar/Familiar.svelte` after the imports are gone. (4) Move `api/hints.test.ts` to `HintsTab.test.ts`, `ProblemPanel.test.ts` to `ProblemPane.test.ts`, `TestPanel.test.ts` to `TestResultsTab.test.ts`, and the `Familiar` cases in `safety-a11y.test.ts` to `FamiliarRail.test.ts`, each with a `test-change:` marker.
 - No test run in this session (speed rule). The T48, T51, T54 and T55 tests are written but not yet run; run `npm --prefix web run test -- GhostEngineCard GhostHuntTab RailFamiliar FamiliarRail WorkspaceShell RunControls viewport` before the full gate.
+
+## Gate fix pass (2 Dec 2026, one full gate, then fixes)
+
+Fixed and committed on `workspace-v3`: rustfmt and clippy (`pg_submissions_problem_filter`), svelte-check (0 errors),
+lint (0 errors), production build (`/problems` no longer prerendered), `cargo test --workspace --all-features` passing,
+and a shared vitest setup that cleans rendered components between tests.
+
+Still failing, not fixed in this pass:
+- Vitest, dashboard files (`DashboardScreen`, `DashboardHero`, `CandleLedger`, `dashboard-layout`, about 35 tests in total).
+  The tests expect regions and labels ("Practice summary", "Next practice", "Practice activity", candle range buttons)
+  and grid values (62fr/38fr, 60fr/40fr) that the current dashboard markup does not have. This belongs to the
+  dashboard-grimoire-v3 spec. Decide whether the markup or the tests win before changing either.
+- Vitest, WorkspaceShell: four hint tests ("reveals authored hints", "starts a fresh ladder", "keeps revealed hints",
+  "marks shell, first event and terminal once") cannot find the "Reveal hint 1" button. The Hints tab is in
+  ProblemPane. Opening that tab with `findByRole('tab', { name: 'Hints' })` also failed, so the cause is still open
+  (likely a tab that is not accessible in the test DOM). Not a test weakening.
+- Vitest, other workspace and Familiar files (about 30 tests): GrimoireToolbar status label for an anonymous caller;
+  FamiliarRail and RailFamiliar (duplicate "Mute" and "Judges your measured runtime" text, invitation shown after a
+  finished run); EditorColumn (duplicate Ctrl+M text and duplicate alerts); EfficiencyTab (duplicate "Matches reference
+  complexity"); GhostEngineCard, GhostPanel (reveal motion expectations); HintsTab (request control shown while
+  loading or locked); MobileRunBar and WorkspaceToolbar (duplicate Run button); ProblemPane (constraints heading
+  shown 4 times); TestResultsTab (hidden test detail); ArtBand (duplicate "Reveal a hint"); efficiency-view and
+  ghost-card model tests; safety-a11y ("Run" under the 44 px target); workspace-css grid expectations;
+  css-motion (Familiar bob 8 px, limit 4 px); page-source guard (raw hex colours, mockup strings, one 5 s timeout);
+  reduced-motion guards; SceneStage foot layers; moods-assets.
+  Several of these are the duplicate-render pattern from the T55 shell (one markup tree rendered for every
+  breakpoint). The right fix is per test, so each one needs a decision.
+- Playwright e2e (`npm run e2e`): 16 passed and 4 or more failed before this pass. Not re-run here. A second
+  e2e run was holding `/tmp/cs-e2e.lock` from another checkout while this pass ran.
+- Environment: `cargo` is not on PATH by default (`~/.cargo/bin`). `CARGO_TARGET_DIR` is set to `/home/brighton/cs-target/shared`
+  in this shell, which the disk-and-builds rule forbids. Left unchanged, noted for Brighton.
+- Concurrency: a chess-bot-v3 agent and another Counterspell checkout ran at the same time as this pass.
+- Commits are local only. No push, merge or PR, per the branch and approval rules.
