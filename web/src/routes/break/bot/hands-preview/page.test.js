@@ -33,12 +33,14 @@ afterEach(() => {
 describe('hands preview route guard', () => {
   it('answers 404 outside development', () => {
     vi.stubEnv('DEV', false);
-    expect(() => load()).toThrow(expect.objectContaining({ status: 404 }));
+    let caught = null;
     try {
       load();
-    } catch (caught) {
-      expect(caught.status).toBe(404);
+    } catch (error) {
+      caught = error;
     }
+    expect(caught).not.toBeNull();
+    expect(caught.status).toBe(404);
   });
 
   it('loads normally in development', () => {
