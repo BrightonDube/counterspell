@@ -33,7 +33,7 @@
 
 <style>
   .concepts { display: grid; gap: 8px; }
-  .title { margin: 0; font: 600 18px/26px 'Geist', system-ui, sans-serif; color: var(--text-primary, #eef3f7); }
+  .title { margin: 0; font: 600 18px/26px 'Geist', system-ui, sans-serif; color: var(--text); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
   .chip {
     display: inline-flex;
@@ -41,13 +41,13 @@
     gap: 8px;
     min-height: 44px;
     padding: 0 14px;
-    border: 1px solid var(--accent-moss-muted, #5d7265);
+    border: 1px solid var(--accent-moss-muted);
     border-radius: 999px;
-    background: var(--surface-raised, #1b2630);
-    color: var(--text-primary, #eef3f7);
+    background: var(--raised);
+    color: var(--text);
     text-decoration: none;
     font: 500 14px/22px 'Geist', system-ui, sans-serif;
   }
-  .chip:focus-visible { outline: 2px solid var(--focus, #d9a25b); outline-offset: 3px; }
-  .count { font: 500 13px/20px 'JetBrains Mono', ui-monospace, monospace; color: var(--accent-candle, #d9a25b); }
+  .chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .count { font: 500 13px/20px 'JetBrains Mono', ui-monospace, monospace; color: var(--accent-candle); }
 </style>

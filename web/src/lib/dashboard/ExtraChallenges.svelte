@@ -36,7 +36,7 @@
 
 <style>
   .extra { display: grid; gap: 8px; }
-  .title { margin: 0; font: 600 18px/26px 'Geist', system-ui, sans-serif; color: var(--text-primary, #eef3f7); }
+  .title { margin: 0; font: 600 18px/26px 'Geist', system-ui, sans-serif; color: var(--text); }
   .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .row {
     display: grid;
@@ -45,12 +45,12 @@
     gap: 12px;
     min-height: 56px;
     padding: 8px 12px;
-    background: var(--surface-raised, #1b2630);
+    background: var(--raised);
     border-radius: 6px;
-    color: var(--text-primary, #eef3f7);
+    color: var(--text);
     text-decoration: none;
   }
-  .row:focus-visible { outline: 2px solid var(--focus, #d9a25b); outline-offset: 3px; }
+  .row:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
   .name { font: 500 15px/24px 'Geist', system-ui, sans-serif; }
-  .difficulty, .concept { font: 500 13px/20px 'Geist', system-ui, sans-serif; color: var(--text-muted, #a9b6c2); }
+  .difficulty, .concept { font: 500 13px/20px 'Geist', system-ui, sans-serif; color: var(--text-muted); }
 </style>

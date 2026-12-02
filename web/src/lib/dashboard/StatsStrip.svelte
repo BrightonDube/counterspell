@@ -90,8 +90,8 @@
     display: grid;
     gap: 8px;
     padding: 16px;
-    background: var(--surface-raised, #1b2630);
-    border: 1px solid var(--border-subtle, #2b3a46);
+    background: var(--raised);
+    border: 1px solid var(--border);
     border-radius: 8px;
   }
   .track {
@@ -99,7 +99,7 @@
     height: 8px;
     border-radius: 4px;
     overflow: hidden;
-    background: var(--border-subtle, #2b3a46);
+    background: var(--border);
   }
   .segment {
     display: block;
@@ -108,7 +108,7 @@
   .legend {
     margin: 0;
     font: 500 13px/20px 'JetBrains Mono', ui-monospace, monospace;
-    color: var(--text-primary, #eef3f7);
+    color: var(--text);
   }
   .stats-strip {
     display: grid;
@@ -120,8 +120,8 @@
     align-items: center;
     gap: 12px;
     padding: 16px;
-    background: var(--surface-raised, #1b2630);
-    border: 1px solid var(--border-subtle, #2b3a46);
+    background: var(--raised);
+    border: 1px solid var(--border);
     border-radius: 8px;
   }
   .stat-icon {
@@ -132,12 +132,12 @@
   .stat-label {
     margin: 0;
     font: 500 13px/20px 'Geist', system-ui, sans-serif;
-    color: var(--text-muted, #a9b6c2);
+    color: var(--text-muted);
   }
   .stat-value {
     margin: 0;
     font: 600 28px/36px 'JetBrains Mono', ui-monospace, monospace;
-    color: var(--text-primary, #eef3f7);
+    color: var(--text);
   }
   .stat-unit {
     font-size: 15px;
@@ -146,6 +146,6 @@
   .stat-note {
     margin: 0;
     font: 400 13px/20px 'Geist', system-ui, sans-serif;
-    color: var(--text-muted, #a9b6c2);
+    color: var(--text-muted);
   }
 </style>

@@ -99,7 +99,7 @@
 
 <style>
   .recent { display: grid; gap: 8px; }
-  .title { margin: 0; font: 600 18px/26px 'Geist', system-ui, sans-serif; color: var(--text-primary, #eef3f7); }
+  .title { margin: 0; font: 600 18px/26px 'Geist', system-ui, sans-serif; color: var(--text); }
   .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .row {
     display: grid;
@@ -108,15 +108,15 @@
     gap: 4px 12px;
     min-height: 60px;
     padding: 8px 12px;
-    background: var(--surface-raised, #1b2630);
+    background: var(--raised);
     border-radius: 6px;
   }
-  .row[data-tone='pass'] .verdict { color: var(--success, #7cc458); }
-  .row[data-tone='fail'] .verdict { color: var(--danger, #e0675a); }
-  .row-title { font: 500 15px/24px 'Geist', system-ui, sans-serif; color: var(--text-primary, #eef3f7); }
-  .meta, .when, .ghost { font: 400 13px/20px 'JetBrains Mono', ui-monospace, monospace; color: var(--text-muted, #a9b6c2); }
+  .row[data-tone='pass'] .verdict { color: var(--success); }
+  .row[data-tone='fail'] .verdict { color: var(--danger); }
+  .row-title { font: 500 15px/24px 'Geist', system-ui, sans-serif; color: var(--text); }
+  .meta, .when, .ghost { font: 400 13px/20px 'JetBrains Mono', ui-monospace, monospace; color: var(--text-muted); }
   .verdict { display: inline-flex; align-items: center; gap: 6px; font: 500 13px/20px 'Geist', system-ui, sans-serif; }
-  .status { font: 500 13px/20px 'Geist', system-ui, sans-serif; color: var(--accent-candle, #d9a25b); }
-  .empty { display: grid; justify-items: start; gap: 8px; font: 400 15px/24px 'Geist', system-ui, sans-serif; color: var(--text-muted, #a9b6c2); }
+  .status { font: 500 13px/20px 'Geist', system-ui, sans-serif; color: var(--accent-candle); }
+  .empty { display: grid; justify-items: start; gap: 8px; font: 400 15px/24px 'Geist', system-ui, sans-serif; color: var(--text-muted); }
   .footer { font: 500 14px/22px 'Geist', system-ui, sans-serif; }
 </style>
