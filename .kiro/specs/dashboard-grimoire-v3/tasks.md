@@ -409,7 +409,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- DashboardScreen`, then `npm --prefix web run build`.
   - _Requirements: 13.1, 1.1, 10.2, 6.6_
 
-- [ ] 49. **T47 Dashboard states: loading, signed out, error, and empty**
+- [x] 49. **T47 Dashboard states: loading, signed out, error, and empty**
   - Files: `web/src/lib/dashboard/DashboardScreen.svelte`, `web/src/lib/dashboard/DashboardScreen.test.ts`.
   - Red: tests. While loading, skeletons match the hero, strip, ledger and submissions boxes. Signed out shows the existing message and link. A network, server or contract error shows a themed plain-text message with "Try again", which calls `refresh()`. Empty activity, no submissions, and no featured problem each show their invitation, and every panel keeps its final box size.
   - Green: add the states using the `Skeleton` primitive (T25).
