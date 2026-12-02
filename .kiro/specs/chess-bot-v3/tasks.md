@@ -78,7 +78,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/geometry`, then `npm --prefix web run check`.
   - _Requirements: 4.2, 4.3, 4.4, 2.7, 18.1_
 
-- [ ] 7. **T03 Hover point and right-edge mirror**
+- [x] 7. **T03 Hover point and right-edge mirror**
   - Files: `web/src/lib/break/chess/sentinel/geometry.js`, `web/src/lib/break/chess/sentinel/geometry.test.js`.
   - Red: Property 2 (`// Feature: chess-bot-v3, Property 2`) with `forAll` over squares, orientations and widths from `[0.5, 0.9]`. The hover is the cell centre plus `+0.25` in `u` and `−0.05` in `v`, except when `u + w/2 > 8`, which gives `−0.25` in `u`. The box `[u − w/2, u + w/2]` stays inside `[0, 8]`. Literal: `h1` with `w = 0.5` on white mirrors to `u = 7.25`. Run it; it fails.
   - Green: `hoverUnits(square, orientation, handWidthUnits)` returns `{ u, v, mirrored }`.

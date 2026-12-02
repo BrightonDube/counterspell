@@ -43,3 +43,23 @@ export function squarePoint(square, rect, orientation = 'white') {
 		y: rect.top + (row + 0.5) * sq
 	};
 }
+
+/**
+ * Where the moving hand hovers for a square: just right of the piece centre and
+ * slightly above it. If the hand would run past the right edge of the board,
+ * it mirrors to the left of the piece.
+ * @param {string} square
+ * @param {'white'|'black'} orientation
+ * @param {number} handWidthUnits hand width in board units
+ * @returns {{u: number, v: number, mirrored: boolean}}
+ */
+export function hoverUnits(square, orientation = 'white', handWidthUnits = 1) {
+	const { col, row } = squareCell(square, orientation);
+	const centreU = col + 0.5;
+	const centreV = row + 0.5;
+	const rightU = centreU + 0.25;
+	if (rightU + handWidthUnits / 2 > 8) {
+		return { u: centreU - 0.25, v: centreV - 0.05, mirrored: true };
+	}
+	return { u: rightU, v: centreV - 0.05, mirrored: false };
+}

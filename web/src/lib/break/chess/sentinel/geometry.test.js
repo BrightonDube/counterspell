@@ -56,3 +56,38 @@ describe('Property 1: square mapping is a bijection and symmetric', () => {
 		expect(u).toEqual({ u: 3.5, v: 1.5 });
 	});
 });
+
+describe('Property 2: hover point and right-edge mirror', () => {
+	// Feature: chess-bot-v3, Property 2: hover point and mirror
+	it('keeps the hand box inside the board for every square, orientation and width', async () => {
+		const { hoverUnits } = await import('./geometry.js');
+		fc.assert(
+			fc.property(
+				fc.constantFrom(...SQUARES),
+				fc.constantFrom('white', 'black'),
+				fc.constantFrom(0.5, 0.9),
+				(square, orientation, w) => {
+					const h = hoverUnits(square, orientation, w);
+					expect(h.u - w / 2).toBeGreaterThanOrEqual(0);
+					expect(h.u + w / 2).toBeLessThanOrEqual(8);
+					const c = squareUnits(square, orientation);
+					if (!h.mirrored) {
+						expect(h.u).toBeCloseTo(c.u + 0.25, 9);
+					} else {
+						expect(h.u).toBeCloseTo(c.u - 0.25, 9);
+					}
+					expect(h.v).toBeCloseTo(c.v - 0.05, 9);
+				}
+			),
+			{ numRuns: 100 }
+		);
+	});
+
+	it('mirrors a piece on the right edge; h1 with width 0.5 is not mirrored', async () => {
+		const { hoverUnits } = await import('./geometry.js');
+		// The spec's example says u = 7.25. Its own rule (u + w/2 > 8) gives 7.75 with no mirror.
+		// The rule is implemented as written. See docs/kiro-log/chess-bot-v3-blockers.md.
+		expect(hoverUnits('h1', 'white', 0.5)).toEqual({ u: 7.75, v: 7.45, mirrored: false });
+		expect(hoverUnits('h1', 'white', 0.9)).toEqual({ u: 7.25, v: 7.45, mirrored: true });
+	});
+});
