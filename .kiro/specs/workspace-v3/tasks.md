@@ -210,7 +210,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- stream run-session`, then `npm --prefix web run check`.
   - _Requirements: 17.5, 2.7_
 
-- [ ] 26. **T24 Contract property for malformed data (Property 20)**
+- [x] 26. **T24 Contract property for malformed data (Property 20)**
   - Files: `web/src/lib/workspace/contract.property.test.ts` (new).
   - Red: Property 20. Any event envelope, hint body, submissions body or ghost payload that breaks its contract (wrong type, out-of-range number, hidden test with a detail field, rung mismatch, oversized text) makes the parser throw `ContractError`, and no partial value reaches the view model.
   - Green: fix only the parser that a property shows letting data through.
