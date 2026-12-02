@@ -144,7 +144,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- dashboard/types`, then `npm --prefix web run check`.
   - _Requirements: 19.6, 19.8, 1.3, 1.6_
 
-- [ ] 13. **T11 Web: add `fast-check` and the parser property tests**
+- [x] 13. **T11 Web: add `fast-check` and the parser property tests**
   - Blocked until H02(a) is approved. If not approved, log it in the blockers file and skip this task.
   - Files: `web/package.json`, `web/package-lock.json`, `web/src/lib/dashboard/types.property.test.ts` (new), `THIRD-PARTY-NOTICES.md` (only if H02 says so).
   - Red: Property 1 test generates dashboard bodies with any subset of the new fields removed, `null`, or valid, and asserts pre-existing fields parse unchanged. It also generates invalid new values and asserts `ContractError`.
