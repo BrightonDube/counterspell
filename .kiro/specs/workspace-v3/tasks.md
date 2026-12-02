@@ -431,7 +431,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- ComplexityMeter FamiliarRail`, then `npm --prefix web run build`.
   - _Requirements: 24.1, 24.2, 24.3, 24.4, 24.5, 24.6_
 
-- [ ] 56. **T54 Mobile run bar and tablet and mobile layout**
+- [x] 56. **T54 Mobile run bar and tablet and mobile layout**
   - Files: `web/src/lib/workspace/MobileRunBar.svelte` (new), `web/src/lib/workspace/MobileRunBar.test.ts` (new), `web/src/lib/workspace/WorkspaceShell.svelte` (CSS), `web/src/lib/workspace/workspace-css.test.ts`.
   - Red: below 768 px the bar is fixed to the bottom with `padding-bottom: max(12px, env(safe-area-inset-bottom))`, and its targets are at least 44 × 44 px. The toolbar Run and Submit are hidden there. At tablet width the rail sits below the editor with a 180 px scene. The CSS has no horizontal page overflow at 390 px.
   - Green: add the bar and the media queries.

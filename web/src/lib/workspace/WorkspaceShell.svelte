@@ -43,6 +43,8 @@
   import GhostHuntTab from './GhostHuntTab.svelte';
   import GhostEngineCard from './GhostEngineCard.svelte';
   import { ghostCardModel } from './ghost-card';
+  import MobileRunBar from './MobileRunBar.svelte';
+  import { runGate } from './run-gate';
   import HintPanel from './HintPanel.svelte';
   import {
     failRung,
@@ -235,7 +237,24 @@
 
   const canRerunGhost = $derived(runs.stream?.ghost !== undefined);
   // The editor owns the source, so "Run with this input" asks it to post the stored ghost.
-  let editorPanel = $state<{ runStoredGhost(): void }>();
+  let editorPanel = $state<{ runStoredGhost(): void; runMode(mode: 'run' | 'submit'): void }>();
+  // The run gate lives in the shell (T54). The editor reports its load state and source size.
+  let editorReport = $state({
+    editorState: 'loading' as 'loading' | 'ready' | 'failed',
+    sourceBytes: 0,
+    limitBytes: 0
+  });
+  const gate = $derived(
+    runGate({
+      languagesOffered: languages.length,
+      editorState: editorReport.editorState,
+      inProgress,
+      sourceBytes: editorReport.sourceBytes,
+      maxSourceBytes: editorReport.limitBytes,
+      retryAt: null,
+      now: Date.now()
+    })
+  );
   function runStoredGhostInput(): void {
     editorPanel?.runStoredGhost();
   }
@@ -604,6 +623,7 @@
     {canRerunGhost}
     atmosphere={atmosphereOn}
     onRequest={requestRun}
+    onGateReport={(report) => (editorReport = report)}
   />
 {/snippet}
 
@@ -646,3 +666,10 @@
     </div>
   </div>
 {/if}
+
+<!-- Below 768 px this bar is the run control (workspace-v3 T54). CSS hides it on wider layouts. -->
+<MobileRunBar
+  {gate}
+  onRun={() => editorPanel?.runMode('run')}
+  onSubmit={() => editorPanel?.runMode('submit')}
+/>

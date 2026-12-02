@@ -41,7 +41,13 @@
     /** Reports that Monaco failed to load. */
     onfailed?: () => void;
     onRequest?: (request: RunRequest) => void;
+    /** Reports the editor load state and source size, so the shell can build the run gate. */
+    onGateReport?: (report: { editorState: 'loading' | 'ready' | 'failed'; sourceBytes: number; limitBytes: number }) => void;
   } = $props();
+
+  $effect(() => {
+    onGateReport?.({ editorState, sourceBytes, limitBytes });
+  });
 
   // Monaco load state. The skeleton holds the editor's shape until `ready`; a failure shows a box with
   // Try again. Neither path touches the draft in the editor session.
@@ -87,6 +93,11 @@
   /** Runs the current source on the stored ghost input. The shell calls this from the Ghost card. */
   export function runStoredGhost(): void {
     requestGhost();
+  }
+
+  /** Runs or submits the current source. The shell's mobile run bar calls this. */
+  export function runMode(mode: RunMode): void {
+    request(mode);
   }
 
   const statuses = new SvelteMap<string, SessionStatus>();

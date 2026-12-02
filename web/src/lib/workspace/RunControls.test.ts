@@ -235,3 +235,16 @@ describe('RunControls', () => {
     expect(reruns).toBe(1);
   });
 });
+
+// workspace-v3 T54: below 768 px the mobile run bar carries Run and Submit, so the toolbar buttons hide by CSS.
+import source from './RunControls.svelte?raw';
+describe('RunControls toolbar below the mobile breakpoint', () => {
+  it('marks Run and Submit with the run-toolbar class that CSS hides under 768 px', () => {
+    const { container } = render(RunControls, {
+      props: { busy: false, sourceBytes: 0, limitBytes: 64, onRun: () => {}, onSubmit: () => {} }
+    });
+    expect(container.querySelectorAll('.run-toolbar')).toHaveLength(2);
+    expect(source).toContain('@media (max-width: 767px)');
+  });
+});
+
