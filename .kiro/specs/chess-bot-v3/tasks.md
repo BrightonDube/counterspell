@@ -244,7 +244,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
 
 ### Wave 4: bot route and puzzle route
 
-- [ ] 29. **T25 Bot route: carry wiring, hooks and reveal**
+- [x] 29. **T25 Bot route: carry wiring, hooks and reveal**
   - Files: `web/src/routes/break/bot/+page.svelte`, `web/src/routes/break/bot/page.test.js` (new). Apply the svelte skill.
   - Red: with a fake board that records `setPiece` and `setPosition`, a fake clock and a mocked engine returning `e7e5`, test that there is no `setPosition` before 1842 ms and one `setPosition(game.fen(), false)` at 1842. Test `setPiece(e7, null)` at 780. Test that `showLastMove`, `reactToMove` and `refreshStatus` run in `onReveal`. Test the fallback path: `playRandomFallback` goes through `presentBotMove` and keeps the `fallbackNote`. Run them; they fail.
   - Green: add `presentBotMove(move)`, called from `botMove()` after `applyUci` and from `playRandomFallback()` after `game.move`. It calls `resolvePresentation` and runs the carry through `createCarryRunner`. Hooks: `hide`/`clear` → `setPiece(square, null, false)`, `place` → `setPiece(square, symbol, false)`, `reveal` → `setPosition(game.fen(), false)`. `onReveal` runs `showLastMove`, `reactToMove`, `refreshStatus`, and sets `carrying = false`. Add `handsAvailable = handArt(HANDS_MODE) != null`.

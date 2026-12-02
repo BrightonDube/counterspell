@@ -11,6 +11,12 @@
     showLastMove
   } from '#lib/break/chess/theme.js';
   import SkullSentinel from '#lib/break/chess/SkullSentinel.svelte';
+  import { createCarryRunner } from '#lib/break/chess/sentinel/carry-runner.svelte.js';
+  import { createBoardGeometry } from '#lib/break/chess/sentinel/board-geometry.svelte.js';
+  import { planCarry } from '#lib/break/chess/sentinel/carry-plan.js';
+  import { resolvePresentation } from '#lib/break/chess/sentinel/present-mode.js';
+  import { handArt, HANDS_MODE } from '#lib/break/chess/sentinel/hand-assets.js';
+  import { createMotion } from '#lib/break/chess/sentinel/motion.js';
   import MoveHistory from '#lib/break/MoveHistory.svelte';
   import { saveScore } from '#lib/break/api.js';
   import { session } from '#lib/auth/session.svelte.js';
@@ -38,6 +44,8 @@
 
   /** @type {HTMLDivElement | undefined} */
   let boardEl = $state();
+  /** @type {HTMLElement | undefined} */
+  let boardColumnEl = $state();
   /** @type {HTMLElement | undefined} */
   let outcomeEl = $state();
   let game = new Chess();
@@ -77,6 +85,13 @@
   let botTimer;
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let reactionTimer;
+  // The carry: the bot's hand moves its piece on the board, one frame at a time.
+  const carry = createCarryRunner();
+  const motion = createMotion(() => boardColumnEl);
+  const geometry = createBoardGeometry(() => boardEl, () => boardColumnEl);
+  /** True from the start of a bot carry until the official position is revealed. */
+  let carrying = $state(false);
+  const handsAvailable = handArt(HANDS_MODE) != null;
 
   let moveRows = $derived(buildMoveRows(timeline.moves));
   let livePly = $derived(timeline.moves.length);
@@ -200,13 +215,101 @@
     return engine;
   }
 
+  /** The on-screen orientation of the board: 'black' when the board is flipped. */
+  function boardOrientation() {
+    return (playing || outcome ? userColor : selectedColor) === 'b' ? 'black' : 'white';
+  }
+
+  /**
+   * The carry plan for a bot move, or null when it cannot be planned. A null plan means the
+   * move is shown without hands.
+   * @param {any} move
+   */
+  function safePlan(move) {
+    try {
+      return planCarry(move, { orientation: boardOrientation(), small: smallBoard() });
+    } catch {
+      return null;
+    }
+  }
+
+  /** True when squares are under 40 px, the mobile size that uses a smaller hand. */
+  function smallBoard() {
+    return (geometry.value?.sq ?? 100) < 40;
+  }
+
+  /**
+   * Apply one carry hook to the board. Hide and clear remove a piece, place puts one down, and
+   * reveal shows the official position.
+   * @param {{type: string, square?: string, symbol?: string}} hook
+   */
+  function applyCarryHook(hook) {
+    if (hook.type === 'hide' || hook.type === 'clear') {
+      board?.setPiece(hook.square, null, false);
+    } else if (hook.type === 'place') {
+      board?.setPiece(hook.square, hook.symbol, false);
+    } else if (hook.type === 'reveal') {
+      board?.setPosition(game.fen(), false);
+    }
+  }
+
+  /** The shared end of a bot move: last-move marker, skull reaction and status text. */
+  function settleBotMove(move) {
+    reactToMove(move);
+    showLastMove(board, move.from, move.to);
+    refreshStatus();
+    if (playing) status = 'Your move.';
+  }
+
+  /**
+   * Show a bot move that the engine has already applied to `game`. The hands carry the piece
+   * when they are available; otherwise the position simply updates.
+   * @param {any} move
+   */
+  function presentBotMove(move) {
+    const plan = safePlan(move);
+    const presentation = resolvePresentation(
+      {
+        reviewing: reviewPly != null,
+        reducedMotion: motion.reducedMotion,
+        reactionAllowed: motion.reactionAllowed,
+        handsAvailable: handsAvailable && plan != null,
+        spriteReady: board != null,
+        boardMeasured: geometry.value != null
+      },
+      move,
+      plan,
+      boardOrientation()
+    );
+    if (presentation.mode === 'carry') {
+      carrying = true;
+      carry.play(presentation.plan, {
+        orientation: boardOrientation,
+        small: smallBoard,
+        applyHook: applyCarryHook,
+        onReveal: () => {
+          carrying = false;
+          settleBotMove(move);
+        },
+        onDone: () => {
+          carrying = false;
+        }
+      });
+      return;
+    }
+    if (reviewPly == null) board?.setPosition(game.fen(), true);
+    settleBotMove(move);
+  }
+
   function playRandomFallback() {
     const moves = game.moves({ verbose: true });
     const pick = moves[Math.floor(Math.random() * moves.length)];
     if (pick) {
-      game.move(pick);
-      showLastMove(board, pick.from, pick.to);
+      const applied = game.move(pick);
       syncTimeline();
+      fallbackNote = 'Stockfish is unavailable; a simple local move was played.';
+      presentBotMove(applied);
+      return;
     }
     fallbackNote = 'Stockfish is unavailable; a simple local move was played.';
     if (reviewPly == null) board?.setPosition(game.fen(), true);
@@ -231,15 +334,11 @@
       const move = result?.uci ? applyUci(result.uci) : null;
       if (!move) throw new Error('engine returned no legal move');
       botThinking = false;
-      reactToMove(move);
       if (result.engine === 'minimax') {
         fallbackNote =
           'Stockfish is unavailable; the local fallback is playing.';
       }
-      showLastMove(board, move.from, move.to);
-      if (reviewPly == null) board?.setPosition(game.fen(), true);
-      refreshStatus();
-      if (playing) status = 'Your move.';
+      presentBotMove(move);
     } catch {
       if (generation !== gameGeneration) return;
       botThinking = false;
@@ -452,7 +551,7 @@
     </div>
 
     <div class="bot-layout">
-      <section class="board-column" aria-label="Chess game">
+      <section class="board-column" aria-label="Chess game" bind:this={boardColumnEl}>
         {#if playing || outcome}
           <div class="skull-wrap" aria-hidden="true">
             <SkullSentinel state={skullState} gaze={skullGaze} />

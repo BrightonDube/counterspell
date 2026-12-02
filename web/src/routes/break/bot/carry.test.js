@@ -1,0 +1,188 @@
+// The bot's hand carries its piece on the board. These tests drive the route with a fake
+// frame clock, a board that records every piece and position call, and a bot that plays e2e4.
+import { Chess } from 'chess.js';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { planCarry } from '#lib/break/chess/sentinel/carry-plan.js';
+
+const api = vi.hoisted(() => ({ saveScore: vi.fn() }));
+
+vi.mock('#lib/break/api.js', () => api);
+vi.mock('$app/paths', () => ({
+  resolve: (/** @type {string} */ path) => path
+}));
+vi.mock('$app/state', () => ({
+  page: { url: new URL('https://counterspel.online/break/bot') }
+}));
+
+const boardMock = vi.hoisted(() => ({
+  /** @type {Array<[string, any, boolean]>} */
+  pieceCalls: [],
+  /** @type {Array<[string, boolean]>} */
+  positionCalls: [],
+  /** @type {Array<[any, string]>} */
+  added: []
+}));
+
+vi.mock('cm-chessboard', () => ({
+  Chessboard: class {
+    /** @param {HTMLElement} _el */
+    constructor(_el) {}
+    /** @param {string} square @param {any} piece @param {boolean} animated */
+    setPiece(square, piece, animated) {
+      boardMock.pieceCalls.push([square, piece, animated]);
+    }
+    /** @param {string} fen @param {boolean} animated */
+    setPosition(fen, animated) {
+      boardMock.positionCalls.push([fen, animated]);
+    }
+    enableMoveInput() {}
+    /** @param {any} type @param {string} square */
+    addMarker(type, square) {
+      boardMock.added.push([type, square]);
+    }
+    removeMarkers() {}
+    destroy() {}
+  },
+  INPUT_EVENT_TYPE: { validateMoveInput: 'validateMoveInput' }
+}));
+vi.mock('cm-chessboard/assets/chessboard.css', () => ({}));
+vi.mock('cm-chessboard/src/extensions/markers/Markers.js', () => ({
+  Markers: function Markers() {},
+  MARKER_TYPE: {
+    frame: { class: 'marker-frame', slice: 'markerFrame' },
+    framePrimary: { class: 'marker-frame-primary', slice: 'markerFrame' }
+  }
+}));
+
+const stockfishMock = vi.hoisted(() => ({ chooseMove: vi.fn() }));
+vi.mock('#lib/break/stockfish-client.js', () => ({
+  StockfishClient: class {
+    constructor() {
+      this.chooseMove = stockfishMock.chooseMove;
+    }
+    stop() {}
+    dispose() {}
+  }
+}));
+vi.mock('#lib/break/bot.worker.js?worker', () => ({
+  default: class {
+    postMessage() {}
+    terminate() {}
+  }
+}));
+
+import { session } from '#lib/auth/session.svelte.js';
+import BotPage from './+page.svelte';
+
+/** Fake frame clock: `advanceTo(t)` sets the time and runs the one pending frame. */
+let nowMs = 0;
+/** @type {(() => void) | null} */
+let pendingFrame = null;
+
+/** Run frames up to time t, in steps, so the carry reaches every hook on the way. */
+function advanceTo(t) {
+  for (let step = nowMs; step <= t; step += 50) {
+    nowMs = step;
+    const cb = pendingFrame;
+    pendingFrame = null;
+    cb?.();
+  }
+  nowMs = t;
+  const cb = pendingFrame;
+  pendingFrame = null;
+  cb?.();
+}
+
+/** The carry plan for e2e4, with the board flipped for a Black player (the bot opens as White). */
+function e2e4Plan() {
+  const move = new Chess().move({ from: 'e2', to: 'e4' });
+  return planCarry(move, { orientation: 'black', small: false });
+}
+
+/** Start a game as Black. The bot opens with e2e4, so its carry runs straight away. */
+async function startBotOpening() {
+  stockfishMock.chooseMove.mockResolvedValue({ uci: 'e2e4', engine: 'stockfish' });
+  render(BotPage);
+  await screen.findByRole('heading', { name: 'Chess bot' });
+  await fireEvent.click(screen.getByRole('button', { name: 'Play Black' }));
+  boardMock.pieceCalls.length = 0;
+  boardMock.positionCalls.length = 0;
+  await fireEvent.click(screen.getByRole('button', { name: /start game|restart/i }));
+  await waitFor(() => expect(boardMock.pieceCalls.length).toBeGreaterThan(0));
+}
+
+beforeEach(() => {
+  nowMs = 0;
+  pendingFrame = null;
+  vi.spyOn(performance, 'now').mockImplementation(() => nowMs);
+  vi.stubGlobal('requestAnimationFrame', (/** @type {() => void} */ cb) => {
+    pendingFrame = cb;
+    return 1;
+  });
+  vi.stubGlobal('cancelAnimationFrame', () => {
+    pendingFrame = null;
+  });
+  // Jsdom has no layout. A 400 px board gives 46 px squares, so the hands are not in small mode.
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+    left: 0,
+    top: 0,
+    width: 400,
+    height: 400,
+    right: 400,
+    bottom: 400,
+    x: 0,
+    y: 0,
+    toJSON() {}
+  });
+  api.saveScore.mockResolvedValue({ ok: true });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+  boardMock.pieceCalls.length = 0;
+  boardMock.positionCalls.length = 0;
+  boardMock.added.length = 0;
+  session.user = null;
+  session.capabilities = null;
+  session.status = 'unknown';
+});
+
+describe('bot carry wiring', () => {
+  it('leaves the board untouched until the reveal, then sets the official position once', async () => {
+    await startBotOpening();
+    const plan = e2e4Plan();
+    const reveal = plan.hooks.find((hook) => hook.type === 'reveal');
+
+    advanceTo(reveal.at - 100);
+    expect(boardMock.positionCalls).toHaveLength(0);
+
+    advanceTo(reveal.at + 1);
+    expect(boardMock.positionCalls).toHaveLength(1);
+    expect(boardMock.positionCalls[0][1]).toBe(false);
+  });
+
+  it('hides the moving piece from its origin square when the hand lifts', async () => {
+    await startBotOpening();
+    advanceTo(planHideTime());
+    expect(boardMock.pieceCalls).toContainEqual(['e2', null, false]);
+  });
+
+  it('shows the last-move frame after the reveal, not before', async () => {
+    await startBotOpening();
+    const reveal = e2e4Plan().hooks.find((hook) => hook.type === 'reveal');
+    advanceTo(reveal.at - 100);
+    expect(boardMock.added).toHaveLength(0);
+    advanceTo(reveal.at + 1);
+    expect(boardMock.added.map(([, square]) => square)).toEqual(expect.arrayContaining(['e2', 'e4']));
+  });
+});
+
+/** The time at which the origin square is cleared, from the same plan the route uses. */
+function planHideTime() {
+  return e2e4Plan().hooks.find((hook) => hook.type === 'hide').at + 1;
+}
