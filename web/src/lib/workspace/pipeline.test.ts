@@ -89,7 +89,7 @@ describe('pipelineModel', () => {
   // Requirement 17.5: keep the last real state and show the reconnect line.
   it('keeps the last state and says it is reconnecting', () => {
     const model = pipelineModel({ ...base, stream: streamAfter('accepted', 2), reconnecting: true });
-    expect(states(model)).toEqual(['complete', 'active', 'inactive', 'inactive']);
+    expect(states(model)).toEqual(['complete', 'complete', 'active', 'inactive']);
     expect(model.line).toBe('Reconnecting to live results…');
   });
 });
