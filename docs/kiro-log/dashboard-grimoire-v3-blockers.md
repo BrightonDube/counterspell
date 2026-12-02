@@ -78,3 +78,28 @@ Open items for Brighton (decisions, not fixed):
 1. Landing headline: `landing-steel-night` requires "Learn why your code breaks." (requirements 1.6, tasks line 223). Commit 89054cde changed `HEADLINE` to "Don't Just Fix the Code. Understand the Mistake." `copy.test.ts` and `page.landing.test.js` assert the new text. `e2e/landing.spec.js` asserts the old one. Choose one copy and align the spec, tests and code.
 2. Concept heading: Requirement 13.2 names the group "Concepts to revisit". `ConceptChips` shows "Weak concepts", and its test asserts that heading. Left unchanged.
 3. E2E failures still open (not reproduced in this pass): `landing` ENTER focus ring and first Tab stop; `grimoire` "/" focuses search (handler looks correct; check the test user's catalogue state); `dashboard` keyboard tab order and ledger arrow keys (`button.cell` not found, likely no activity data for that user); `a11y` chessboard back link (CSS fix applied, not re-measured).
+
+## Gate fix pass (2 Dec 2026, night): results and open items
+
+Fixed and committed (see git log for the dashboard-grimoire-v3 fix commits):
+| Step | Failure | Fix | Commit |
+|---|---|---|---|
+| check | svelte-check error: `possibly undefined` in `DashboardScreen.test.ts` (hero lookup) | Narrow the hero with an explicit null check. No assertion changed. | 9c575b8c |
+| vitest | `GrimoireScreen.test.ts` fixture used `{problemSlug}`, but the component reads `problem.slug` (the real `RecentSubmission` shape). Unhandled TypeError. | Fixture changed to the real shape. | 9c575b8c |
+| e2e (dashboard) | Selectors and copy from the replaced layout: "Practice summary", `p.text-3xl`, "1 year" button, "Active now", heatmap classes. Requirement 12 (v3) and the Stats strip replaced them. | Selectors moved to `Dashboard statistics`, `p.stat-value`, `ledger-title`, `.ledger-scroll`, `button.cell[data-intensity]`, the `1 year` radio. Marked `test-change: DSH-1`. | 1c918f8b |
+| e2e (dashboard) | Ledger did not start at the latest end on narrow screens (old spec DR-3/DR-7 behaviour, kept). | `CandleLedger.svelte` scrolls the ledger to its latest end when the range changes. | d646617c |
+| e2e (dashboard) | Arrow-key test had no activity for its user, so no `button.cell` existed. | The test submits a run first, as the first dashboard test does. | 1c918f8b |
+| vitest | `GrimoireScreen` loading and error states had no h1 (axe `page-has-heading-one`). | Visible "Grimoire" h1 in those states, same id as the section label. | 785b482b |
+
+Dashboard e2e after these commits: 12 of 14 pass when run alone (`e2e/dashboard.spec.js`).
+
+Open, not fixed (decisions or deeper work):
+1. **Dashboard six-month mobile test** (`the six-month heatmap fits a mobile viewport...`): at 390 px the default 3-month ledger is 347 px wide inside a 293 px scroller. Requirement 12.2 makes 3 months the default under 768 px, and requirement 12.5 sets 20–22 px cells for six months, so six months must scroll on a phone. The test asserts no internal scroll, which the approved sizes can't meet. Needs Brighton's call: relax the test to the page-level no-scroll rule, or accept internal scroll for the ledger.
+2. **Dashboard keyboard tab order** (`keyboard tab order moves down the page`): the test allows at most 80 px upward focus movement per Tab. A probe showed focus order follows the two-column layout (Recommended card, then ledger controls at about the same height, then the list), so the 80 px rule is a poor check for the v3 layout. Needs a decision on the rule. The probe file was deleted.
+3. **Axe, Grimoire error state**: the fix (785b482b) passes the unit tests, but the e2e axe check was not re-run. Port 5198 was held by another agent's Playwright run for the whole wait (both runs use the same port and build). Re-run `e2e/a11y.spec.js -g "Grimoire in the"` when the port is free.
+4. **a11y, public route head**: `/problems` has `prerender = false` (commit from the gate build fix), so its static HTML has no `<title>` or description. The a11y test checks the static HTML for `/problems`. Needs a decision: prerender the page without the URL-driven `?concept` read, or serve route head tags on the SPA fallback.
+5. **Landing e2e** (headline, ENTER link name, focus ring, CTA "Start practising"): the headline conflict is already recorded above (open item 1 of the earlier gate pass). The ENTER link and the CTA are not found by the names the test uses. Not investigated in this pass. Blocked on the copy decision.
+6. **Workspace performance e2e** (`workspace readiness ordering under mobile shaping`): 3,000,246 bytes of script before Monaco ready, budget 3,000,000. This is 246 bytes over, in the workspace code path. Not investigated (outside this spec's files). Needs a budget decision or a size fix.
+7. **svelte-check warnings (not failures)**: `CandleLedger.svelte` grid needs a tabindex (a11y_interactive_supports_focus), and `CandleStatusIcon.svelte` span has pointer handlers without a role. Left in place.
+
+Note on running e2e: the runner needs `PATH` to include `~/.cargo/bin` (the test server is started by `cargo run`), and `~/.config/counterspell/dev-test.env` is sourced without printing it. Port 5198 is shared, so only one e2e run at a time.
