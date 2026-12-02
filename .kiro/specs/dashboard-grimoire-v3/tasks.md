@@ -166,7 +166,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- problems/page`, then `npm --prefix web run build`.
   - _Requirements: 1.2, 1.6, 18.4_
 
-- [ ] 16. **T14 Web: `summariseActivity(stats, today)` counts the trailing 12 months**
+- [x] 16. **T14 Web: `summariseActivity(stats, today)` counts the trailing 12 months**
   - Files: `web/src/lib/dashboard/summary.ts`, `web/src/lib/dashboard/summary.test.ts`, every call site of `summariseActivity` (found by search in `web/src`).
   - Red: example test for `today = 2026-12-02` and a date exactly 12 months earlier, which is excluded. Add the property test `web/src/lib/dashboard/summary.property.test.ts` (Property 5): the count equals the dates `d` with `subtractUtcMonths(today,12) < d <= today` and `distinctProblems > 0`.
   - Green: add the `today` argument and update call sites in the same edit. Keep existing tests and update only the call signature.

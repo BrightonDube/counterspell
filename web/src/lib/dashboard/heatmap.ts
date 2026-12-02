@@ -207,7 +207,7 @@ function activeText(
   return `${distinctProblems} distinct ${distinctProblems === 1 ? 'problem' : 'problems'}, ${completedSubmits} completed ${completedSubmits === 1 ? 'submission' : 'submissions'}, ${acceptedSubmits} accepted ${acceptedSubmits === 1 ? 'submission' : 'submissions'}`;
 }
 
-function subtractUtcMonths(date: string, months: number): string {
+export function subtractUtcMonths(date: string, months: number): string {
   const [year, month, day] = date.split('-').map(Number);
   const targetMonthIndex = month - 1 - months;
   const targetYear = year + Math.floor(targetMonthIndex / 12);

@@ -59,29 +59,54 @@ describe('summariseActivity', () => {
   // Breaks if active days count rows rather than days with meaningful distinct-problem practice.
   it('counts only positive distinct-problem days in the bounded trailing-year data', () => {
     expect(
-      summariseActivity([
-        {
-          date: '2026-11-26',
-          distinctProblems: 2,
-          completedSubmits: 3,
-          acceptedSubmits: 1,
-          attempts: null
-        },
-        {
-          date: '2026-11-25',
-          distinctProblems: 0,
-          completedSubmits: 0,
-          acceptedSubmits: 0,
-          attempts: null
-        },
-        {
-          date: '2026-11-24',
-          distinctProblems: 1,
-          completedSubmits: 1,
-          acceptedSubmits: 0,
-          attempts: null
-        }
-      ])
+      summariseActivity(
+        [
+          {
+            date: '2026-11-26',
+            distinctProblems: 2,
+            completedSubmits: 3,
+            acceptedSubmits: 1,
+            attempts: null
+          },
+          {
+            date: '2026-11-25',
+            distinctProblems: 0,
+            completedSubmits: 0,
+            acceptedSubmits: 0,
+            attempts: null
+          },
+          {
+            date: '2026-11-24',
+            distinctProblems: 1,
+            completedSubmits: 1,
+            acceptedSubmits: 0,
+            attempts: null
+          }
+        ],
+        '2026-11-26'
+      )
+    ).toEqual({ activeDays12Months: 2 });
+  });
+
+  // Breaks if a day exactly twelve UTC months back is counted, or a future day is counted (requirement 11.4).
+  it('excludes the day exactly 12 UTC months before today and any day after today', () => {
+    const day = (date: string) => ({
+      date,
+      distinctProblems: 1,
+      completedSubmits: 1,
+      acceptedSubmits: 0,
+      attempts: null
+    });
+    expect(
+      summariseActivity(
+        [
+          day('2025-12-02'),
+          day('2025-12-03'),
+          day('2026-12-02'),
+          day('2026-12-03')
+        ],
+        '2026-12-02'
+      )
     ).toEqual({ activeDays12Months: 2 });
   });
 });
