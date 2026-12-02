@@ -388,7 +388,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- RecentSubmissions`, then `npm --prefix web run check`.
   - _Requirements: 13.6, 13.7, 14.5_
 
-- [ ] 46. **T44 Extra challenges rows**
+- [x] 46. **T44 Extra challenges rows**
   - Files: `web/src/lib/dashboard/ExtraChallenges.svelte` (new), `web/src/lib/dashboard/ExtraChallenges.test.ts` (new).
   - Red: tests. One `<ol>` with each suggested challenge other than the featured problem as a single link row, 56 px high, with title, difficulty label with its shape marker, and first concept. The list is omitted when empty.
   - Green: implement the component from `selectPrimaryAction(...).secondary`.
