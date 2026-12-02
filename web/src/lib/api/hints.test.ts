@@ -1,8 +1,9 @@
 // Tests for the authored hint adapter and the hint panel (ide-workspace T17). Each test names the break it catches.
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
-import { requestAuthoredHint } from './hints';
+import { loadRevealedHints, requestAuthoredHint } from './hints';
 import { ApiRequestError } from './client';
+import { ContractError } from '../contract';
 import HintPanel from '../workspace/HintPanel.svelte';
 import {
   initialLadder,
@@ -89,5 +90,47 @@ describe('HintPanel', () => {
     expect(button.disabled).toBe(true);
     await fireEvent.click(button);
     expect(clicks).toBe(0);
+  });
+});
+
+describe('nextRung and loadRevealedHints', () => {
+  // Requirement 10.2: an absent or null next_rung means no further rung.
+  it('reads an absent or null next_rung as null, and 1 to 10 as the rung', async () => {
+    const { nextRung } = await import('./hints');
+    expect(nextRung({})).toBeNull();
+    expect(nextRung({ next_rung: null })).toBeNull();
+    expect(nextRung({ next_rung: 3 })).toBe(3);
+  });
+  // Requirement 10.2: any other next_rung is refused.
+  it('refuses a next_rung outside 1 to 10', async () => {
+    const { nextRung } = await import('./hints');
+    expect(() => nextRung({ next_rung: 0 })).toThrow(ContractError);
+    expect(() => nextRung({ next_rung: 11 })).toThrow(ContractError);
+    expect(() => nextRung({ next_rung: 'two' })).toThrow(ContractError);
+  });
+  // Requirement 10.2: the ladder comes from GET /api/hints, and ai and quota are ignored.
+  it('loads the ladder and next rung, and ignores the ai and quota parts', async () => {
+    let url = '';
+    const fetchImpl = async (requested: string) => {
+      url = requested;
+      return jsonResponse({
+        ladder: [
+          { rung: 1, body: 'Start small.' },
+          { rung: 2, body: 'Look at the loop.' }
+        ],
+        ai: [{ body: 'ignored' }],
+        next_rung: 3,
+        quota: { used: 1, limit: 10 }
+      });
+    };
+    const revealed = await loadRevealedHints('sub 1', { fetchImpl });
+    expect(url).toBe('/api/hints?submission_id=sub%201');
+    expect(revealed).toEqual({
+      ladder: [
+        { rung: 1, text: 'Start small.' },
+        { rung: 2, text: 'Look at the loop.' }
+      ],
+      nextRung: 3
+    });
   });
 });

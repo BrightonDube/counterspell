@@ -140,7 +140,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- run-gate`, then `npm --prefix web run check`.
   - _Requirements: 12.2_
 
-- [ ] 16. **T14 Hints client: `nextRung` and `loadRevealedHints`**
+- [x] 16. **T14 Hints client: `nextRung` and `loadRevealedHints`**
   - Files: `web/src/lib/api/hints.ts`, `web/src/lib/api/hints.test.ts`.
   - Red: `next_rung` absent or null gives null; 1–10 gives the number; anything else throws `ContractError`. `loadRevealedHints` parses `ladder` and `next_rung` from `GET /api/hints?submission_id=`, and ignores `ai` and `quota`. Existing `POST` callers unchanged.
   - Green: add the additive parser and client function.
