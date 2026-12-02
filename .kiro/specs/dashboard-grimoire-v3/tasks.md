@@ -568,7 +568,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- page-source`, then `npm --prefix web run check`.
   - _Requirements: 1.5, 2.1, 3.1, 5.9, 22.2, 22.3_
 
-- [ ] 70. **T68 CSS motion guard**
+- [x] 70. **T68 CSS motion guard**
   - Files: `web/src/lib/guards/css-motion.test.ts` (new).
   - Red: reads every CSS file under `web/src/lib/{dashboard,grimoire,scene}` and asserts keyframes touch only allowed properties, fog durations are at least 12 s, wraith 8 s with 6–10 px, bob 5 s with at most 4 px, lantern 6 s with at most 2°, candle glow 4 s, and `will-change` appears only on animated selectors.
   - Green: fix any CSS that breaks a rule.
