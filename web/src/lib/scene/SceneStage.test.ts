@@ -165,3 +165,74 @@ describe('SceneStage motion state', () => {
 		expect(stage()?.getAttribute('data-motion')).toBe('on');
 	});
 });
+
+// workspace-v3 T32: the foot variant, the still composition and the fog-only drift (Requirements 9.1, 9.5, 25.2, 26.3).
+describe('SceneStage foot variant', () => {
+	it('renders only the sky, graves and the two fog banks, in z-order', () => {
+		const { container } = render(SceneStage, { props: { variant: 'foot' } });
+		const names = Array.from(container.querySelectorAll('.scene > img')).map((img) =>
+			fileName(img.getAttribute('src'))
+		);
+		expect(names).toEqual([
+			'01-sky-1920.webp',
+			'04-graves-fence-1920.webp',
+			'05b-fog-mid-1920.webp',
+			'05c-fog-near-1920.webp'
+		]);
+	});
+
+	it('draws no bats in the foot variant', () => {
+		const { container } = render(SceneStage, { props: { variant: 'foot' } });
+		expect(container.querySelectorAll('.bat').length).toBe(0);
+	});
+
+	it('marks the still composition so every animation is off', () => {
+		const { container } = render(SceneStage, { props: { still: true } });
+		expect(container.querySelector('.scene')?.getAttribute('data-still')).toBe('true');
+		expect(container.querySelector('.scene')?.getAttribute('data-motion')).toBe('off');
+	});
+
+	it('marks fogDrift so only the two fog layers keep moving', () => {
+		const { container } = render(SceneStage, { props: { fogDrift: true } });
+		expect(container.querySelector('.scene')?.getAttribute('data-fog-only')).toBe('true');
+	});
+
+	it('hides only the layer whose image failed', async () => {
+		const { container } = render(SceneStage, { props: { variant: 'foot' } });
+		const graves = container.querySelector('.scene > img.graves') as HTMLImageElement;
+		await fireEvent.error(graves);
+		await tick();
+		expect(graves.hidden).toBe(true);
+		const sky = container.querySelector('.scene > img.sky') as HTMLImageElement;
+		expect(sky.hidden).toBe(false);
+	});
+});
+
+// workspace-v3 T33: the rail variant (Requirements 21.1, 21.2, 21.3, 21.5).
+describe('SceneStage rail variant', () => {
+	it('carries the rail variant and shifts the stage by anchorX', () => {
+		const { container } = render(SceneStage, { props: { variant: 'rail', anchorX: 12 } });
+		const crop = container.querySelector('.scene-crop') as HTMLElement;
+		expect(crop.getAttribute('data-variant')).toBe('rail');
+		expect(crop.style.left).toBe('-12%');
+	});
+
+	it('defaults the anchor to no shift', () => {
+		const { container } = render(SceneStage, { props: { variant: 'rail' } });
+		const crop = container.querySelector('.scene-crop') as HTMLElement;
+		expect(crop.style.left).toBe('0%');
+	});
+
+	it('draws one near bat (a) and one distant bat by default', () => {
+		const { container } = render(SceneStage, { props: { variant: 'rail' } });
+		const near = Array.from(container.querySelectorAll('.bat-near')).map((bat) => bat.getAttribute('data-bat'));
+		expect(near).toEqual(['a']);
+		expect(container.querySelectorAll('.bat-distant').length).toBe(1);
+	});
+
+	it('does not draw bats B or C by default', () => {
+		const { container } = render(SceneStage, { props: { variant: 'rail' } });
+		expect(container.querySelector('[data-bat="b"]')).toBeNull();
+		expect(container.querySelector('[data-bat="c"]')).toBeNull();
+	});
+});

@@ -14,14 +14,31 @@
 	let {
 		variant = 'hero',
 		nearBats = ['a'],
-		distantBats = 1
+		distantBats = 1,
+		still = false,
+		fogDrift = false,
+		anchorX = 0
 	}: {
-		variant?: 'hero' | 'band';
+		variant?: 'hero' | 'band' | 'foot' | 'rail';
 		/** Which near bats to show. The default is one bat (a). */
 		nearBats?: readonly NearBatId[];
 		/** How many distant bats to show, 0 to 3. The default is one. */
 		distantBats?: number;
+		/** Renders the reduced-motion composition: every animation is off. */
+		still?: boolean;
+		/** Only the two fog layers drift. Every other layer and bat stays still. */
+		fogDrift?: boolean;
+		/** The rail variant shifts the stage left by this percentage, to keep the anchor art in view. Starts at 0. */
+		anchorX?: number;
 	} = $props();
+
+	/** The layers the foot variant paints: sky, graves and the two fog banks. */
+	const FOOT_LAYERS: readonly string[] = ['sky', 'graves', 'fog-mid', 'fog-near'];
+	/** The layers that keep drifting under `fogDrift`. */
+	const FOG_DRIFT_LAYERS: readonly string[] = ['fog-mid', 'fog-near'];
+	const visibleLayers = $derived(
+		variant === 'foot' ? SCENE_LAYERS.filter((layer) => FOOT_LAYERS.includes(layer.id)) : SCENE_LAYERS
+	);
 
 	/** Near bat timings from ANIMATION-NOTES. Bat a crosses in 11 s (design.md), so one crossing runs about every 11 s. */
 	const NEAR_BATS: Record<
@@ -55,9 +72,16 @@
 	const motion = createMotion(() => stageEl);
 </script>
 
-<div class="scene-crop" data-variant={variant}>
-	<div class="scene" bind:this={stageEl} data-motion={motion.running ? 'on' : 'off'} style:background-color="#0d1214">
-		{#each SCENE_LAYERS as layer (layer.id)}
+<div class="scene-crop" data-variant={variant} style:left={variant === 'rail' ? `${-anchorX}%` : null}>
+	<div
+		class="scene"
+		bind:this={stageEl}
+		data-motion={motion.running && !still ? 'on' : 'off'}
+		data-still={still ? 'true' : null}
+		data-fog-only={fogDrift ? 'true' : null}
+		style:background-color="#0d1214"
+	>
+		{#each visibleLayers as layer (layer.id)}
 			<img
 				class={layer.id}
 				src={`/art/scene/${layer.src}`}
@@ -82,6 +106,7 @@
 			/>
 		{/each}
 
+		{#if variant !== 'foot'}
 		{#each DISTANT_BATS.slice(0, distantBats) as bat, index (index)}
 			<div
 				class="bat bat-distant"
@@ -123,5 +148,6 @@
 				</div>
 			</div>
 		{/each}
+		{/if}
 	</div>
 </div>

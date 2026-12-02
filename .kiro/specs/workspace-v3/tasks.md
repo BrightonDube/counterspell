@@ -272,14 +272,14 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- loop-budget`, then `npm --prefix web run check`.
   - _Requirements: 25.1, 25.3, 25.4, 22.4_
 
-- [ ] 34. **T32 `SceneStage` `foot` variant with `still` and `fogDrift`**
+- [x] 34. **T32 `SceneStage` `foot` variant with `still` and `fogDrift`**
   - Files: `web/src/lib/scene/SceneStage.svelte` (extend spec-1 T18–T22), `web/src/lib/scene/SceneStage.test.ts`.
   - Red: `foot` renders only sky, graves, fog-mid and fog-near, anchored to the bottom and covering by width. `still` renders the reduced-motion composition with all animation off. `fogDrift` leaves only the two fog layers animating. A failing image hides only that layer.
   - Green: add the variant and props. Do not change the existing variants.
   - Check: `npm --prefix web run test -- SceneStage`, then `npm --prefix web run build`.
   - _Requirements: 9.1, 9.5, 25.2, 26.3_
 
-- [ ] 35. **T33 `SceneStage` `rail` variant with `anchorX`**
+- [x] 35. **T33 `SceneStage` `rail` variant with `anchorX`**
   - Files: `web/src/lib/scene/SceneStage.svelte`, `web/src/lib/scene/SceneStage.test.ts`, `web/src/lib/scene/scene-stage.css` (spec-1).
   - Red: `rail` has height 100%, `aspect-ratio: 16/9`, a left offset of `-anchorX%`, and a bottom mask into the surface. Default bats are one near (`a`) and one distant. Bats B and C are not rendered by default.
   - Green: add the variant, the mask and the `anchorX` prop (start at 0; tune later in T61).
