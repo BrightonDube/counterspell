@@ -297,7 +297,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- ProblemWorkspace`, then `npm --prefix web run build`.
   - _Requirements: 7.1, 7.2, 7.3, 7.4_
 
-- [ ] 37. **T35 Shell grid and CSS breakpoints**
+- [x] 37. **T35 Shell grid and CSS breakpoints**
   - Files: `web/src/lib/workspace/WorkspaceShell.svelte` (markup and CSS only, script untouched), `web/src/lib/workspace/WorkspaceShell.test.ts`, `web/src/lib/workspace/workspace-css.test.ts`.
   - Red: at 1440 × 900 the grid is 420 px, the editor, then 300 px, with no page scroll and columns scrolling inside themselves. Below 1024 the rail moves below the editor. The mobile layout is one column with 16 px padding. Old panels render inside the new columns, and no effect moves.
   - Green: replace the markup with the three column containers, keeping the old panels inside them.

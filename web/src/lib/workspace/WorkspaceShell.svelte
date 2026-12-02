@@ -35,11 +35,10 @@
   }
   import { runOutcomeLabel, statusLabel } from './test-rows';
   import { session as authSession } from '../auth/session.svelte.js';
-  import AutopsyCard from './AutopsyCard.svelte';
-  import ConsolePanel from './ConsolePanel.svelte';
+    import ConsolePanel from './ConsolePanel.svelte';
   import { buildConsoleEntries } from './console-view';
   import EditorPanel from './EditorPanel.svelte';
-  import GhostPanel from './GhostPanel.svelte';
+  import GhostHuntTab from './GhostHuntTab.svelte';
   import HintPanel from './HintPanel.svelte';
   import {
     failRung,
@@ -420,28 +419,45 @@
     </p>
   {/if}
   {#if runs.stream}
-    <GhostPanel
+    <GhostHuntTab
       status={runs.stream.status}
       ghost={runs.stream.ghost ?? null}
       shrinkSteps={runs.stream.shrinkSteps}
       reducedMotion={motion.value}
     />
-    <AutopsyCard ghost={runs.stream.ghost ?? null} />
   {/if}
   {#if runs.phase === 'finished' && runs.runId !== undefined}
     <HintPanel {ladder} onNext={onNextHint} />
   {/if}
-  {#if atmosphereOn}
-    {#await loadFamiliar() then { default: Familiar }}
-      <Familiar
-        measured={familiar}
-        {prefs}
-        {speech}
-        reducedMotion={motion.value}
-        {onPrefsChange}
-      />
-    {/await}
-  {/if}
+{/snippet}
+
+{#snippet railColumn()}
+  <section
+    aria-label="Familiar rail"
+    class="flex min-w-0 flex-col gap-3 rounded border border-border bg-surface p-4"
+  >
+    {#if atmosphereOn}
+      {#await loadFamiliar() then { default: Familiar }}
+        <Familiar
+          measured={familiar}
+          {prefs}
+          {speech}
+          reducedMotion={motion.value}
+          {onPrefsChange}
+        />
+      {/await}
+    {/if}
+  </section>
+{/snippet}
+
+{#snippet editorColumn()}
+  {@render editor()}
+  <section
+    aria-label="Results"
+    class="flex flex-col gap-3 rounded border border-border bg-surface p-4"
+  >
+    {@render resultsContent()}
+  </section>
 {/snippet}
 
 {#snippet problemAside()}
@@ -497,36 +513,27 @@
       {statusStrip}
     </p>
     {@render problemAside()}
-    {@render editor()}
-    <section
-      aria-label="Results"
-      class="flex flex-col gap-3 rounded border border-border bg-surface p-4"
-    >
-      {@render resultsContent()}
-    </section>
+    <div class="flex min-w-0 flex-col gap-4">
+      {@render editorColumn()}
+    </div>
+    {@render railColumn()}
   </div>
 {:else if mode === 'narrow'}
   <div class="flex min-w-0 flex-col gap-4">
     {@render problemAside()}
-    {@render editor()}
-    <section
-      aria-label="Results"
-      class="flex flex-col gap-3 rounded border border-border bg-surface p-4"
-    >
-      {@render resultsContent()}
-    </section>
+    <div class="flex min-w-0 flex-col gap-4">
+      {@render editorColumn()}
+    </div>
+    {@render railColumn()}
   </div>
 {:else}
-  <div class="grid gap-4 grid-cols-[420px_minmax(0,1fr)]">
+  <div class="grid gap-4 grid-cols-[420px_minmax(0,1fr)_300px]">
     {@render problemAside()}
     <div class="flex min-w-0 flex-col gap-4">
-      {@render editor()}
-      <section
-        aria-label="Results"
-        class="flex flex-col gap-3 rounded border border-border bg-surface p-4"
-      >
-        {@render resultsContent()}
-      </section>
+      {@render editorColumn()}
+    </div>
+    <div class="flex min-w-0 flex-col gap-4">
+      {@render railColumn()}
     </div>
   </div>
 {/if}
