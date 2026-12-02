@@ -56,7 +56,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- viewport`, then `npm --prefix web run check`.
   - _Requirements: 5.1, 6.1, 6.2, 6.3, 30.1_
 
-- [ ] 4. **T02 Reducer fields `stage` and `ghostHuntSeen`**
+- [x] 4. **T02 Reducer fields `stage` and `ghostHuntSeen`**
   - Files: `web/src/lib/runs/reducer.ts`, `web/src/lib/runs/reducer.test.ts`.
   - Red: `stage` moves `queued` → `preparing` on `compiling`, → `running` on `test`, → `judging` on `ghost_hunting` or `bench_start`; `restarted` resets it to `queued` and clears `ghostHuntSeen`; `done` keeps it; `ghostHuntSeen` is set by `ghost_hunting`. Existing tests stay unchanged.
   - Green: add the two additive fields and the transitions. Never move `stage` backward except on `restarted`.

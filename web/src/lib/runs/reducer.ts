@@ -20,8 +20,16 @@ export type ErrorPayload = Extract<RunEventPayload, { kind: 'error' }>;
 /** The final outcome of a run: either a done verdict or a public error. */
 export type TerminalPayload = DonePayload | ErrorPayload;
 
+/** The pipeline stage a run is in. It only moves forward, except that `restarted` returns it to queued. */
+export const RUN_STAGES = ['queued', 'preparing', 'running', 'judging'] as const;
+export type RunStage = (typeof RUN_STAGES)[number];
+
 export interface RunStreamState {
   readonly runId: string;
+  /** Pipeline stage for the workspace view. Optional so older literal states stay valid; absent means `queued`. */
+  readonly stage?: RunStage;
+  /** True once a `ghost_hunting` event has arrived for this attempt. Cleared by `restarted`. */
+  readonly ghostHuntSeen?: boolean;
   /** Highest sequence number applied. The next expected event is `lastSeq + 1`. */
   readonly lastSeq: number;
   readonly attempt: number;
@@ -46,6 +54,8 @@ export function initialRunState(runId: string): RunStreamState {
     runId,
     lastSeq: 0,
     attempt: 1,
+    stage: 'queued',
+    ghostHuntSeen: false,
     status: 'queued',
     tests: [],
     shrinkSteps: [],
@@ -87,13 +97,20 @@ function applyPayload(
 ): RunStreamState {
   switch (payload.kind) {
     case 'compiling':
-      return { ...state, status: 'compiling' };
+      return { ...state, status: 'compiling', stage: advanceStage(state.stage, 'preparing') };
     case 'ghost_hunting':
-      return { ...state, status: 'ghost_hunting' };
+      return {
+        ...state,
+        status: 'ghost_hunting',
+        stage: advanceStage(state.stage, 'judging'),
+        ghostHuntSeen: true
+      };
     case 'restarted':
       return {
         ...state,
         status: 'queued',
+        stage: 'queued',
+        ghostHuntSeen: false,
         tests: [],
         shrinkSteps: [],
         ghost: undefined,
@@ -106,6 +123,7 @@ function applyPayload(
       return {
         ...state,
         status: 'running',
+        stage: advanceStage(state.stage, 'running'),
         tests: upsertTest(state.tests, payload.test)
       };
     case 'shrink_step':
@@ -113,7 +131,11 @@ function applyPayload(
     case 'ghost':
       return { ...state, ghost: payload.ghost };
     case 'bench_start':
-      return { ...state, benchSizes: payload.sizes };
+      return {
+        ...state,
+        stage: advanceStage(state.stage, 'judging'),
+        benchSizes: payload.sizes
+      };
     case 'bench_point':
       return { ...state, benchPoints: [...state.benchPoints, payload.point] };
     case 'complexity':
@@ -129,6 +151,14 @@ function applyPayload(
         terminal: payload
       };
   }
+}
+
+const STAGE_RANK: Record<RunStage, number> = { queued: 0, preparing: 1, running: 2, judging: 3 };
+
+/** Returns the later of the two stages. A stage never moves backward here; `restarted` resets it directly. */
+export function advanceStage(current: RunStage | undefined, next: RunStage): RunStage {
+  const from = current ?? 'queued';
+  return STAGE_RANK[next] > STAGE_RANK[from] ? next : from;
 }
 
 /**
