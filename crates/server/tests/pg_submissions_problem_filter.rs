@@ -109,6 +109,6 @@ async fn pg_a_slug_nobody_submitted_gives_an_empty_page_not_another_users_rows(p
     let page = read_submission_history_for_problem(&pool, owner, 25, None, Some("diagonal-total"))
         .await
         .expect("page");
-    assert!(page.items.is_empty());
+    assert_eq!(page.items.len(), 0);
     assert!(page.next_cursor.is_none());
 }
