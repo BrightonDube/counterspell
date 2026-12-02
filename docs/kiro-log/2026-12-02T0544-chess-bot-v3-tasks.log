@@ -1,0 +1,113 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by reading the approved spec, the brief and the template.
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Check spec, brief, template and package scripts exist
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I have the first parts of the requirements, design and brief. Next I'll read the rest of both documents and the template tasks.md.
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Check file sizes, refs and read the template start
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I still need the end of `design.md` (open questions N1–N3 and the testing list) and the rest of the template. Reading both now.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read template tail, dependency graph and HUMAN task format
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I have the full design now. Before writing, I'll confirm the spec-1 task IDs I plan to cite and check the chess source files this spec touches.
+[tool] Verify spec-1 task IDs and chess file layout
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The spec-1 IDs check out: T11 is `fast-check`, T15 and T16 are the motion modules. I also found that the design's example `e2` black literal `(340,120)` does not match its own mapping, which gives `(300,160)` for that rect. I'll note that in the task. There is no file-write tool in this session, so I'll write `tasks.md` through the shell with a quoted heredoc, then run the spec validator.
+[tool] Write tasks.md for chess-bot-v3 and count checkboxes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Write tasks.md for chess-bot-v3 and count checkboxes
+The file is written with 39 unticked tasks. Next I'll run the spec validator.
+[tool] status: Completed
+The validator wants `"id"` in place of `"wave"` in the dependency graph JSON. I'll make that change in the JSON block only and re-validate.
+[tool] status: Completed
+
+[tool] Rename wave keys to id in the dependency JSON
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The validator still rejects the graph. I'll run it on the template to see which key shape it accepts.
+[tool] status: Completed
+The template fails the same way, so the cause is probably the validator reading the JSON block. I'll inspect the block the validator points to.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+I wrote `.kiro/specs/chess-bot-v3/tasks.md` with 39 tasks: 4 `HUMAN:` tasks (H01–H04) and 35 agent tasks (T01–T35). All are unticked. I did not touch `requirements.md`, `design.md` or `.config.kiro`, and I did not commit, push, merge or deploy.
+
+Two things to know first:
+- **No file-write tool was available in this session**, so I wrote the file through a quoted shell heredoc.
+- **The validator still rejects the Dependency Graph block.** It reports "Wave at index 0 has non-numeric id", and the Counterspell template `dashboard-grimoire-v3/tasks.md` fails with the same error. I changed `"wave"` to `"id"` as the validator's message suggested, but the error stayed. The graph format matches the template, so I did not change it further.
+
+**Design error:** the design's example for `e2` black, `(340,120)`, does not follow its own mapping. For the example rect the mapping gives `(300,160)`. T02 tests `(300,160)` and notes the correction.
+
+**Tasks**
+
+1. H01 — Decide the spec-1 ordering gate (spec-1 T11, T15, T16) before this spec relies on them.
+2. H02 — Approve `fast-check`, the dev-only preview route, and whether placeholder sprites may stay in `web/static`.
+3. H03 — Confirm the open-question defaults (requirements Q1–Q11, design N1, N2, N5).
+4. H04 — Paint the 32-file hand art set (eight poses at 160×256 and 320×512, WebP and PNG).
+5. T01 — Add the property helper and a legal-move generator.
+6. T02 — Square mapping, with literals and the `(300,160)` correction.
+7. T03 — Hover point and right-edge mirror.
+8. T04 — Hand widths and grip anchors.
+9. T05 — Measure the playable rect from the mounted board.
+10. T06 — Move helpers: piece symbol, captured square, castle rook, move kind.
+11. T07 — Quiet-move carry plan and input validation.
+12. T08 — Capture, en passant and small-board sequencing.
+13. T09 — Castling plan.
+14. T10 — Promotion plan.
+15. T11 — Easing curve and arc.
+16. T12 — Phase at a given time and the airborne count.
+17. T13 — Frame in board units, with hand size.
+18. T14 — Eye look, head gaze, wrist angle and due hooks.
+19. T15 — Pupil socket geometry and rest look.
+20. T16 — Presentation resolver (carry, snap, slide, review).
+21. T17 — Motion seam and local adapter for the spec-1 gate.
+22. T18 — Carry runner: hooks run once, in order, with cancel and finish.
+23. T19 — SkullSentinel pupils, with the `test-change: BRK-2` marker.
+24. T20 — Skull sway and pitch, replacing the patrol loop.
+25. T21 — Hand asset map and development placeholders.
+26. T22 — Board geometry with resize handling.
+27. T23 — SentinelHands idle grip, poses and accessibility.
+28. T24 — SentinelHands carry drawing, twitch and reduced-motion CSS.
+29. T25 — Bot route carry wiring, hooks and reveal.
+30. T26 — Bot route input lock, status text, snap and slide modes.
+31. T27 — Bot route restart, unmount, history review and game end.
+32. T28 — Bot route motion gating and user focus.
+33. T29 — Bot route layout and puzzle idle grip.
+34. T30 — Source and CSS guards for the chess files.
+35. T31 — Development-only preview route (only if H02(b) approves it).
+36. T32 — Playwright and axe checks for the chess pages.
+37. T33 — Land the production hand art and set `HANDS_MODE`.
+38. T34 — Swap the adapter for spec-1 modules (only after spec 1 merges).
+39. T35 — Final Opus visual check, writing `final-evidence.md`. This is the last task.
+
+**Deferred** (listed in the file's Deferred note, not as tasks): puzzle opponent replies, a user promotion picker, dragging the user's pieces, the thinking hover, a carry speed setting, one-handed capture, and changes outside the chess pages.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+

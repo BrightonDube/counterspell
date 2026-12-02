@@ -515,3 +515,8 @@ Other tools used are disclosed separately in README.md (rules: "must disclose an
 ### 2026-12-01 12:30-12:31 SAST: spec-lifecycle-steering (Kiro CLI, claude-haiku-5.5, mode default)
 - Prompt: `docs/kiro-prompts/spec-lifecycle-steering-2026-12-01.md`. Transcript: `docs/kiro-log/2026-12-01T1230-spec-lifecycle-steering.log`. Exit 0.
 - Plan credits: `scripts/kiro-run.sh` still scrapes the exhausted kiroween-2026 bonus pool, so it reported 0.00/4000. A direct `/usage` read showed 3.28/1000 plan credits both immediately before and after this run (delta too small to register, or not yet settled).
+
+### 2026-12-02 05:27-05:48 SAST: chess-bot-v3 spec (Kiro CLI; setup claude-haiku-5.5 default, requirements+design claude-opus-5.5 spec, tasks claude-haiku-5.5 spec)
+- Prompts: `docs/kiro-prompts/chess-bot-v3-{setup,requirements-design,tasks}-2026-12-02.md`. Transcripts: `docs/kiro-log/2026-12-02T0527-chess-bot-v3-setup.log`, `docs/kiro-log/2026-12-02T0528-chess-bot-v3-requirements-design.log`, `docs/kiro-log/2026-12-02T0544-chess-bot-v3-tasks.log`. All exit 0. Spec-phase guard active for the spec runs (marker = `chess-bot-v3`, 26 guard checks, no blocks).
+- Wrote steering `.kiro/steering/chess-bot-v3.md` and `.kiro/specs/chess-bot-v3/` (19 requirements, 39 tasks, none ticked).
+- Plan credits used (from /usage): setup 0.99, requirements+design 60.85, tasks 3.64; total 65.48 (plan credits used now 260.67/1000).
