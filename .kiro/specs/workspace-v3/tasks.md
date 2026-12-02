@@ -168,7 +168,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- efficiency-view`, then `npm --prefix web run check`.
   - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7, 2.3_
 
-- [ ] 20. **T18 Ghost card model and Property 14**
+- [x] 20. **T18 Ghost card model and Property 14**
   - Files: `web/src/lib/workspace/ghost-card.ts` (new), `web/src/lib/workspace/ghost-card.test.ts` (new), `web/src/lib/workspace/ghost-card.property.test.ts` (new).
   - Red: states sleeping, searching, found and not_found, with the sentences from the design. Run mode never changes state. Property 14: `found` only after a `ghost` event, `not_found` only after a terminal following `ghost_hunting`, and no text contains "smallest possible".
   - Green: implement `ghostCardModel`.
