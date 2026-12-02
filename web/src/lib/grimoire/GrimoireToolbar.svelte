@@ -198,7 +198,7 @@
 			<span id="random-reason" class="action-reason">{randomReason}</span>
 		{/if}
 		{#if randomMessage !== ''}
-			<span class="action-reason" role="status">{randomMessage}</span>
+			<span class="action-reason">{randomMessage}</span>
 		{/if}
 	</div>
 

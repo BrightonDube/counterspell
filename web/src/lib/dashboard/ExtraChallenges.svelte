@@ -19,7 +19,7 @@
     <ol class="rows">
       {#each challenges as challenge (challenge.slug)}
         <li>
-          <a class="row" href="/problems/{encodeURIComponent(challenge.slug)}">
+          <a class="row" href="/problems/{encodeURIComponent(challenge.slug)}" class:focus-candle>
             <span class="name">{challenge.title}</span>
             <span class="difficulty" data-difficulty={challenge.difficulty}>
               <span aria-hidden="true">{SHAPES[challenge.difficulty]}</span>

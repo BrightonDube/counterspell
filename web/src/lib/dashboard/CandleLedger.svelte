@@ -108,7 +108,7 @@
         <path d="M24 8c3 4 4 6 0 9-4-3-3-5 0-9z" fill="none" stroke="currentColor" stroke-width="2" />
       </svg>
       <p>Light your first candle: practise a spell.</p>
-      <a href="/problems">Open the Grimoire</a>
+      <a href="/problems" class:focus-candle>Open the Grimoire</a>
     </div>
   {:else}
     <p class="summary">{view.summary}</p>
@@ -150,7 +150,7 @@
                 onmouseenter={() => showTooltip(index)}
                 onclick={() => showTooltip(index)}
                 onkeydown={(event) => onKeydown(event, index)}
-              >
+               class:focus-candle>
                 <span class="sr-only">{intensityLabel(day)}</span>
               </button>
             </div>

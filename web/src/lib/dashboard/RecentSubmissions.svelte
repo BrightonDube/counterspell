@@ -64,7 +64,7 @@
         <DashboardFamiliar latest={null} {userKey} />
       </div>
       <p>No runs yet. Open a spell and press Run.</p>
-      <a href="/problems">Browse the Grimoire</a>
+      <a href="/problems" class:focus-candle>Browse the Grimoire</a>
     </div>
   {:else}
     <ul class="rows">
@@ -92,7 +92,7 @@
         </li>
       {/each}
     </ul>
-    <a class="footer" href="/dashboard/submissions">All submissions</a>
+    <a class="footer" href="/dashboard/submissions" class:focus-candle>All submissions</a>
   {/if}
 </section>
 

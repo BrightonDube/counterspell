@@ -20,7 +20,7 @@
             class="chip"
             href="/problems?concept={encodeURIComponent(concept.slug)}"
             aria-label="{concept.name}, {concept.failureCount} failed attempts, open in Grimoire"
-          >
+           class:focus-candle>
             <span class="name">{concept.name}</span>
             <span class="count">{concept.failureCount}</span>
           </a>
