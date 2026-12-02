@@ -848,14 +848,10 @@ explanation = "min() on an empty list raises."
 
     #[test]
     fn explain_verdict_uses_the_authored_known_ghost_for_a_matching_wrong_answer() {
-        // These cases read the real count-pairs private parts; without a
-        // counterspell-packs-private checkout there is nothing to run them
-        // against (the CI workspace has none).
-        if private_pack_dir(&repo_root().join("packs/count-pairs")).is_none() {
-            eprintln!("skipping: no counterspell-packs-private checkout is available");
-            return;
-        }
-
+        // test-change: GHO-6 (fixture instead of the private checkout)
+        // Uses the hermetic fixture pack, so the test does not depend on a
+        // sibling private checkout. The private count-pairs ghosts have other
+        // ids, so reading them would not contain "same-index".
         let args = ExplainVerdictArgs {
             pack_path: "packs/count-pairs".to_string(),
             input: json!([[0], 0]),
