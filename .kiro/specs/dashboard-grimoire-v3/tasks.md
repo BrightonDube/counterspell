@@ -518,7 +518,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- GrimoireList GrimoireScreen`, then `npm --prefix web run check`.
   - _Requirements: 18.1, 18.2, 18.3, 18.4_
 
-- [ ] 64. **T62 Grimoire screen composition and dashboard isolation**
+- [x] 64. **T62 Grimoire screen composition and dashboard isolation**
   - Files: `web/src/lib/grimoire/GrimoireScreen.svelte` (new), `web/src/lib/grimoire/GrimoireScreen.test.ts`.
   - Red: tests. The screen loads the catalogue, and loads the dashboard only when signed in. A dashboard failure omits the streak nudge, disables "Continue", and keeps the catalogue usable. The `?concept=` query is read once on mount; a known slug selects the topic and an unknown slug is ignored. Expanded schools use `expandedSchools`.
   - Green: compose the header band, sidebar, toolbar, chips and list.
