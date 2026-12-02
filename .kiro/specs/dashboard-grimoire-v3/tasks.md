@@ -441,7 +441,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- grimoire/filters`, then `npm --prefix web run check`.
   - _Requirements: 17.1, 17.2_
 
-- [ ] 53. **T51 Filter chips, clear-all and the filter property test**
+- [x] 53. **T51 Filter chips, clear-all and the filter property test**
   - Files: `web/src/lib/grimoire/filters.ts`, `web/src/lib/grimoire/filters.test.ts`, `web/src/lib/grimoire/filters.property.test.ts` (new).
   - Red: Property 10. The result equals the problems that match every non-default part. `matchCount` is the result length. Chip count is non-default parts plus one per extra topic. Removing a chip resets only that part. `clearAll` returns defaults.
   - Green: implement `activeChips`, `removeChip` and `clearAll`.
