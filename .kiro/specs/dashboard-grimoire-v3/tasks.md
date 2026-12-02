@@ -374,14 +374,14 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- ConceptChips`, then `npm --prefix web run check`.
   - _Requirements: 13.2, 13.3, 13.9_
 
-- [ ] 44. **T42 Recent submissions: judged rows**
+- [x] 44. **T42 Recent submissions: judged rows**
   - Files: `web/src/lib/dashboard/RecentSubmissions.svelte` (new), `web/src/lib/dashboard/RecentSubmissions.test.ts` (new).
   - Red: tests. Each row is 60 px high with the problem title, `lang · passed/total tests` in JetBrains Mono, the verdict word with an `aria-hidden` icon (check, cross, bolt, hourglass or exclamation), and the finish time. `ghost_found: true` shows "ghost counterexample" with a ghost icon and text. Verdict colour: `--success` for accepted, `--danger` for failures.
   - Green: implement the judged rows.
   - Check: `npm --prefix web run test -- RecentSubmissions`, then `npm --prefix web run check`.
   - _Requirements: 13.4, 13.5, 3.6, 3.7_
 
-- [ ] 45. **T43 Recent submissions: active rows, history link and empty state**
+- [x] 45. **T43 Recent submissions: active rows, history link and empty state**
   - Files: `web/src/lib/dashboard/RecentSubmissions.svelte`, `web/src/lib/dashboard/RecentSubmissions.test.ts`.
   - Red: tests. Active rows show lifecycle words ("Queued", "Running", "Checking") with no verdict and come first. The footer links to `/dashboard/submissions`. With no judged and no active rows, the sleeping Familiar (`DashboardFamiliar` sleeping state, 72 px) and "No runs yet. Open a spell and press Run." with a link to `/problems` show.
   - Green: add the active rows, footer and empty state.
