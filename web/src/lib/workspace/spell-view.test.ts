@@ -24,10 +24,12 @@ describe('dedupeStatement', () => {
     expect(JSON.stringify(out)).not.toContain('1 <= n <= 10');
   });
   // Requirement 8.5: examples listed once, from the structured samples.
-  it('removes the Examples section when samples exist, and keeps a deeper section inside it', () => {
+  it('removes the Examples section with its deeper Notes sub-section, and stops at the next same-level heading', () => {
     const out = dedupeStatement(statement, { hasConstraints: false, hasSamples: true });
     expect(JSON.stringify(out)).not.toContain('Example one');
-    expect(JSON.stringify(out)).toContain('Keep it simple.');
+    expect(JSON.stringify(out)).not.toContain('Keep it simple.');
+    expect(JSON.stringify(out)).toContain('1 <= n <= 10');
+    expect(JSON.stringify(out)).toContain('"Hint"');
   });
   // Requirement 8.6: a section stays when the structured field is empty.
   it('keeps every block when neither flag is set', () => {
