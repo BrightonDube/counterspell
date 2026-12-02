@@ -267,7 +267,12 @@ describe('WorkspaceShell', () => {
     });
     await fireEvent.click(runButton);
 
+    // test-change: T56. The ghost card lives in the Ghost hunt tab, which renders only once selected.
     const results = screen.getByRole('region', { name: 'Results' });
+    await vi.waitFor(() => {
+      within(results).getByRole('tab', { name: 'Ghost hunt' });
+    });
+    await fireEvent.click(within(results).getByRole('tab', { name: 'Ghost hunt' }));
     await vi.waitFor(() => {
       expect(
         within(results).getByRole('region', { name: 'Ghost input' })
@@ -505,7 +510,7 @@ describe('WorkspaceShell', () => {
     // The late read still applies the field the learner never touched.
     resolveLoad({ muted: false, hidden: true, speech: 'off' });
     await vi.waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Show' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Show the Familiar' })).toBeTruthy();
     });
   });
 
@@ -530,19 +535,19 @@ describe('WorkspaceShell', () => {
         requestHint
       }
     });
-    expect(screen.queryByRole('button', { name: 'Show hint 1' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reveal hint 1' })).toBeNull();
 
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Run samples' })
     );
     await fireEvent.click(
-      await screen.findByRole('button', { name: 'Show hint 1' })
+      await screen.findByRole('button', { name: 'Reveal hint 1' })
     );
     expect(await screen.findByText('Authored rung 1.')).toBeTruthy();
     expect(requestHint).toHaveBeenCalledWith('run-hints', 1);
 
     await fireEvent.click(
-      await screen.findByRole('button', { name: 'Show hint 2' })
+      await screen.findByRole('button', { name: 'Reveal hint 2' })
     );
     expect(await screen.findByText('Authored rung 2.')).toBeTruthy();
     expect(requestHint.mock.calls.map((call) => call[1])).toEqual([1, 2]);
@@ -604,7 +609,7 @@ describe('WorkspaceShell', () => {
     const run = await screen.findByRole('button', { name: 'Run samples' });
     await fireEvent.click(run);
     await fireEvent.click(
-      await screen.findByRole('button', { name: 'Show hint 1' })
+      await screen.findByRole('button', { name: 'Reveal hint 1' })
     );
     expect(requestHint).toHaveBeenLastCalledWith('run-a', 1);
 
@@ -614,13 +619,13 @@ describe('WorkspaceShell', () => {
       expect(
         (
           screen.getByRole('button', {
-            name: 'Show hint 1'
+            name: 'Reveal hint 1'
           }) as HTMLButtonElement
         ).disabled
       ).toBe(false);
     });
     // Run B asks for its own rung 1, then run A's old reply for rung 1 arrives first.
-    await fireEvent.click(screen.getByRole('button', { name: 'Show hint 1' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Reveal hint 1' }));
     expect(requestHint).toHaveBeenLastCalledWith('run-b', 1);
     pending.get('run-a')?.({ rung: 1, text: 'Stale rung 1.' });
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -654,18 +659,18 @@ describe('WorkspaceShell', () => {
       await screen.findByRole('button', { name: 'Run samples' })
     );
     await fireEvent.click(
-      await screen.findByRole('button', { name: 'Show hint 1' })
+      await screen.findByRole('button', { name: 'Reveal hint 1' })
     );
     await screen.findByText('Authored rung 1.');
     await fireEvent.click(
-      await screen.findByRole('button', { name: 'Show hint 2' })
+      await screen.findByRole('button', { name: 'Reveal hint 2' })
     );
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(screen.getByText('Authored rung 1.')).toBeTruthy();
     expect(screen.queryByText(/Authored rung 2/)).toBeNull();
     expect(document.body.textContent).not.toContain('upstream secret');
     // The failed rung can be asked for again.
-    expect(screen.getByRole('button', { name: 'Show hint 2' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reveal hint 2' })).toBeTruthy();
   });
 
   // Breaks if the browser performance check cannot see the workspace phases, or if a mark
@@ -690,7 +695,7 @@ describe('WorkspaceShell', () => {
       await fireEvent.click(
         await screen.findByRole('button', { name: 'Run samples' })
       );
-      await screen.findByRole('button', { name: 'Show hint 1' });
+      await screen.findByRole('button', { name: 'Reveal hint 1' });
       const names = mark.mock.calls.map((call) => call[0]);
       expect(
         names.filter((n) => n === 'workspace-shell-interactive')
