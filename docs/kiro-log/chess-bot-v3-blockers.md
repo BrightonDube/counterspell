@@ -37,3 +37,21 @@
   - Property 4 test nests `fc.assert` inside `forAll`; fine but slow. Reduce `numRuns` if the gate is slow.
 - Skipped on purpose: T15 to T34 (outside the 18-task cap for this run). T34 is a no-op because spec-1 modules are present (H01).
 - Commits in this run: H01 e947e26d, H02 5b3331e1, H03 18921a63, H04 fa7cf627 (H04 commit only ticks the task; the 32 hand files and `hand-art/` remain untracked for T33), T01 f37d2c69, T02 e9285536, T03 9b37ba80, T04 e18763f6, T05 84f60e7f, T06 dcc26fb1, T07 da3ec38c, T08 a559a2bf and 190311d9, T09 3924f1f7, T10 2ea8af63, T11 4777d2e3, T12 ed66d614, T13 003c5c71, T14 3f77bd04 and 566297da.
+
+## Run status (2 Dec 2026, t291u run 2: T15 to T32)
+- Done and ticked: T15 to T32 (18 tasks, the run cap). Commits: T15 2c45950b, T16 7c3286e1, T17 a0c32378, T18 960ca3b8, T19 c1ce986f, T20 cf9aa376, T21 13ddd9e2, T22 6e0b5072, T23 ee3d6590, T24 8e97edaa, T25 b6226cff, T26 c845f1cd, T27 79a99fbc, T28 5c59b4be, T29 f1108f96 and 58c0d400, T30 cc17471b, T31 6b55cf55 and 48dc1586, T32 (see git log, `chess-bot-v3 T32`).
+- Not run: no test, type check, lint, build or Playwright, per the speed rule. The first gate starts with `npm --prefix web run test -- sentinel` and `npm --prefix web run check`, then `npm --prefix web run build`, then `npm --prefix web run e2e -- chess-hands.spec.js`. T32 is therefore written but not run: deferred: E2E run.
+- Out of this run's cap: T33 (production hand art wiring) and T34 (no-op: spec-1 modules are present, H01). T35 is the final visual check.
+
+### Deviations from the design text (for the gate and Brighton's review)
+- Pupil offset (T15): the design's formula (`x × 0.5 × rx`, `(y − 0.5) × ry`) lets the pupil rim leave the socket at the bottom-right corner. `pupilOffsets` uses a 0.4 travel share instead, which keeps the rim inside for every look (proof in `eyes.js`).
+- `lookFromSquare` (T15): re-exported from `carry-frame.js` (the T14 mapping), not a second copy.
+- Carry runner (T18): the hook callback option is named `applyHook`. `finishNow` calls `onDone`. The frame carries `look` and `headGaze`, which `frameAt` does not return.
+- Motion seam (T17): `motion.js` re-exports spec-1 (`$lib/motion/...`). Its test file is `motion.test.js`; no adapter was built.
+- Board geometry test (T22): `board-geometry.svelte.test.js`, because `$effect.root` needs a runes file.
+- SentinelHands (T23/T24): takes `geometry` instead of `boardEl`. The carry uses `transform`-free positioning (left/top) with the `translate` and `rotate` longhands for the flinch and twitch.
+- Skull loom (T30): removed the `filter` keyframes from `skull-loom` (the guard allows only transform-family properties and opacity). The victory glow is slightly flatter.
+- Route tests (T25 to T28): in `web/src/routes/break/bot/carry.test.js` (new), not `page.test.js`.
+- Not covered by a test yet: the bot's random-fallback path (`playRandomFallback`), the hands-unavailable slide, the restart-mid-carry no-further-calls case, the mate dialog after the reveal, and the 1200 ms focus release.
+- Preview route (T31): reuses `planCarry`, `resolvePresentation` and `createCarryRunner`, but has its own short hook applier rather than calling the bot route's `presentBotMove` (not exported).
+- Layout (T29): `layout.test.js` checks the route sources (CSS and render gates).

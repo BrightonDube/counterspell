@@ -293,7 +293,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- hands-preview`, then `npm --prefix web run check`, then `npm --prefix web run build` (the route must not appear in the production build output).
   - _Requirements: 18.5, 18.3_
 
-- [ ] 36. **T32 End-to-end checks for the chess pages**
+- [x] 36. **T32 End-to-end checks for the chess pages**
   - Files: `web/e2e/chess-hands.spec.js` (new), following the pattern of `web/e2e/a11y.spec.js`.
   - Red: an axe scan of `/break/bot` during a game reports no violations. At 390 and 1440 px, `document.documentElement.scrollWidth <= window.innerWidth` on both `/break/bot` and `/break/puzzle`. With `emulateMedia({ reducedMotion: 'reduce' })`, `document.getAnimations()` returns nothing under `.sentinel-hands`. The `.sentinel-hands` root has `aria-hidden="true"`. Run it; it fails if the chess pages are not yet wired.
   - Green: fix only the chess pages if the test finds a defect. Do not weaken a check.
