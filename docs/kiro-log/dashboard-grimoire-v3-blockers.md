@@ -133,3 +133,17 @@ Still failing, not fixed:
 
 - **`workspace-perf`: workspace readiness ordering under mobile shaping.** 3,000,246 bytes of script before Monaco ready, budget 3,000,000 (246 bytes over). This budget belongs to the workspace-performance-costume spec, and the workspace page is out of scope for this spec. The Svelte runtime chunk grew about 4.5 KB across this branch, and the total moved past the budget. Not traced to one import. Needs one of: a size reduction in shared code loaded by the workspace route, or a budget decision from Brighton. The budget was not changed.
 - `.kiro/specs/workspace-performance-costume/baseline-latest.json` is rewritten by every run of that test. It is left unstaged and uncommitted.
+
+## Full gate fix pass (3 Dec 2026, gate summary d75846b0)
+
+| Step | Failure | Fix | Commit |
+|---|---|---|---|
+| vitest | `WorkspaceShell.test.ts` "asks for the Familiar speech once": the Familiar chunk loads lazily and the speech resolves a tick later. Under the full parallel suite the default 1 s `findByText` wait expired. It passes alone and in the file (2 of 2 runs). | Explicit 5 s timeout on that one `findByText`. The asserted text and the call-count checks are unchanged. | efdee735 |
+| e2e | `workspace-perf`: "2.86 MB of script before monaco-ready" in the gate; 3,000,236 bytes against the 3,000,000 ceiling on the rebuilt bundle. | Not fixed. See below. | — |
+
+Open: the script ceiling in `web/e2e/workspace-perf.spec.js`.
+- Monaco core alone is 2,642,486 bytes (`DVaeJiBa`, `q7Qs31SZ`, `DJPCHVyS`). The shell therefore makes up about 357 kB, against the 260 kB the spec comment assumes. The shell-only check (350 kB, before the shell mark) still passes.
+- The growth is in the shared Svelte runtime chunk (`DcySR7TD`, 51.9 kB) and the workspace route chunks. It was not traced to one import. `svelte/reactivity` has been in the editor files since 13 Nov, so it does not explain the new overage on its own.
+- I did not raise the 3.0 MB ceiling, because that would weaken a performance guard. Options for Brighton: (a) raise the ceiling to about 3.1 MB and update the comment, or (b) trim shared code loaded by the workspace route (for example lazy-load `AutopsyCard` and `HintPanel`, which render only after a finished run).
+- Next step: after the decision, rerun `npm --prefix web run e2e -- e2e/workspace-perf.spec.js`.
+- `.kiro/specs/workspace-performance-costume/baseline-latest.json` is rewritten by that test on every run. It is still modified and not committed, on purpose.
