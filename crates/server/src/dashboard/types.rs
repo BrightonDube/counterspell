@@ -190,6 +190,8 @@ pub struct DashboardSubmission {
     /// The Efficiency Familiar's measured mood, from 1 (furious) to 5 (laughing). `null` when no
     /// mood was measured for this run.
     pub familiar_mood: Option<u8>,
+    /// True when the run stored a public `ghost` event, so the row can show the ghost marker.
+    pub ghost_found: bool,
 }
 
 /// A concept shown next to a problem.

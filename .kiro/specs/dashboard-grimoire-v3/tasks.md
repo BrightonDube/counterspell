@@ -121,7 +121,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Rust lesson: explain `Option<u8>` for a value that may be absent, and why a range check belongs in the mapper.
   - _Requirements: 19.3, 19.6, 19.9_
 
-- [ ] 10. **T08 Server: `recent_judged_submissions[].ghost_found` (boolean)**
+- [x] 10. **T08 Server: `recent_judged_submissions[].ghost_found` (boolean)**
   - Files: `crates/server/src/dashboard/types.rs`, `crates/server/src/dashboard/query.rs`, `crates/server/tests/pg_dashboard_privacy.rs`.
   - Red: unit test asserts `ghost_found` is serialised as a boolean. `pg_` test seeds a submission with a `ghost` run event and one without, and asserts only the first is `true`. Add a privacy assertion that the response body contains no `code`, no `ghost_input`, and no run-event `payload` text.
   - Green: add `EXISTS (SELECT 1 FROM run_events e WHERE e.submission_id = s.id AND e.type = 'ghost')` in the judged and active selects. Never select `payload`.

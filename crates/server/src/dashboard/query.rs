@@ -71,7 +71,7 @@ recent AS (
 ),
 active AS (
     SELECT s.id, s.created_at, s.finished_at, s.lang, s.mode, s.status, s.verdict,
-           s.passed, s.total, s.score, s.problem_slug, p.slug, p.title, p.difficulty
+           s.passed, s.total, s.score, EXISTS (SELECT 1 FROM run_events e WHERE e.submission_id = s.id AND e.type = 'ghost') AS ghost_found, s.problem_slug, p.slug, p.title, p.difficulty
     FROM submissions s
     LEFT JOIN problems p ON p.slug = s.problem_slug
     WHERE s.user_id = $1
@@ -81,7 +81,7 @@ active AS (
 ),
 recent_judged AS (
     SELECT s.id, s.created_at, s.finished_at, s.lang, s.mode, s.status, s.verdict,
-           s.passed, s.total, s.score, s.familiar_mood, s.problem_slug, p.slug, p.title, p.difficulty
+           s.passed, s.total, s.score, s.familiar_mood, EXISTS (SELECT 1 FROM run_events e WHERE e.submission_id = s.id AND e.type = 'ghost') AS ghost_found, s.problem_slug, p.slug, p.title, p.difficulty
     FROM submissions s
     LEFT JOIN problems p ON p.slug = s.problem_slug
     WHERE s.user_id = $1 AND s.mode = 'submit' AND s.status = 'completed'
@@ -181,6 +181,7 @@ SELECT jsonb_build_object(
                    'passed', passed,
                    'total', total,
                    'score', score,
+                   'ghost_found', ghost_found,
                    'created_at', to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
                    'finished_at', to_char(finished_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
                ORDER BY created_at DESC, id DESC), '[]'::jsonb)
@@ -200,6 +201,7 @@ SELECT jsonb_build_object(
                    'total', total,
                    'score', score,
                    'familiar_mood', familiar_mood,
+                   'ghost_found', ghost_found,
                    'created_at', to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
                    'finished_at', to_char(finished_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
                ORDER BY created_at DESC, id DESC), '[]'::jsonb)
@@ -332,6 +334,9 @@ struct RawDashboardSubmission {
     /// Missing on active rows, which do not select the mood. Checked by `familiar_mood`.
     #[serde(default)]
     familiar_mood: Option<i16>,
+    /// True when the run stored a `ghost` event. Missing rows default to false.
+    #[serde(default)]
+    ghost_found: bool,
 }
 
 #[derive(Deserialize)]
@@ -537,6 +542,7 @@ fn dashboard_submission(run: RawDashboardSubmission) -> Result<DashboardSubmissi
         created_at: run.created_at,
         finished_at: run.finished_at,
         familiar_mood,
+        ghost_found: run.ghost_found,
     })
 }
 
@@ -801,6 +807,36 @@ mod tests {
 
         assert!(judged(json!(6)).is_err(), "a mood of 6 is outside 1 to 5");
         assert!(judged(json!(0)).is_err(), "a mood of 0 is outside 1 to 5");
+    }
+
+    #[test]
+    fn judged_rows_say_whether_a_ghost_was_stored_as_a_boolean() {
+        // test-change: DSH-1 (additive `recent_judged_submissions[].ghost_found`, T08)
+        let judged = |ghost_found: Value| {
+            let mut read = empty_read();
+            read["recent_judged_submissions"] = json!([{
+                "id": "00000000-0000-0000-0000-00000000f00d",
+                "problem_slug": "two-sum",
+                "problem": {"slug": "two-sum", "title": "Two Sum", "difficulty": "easy"},
+                "lang": "python", "mode": "submit", "status": "completed", "verdict": "wrong_answer",
+                "passed": 1, "total": 3, "score": 1,
+                "created_at": "2026-11-14T08:00:00Z", "finished_at": "2026-11-14T08:00:02Z",
+                "familiar_mood": 1,
+                "ghost_found": ghost_found
+            }]);
+            build_response(read, &[], date(2026, Month::November, 15)).expect("maps")
+        };
+
+        let found = judged(json!(true));
+        assert!(found.recent_judged_submissions[0].ghost_found);
+        let json = serde_json::to_value(&found.recent_judged_submissions[0]).expect("serialise");
+        assert_eq!(json["ghost_found"], json!(true));
+
+        let not_found = judged(json!(false));
+        assert!(!not_found.recent_judged_submissions[0].ghost_found);
+        let json =
+            serde_json::to_value(&not_found.recent_judged_submissions[0]).expect("serialise");
+        assert_eq!(json["ghost_found"], json!(false));
     }
 
     #[test]
