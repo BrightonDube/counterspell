@@ -88,6 +88,8 @@ const INT32_MAX = 2_147_483_647;
 export interface SolvedSummary {
   total: number;
   byDifficulty: Record<Difficulty, number>;
+  /** Every published problem, or `null` when the server does not send the count yet. */
+  publishedTotal: number | null;
 }
 
 export interface StreakSummary {
@@ -114,6 +116,8 @@ export interface ActivityDayStats {
   distinctProblems: number;
   completedSubmits: number;
   acceptedSubmits: number;
+  /** Run and Submit rows for the day, or `null` when the server does not send the count. */
+  attempts: number | null;
 }
 
 export interface RecentSubmission {
@@ -134,6 +138,10 @@ export interface RecentSubmission {
 export type DashboardSubmission = Omit<RecentSubmission, 'problem'> & {
   problemSlug: string;
   problem: ProblemSummary | null;
+  /** The Familiar mood from 1 to 5 for a judged run, or `null` when none was recorded. */
+  familiarMood: number | null;
+  /** Whether a stored ghost event exists for the run, or `null` when the server does not send it. */
+  ghostFound: boolean | null;
 };
 
 export interface ConceptRef {
@@ -192,6 +200,21 @@ export function parseDashboard(raw: unknown): DashboardView {
   const path = 'dashboard';
   const record = asRecord(raw, path);
   const solved = asRecord(record.solved, `${path}.solved`);
+  const solvedTotal = readInt(solved, 'total', `${path}.solved`, 0, MAX_COUNT);
+  const publishedTotal =
+    readOptionalInt(
+      solved,
+      'published_total',
+      `${path}.solved`,
+      0,
+      MAX_COUNT
+    ) ?? null;
+  if (publishedTotal !== null && publishedTotal < solvedTotal) {
+    throw new ContractError(
+      `${path}.solved.published_total`,
+      'is below solved.total'
+    );
+  }
   const byDifficulty = asRecord(
     solved.by_difficulty,
     `${path}.solved.by_difficulty`
@@ -278,7 +301,8 @@ export function parseDashboard(raw: unknown): DashboardView {
   );
   return {
     solved: {
-      total: readInt(solved, 'total', `${path}.solved`, 0, MAX_COUNT),
+      total: solvedTotal,
+      publishedTotal,
       byDifficulty: {
         easy: readInt(
           byDifficulty,
@@ -336,11 +360,38 @@ function parseActivityDay(value: unknown, path: string): string {
 
 function parseActivityStats(value: unknown, path: string): ActivityDayStats {
   const record = asRecord(value, path);
+  const distinctProblems = readInt(
+    record,
+    'distinct_problems',
+    path,
+    0,
+    MAX_COUNT
+  );
+  const completedSubmits = readInt(
+    record,
+    'completed_submits',
+    path,
+    0,
+    MAX_COUNT
+  );
+  const attempts =
+    readOptionalInt(record, 'attempts', path, 0, MAX_COUNT) ?? null;
+  // Every completed run is an attempt, and every distinct problem had at least one attempt.
+  if (
+    attempts !== null &&
+    (attempts < completedSubmits || attempts < distinctProblems)
+  ) {
+    throw new ContractError(
+      `${path}.attempts`,
+      'is below the completed runs or the distinct problems of the day'
+    );
+  }
   return {
     date: parseActivityDay(record.date, `${path}.date`),
-    distinctProblems: readInt(record, 'distinct_problems', path, 0, MAX_COUNT),
-    completedSubmits: readInt(record, 'completed_submits', path, 0, MAX_COUNT),
-    acceptedSubmits: readInt(record, 'accepted_submits', path, 0, MAX_COUNT)
+    distinctProblems,
+    completedSubmits,
+    acceptedSubmits: readInt(record, 'accepted_submits', path, 0, MAX_COUNT),
+    attempts
   };
 }
 
@@ -421,6 +472,9 @@ function parseDashboardSubmission(
 ): DashboardSubmission {
   const record = asRecord(value, path);
   const problemSlug = readString(record, 'problem_slug', path, TOKEN);
+  const familiarMood =
+    readOptionalInt(record, 'familiar_mood', path, 1, 5) ?? null;
+  const ghostFound = readOptionalBoolean(record, 'ghost_found', path);
   const problem =
     record.problem === null
       ? null
@@ -434,6 +488,8 @@ function parseDashboardSubmission(
   return {
     problemSlug,
     problem,
+    familiarMood,
+    ghostFound,
     ...parseSubmissionFields(record, path)
   };
 }
@@ -522,6 +578,16 @@ function readOptionalMatch(
 ): string | undefined {
   if (record[key] === undefined || record[key] === null) return undefined;
   return readMatching(record, key, path, pattern);
+}
+
+/** Reads an optional boolean. Absent or `null` gives `null`; any other non-boolean throws. */
+function readOptionalBoolean(
+  record: RawRecord,
+  key: string,
+  path: string
+): boolean | null {
+  if (record[key] === undefined || record[key] === null) return null;
+  return readBool(record, key, path);
 }
 
 /** Reads an optional string that must be one of the allowed values when it is present. */

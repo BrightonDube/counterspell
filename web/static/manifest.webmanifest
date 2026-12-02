@@ -9,9 +9,21 @@
   "theme_color": "#d9a25b",
   "icons": [
     {
-      "src": "/landing/moon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/art/scene/08-skull-favicon-128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/art/scene/08-skull-favicon-256.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/art/scene/08-skull-favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

@@ -1,0 +1,262 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Failed
+[tool] Grep Search
+[tool] status: InProgress
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] File Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Prework
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Check spec folder contents and working tree changes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Check when the other modified files last changed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I've written `requirements.md` and `design.md` for `dashboard-grimoire-v3`. Both pass the spec format check. There is no `tasks.md` and nothing was implemented. The other changed files in the working tree (including `vault.yml`) were last modified before this run started at 00:23, so this run didn't touch them. One earlier report said the spec's config file was missing; that was wrong, because it is present.
+
+**requirements.md**
+- **Data map:** a table covering every element on both pages, with the endpoint and field it reads. Each entry is marked as existing, needing an extension, worked out in the browser, or not available. I checked these against the Rust handlers and the TypeScript parsers.
+- **Coverage:** 23 requirements, each with EARS acceptance criteria. They cover:
+  - every fixed decision and every "adopt now" item in the brief;
+  - the real-data rule;
+  - every loading, empty and error state;
+  - Familiar reactions, the heatmap tooltip and keyboard access, the candle status icons, filter chips, the favicon and manifest, the three widths, reduced motion and pausing, and contrast.
+- **Out of scope:** the brief's deferred items, the workspace and video files.
+- **API extensions needed** (all additive):
+  - on `/api/dashboard`: `solved.published_total`, `activity_stats[].attempts`, and `familiar_mood` plus `ghost_found` on recent submissions;
+  - on `/api/problems`: `total_published`, because the list stops at 200 rows and there are about 240 packs.
+- **No change needed:** per-problem solved/attempted/unattempted status, a year of activity, and schools and topics already exist.
+- **Conflicts with the brief in the current code:**
+  - The dashboard Familiar loads a `.webm` video, which the brief bans. It must switch to the WebP mood stills.
+  - The Grimoire colours Easy green and Hard red, using the pass and failure colours.
+
+**design.md**
+- **Shared pieces:**
+  - A small motion module that runs loops only when reduced motion is off, the tab is visible and the scene is on screen.
+  - A scene component built from the layers in `ANIMATION-NOTES.md`, covering z-order, % positions, keyframes and reserved-box lazy loading.
+  - Inline SVG candle icons, and a typed catalogue client.
+- **Dashboard:** a rebuilt screen with the hero, stats strip, candle ledger, recent submissions and extra challenges.
+  - New results are detected by comparing the newest result id with a last-seen id stored in the browser per user. The first visit plays nothing. There is no polling and no timer.
+  - The heatmap keyboard model is a pure, tested function.
+- **Grimoire:** a thin route around a Grimoire screen. Grouping, sorting and filters live in tested modules, filters combine with AND, and each active filter shows as a removable chip with "Clear all".
+- **Also included:**
+  - Rust and SQL changes for each API extension, with unit tests, `pg_` tests and privacy tests;
+  - the responsive table and a contrast table with AA ratios;
+  - 15 correctness properties and the testing plan, including axe checks, reduced-motion tests and the final Opus visual check at 1440×900, 1024 and 390;
+  - 28 rough work slices with a must-ship core.
+- **Flagged as risky before 5 Dec:**
+  - Scene images come to about 1.8 MB per page. The cut is to ship a still scene, or make 960-wide copies to roughly halve the download.
+  - Heatmap tooltips on touch screens. The cut is to rely on the list of active days, which carries the same facts.
+  - Tablet spacing between 768 and 1023 wide.
+  - Browser tests need the local dev stack.
+  - `ghost_found` may be dropped if it hits a database permission or index problem.
+
+**Open questions for Brighton.** Each has a default that the design already assumes, so none of them blocks the tasks run:
+1. **Difficulty colours:** default is moss, candle and steel with text labels, instead of green, amber and red.
+2. **Familiar mood:** show the stored mood still, or the plain orange body when no mood is stored.
+3. **Row description line:** omit it, because no summary field exists.
+4. **"NEW" badge:** omit it.
+5. **"Continue" target:** the newest attempted problem, else the first unattempted one.
+6. **New-result check:** on page load only.
+7. **Sleeping Familiar:** a dimmed still with a caption, since no sleeping art exists.
+8. **Unlit candle and status icons:** inline SVG, since no art exists.
+9. **"Reviews due tomorrow":** show only reviews due now.
+10. **Catalogue cap:** add `total_published` and show a truncation notice. Raising the cap is your call.
+11. **Raven on the Grimoire header band:** not shown; the band uses `wraith-green` only.
+12. **Loop cap:** one scene plus at most three other loops per page.
+13. **Property tests:** add `fast-check` (MIT) as a dev dependency.
+14. **Bat wing flaps:** keep the `visibility` stepping from `ANIMATION-NOTES.md`, or switch to stepped opacity.
+15. **Signed-out visitors on the Grimoire:** disable the status filter and "Random unsolved" for them.
+16. **Dashboard title:** "Tonight's ritual" is the title, with the real problem name on its own line below it.
+17. **Page-wide fog:** the references show it, but it's left out because it would exceed the loop cap.

@@ -71,7 +71,7 @@ recent AS (
 ),
 active AS (
     SELECT s.id, s.created_at, s.finished_at, s.lang, s.mode, s.status, s.verdict,
-           s.passed, s.total, s.score, s.problem_slug, p.slug, p.title, p.difficulty
+           s.passed, s.total, s.score, EXISTS (SELECT 1 FROM run_events e WHERE e.submission_id = s.id AND e.type = 'ghost') AS ghost_found, s.problem_slug, p.slug, p.title, p.difficulty
     FROM submissions s
     LEFT JOIN problems p ON p.slug = s.problem_slug
     WHERE s.user_id = $1
@@ -81,7 +81,7 @@ active AS (
 ),
 recent_judged AS (
     SELECT s.id, s.created_at, s.finished_at, s.lang, s.mode, s.status, s.verdict,
-           s.passed, s.total, s.score, s.problem_slug, p.slug, p.title, p.difficulty
+           s.passed, s.total, s.score, s.familiar_mood, EXISTS (SELECT 1 FROM run_events e WHERE e.submission_id = s.id AND e.type = 'ghost') AS ghost_found, s.problem_slug, p.slug, p.title, p.difficulty
     FROM submissions s
     LEFT JOIN problems p ON p.slug = s.problem_slug
     WHERE s.user_id = $1 AND s.mode = 'submit' AND s.status = 'completed'
@@ -92,7 +92,8 @@ activity_stats AS (
     SELECT (finished_at AT TIME ZONE 'UTC')::date AS date,
            count(DISTINCT problem_slug) AS distinct_problems,
            count(*) FILTER (WHERE mode = 'submit') AS completed_submits,
-           count(*) FILTER (WHERE mode = 'submit' AND verdict = 'accepted') AS accepted_submits
+           count(*) FILTER (WHERE mode = 'submit' AND verdict = 'accepted') AS accepted_submits,
+           count(*) AS attempts
     FROM owned_completed
     WHERE finished_at >= $3
     GROUP BY 1
@@ -138,6 +139,7 @@ review_fallback AS (
 SELECT jsonb_build_object(
     'solved', (SELECT jsonb_build_object(
                    'total', count(*),
+                   'published_total', (SELECT count(*) FROM problems WHERE publication_state = 'published'),
                    'easy', count(*) FILTER (WHERE difficulty = 'easy'),
                    'medium', count(*) FILTER (WHERE difficulty = 'medium'),
                    'hard', count(*) FILTER (WHERE difficulty = 'hard'))
@@ -179,6 +181,7 @@ SELECT jsonb_build_object(
                    'passed', passed,
                    'total', total,
                    'score', score,
+                   'ghost_found', ghost_found,
                    'created_at', to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
                    'finished_at', to_char(finished_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
                ORDER BY created_at DESC, id DESC), '[]'::jsonb)
@@ -197,6 +200,8 @@ SELECT jsonb_build_object(
                    'passed', passed,
                    'total', total,
                    'score', score,
+                   'familiar_mood', familiar_mood,
+                   'ghost_found', ghost_found,
                    'created_at', to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
                    'finished_at', to_char(finished_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
                ORDER BY created_at DESC, id DESC), '[]'::jsonb)
@@ -205,7 +210,8 @@ SELECT jsonb_build_object(
                    'date', date,
                    'distinct_problems', distinct_problems,
                    'completed_submits', completed_submits,
-                   'accepted_submits', accepted_submits)
+                   'accepted_submits', accepted_submits,
+                   'attempts', attempts)
                ORDER BY date DESC), '[]'::jsonb)
                FROM activity_stats),
     'candidates', (SELECT COALESCE(jsonb_agg(jsonb_build_object(
@@ -278,6 +284,9 @@ struct RawDashboard {
 #[derive(Deserialize)]
 struct RawSolved {
     total: u32,
+    /// Defaults to zero so a statement row without the key still decodes.
+    #[serde(default)]
+    published_total: u32,
     easy: u32,
     medium: u32,
     hard: u32,
@@ -322,6 +331,12 @@ struct RawDashboardSubmission {
     score: Option<i32>,
     created_at: String,
     finished_at: Option<String>,
+    /// Missing on active rows, which do not select the mood. Checked by `familiar_mood`.
+    #[serde(default)]
+    familiar_mood: Option<i16>,
+    /// True when the run stored a `ghost` event. Missing rows default to false.
+    #[serde(default)]
+    ghost_found: bool,
 }
 
 #[derive(Deserialize)]
@@ -330,6 +345,7 @@ struct RawActivityStats {
     distinct_problems: u32,
     completed_submits: u32,
     accepted_submits: u32,
+    attempts: u32,
 }
 
 #[derive(Deserialize)]
@@ -411,6 +427,7 @@ fn build_response(
     Ok(DashboardResponse {
         solved: SolvedSummary {
             total: raw.solved.total,
+            published_total: raw.solved.published_total,
             by_difficulty: DifficultyCounts {
                 easy: raw.solved.easy,
                 medium: raw.solved.medium,
@@ -442,7 +459,7 @@ fn build_response(
             .active_submissions
             .into_iter()
             .map(dashboard_submission)
-            .collect(),
+            .collect::<Result<Vec<_>, sqlx::Error>>()?,
         suggested_challenges: rank_suggestions(&candidates, &weak, SUGGESTION_LIMIT),
         review_summary: raw.review_summary.map(review_summary).transpose()?,
         activity_days: public_days.iter().map(|day| iso_date(*day)).collect(),
@@ -455,13 +472,14 @@ fn build_response(
                 distinct_problems: day.distinct_problems,
                 completed_submits: day.completed_submits,
                 accepted_submits: day.accepted_submits,
+                attempts: day.attempts,
             })
             .collect(),
         recent_judged_submissions: raw
             .recent_judged_submissions
             .into_iter()
             .map(dashboard_submission)
-            .collect(),
+            .collect::<Result<Vec<_>, sqlx::Error>>()?,
     })
 }
 
@@ -508,8 +526,9 @@ fn recent_submission(run: RawRecentRun) -> RecentSubmission {
     }
 }
 
-fn dashboard_submission(run: RawDashboardSubmission) -> DashboardSubmission {
-    DashboardSubmission {
+fn dashboard_submission(run: RawDashboardSubmission) -> Result<DashboardSubmission, sqlx::Error> {
+    let familiar_mood = run.familiar_mood.map(familiar_mood).transpose()?;
+    Ok(DashboardSubmission {
         id: run.id,
         problem_slug: run.problem_slug,
         problem: run.problem,
@@ -522,7 +541,18 @@ fn dashboard_submission(run: RawDashboardSubmission) -> DashboardSubmission {
         score: run.score,
         created_at: run.created_at,
         finished_at: run.finished_at,
-    }
+        familiar_mood,
+        ghost_found: run.ghost_found,
+    })
+}
+
+/// The database keeps a measured mood between 1 and 5 (`submissions_familiar_ck`). Any other value
+/// is a broken row, so the mapper rejects it instead of showing it.
+fn familiar_mood(raw: i16) -> Result<u8, sqlx::Error> {
+    u8::try_from(raw)
+        .ok()
+        .filter(|mood| (1..=5).contains(mood))
+        .ok_or_else(|| sqlx::Error::Decode(format!("familiar_mood {raw} is outside 1 to 5").into()))
 }
 
 /// Formats a UTC date as `YYYY-MM-DD`, the form the response uses for activity dates.
@@ -559,13 +589,14 @@ mod tests {
 
     #[test]
     fn an_empty_read_maps_to_the_stable_empty_shape() {
+        // test-change: DSH-1 (additive `solved.published_total`, T03)
         let response = build_response(empty_read(), &[], date(2026, Month::November, 15))
             .expect("an empty read maps");
 
         assert_eq!(
             serde_json::to_value(&response).expect("serialise"),
             json!({
-                "solved": {"total": 0, "by_difficulty": {"easy": 0, "medium": 0, "hard": 0}},
+                "solved": {"total": 0, "published_total": 0, "by_difficulty": {"easy": 0, "medium": 0, "hard": 0}},
                 "streak": {"current_days": 0, "active_today": false, "last_activity_date": null},
                 "weak_concepts": [],
                 "recent_submissions": [],
@@ -611,6 +642,57 @@ mod tests {
         assert_eq!(
             response.activity_days,
             ["2026-11-15", "2026-11-14", "2026-11-13"]
+        );
+    }
+
+    #[test]
+    fn published_total_maps_from_the_read_and_defaults_to_zero_when_absent() {
+        let mut read = empty_read();
+        read["solved"] =
+            json!({"total": 2, "published_total": 5, "easy": 1, "medium": 1, "hard": 0});
+
+        let response = build_response(read, &[], date(2026, Month::November, 15)).expect("maps");
+
+        assert_eq!(response.solved.published_total, 5);
+        assert_eq!(response.solved.total, 2);
+        assert_eq!(
+            serde_json::to_value(&response.solved).expect("serialise"),
+            json!({
+                "total": 2,
+                "published_total": 5,
+                "by_difficulty": {"easy": 1, "medium": 1, "hard": 0}
+            })
+        );
+
+        // A statement row from before this field existed still decodes, with zero published problems.
+        let older =
+            build_response(empty_read(), &[], date(2026, Month::November, 15)).expect("maps");
+        assert_eq!(older.solved.published_total, 0);
+    }
+
+    #[test]
+    fn activity_stats_map_attempts_and_keep_it_at_least_the_submit_count() {
+        // test-change: DSH-1 (additive `activity_stats[].attempts`, T05)
+        let mut read = empty_read();
+        read["activity_stats"] = json!([
+            {"date": "2026-11-14", "distinct_problems": 2, "completed_submits": 1,
+             "accepted_submits": 1, "attempts": 3}
+        ]);
+
+        let response = build_response(read, &[], date(2026, Month::November, 15)).expect("maps");
+
+        let day = &response.activity_stats[0];
+        assert_eq!(day.attempts, 3);
+        assert!(day.attempts >= day.completed_submits);
+        assert_eq!(
+            serde_json::to_value(day).expect("serialise"),
+            json!({
+                "date": "2026-11-14",
+                "distinct_problems": 2,
+                "completed_submits": 1,
+                "accepted_submits": 1,
+                "attempts": 3
+            })
         );
     }
 
@@ -696,6 +778,87 @@ mod tests {
         assert_eq!(recent.verdict, None);
         assert_eq!(recent.finished_at, None);
         assert_eq!(recent.problem.slug, "two-sum");
+    }
+
+    #[test]
+    fn judged_rows_map_the_familiar_mood_and_reject_values_outside_one_to_five() {
+        // test-change: DSH-1 (additive `recent_judged_submissions[].familiar_mood`, T07)
+        let judged = |mood: Value| {
+            let mut read = empty_read();
+            read["recent_judged_submissions"] = json!([{
+                "id": "00000000-0000-0000-0000-00000000beef",
+                "problem_slug": "two-sum",
+                "problem": {"slug": "two-sum", "title": "Two Sum", "difficulty": "easy"},
+                "lang": "python", "mode": "submit", "status": "completed", "verdict": "accepted",
+                "passed": 3, "total": 3, "score": 3,
+                "created_at": "2026-11-14T08:00:00Z", "finished_at": "2026-11-14T08:00:02Z",
+                "familiar_mood": mood
+            }]);
+            build_response(read, &[], date(2026, Month::November, 15))
+        };
+
+        let pleased = judged(json!(4)).expect("a mood of 4 maps");
+        assert_eq!(pleased.recent_judged_submissions[0].familiar_mood, Some(4));
+        let json = serde_json::to_value(&pleased.recent_judged_submissions[0]).expect("serialise");
+        assert_eq!(json["familiar_mood"], json!(4));
+
+        let unmeasured = judged(Value::Null).expect("a null mood maps");
+        assert_eq!(unmeasured.recent_judged_submissions[0].familiar_mood, None);
+
+        assert!(judged(json!(6)).is_err(), "a mood of 6 is outside 1 to 5");
+        assert!(judged(json!(0)).is_err(), "a mood of 0 is outside 1 to 5");
+    }
+
+    #[test]
+    fn judged_rows_say_whether_a_ghost_was_stored_as_a_boolean() {
+        // test-change: DSH-1 (additive `recent_judged_submissions[].ghost_found`, T08)
+        let judged = |ghost_found: Value| {
+            let mut read = empty_read();
+            read["recent_judged_submissions"] = json!([{
+                "id": "00000000-0000-0000-0000-00000000f00d",
+                "problem_slug": "two-sum",
+                "problem": {"slug": "two-sum", "title": "Two Sum", "difficulty": "easy"},
+                "lang": "python", "mode": "submit", "status": "completed", "verdict": "wrong_answer",
+                "passed": 1, "total": 3, "score": 1,
+                "created_at": "2026-11-14T08:00:00Z", "finished_at": "2026-11-14T08:00:02Z",
+                "familiar_mood": 1,
+                "ghost_found": ghost_found
+            }]);
+            build_response(read, &[], date(2026, Month::November, 15)).expect("maps")
+        };
+
+        let found = judged(json!(true));
+        assert!(found.recent_judged_submissions[0].ghost_found);
+        let json = serde_json::to_value(&found.recent_judged_submissions[0]).expect("serialise");
+        assert_eq!(json["ghost_found"], json!(true));
+
+        let not_found = judged(json!(false));
+        assert!(!not_found.recent_judged_submissions[0].ghost_found);
+        let json =
+            serde_json::to_value(&not_found.recent_judged_submissions[0]).expect("serialise");
+        assert_eq!(json["ghost_found"], json!(false));
+    }
+
+    #[test]
+    fn active_rows_without_a_measured_mood_serialise_familiar_mood_as_null() {
+        let mut read = empty_read();
+        read["active_submissions"] = json!([{
+            "id": "00000000-0000-0000-0000-00000000cafe",
+            "problem_slug": "two-sum",
+            "problem": {"slug": "two-sum", "title": "Two Sum", "difficulty": "easy"},
+            "lang": "python", "mode": "submit", "status": "queued", "verdict": null,
+            "passed": null, "total": null, "score": null,
+            "created_at": "2026-11-15T08:00:00Z", "finished_at": null
+        }]);
+
+        let response = build_response(read, &[], date(2026, Month::November, 15)).expect("maps");
+
+        let json = serde_json::to_value(&response.active_submissions[0]).expect("serialise");
+        assert!(
+            json.get("familiar_mood").is_some(),
+            "the key is always present"
+        );
+        assert_eq!(json["familiar_mood"], Value::Null);
     }
 
     #[test]
