@@ -95,7 +95,7 @@ describe('GrimoireList states (T61)', () => {
 	it('shows a plain-text error and repeats the request on Try again', async () => {
 		const onRetry = vi.fn();
 		render(GrimoireList, { props: { groups: [], expanded: new Set(), onToggle: () => {}, phase: 'error', onRetry } });
-		expect(screen.getByText('The catalogue could not load.')).toBeTruthy();
+		expect(screen.getByText('The catalogue could not load. Try again shortly.')).toBeTruthy();
 		await fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 		expect(onRetry).toHaveBeenCalledOnce();
 	});

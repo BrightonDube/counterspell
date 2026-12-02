@@ -525,7 +525,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- GrimoireScreen`, then `npm --prefix web run build`.
   - _Requirements: 17.7, 17.8, 18.5, 1.2_
 
-- [ ] 65. **T63 Grimoire route reduced to the screen, neutral difficulty colours**
+- [x] 65. **T63 Grimoire route reduced to the screen, neutral difficulty colours**
   - Files: `web/src/routes/problems/+page.svelte`, `web/src/routes/problems/page.test.ts`.
   - Red: test asserts the route renders `Seo`, `AppShell` and `GrimoireScreen`, and that no `DIFF_COLORS` mapping to `--success` or `--danger` remains (assert on the source text). The existing route test from T13 still passes.
   - Green: reduce the route to the composition. Remove `DIFF_COLORS` and `ProgressRing` use on this page (keep the file).

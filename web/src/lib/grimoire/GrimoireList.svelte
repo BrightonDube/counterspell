@@ -39,7 +39,7 @@
 	</div>
 {:else if phase === 'error'}
 	<div class="state" role="alert">
-		<p class="state-text">The catalogue could not load.</p>
+		<p class="state-text">The catalogue could not load. Try again shortly.</p>
 		<button type="button" class="state-action focus-candle" onclick={onRetry}>Try again</button>
 	</div>
 {:else if groups.length === 0 && emptyKind === 'no-matches'}

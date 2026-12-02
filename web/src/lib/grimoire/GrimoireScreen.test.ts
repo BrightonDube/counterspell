@@ -68,7 +68,7 @@ describe('GrimoireScreen catalogue loading', () => {
 			return list;
 		});
 		render(GrimoireScreen, { props: { loadList, loadDash: async () => dashboard(0) } });
-		await waitFor(() => expect(screen.getByText('The catalogue could not load.')).toBeTruthy());
+		await waitFor(() => expect(screen.getByText('The catalogue could not load. Try again shortly.')).toBeTruthy());
 		await fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 		await waitFor(() => expect(screen.getAllByRole('link').length).toBe(3));
 		expect(loadList).toHaveBeenCalledTimes(2);
