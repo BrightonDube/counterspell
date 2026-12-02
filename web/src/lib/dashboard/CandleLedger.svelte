@@ -147,11 +147,14 @@
                 aria-label={day.ariaLabel}
                 aria-describedby={tooltipIndex === index ? 'ledger-tooltip' : undefined}
                 disabled={day.future}
-                onfocus={() => showTooltip(index)}
+                onfocus={() => {
+                  focusIndex = index;
+                  showTooltip(index);
+                }}
                 onmouseenter={() => showTooltip(index)}
                 onclick={() => showTooltip(index)}
                 onkeydown={(event) => onKeydown(event, index)}
-               class:focus-candle={true}>
+                class:focus-candle={true}>
                 <span class="sr-only">{intensityLabel(day)}</span>
               </button>
             </div>

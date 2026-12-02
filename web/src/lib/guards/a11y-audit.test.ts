@@ -73,8 +73,10 @@ describe('focus audit (T70)', () => {
 describe('live-region audit (T70)', () => {
 	// The only live regions allowed on the two pages: the Latest_Result speech (Familiar bubble), the Grimoire
 	// matching count, and load errors. Everything else, including scene animation frames, must stay silent.
+	// test-change: DSH-1. The hero announces the outcome of Random unsolved (T32), a meaningful change, so it is allowed.
 	const ALLOWED = [
 		'src/lib/dashboard/DashboardFamiliar.svelte aria-live',
+		'src/lib/dashboard/DashboardHero.svelte role=status',
 		'src/lib/dashboard/DashboardScreen.svelte role=alert',
 		'src/lib/grimoire/GrimoireList.svelte role=alert',
 		'src/lib/grimoire/GrimoireToolbar.svelte role=status'

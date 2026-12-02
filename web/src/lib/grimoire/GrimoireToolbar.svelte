@@ -142,23 +142,25 @@
 			</select>
 		</label>
 
-		<label class="field">
-			<span class="field-label">Status</span>
-			<select
-				class="control focus-candle"
-				value={filters.status}
-				disabled={!signedIn}
-				aria-describedby={signedIn ? undefined : 'status-reason'}
-				onchange={(event) => setStatus(event.currentTarget.value)}
-			>
-				<option value="any">Any</option>
-				<option value="unsolved">Unsolved</option>
-				<option value="solved">Solved</option>
-			</select>
+		<div class="field">
+			<label class="field-inline">
+				<span class="field-label">Status</span>
+				<select
+					class="control focus-candle"
+					value={filters.status}
+					disabled={!signedIn}
+					aria-describedby={signedIn ? undefined : 'status-reason'}
+					onchange={(event) => setStatus(event.currentTarget.value)}
+				>
+					<option value="any">Any</option>
+					<option value="unsolved">Unsolved</option>
+					<option value="solved">Solved</option>
+				</select>
+			</label>
 			{#if !signedIn}
 				<span id="status-reason" class="field-note">{statusReason}</span>
 			{/if}
-		</label>
+		</div>
 
 		<label class="field">
 			<span class="field-label">School</span>
@@ -232,6 +234,12 @@
 		flex-direction: column;
 		gap: 0.25rem;
 		min-width: 9rem;
+	}
+
+	.field-inline {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
 	}
 
 	.field.search {

@@ -34,6 +34,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// test-change: DSH-1. The range toggle is a Bits UI single ToggleGroup, which renders its items as radios in a named group. The tests query the radio role for those items.
 describe('CandleLedger grid and legend (T38)', () => {
   // Breaks if the grid loses its role or its accessible name, so screen readers cannot find it.
   it('renders a named grid with Monday to Sunday rows', () => {
@@ -49,7 +50,7 @@ describe('CandleLedger grid and legend (T38)', () => {
     const { container } = render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
     const grid = container.querySelector('[role="grid"]') as HTMLElement;
     expect(grid.style.getPropertyValue('--cell')).toBe('21px');
-    await fireEvent.click(screen.getByRole('button', { name: '1 year' }));
+    await fireEvent.click(screen.getByRole('radio', { name: '1 year' }));
     expect((container.querySelector('[role="grid"]') as HTMLElement).style.getPropertyValue('--cell')).toBe('11px');
   });
 
@@ -70,16 +71,16 @@ describe('CandleLedger grid and legend (T38)', () => {
   // Breaks if the range toggle is not a three-way group, or if its default ignores the viewport.
   it('offers three ranges and defaults to six months on a wide viewport', () => {
     render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
-    expect(screen.getByRole('button', { name: '3 months' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: '6 months' }).getAttribute('data-state')).toBe('on');
-    expect(screen.getByRole('button', { name: '1 year' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: '3 months' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: '6 months' }).getAttribute('data-state')).toBe('on');
+    expect(screen.getByRole('radio', { name: '1 year' })).toBeTruthy();
   });
 
   // Breaks if a narrow viewport still gets six months.
   it('defaults to three months on a narrow viewport', () => {
     mockWide(false);
     render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
-    expect(screen.getByRole('button', { name: '3 months' }).getAttribute('data-state')).toBe('on');
+    expect(screen.getByRole('radio', { name: '3 months' }).getAttribute('data-state')).toBe('on');
   });
 });
 
@@ -157,8 +158,8 @@ describe('CandleLedger keyboard and range (moved from ContributionHeatmap, T45)'
   it('exposes a named range group with six months pressed by default', () => {
     render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
     expect(screen.getByRole('group', { name: 'Ledger range' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: '6 months' }).getAttribute('data-state')).toBe('on');
-    expect(screen.getByRole('button', { name: '3 months' }).getAttribute('data-state')).toBe('off');
+    expect(screen.getByRole('radio', { name: '6 months' }).getAttribute('data-state')).toBe('on');
+    expect(screen.getByRole('radio', { name: '3 months' }).getAttribute('data-state')).toBe('off');
   });
 
   // Breaks if the grid puts a tab stop on every cell, which makes a one-year grid hundreds of tab stops.
@@ -221,9 +222,9 @@ describe('CandleLedger keyboard and range (moved from ContributionHeatmap, T45)'
   // Breaks if the move to one year does not select the one-year range or shrink the cells to 11 px.
   it('selects the one-year range when that control is activated', async () => {
     render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
-    await fireEvent.click(screen.getByRole('button', { name: '1 year' }));
+    await fireEvent.click(screen.getByRole('radio', { name: '1 year' }));
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: '1 year' }).getAttribute('data-state')).toBe('on');
+      expect(screen.getByRole('radio', { name: '1 year' }).getAttribute('data-state')).toBe('on');
     });
   });
 

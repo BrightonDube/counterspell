@@ -91,7 +91,7 @@
 			 class:focus-candle={true}>
 				Random unsolved
 			</button>
-			<span class="random-status">{message}</span>
+			<span class="random-status" role="status">{message}</span>
 		</div>
 	</div>
 
