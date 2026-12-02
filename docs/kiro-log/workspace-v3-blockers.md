@@ -40,3 +40,19 @@ Ticked: T37, T38, T39, T40, T41, T44, T45, T49, T57. Each is component-level: th
 - T35, T36: not done. Shell markup and drawer removal (`test-change: IDE-5`) need a shell rewrite with its test pass.
 - T58: blocked. spec-1 T67 and T68 guard files are not in this branch.
 - T59: not written. Needs the local dev stack for Playwright, which the run rules rule out here.
+
+## 2 Dec 2026 run (workspace-v3 batch 3; speed rule: tests written, not run)
+
+- H01: already ticked. Spec-1 modules are present in this branch via the dashboard-grimoire-v3 merge (Brighton t291u, resolve at PR time). Recorded again with that note.
+- T29: skipped. `web/src/lib/design/contrast.test.ts` (spec-1 T69) is absent.
+- T35, T36: not done. `WorkspaceShell.svelte` still uses the drawer layout. The grid rewrite and the `test-change: IDE-5` pass over `WorkspaceShell.test.ts` (957 lines) are a shell-rewrite session.
+- T46 (partial): efficiency chart and console empty-state wording still open. The wording change to "No console output for this run" edits the pinned assertion in `ConsolePanel.test.ts`, so it needs a `test-change:` marker.
+- T47: not started. Needs the shell to pass the session snapshot and the 429 countdown into `EditorColumn`.
+- T48 (partial, not ticked): `GhostHuntTab.svelte` and its test are written (commit 2e0f67a1). It is not mounted in the shell. Reveal-once and the reduced-motion rule are not done.
+- T51: not started. Needs the reaction `$effect` and marker wiring in the shell.
+- T52: ticked at component level (commit 1d227dd7). `FamiliarRail` renders the invitation, skeleton and bubble, but the rail is not mounted in the shell yet (it still uses `Familiar.svelte`). The bubble still labels measured text "From your measured results", not "Measured summary". The mute and hide save-only-changed-field logic already lives in `WorkspaceShell.svelte`.
+- T54: not done. The `MobileRunBar` component exists but is not mounted, and the shell media queries are not written.
+- T55, T56: not done. The shell still imports `layout-mode.svelte.ts`, `reduced-motion.svelte.ts`, `ProblemPanel`, `HintPanel`, `TestPanel` and `Familiar.svelte`. Delete only after the shell rewrite.
+- T58: blocked. The spec-1 T67 and T68 guard test files are not in this branch.
+- T59: ticked (commit 5eb7d831) but not run. The e2e spec covers ready state only. The loading, running, finished (wrong answer) and error axe states are still missing. The tick went into the T52 commit (1d227dd7) because both were ticked in one `tasks.md` edit. The Playwright run needs the local dev stack.
+- T60, T61: skipped per the run instructions.
