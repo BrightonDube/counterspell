@@ -182,7 +182,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- familiar-still`, then `npm --prefix web run check`.
   - _Requirements: 22.1, 22.2, 22.3, 2.3_
 
-- [ ] 22. **T20 Complexity meter model and Property 17**
+- [x] 22. **T20 Complexity meter model and Property 17**
   - Files: `web/src/lib/familiar/complexity-meter.ts` (new), `web/src/lib/familiar/complexity-meter.test.ts` (new), `web/src/lib/familiar/complexity-meter.property.test.ts` (new).
   - Red: `oNotation('n^2') === 'O(n²)'`, and `'log n'` gives `O(log n)`. Empty model with "Not measured yet" when no fact. Hollow marker only at low confidence. An unknown class gives the empty model. Property 17 over the class order. The function takes no guess input.
   - Green: implement `CLASS_ORDER`, `meterModel` and `oNotation`.
