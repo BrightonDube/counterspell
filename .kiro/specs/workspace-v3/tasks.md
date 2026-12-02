@@ -154,7 +154,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- hint-ladder`, then `npm --prefix web run check`.
   - _Requirements: 10.3, 10.4, 10.5, 10.6_
 
-- [ ] 18. **T16 Submission client option and row model, Property 12**
+- [x] 18. **T16 Submission client option and row model, Property 12**
   - Files: `web/src/lib/submissions/client.ts`, `web/src/lib/submissions/client.test.ts`, `web/src/lib/workspace/submission-rows.ts` (new), `web/src/lib/workspace/submission-rows.test.ts` (new), `web/src/lib/workspace/submission-rows.property.test.ts` (new).
   - Red: `loadSubmissionHistory(cursor, { problem })` sends `problem=` only when given, and existing calls keep their query. `submissionRow` gives the mode label, verdict label (or lifecycle status), counts only when both `passed` and `total` exist, and time `finished_at ?? created_at`. Property 12 covers the same rules over generated items.
   - Green: add the option and the row model.
