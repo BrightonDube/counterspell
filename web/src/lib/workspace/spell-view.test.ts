@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dedupeStatement } from './spell-view';
+import { dedupeStatement, formatSampleRow, spellView } from './spell-view';
 import type { StatementBlock } from './statement';
 
 const h = (level: 2 | 3 | 4, text: string): StatementBlock => ({ kind: 'heading', level, segments: [{ code: false, text }] });
@@ -38,5 +38,47 @@ describe('dedupeStatement', () => {
   it('matches the heading text without regard to case', () => {
     const out = dedupeStatement([h(2, 'CONSTRAINTS'), p('x')], { hasConstraints: true, hasSamples: false });
     expect(out).toEqual([]);
+  });
+});
+
+describe('formatSampleRow and spellView', () => {
+  const signature = {
+    functionName: 'two_sum',
+    parameters: [
+      { name: 'nums', type: 'list<int>' },
+      { name: 'target', type: 'int' }
+    ],
+    returnType: 'list<int>'
+  };
+  // Requirement 8.3: the call and the expected value, in parameter order.
+  it('reads an object input by parameter name in signature order', () => {
+    const row = formatSampleRow(signature, { input: { target: 9, nums: [2, 7] }, expected: [0, 1] });
+    expect(row).toEqual({ call: 'two_sum([2,7], 9)', expected: '[0,1]' });
+  });
+  it('reads an array input in order', () => {
+    const row = formatSampleRow(signature, { input: [[1], 2], expected: 3 });
+    expect(row).toEqual({ call: 'two_sum([1], 2)', expected: '3' });
+  });
+  // Requirement 8.7
+  it('shows the signature line with typed parameters and a return type', () => {
+    const problem = {
+      statementMarkdown: '## Statement\nFind it.',
+      constraints: [],
+      samples: [{ input: { nums: [1], target: 1 }, expected: [0] }],
+      signature
+    } as unknown as Parameters<typeof spellView>[0];
+    const view = spellView(problem);
+    expect(view.signature).toBe('two_sum(nums: list<int>, target: int) -> list<int>');
+    expect(view.examplesFallback).toBeNull();
+  });
+  // Requirement 8.6
+  it('says none are published when neither samples nor a statement example exist', () => {
+    const problem = {
+      statementMarkdown: 'Find it.',
+      constraints: [],
+      samples: [],
+      signature
+    } as unknown as Parameters<typeof spellView>[0];
+    expect(spellView(problem).examplesFallback).toBe('none');
   });
 });

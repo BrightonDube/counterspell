@@ -1,7 +1,8 @@
 // Feature: workspace-v3, Property 7: dedupeStatement keeps other blocks in order
+// Feature: workspace-v3, Property 8: sample rows quote the problem's own values
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { dedupeStatement } from './spell-view';
+import { dedupeStatement, formatSampleRow } from './spell-view';
 import type { StatementBlock } from './statement';
 
 const TITLES = ['Constraints', 'Examples', 'Example', 'Notes', 'Hint', 'Approach'];
@@ -26,6 +27,27 @@ describe('Property 7: dedupeStatement', () => {
           cursor++;
         }
         if (!hasConstraints && !hasSamples) expect(out).toEqual(blocks);
+      }),
+      { numRuns: 100 }
+    );
+  });
+});
+
+describe('Property 8: sample rows quote only the problem values', () => {
+  it('quotes each argument and the expected value with JSON.stringify, in parameter order', () => {
+    const signature = {
+      functionName: 'f',
+      parameters: [
+        { name: 'a', type: 'int' },
+        { name: 'b', type: 'string' }
+      ],
+      returnType: 'int'
+    };
+    fc.assert(
+      fc.property(fc.integer(), fc.string(), fc.integer(), (a, b, expected) => {
+        const row = formatSampleRow(signature, { input: { b, a }, expected });
+        expect(row.call).toBe(`f(${JSON.stringify(a)}, ${JSON.stringify(b)})`);
+        expect(row.expected).toBe(JSON.stringify(expected));
       }),
       { numRuns: 100 }
     );

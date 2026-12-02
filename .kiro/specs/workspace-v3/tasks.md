@@ -119,7 +119,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- spell-view`, then `npm --prefix web run check`.
   - _Requirements: 8.4, 8.5, 8.6_
 
-- [ ] 13. **T11 Sample rows and spell view, Property 8**
+- [x] 13. **T11 Sample rows and spell view, Property 8**
   - Files: `web/src/lib/workspace/spell-view.ts`, `web/src/lib/workspace/spell-view.test.ts`, `web/src/lib/workspace/spell-view.property.test.ts`.
   - Red: confirm the sample `input` shape in `web/src/lib/api/types.ts` first, then write the test to it. `formatSampleRow` gives `fn(args) → expected` with arguments in parameter order. Property 8: each argument and the expected value appear as `JSON.stringify`, with no other value. `spellView` sets `examplesFallback` to `'statement'`, `'none'` or null.
   - Green: implement `formatSampleRow`, the signature line and `spellView`.
