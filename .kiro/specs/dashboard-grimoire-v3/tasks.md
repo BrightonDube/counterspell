@@ -420,7 +420,7 @@ Every server change is additive. Existing fields keep their names, types and mea
 
 ### Wave 6: Grimoire sections
 
-- [ ] 50. **T48 Catalogue view model and its grouping property**
+- [x] 50. **T48 Catalogue view model and its grouping property**
   - Files: `web/src/lib/grimoire/catalogue-view.ts` (new), `web/src/lib/grimoire/catalogue-view.test.ts` (new), `web/src/lib/grimoire/catalogue-view.property.test.ts` (new).
   - Red: examples and Property 8. Every problem is in exactly one school group. Groups keep first-seen API order. `total` and `solved` are correct. `masteredCount` is the solved count. Topic counts are correct.
   - Green: implement `buildCatalogueView(problems, filters)` with default filters.
