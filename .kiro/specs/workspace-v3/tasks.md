@@ -98,7 +98,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- result-rows`, then `npm --prefix web run check`.
   - _Requirements: 15.1, 15.3, 15.4, 15.5, 15.6, 15.8, 15.9_
 
-- [ ] 10. **T08 Result rows Property 5**
+- [x] 10. **T08 Result rows Property 5**
   - Files: `web/src/lib/workspace/result-rows.property.test.ts` (new), `web/src/lib/workspace/result-rows.ts`.
   - Red: Property 5 over any sample list, any reported subset, any mode and any previous run. The rows match the ordinal, verdict and time rules, and no hidden row has detail.
   - Green: fix the model only where the property finds a gap.
