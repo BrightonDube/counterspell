@@ -11,6 +11,11 @@ say_block() {
   exit 2
 }
 
+# The Ansible vault password file is blocked in every mode (read, write, shell input).
+if grep -Fq 'counterspell/vault-pass' <<< "$event"; then
+  say_block "blocked: refusing $mode access to the Ansible vault password file"
+fi
+
 if command -v jq >/dev/null 2>&1; then
   paths=$(printf '%s' "$event" | jq -r '.. | objects | to_entries[]? | select(.key | test("^(path|filePath|target|uri)$"; "i")) | .value | strings' 2>/dev/null || true)
 fi

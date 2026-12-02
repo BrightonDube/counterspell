@@ -1,0 +1,25 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "spec-phase-guard-write",
+      "description": "While KIRO_SPEC_PHASE=1 or ~/.kiro/spec-phase.on exists, block file writes outside the dashboard-grimoire-v3 spec, steering, KIRO_USAGE and kiro-log paths.",
+      "trigger": "PreToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "bash scripts/kiro-hooks/spec-phase-guard.sh write"
+      }
+    },
+    {
+      "name": "spec-phase-guard-shell",
+      "description": "While KIRO_SPEC_PHASE=1 or ~/.kiro/spec-phase.on exists, block git history changes and deploy commands.",
+      "trigger": "PreToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "bash scripts/kiro-hooks/spec-phase-guard.sh shell"
+      }
+    }
+  ]
+}

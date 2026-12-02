@@ -148,7 +148,10 @@
       view.solved.byDifficulty,
       view.solved.total
     )}
-    {@const activity = summariseActivity(view.activityStats)}
+    {@const activity = summariseActivity(
+      view.activityStats,
+      new Date().toISOString().slice(0, 10)
+    )}
     {@const action = selectPrimaryAction(view)}
     {@const reviewCount = view.reviewSummary?.dueCount ?? 0}
     {@const activeRuns = activePracticeRuns(view)}

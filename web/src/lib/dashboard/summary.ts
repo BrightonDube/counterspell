@@ -1,4 +1,5 @@
 // Pure dashboard summary and next-action selection (dashboard-redesign T03, DR-1/DR-2/DR-5).
+import { subtractUtcMonths } from './heatmap';
 import type {
   ActivityDayStats,
   Difficulty,
@@ -47,12 +48,20 @@ export function difficultyDistribution(
   });
 }
 
-export function summariseActivity(activityStats: readonly ActivityDayStats[]): {
-  activeDays12Months: number;
-} {
+/**
+ * Counts the days with at least one distinct problem in the 12 UTC months up to and including `today`.
+ * A day exactly 12 months before `today` is outside the window, and so is any day after `today`.
+ */
+export function summariseActivity(
+  activityStats: readonly ActivityDayStats[],
+  today: string
+): { activeDays12Months: number } {
+  const cutoff = subtractUtcMonths(today, 12);
   return {
-    activeDays12Months: activityStats.filter((day) => day.distinctProblems > 0)
-      .length
+    activeDays12Months: activityStats.filter(
+      (day) =>
+        day.distinctProblems > 0 && day.date > cutoff && day.date <= today
+    ).length
   };
 }
 

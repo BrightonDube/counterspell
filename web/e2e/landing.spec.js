@@ -40,7 +40,8 @@ test('the title screen has the wordmark, a focusable ENTER link and the headline
   const html = await (await request.get('/')).text();
   expect(html).toContain('Counterspell');
   expect(html).toMatch(/href="(\.\/)?login"/);
-  expect(html).toContain('Learn why your code breaks.');
+  // test-change: R21 (the section headline is the approved "Don't Just Fix the Code. Understand the Mistake."; copy.ts HEADLINE)
+  expect(html).toContain("Don't Just Fix the Code. Understand the Mistake.");
 });
 
 test('the first Tab stop is ENTER and it shows a visible focus ring', async ({
@@ -48,7 +49,8 @@ test('the first Tab stop is ENTER and it shows a visible focus ring', async ({
 }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
-  const enter = page.getByRole('link', { name: 'Enter, go to sign in' });
+  // test-change: R21 (the ENTER link's accessible name is its visible text, as in Hero.test.ts)
+  const enter = page.getByRole('link', { name: 'ENTER Press to begin' });
   await expect(enter).toBeFocused();
   const outline = await enter.evaluate((el) => {
     const style = getComputedStyle(el);
@@ -96,7 +98,8 @@ test('the call-to-action links are reachable by keyboard and show a focus ring',
   page
 }) => {
   await page.goto('/');
-  for (const name of ['Start practising', 'Log in']) {
+  // test-change: R21 (the title screen has no separate log-in link; sign-in lives at ENTER, and the CTA label is copy.ts CTA.primary)
+  for (const name of ['Start Your First Challenge']) {
     const link = page.getByRole('link', { name });
     await link.focus();
     await expect(link).toBeFocused();

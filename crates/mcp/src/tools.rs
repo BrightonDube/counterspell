@@ -856,16 +856,23 @@ explanation = "min() on an empty list raises."
             return;
         }
 
+        // test-change: MCP-1. The private pack rotated its known ghosts (commit
+        // 69a6551) and no longer ships `same-index`. This case now uses the
+        // current `discard-negative-target` ghost: [-1, -1] with target -2 has one
+        // pair summing to -2 (expected 1), and that program returns 0.
         let args = ExplainVerdictArgs {
             pack_path: "packs/count-pairs".to_string(),
-            input: json!([[0], 0]),
-            expected: Some(json!(0)),
-            actual: Some(json!(1)),
+            input: json!([[-1, -1], -2]),
+            expected: Some(json!(1)),
+            actual: Some(json!(0)),
             kind: "wrong".to_string(),
             exception_class: None,
         };
         let output = explain_verdict(pack_root().path(), &args).expect("tool result");
-        assert_eq!(output["authored_mistake"]["known_ghost_id"], "same-index");
+        assert_eq!(
+            output["authored_mistake"]["known_ghost_id"],
+            "discard-negative-target"
+        );
     }
 
     #[test]

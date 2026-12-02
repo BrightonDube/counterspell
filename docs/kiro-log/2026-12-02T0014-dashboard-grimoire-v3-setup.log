@@ -1,0 +1,101 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by reading the existing hook files and the brief so the new files match their format.
+[tool] Inspect git state, hooks and guard scripts
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Read the brief, scene notes and steering frontmatter
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+The brief and steering conventions are clear. Next I'll check how the existing shell guard reads the command field, so the new guard parses events the same way.
+[tool] Read shell guard parsing and file modes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I have what I need. Now I'll write the steering file, the two hook files and the guard edits.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Next, the secret guard. I'll add the vault-pass check on the raw event text so it applies in every mode, with or without jq.
+[tool] Replace in File
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+The label on the second vault-pass case says "shell event", but the helper always runs in write mode. I'll fix the label so it matches what the test does.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Now I'll make the new scripts executable and run both test suites.
+[tool] Run both hook test scripts
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Both suites pass. I'll confirm that only the intended files changed and that no temporary files remain.
+[tool] Check changed files and JSON validity
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The setup is done. Both test suites pass, and nothing is committed or pushed.
+
+**Test output**
+
+```
+=== test-guard-secrets.sh ===
+ok  block .env
+ok  allow .env.example
+ok  block counterspell vault-pass path
+ok  block counterspell vault-pass in a command string
+ok  block pem path
+ok  block id_rsa path
+ok  block secrets/ path
+ok  block re_ key
+ok  block sk- key
+ok  block gsk_ key
+ok  allow failure_reason_public_messages_are_distinct
+ok  allow failure_reason_round_trip_and_distinct_messages
+ok  allow ask- long word
+ok  allow clean rust
+all guard-secrets tests passed
+exit=0
+
+=== test-spec-phase-guard.sh ===
+ok  inactive without KIRO_SPEC_PHASE (web write)
+ok  inactive without KIRO_SPEC_PHASE (git commit)
+ok  allow spec write
+ok  block web write
+ok  block parent-directory escape
+ok  block git commit
+ok  allow git status
+ok  block deploy command
+all spec-phase-guard tests passed
+exit=0
+```
+
+**What changed**
+
+- `.kiro/steering/dashboard-grimoire-v3.md`: new steering file with `fileMatch` on the five patterns, eight summary bullets from the brief and scene notes, and `#[[file:…]]` references to both source documents.
+- `scripts/kiro-hooks/spec-phase-guard.sh`: new guard. It exits 0 unless `KIRO_SPEC_PHASE=1`. In `write` mode it allows only the four permitted paths and rejects `..` escapes. In `shell` mode it blocks the listed git commands and deploy commands.
+- `.kiro/hooks/spec-phase-guard.json`: new file with two hook entries, one for `write` and one for `shell`.
+- `scripts/kiro-hooks/guard-secrets.sh`: blocks any event containing `counterspell/vault-pass`, in every mode. The check runs on the raw event text, so it works with or without jq.
+- `scripts/kiro-hooks/test-guard-secrets.sh`: two new cases for the vault-pass path.
+- `scripts/kiro-hooks/test-spec-phase-guard.sh`: new test file with the five cases you listed, plus a deploy-command case and a `..` escape case.
+
+**Things to check**
+
+- `infra/ansible/inventory/group_vars/counterspell/vault.yml` was already modified in the working tree before this session started. I did not touch it, and I did not revert it. Please check that change before you commit.
+- The untracked `docs/design-refs/`, `web/static/art/scene/` and `docs/kiro-prompts/dashboard-grimoire-v3-*` files were also there before I started. I did not add them.
+- The git-command block matches `git <command>` directly. It does not catch options placed before the subcommand, such as `git -C path commit`.
+- I did not open or read `~/.config/counterspell/vault-pass`.

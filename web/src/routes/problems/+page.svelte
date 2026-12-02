@@ -8,15 +8,10 @@
   import ProgressRing from '../../lib/art/ProgressRing.svelte';
   import AnimatedArt from '../../lib/art/AnimatedArt.svelte';
   import Seo from '../../lib/seo/Seo.svelte';
+  import { loadCatalogue } from '../../lib/catalogue/client';
+  import type { CatalogueProblem } from '../../lib/catalogue/types';
 
-  type ProblemCard = {
-    slug: string;
-    title: string;
-    difficulty: string;
-    track: { slug: string; name: string };
-    concepts: { slug: string; name: string }[];
-    status: string | null;
-  };
+  type ProblemCard = CatalogueProblem;
 
   type Difficulty = 'all' | 'easy' | 'medium' | 'hard';
   type StatusPick = 'all' | 'solved' | 'open';
@@ -35,10 +30,7 @@
 
   onMount(async () => {
     try {
-      const resp = await fetch('/api/problems', { credentials: 'same-origin' });
-      if (!resp.ok) throw new Error(`catalogue ${resp.status}`);
-      const data = (await resp.json()) as { problems: ProblemCard[] };
-      problems = data.problems;
+      problems = (await loadCatalogue()).problems;
       phase = 'ready';
     } catch {
       phase = 'error';

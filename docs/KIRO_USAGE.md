@@ -515,3 +515,41 @@ Other tools used are disclosed separately in README.md (rules: "must disclose an
 ### 2026-12-01 12:30-12:31 SAST: spec-lifecycle-steering (Kiro CLI, claude-haiku-5.5, mode default)
 - Prompt: `docs/kiro-prompts/spec-lifecycle-steering-2026-12-01.md`. Transcript: `docs/kiro-log/2026-12-01T1230-spec-lifecycle-steering.log`. Exit 0.
 - Plan credits: `scripts/kiro-run.sh` still scrapes the exhausted kiroween-2026 bonus pool, so it reported 0.00/4000. A direct `/usage` read showed 3.28/1000 plan credits both immediately before and after this run (delta too small to register, or not yet settled).
+
+### 2026-12-02 05:27-05:48 SAST: chess-bot-v3 spec (Kiro CLI; setup claude-haiku-5.5 default, requirements+design claude-opus-5.5 spec, tasks claude-haiku-5.5 spec)
+- Prompts: `docs/kiro-prompts/chess-bot-v3-{setup,requirements-design,tasks}-2026-12-02.md`. Transcripts: `docs/kiro-log/2026-12-02T0527-chess-bot-v3-setup.log`, `docs/kiro-log/2026-12-02T0528-chess-bot-v3-requirements-design.log`, `docs/kiro-log/2026-12-02T0544-chess-bot-v3-tasks.log`. All exit 0. Spec-phase guard active for the spec runs (marker = `chess-bot-v3`, 26 guard checks, no blocks).
+- Wrote steering `.kiro/steering/chess-bot-v3.md` and `.kiro/specs/chess-bot-v3/` (19 requirements, 39 tasks, none ticked).
+- Plan credits used (from /usage): setup 0.99, requirements+design 60.85, tasks 3.64; total 65.48 (plan credits used now 260.67/1000).
+### 2026-12-02 00:14-00:15 SAST: dashboard-grimoire-v3-setup (Kiro CLI, claude-haiku-5.5, mode default)
+- Prompt: `docs/kiro-prompts/dashboard-grimoire-v3-setup-2026-12-02.md`. Transcript: `docs/kiro-log/2026-12-02T0014-dashboard-grimoire-v3-setup.log`. Exit 0.
+- Added steering `.kiro/steering/dashboard-grimoire-v3.md`, the spec-phase guard hook (`.kiro/hooks/spec-phase-guard.json`, `scripts/kiro-hooks/spec-phase-guard.sh` plus tests) and a vault-pass block in `guard-secrets.sh`.
+- Plan credits used (from /usage, read through the TUI): 1.56 (plan credits used now 5.75/1000).
+
+### 2026-12-02 00:16-00:18 SAST: dashboard-grimoire-v3-hook-probe (Kiro CLI, claude-haiku-5.5, mode default)
+- Transcripts: `docs/kiro-log/2026-12-02T0016-dashboard-grimoire-v3-hook-probe.log`, `docs/kiro-log/2026-12-02T0018-dashboard-grimoire-v3-hook-probe2.log`. Exit 0.
+- First probe: the guard never activated because workspace hooks do not inherit the caller's `KIRO_SPEC_PHASE` variable, and `tee /dev/stderr` could turn a block into exit 1. Fixed by also activating on `~/.kiro/spec-phase.on` and printing to stderr directly. Second probe: spec-folder write allowed, `web/` write and `git stash` blocked as intended.
+- Plan credits used (from /usage): 1.57 for both probes (plan credits used now 7.32/1000).
+
+### 2026-12-02 00:19-00:35 SAST: dashboard-grimoire-v3-requirements-design (Kiro CLI, claude-opus-5.5, mode spec)
+- Prompt: `docs/kiro-prompts/dashboard-grimoire-v3-requirements-design-2026-12-02.md`. Transcript: `docs/kiro-log/2026-12-02T0019-dashboard-grimoire-v3-requirements-design.log`. Exit 0. Spec-phase guard active (39 guard checks, no blocks).
+- Wrote `.kiro/specs/dashboard-grimoire-v3/requirements.md` (23 requirements, 12 open questions) and `design.md`.
+- Plan credits used (from /usage): 69.36 (plan credits used now 76.68/1000).
+
+### 2026-12-02 00:36-00:45 SAST: dashboard-grimoire-v3-tasks (Kiro CLI, claude-haiku-5.5, mode spec)
+- Prompt: `docs/kiro-prompts/dashboard-grimoire-v3-tasks-2026-12-02.md`. Transcript: `docs/kiro-log/2026-12-02T0036-dashboard-grimoire-v3-tasks.log`. Exit 0. Spec-phase guard active.
+- Wrote `.kiro/specs/dashboard-grimoire-v3/tasks.md`: 77 tasks (T01-T74 plus HUMAN H01-H03), none ticked; validator passes.
+- Plan credits used (from /usage): 8.10 (plan credits used now 84.78/1000).
+
+
+### 2026-12-02 15:11 SAST: chess-bot-v3 cs984 fast1 (Kiro CLI, claude-haiku-5.5, mode default, no-test speed rule t291u)
+- Transcript: `docs/kiro-log/2026-12-02T1501-chess-bot-v3-cs984-fast1.log`. Exit 0. Plan credits used (from /usage): 22.25 (now 355.69/1000). Open tasks in scope: 38 -> 20.
+
+### 2026-12-02 15:31 SAST: chess-bot-v3 cs984 fast2 (Kiro CLI, claude-haiku-5.5, mode default, no-test speed rule t291u)
+- Transcript: `docs/kiro-log/2026-12-02T1511-chess-bot-v3-cs984-fast2.log`. Exit 0. Plan credits used (from /usage): 50.00 (now 405.69/1000). Open tasks in scope: 20 -> 2.
+
+### 2026-12-02 15:34 SAST: chess-bot-v3 cs984 fast3 (Kiro CLI, claude-haiku-5.5, mode default, no-test speed rule t291u)
+- Transcript: `docs/kiro-log/2026-12-02T1531-chess-bot-v3-cs984-fast3.log`. Exit 0. Plan credits used (from /usage): 4.80 (now 410.49/1000). Open tasks in scope: 2 -> 0.
+
+### 2026-12-02 15:57-00:18 SAST: chess-bot-v3 gate and fix loop, Opus T35 visual (Kiro CLI)
+- Gate fix rounds on claude-haiku-5.5 (fix1-fix3, transcripts in docs/kiro-log/*chess-bot-v3-gate-fix*.log). Gate green at ac396e0d (check, lint, vitest, build, fmt, clippy, cargo-test, e2e).
+- T35 visual check on claude-opus-5.5 (t292u): stopped at the budget cap after 51 min; logged cost 100.23 (includes a concurrent dashboard-grimoire-v3 Haiku session). Partial edits not committed. T35 stays open.

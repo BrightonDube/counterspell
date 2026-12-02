@@ -173,26 +173,23 @@
       {/if}
 
       {#if overlaysReady && plan.layers.far}
-        <picture class="absolute inset-x-0 bottom-0 block w-full">
-          <source type="image/avif" srcset="/art/fx/fog-layer-cold.avif" />
-          <img
-            class="layer-far h-auto w-full"
-            src="/art/fx/fog-layer-cold.webp"
-            width="1600"
-            height="400"
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-          />
-        </picture>
+        <img
+          class="layer-far absolute inset-x-0 bottom-0 h-auto w-full"
+          src="/art/fx/fog-layer-cold.webp"
+          width="1600"
+          height="400"
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+        />
       {/if}
 
       {#if overlaysReady && plan.layers.near}
         <img
           class="layer-near absolute bottom-0 left-0 h-auto w-2/3"
-          src="/art/fx/embers-1200.avif"
-          width="1200"
-          height="900"
+          src="/art/fx/embers.webp"
+          width="400"
+          height="300"
           alt=""
           aria-hidden="true"
           decoding="async"
@@ -218,9 +215,9 @@
         <img
           class="layer-bats absolute top-[18%] left-0 h-auto w-1/2"
           style="opacity: 0"
-          src="/art/fx/bat-swarm-1000.avif"
-          width="1000"
-          height="313"
+          src="/art/fx/bat-swarm.webp"
+          width="1600"
+          height="500"
           alt=""
           aria-hidden="true"
           decoding="async"

@@ -32,6 +32,8 @@ expect() {
 
 expect 2 "block .env" '{"path":".env","content":"DATABASE_URL=hidden"}'
 expect 0 "allow .env.example" '{"path":".env.example","content":"DATABASE_URL=postgres://localhost/dev"}'
+expect 2 "block counterspell vault-pass path" '{"path":"~/.config/counterspell/vault-pass","content":"x"}'
+expect 2 "block counterspell vault-pass in a command string" '{"command":"cat ~/.config/counterspell/vault-pass"}'
 expect 2 "block pem path" '{"path":"certs/server.pem","content":"x"}'
 expect 2 "block id_rsa path" '{"path":"id_rsa","content":"x"}'
 expect 2 "block secrets/ path" '{"path":"secrets/config.toml","content":"x"}'

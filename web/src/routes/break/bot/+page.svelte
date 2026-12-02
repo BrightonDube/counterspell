@@ -3,7 +3,7 @@
   import { resolve } from '$app/paths';
   import { onDestroy, onMount, tick } from 'svelte';
   import { Chess } from 'chess.js';
-  import 'cm-chessboard/assets/chessboard.css';
+  import '#lib/break/chess/chessboard-css.js';
   import {
     clearLastMove,
     mountThemedBoard,
@@ -11,6 +11,17 @@
     showLastMove
   } from '#lib/break/chess/theme.js';
   import SkullSentinel from '#lib/break/chess/SkullSentinel.svelte';
+  import { createCarryRunner } from '#lib/break/chess/sentinel/carry-runner.svelte.js';
+  import { createBoardGeometry } from '#lib/break/chess/sentinel/board-geometry.svelte.js';
+  import { planCarry } from '#lib/break/chess/sentinel/carry-plan.js';
+  import { resolvePresentation } from '#lib/break/chess/sentinel/present-mode.js';
+  import {
+    handArt,
+    HANDS_MODE
+  } from '#lib/break/chess/sentinel/hand-assets.js';
+  import SentinelHands from '#lib/break/chess/sentinel/SentinelHands.svelte';
+  import { createMotion } from '#lib/break/chess/sentinel/motion.js';
+  import { lookFromSquare } from '#lib/break/chess/sentinel/eyes.js';
   import MoveHistory from '#lib/break/MoveHistory.svelte';
   import { saveScore } from '#lib/break/api.js';
   import { session } from '#lib/auth/session.svelte.js';
@@ -38,6 +49,8 @@
 
   /** @type {HTMLDivElement | undefined} */
   let boardEl = $state();
+  /** @type {HTMLElement | undefined} */
+  let boardColumnEl = $state();
   /** @type {HTMLElement | undefined} */
   let outcomeEl = $state();
   let game = new Chess();
@@ -77,6 +90,33 @@
   let botTimer;
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let reactionTimer;
+  // The carry: the bot's hand moves its piece on the board, one frame at a time.
+  const carry = createCarryRunner();
+  const motion = createMotion(() => boardColumnEl);
+  const geometry = createBoardGeometry(
+    () => boardEl,
+    () => boardColumnEl
+  );
+  /** True from the start of a bot carry until the official position is revealed. */
+  let carrying = $state(false);
+  /** Where the pupils look after a user move (the destination square), or null for rest. */
+  let userFocus = $state(/** @type {{x: number, y: number} | null} */ (null));
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let focusTimer;
+  // Motion gate: a carry in progress ends at once when loops stop (tab hidden, off screen, or
+  // reduced motion), so the board never waits on a frame that will not come.
+  $effect(() => {
+    if (carry.active && !motion.running) carry.finishNow();
+  });
+  const handsAvailable = handArt(HANDS_MODE) != null;
+  /** Hand art for the current mode, or null when hands are off. */
+  const handsArt = handArt(HANDS_MODE);
+  /** The hand shown on a snapped move's destination, or null when no hand is showing. */
+  let snapHand = $state(
+    /** @type {{hand: 'left' | 'right', square: string} | null} */ (null)
+  );
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let snapTimer;
 
   let moveRows = $derived(buildMoveRows(timeline.moves));
   let livePly = $derived(timeline.moves.length);
@@ -200,13 +240,155 @@
     return engine;
   }
 
+  /** The on-screen orientation of the board: 'black' when the board is flipped. */
+  function boardOrientation() {
+    return (playing || outcome ? userColor : selectedColor) === 'b'
+      ? 'black'
+      : 'white';
+  }
+
+  /**
+   * The carry plan for a bot move, or null when it cannot be planned. A null plan means the
+   * move is shown without hands.
+   * @param {any} move
+   */
+  function safePlan(move) {
+    try {
+      return planCarry(move, {
+        orientation: boardOrientation(),
+        small: smallBoard()
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  /** True when squares are under 40 px, the mobile size that uses a smaller hand. */
+  function smallBoard() {
+    return (geometry.value?.sq ?? 100) < 40;
+  }
+
+  /**
+   * Apply one carry hook to the board. Hide and clear remove a piece, place puts one down, and
+   * reveal shows the official position.
+   * @param {{type: string, square?: string, symbol?: string}} hook
+   */
+  function applyCarryHook(hook) {
+    if (hook.square === undefined) return;
+    if (hook.type === 'hide' || hook.type === 'clear') {
+      board?.setPiece(hook.square, null, false);
+    } else if (hook.type === 'place') {
+      board?.setPiece(hook.square, hook.symbol, false);
+    } else if (hook.type === 'reveal') {
+      board?.setPosition(game.fen(), false);
+    }
+  }
+
+  /**
+   * After a user move, the pupils look at the destination for 1200 ms, then release.
+   * A restart cancels the release timer through the game generation.
+   * @param {string} square
+   */
+  function focusUserMove(square) {
+    clearTimeout(focusTimer);
+    userFocus = lookFromSquare(square, boardOrientation());
+    const generation = gameGeneration;
+    focusTimer = setTimeout(() => {
+      if (generation === gameGeneration) userFocus = null;
+    }, 1200);
+  }
+
+  /**
+   * The shared end of a bot move: last-move marker, skull reaction and status text.
+   * @param {{from: string, to: string, captured?: string}} move
+   */
+  function settleBotMove(move) {
+    reactToMove(move);
+    showLastMove(board, move.from, move.to);
+    refreshStatus();
+    if (playing) status = 'Your move.';
+  }
+
+  /**
+   * Run a snapped move: the captured piece goes, the official position appears at once, and the
+   * moving hand (when hands are shown) rests on the destination for 400 ms before the grip.
+   * @param {Array<import('../../../lib/break/chess/sentinel/present-mode.js').SnapStep>} steps
+   * @param {{from: string, to: string}} move
+   */
+  function runSnapSteps(steps, move) {
+    for (const step of steps) {
+      if (step.type === 'clear') {
+        board?.setPiece(step.square, null, false);
+      } else if (step.type === 'reveal') {
+        if (reviewPly == null) board?.setPosition(game.fen(), false);
+      } else if (step.type === 'hand_at') {
+        clearTimeout(snapTimer);
+        snapHand = { hand: step.hand, square: step.square };
+      } else if (step.type === 'hand_grip') {
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(() => {
+          snapHand = null;
+        }, 400);
+      }
+    }
+    settleBotMove(move);
+  }
+
+  /**
+   * Show a bot move that the engine has already applied to `game`. The hands carry the piece
+   * when they are available; otherwise the position simply updates.
+   * @param {any} move
+   */
+  function presentBotMove(move) {
+    const plan = safePlan(move);
+    const presentation = resolvePresentation(
+      {
+        reviewing: reviewPly != null,
+        reducedMotion: motion.reducedMotion,
+        reactionAllowed: motion.reactionAllowed,
+        handsAvailable: handsAvailable && plan != null,
+        spriteReady: board != null,
+        boardMeasured: geometry.value != null
+      },
+      move,
+      plan,
+      boardOrientation()
+    );
+    if (presentation.mode === 'snap') {
+      runSnapSteps(presentation.steps, move);
+      return;
+    }
+    if (presentation.mode === 'carry') {
+      carrying = true;
+      status = 'The bot is moving.';
+      carry.play(presentation.plan, {
+        orientation: boardOrientation,
+        small: smallBoard,
+        applyHook: applyCarryHook,
+        onReveal: () => {
+          carrying = false;
+          settleBotMove(move);
+        },
+        onDone: () => {
+          carrying = false;
+        }
+      });
+      return;
+    }
+    if (reviewPly == null) board?.setPosition(game.fen(), true);
+    settleBotMove(move);
+  }
+
   function playRandomFallback() {
     const moves = game.moves({ verbose: true });
     const pick = moves[Math.floor(Math.random() * moves.length)];
     if (pick) {
-      game.move(pick);
-      showLastMove(board, pick.from, pick.to);
+      const applied = game.move(pick);
       syncTimeline();
+      fallbackNote =
+        'Stockfish is unavailable; a simple local move was played.';
+      presentBotMove(applied);
+      return;
     }
     fallbackNote = 'Stockfish is unavailable; a simple local move was played.';
     if (reviewPly == null) board?.setPosition(game.fen(), true);
@@ -231,15 +413,11 @@
       const move = result?.uci ? applyUci(result.uci) : null;
       if (!move) throw new Error('engine returned no legal move');
       botThinking = false;
-      reactToMove(move);
       if (result.engine === 'minimax') {
         fallbackNote =
           'Stockfish is unavailable; the local fallback is playing.';
       }
-      showLastMove(board, move.from, move.to);
-      if (reviewPly == null) board?.setPosition(game.fen(), true);
-      refreshStatus();
-      if (playing) status = 'Your move.';
+      presentBotMove(move);
     } catch {
       if (generation !== gameGeneration) return;
       botThinking = false;
@@ -276,6 +454,13 @@
     gameGeneration += 1;
     requestSeq += 1;
     clearTimeout(botTimer);
+    // A restart drops any carry in progress: no more board calls from the old game.
+    carry.cancel();
+    clearTimeout(snapTimer);
+    clearTimeout(focusTimer);
+    userFocus = null;
+    snapHand = null;
+    carrying = false;
     engine?.stop();
     userColor = selectedColor;
     activeDifficulty = getDifficulty(difficultyId);
@@ -301,6 +486,8 @@
 
   /** @param {number} ply */
   function reviewMove(ply) {
+    // Land the board on the live position first, then show the history position.
+    carry.finishNow();
     reviewPly = Math.max(0, Math.min(ply, livePly));
     board?.setPosition(timelinePosition(timeline, reviewPly));
     status = 'Reviewing history. Return to live to continue.';
@@ -341,6 +528,9 @@
     gameGeneration += 1;
     clearTimeout(botTimer);
     clearTimeout(reactionTimer);
+    clearTimeout(snapTimer);
+    clearTimeout(focusTimer);
+    carry.cancel();
     board?.destroy();
     void engine?.dispose();
     fallback?.dispose();
@@ -372,6 +562,7 @@
     if (last) showLastMove(board, last.from, last.to);
     board.enableMoveInput((event) => {
       if (event.type !== INPUT_EVENT_TYPE.validateMoveInput) return true;
+      if (carrying) return false;
       if (!playing || reviewPly != null || game.turn() !== userColor)
         return false;
       const move = game.move({
@@ -383,6 +574,7 @@
       showLastMove(board, move.from, move.to);
       syncTimeline();
       reactToMove(move);
+      focusUserMove(move.to);
       board?.setPosition(game.fen(), true);
       refreshStatus();
       if (playing && game.turn() !== userColor) scheduleBotMove();
@@ -452,10 +644,19 @@
     </div>
 
     <div class="bot-layout">
-      <section class="board-column" aria-label="Chess game">
+      <section
+        class="board-column"
+        aria-label="Chess game"
+        bind:this={boardColumnEl}
+      >
         {#if playing || outcome}
           <div class="skull-wrap" aria-hidden="true">
-            <SkullSentinel state={skullState} gaze={skullGaze} />
+            <SkullSentinel
+              state={skullState}
+              gaze={skullGaze}
+              look={carry.frame?.look ?? userFocus}
+              motion={motion.running ? 'on' : 'off'}
+            />
           </div>
         {/if}
         <div class="board-shell">
@@ -465,6 +666,18 @@
             role="img"
             aria-label="Chessboard"
           ></div>
+          {#if (playing || outcome) && handsArt && geometry.value}
+            <SentinelHands
+              geometry={geometry.value}
+              art={handsArt}
+              frame={carry.frame}
+              snap={snapHand}
+              orientation={boardOrientation()}
+              pose={skullState}
+              small={smallBoard()}
+              motion={motion.running ? 'on' : 'off'}
+            />
+          {/if}
         </div>
         <div class="status-strip">
           <output class="status-line" aria-live="polite">{statusLine}</output>
@@ -661,15 +874,20 @@
     min-width: 0;
   }
 
+  /* The jaw overlaps the top rail by --skull-overlap, so the hands and the skull read as one. */
   .skull-wrap {
+    --skull-overlap: 1.1rem;
+    position: relative;
+    z-index: 2;
     display: flex;
     justify-content: center;
     height: 9rem;
-    margin-bottom: 0.375rem;
+    margin-bottom: calc(-1 * var(--skull-overlap));
     pointer-events: none;
   }
 
   .board-shell {
+    position: relative;
     min-width: 0;
   }
 
@@ -731,6 +949,10 @@
   }
 
   .bot-footer a {
+    /* WCAG 2.5.8: targets are at least 24 px tall. */
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     text-decoration: underline;
     text-underline-offset: 0.18em;
   }

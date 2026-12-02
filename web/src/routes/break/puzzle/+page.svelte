@@ -2,9 +2,16 @@
   import AppShell from '../../../lib/shell/AppShell.svelte';
   import { resolve } from '$app/paths';
   import { onDestroy, onMount } from 'svelte';
-  import 'cm-chessboard/assets/chessboard.css';
+  import '#lib/break/chess/chessboard-css.js';
   import { mountThemedBoard, showLastMove } from '#lib/break/chess/theme.js';
   import SkullSentinel from '#lib/break/chess/SkullSentinel.svelte';
+  import SentinelHands from '#lib/break/chess/sentinel/SentinelHands.svelte';
+  import { createBoardGeometry } from '#lib/break/chess/sentinel/board-geometry.svelte.js';
+  import { createMotion } from '#lib/break/chess/sentinel/motion.js';
+  import {
+    handArt,
+    HANDS_MODE
+  } from '#lib/break/chess/sentinel/hand-assets.js';
   import { fetchDaily, saveScore } from '#lib/break/api.js';
   import { session } from '#lib/auth/session.svelte.js';
   import { newPuzzle, tryMove } from '#lib/break/puzzle.js';
@@ -12,6 +19,15 @@
 
   /** @type {HTMLDivElement | undefined} */
   let boardEl = $state();
+  /** @type {HTMLDivElement | undefined} */
+  let shellEl = $state();
+  // Idle grip only: the daily puzzle has no carry, so the hands rest on the rail.
+  const geometry = createBoardGeometry(
+    () => boardEl,
+    () => shellEl
+  );
+  const motion = createMotion(() => shellEl);
+  const handsArt = handArt(HANDS_MODE);
   /** @type {import('cm-chessboard').Chessboard | undefined} */
   let board;
   /** @type {import('#lib/break/puzzle.js').PuzzleState | undefined} */
@@ -160,15 +176,25 @@
       </p>
     {/if}
     {#if puzzleState?.status === 'playing'}
-      <SkullSentinel />
+      <SkullSentinel motion={motion.running ? 'on' : 'off'} />
     {/if}
-    <div
-      bind:this={boardEl}
-      class="break-board"
-      data-testid="board"
-      role="img"
-      aria-label="Chessboard"
-    ></div>
+    <div class="board-shell" bind:this={shellEl}>
+      <div
+        bind:this={boardEl}
+        class="break-board"
+        data-testid="board"
+        role="img"
+        aria-label="Chessboard"
+      ></div>
+      {#if puzzleState?.status === 'playing' && handsArt && geometry.value}
+        <SentinelHands
+          geometry={geometry.value}
+          art={handsArt}
+          pose="idle"
+          motion={motion.running ? 'on' : 'off'}
+        />
+      {/if}
+    </div>
     <output class="block text-sm text-text-muted" aria-live="polite">
       {statusLine}
     </output>
@@ -220,3 +246,10 @@
     </a>
   </div>
 </AppShell>
+
+<style>
+  .board-shell {
+    position: relative;
+    min-width: 0;
+  }
+</style>
