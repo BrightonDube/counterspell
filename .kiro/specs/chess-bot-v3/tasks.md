@@ -205,7 +205,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- SkullSentinel`, then `npm --prefix web run check`, then `npm --prefix web run build`.
   - _Requirements: 3.1, 3.6, 3.7, 10.6, 12.4_
 
-- [ ] 24. **T20 Skull sway, pitch and scan (motion budget)**
+- [x] 24. **T20 Skull sway, pitch and scan (motion budget)**
   - Files: `web/src/lib/break/chess/SkullSentinel.svelte`, `web/src/lib/break/chess/SkullSentinel.test.js`, `web/src/lib/break/chess/sentinel/source-check.test.js` (new, the first check only).
   - Red: a source check that `skull-patrol` is removed from `SkullSentinel.svelte`, and that `skull-sway` runs 8–10 s with `translateX(±3%)` and `rotateY(±4deg)`. A test that the idle pitch is `rotateX(-16deg)`. A test that `thinking` keeps `skull-scan` with pitch −16 to −18 deg. Run them; they fail.
   - Green: replace the 12 s `skull-patrol` in `idle` and `watching` with `skull-sway` (9 s, ease-in-out). Set the constant `rotateX(-16deg)` pitch. Keep `move`, `capture`, `check`, `victorious`, `defeated` and `draw` keyframes. Put `[data-motion='off'] *` under `animation-play-state: paused`.

@@ -125,8 +125,8 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
-    transform: rotateX(-13deg) translateZ(0);
-    animation: skull-patrol 12s ease-in-out infinite;
+    transform: rotateX(-16deg) translateZ(0);
+    animation: skull-sway 9s ease-in-out infinite;
     transition:
       transform 260ms ease,
       filter 260ms ease;
@@ -166,22 +166,16 @@
     filter: saturate(0.85) brightness(0.94);
   }
 
-  /* Idle and watching: a slow lateral patrol. The head swings across the
-     board, dwelling at each edge before sweeping back — side to side, never
-     a vertical bounce. The downward pitch is part of every frame. */
-  @keyframes skull-patrol {
+  /* Idle and watching: a slow, small weight-shift. The head sways a few percent
+     side to side and turns a few degrees, with the constant downward pitch of
+     -16 degrees in every frame. Replaces the old 12 s patrol. */
+  @keyframes skull-sway {
     0%,
     100% {
-      transform: translateX(-10%) rotateY(9deg) rotateX(-13deg) rotate(-1.5deg);
+      transform: translateX(-3%) rotateY(4deg) rotateX(-16deg);
     }
-    24% {
-      transform: translateX(-10%) rotateY(9deg) rotateX(-13deg) rotate(-1.5deg);
-    }
-    58% {
-      transform: translateX(10%) rotateY(-9deg) rotateX(-14deg) rotate(1.5deg);
-    }
-    82% {
-      transform: translateX(10%) rotateY(-9deg) rotateX(-14deg) rotate(1.5deg);
+    50% {
+      transform: translateX(3%) rotateY(-4deg) rotateX(-16deg);
     }
   }
 
@@ -192,7 +186,7 @@
       transform: translateX(-6%) rotateY(9deg) rotateX(-17deg) rotate(-1.5deg);
     }
     42% {
-      transform: translateX(7%) rotateY(-9deg) rotateX(-15deg) rotate(1.5deg);
+      transform: translateX(7%) rotateY(-9deg) rotateX(-16deg) rotate(1.5deg);
     }
     68% {
       transform: translateX(7%) rotateY(-9deg) rotateX(-18deg) rotate(1.5deg);
@@ -247,6 +241,11 @@
       transform: rotateX(-19deg) translateZ(0) scale(1.08);
       filter: brightness(1.12) saturate(1.4);
     }
+  }
+
+  /* Motion off: the loops stay on the page but stop running. */
+  [data-motion='off'] * {
+    animation-play-state: paused;
   }
 
   @media (prefers-reduced-motion: reduce) {

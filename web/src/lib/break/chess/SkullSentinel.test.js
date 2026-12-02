@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, render } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import SkullSentinel from './SkullSentinel.svelte';
+
+const skullSource = readFileSync(new URL('./SkullSentinel.svelte', import.meta.url), 'utf8');
 
 afterEach(cleanup);
 
@@ -121,5 +124,23 @@ describe('SkullSentinel', () => {
   it('sets data-motion from the motion prop', () => {
     const { container } = render(SkullSentinel, { props: { motion: 'off' } });
     expect(container.querySelector('.skull-sentinel')?.getAttribute('data-motion')).toBe('off');
+  });
+
+  it('holds the idle head at a constant -16deg downward pitch', () => {
+    const idle = skullSource.match(/\.skull-img \{[\s\S]*?\}/);
+    expect(idle?.[0]).toContain('rotateX(-16deg)');
+    expect(idle?.[0]).toContain('animation: skull-sway');
+  });
+
+  it('keeps the thinking scan with a pitch between -16 and -18 degrees', () => {
+    const start = skullSource.indexOf('@keyframes skull-scan');
+    const body = skullSource.slice(start, skullSource.indexOf('@keyframes', start + 5));
+    const pitches = [...body.matchAll(/rotateX\((-?\d+)deg\)/g)].map((m) => Number(m[1]));
+    expect(pitches.length).toBeGreaterThan(0);
+    for (const pitch of pitches) {
+      expect(pitch).toBeGreaterThanOrEqual(-18);
+      expect(pitch).toBeLessThanOrEqual(-16);
+    }
+    expect(skullSource).toContain('animation: skull-scan 2.7s');
   });
 });
