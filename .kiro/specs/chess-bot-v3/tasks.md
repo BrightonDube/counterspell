@@ -265,7 +265,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- break/bot`, then `npm --prefix web run check`, then `npm --prefix web run build`.
   - _Requirements: 1.5, 1.6, 1.7, 16.6, 16.7, 16.8_
 
-- [ ] 32. **T28 Bot route: motion gating effect and user focus**
+- [x] 32. **T28 Bot route: motion gating effect and user focus**
   - Files: `web/src/routes/break/bot/+page.svelte`, `web/src/routes/break/bot/page.test.js`.
   - Red: when `motion.running` turns false during a carry, `finishNow` runs and the board ends on the official position (Requirement 12.5). After a user move, the pupils focus the destination for 1200 ms (`lookFromSquare(move.to)`), then release (Requirement 9.2). The focus timer is generation-guarded, so a restart cancels it. Run them; they fail.
   - Green: `$effect` that calls `carry.finishNow()` when `carry.active && !motion.running`. Add `userFocus` with a 1200 ms timer. Pass `look = carry.frame?.look ?? userFocus` and `headGaze` to `SkullSentinel`.

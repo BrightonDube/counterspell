@@ -17,6 +17,7 @@
   import { resolvePresentation } from '#lib/break/chess/sentinel/present-mode.js';
   import { handArt, HANDS_MODE } from '#lib/break/chess/sentinel/hand-assets.js';
   import { createMotion } from '#lib/break/chess/sentinel/motion.js';
+  import { lookFromSquare } from '#lib/break/chess/sentinel/eyes.js';
   import MoveHistory from '#lib/break/MoveHistory.svelte';
   import { saveScore } from '#lib/break/api.js';
   import { session } from '#lib/auth/session.svelte.js';
@@ -91,6 +92,15 @@
   const geometry = createBoardGeometry(() => boardEl, () => boardColumnEl);
   /** True from the start of a bot carry until the official position is revealed. */
   let carrying = $state(false);
+  /** Where the pupils look after a user move (the destination square), or null for rest. */
+  let userFocus = $state(/** @type {{x: number, y: number} | null} */ (null));
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let focusTimer;
+  // Motion gate: a carry in progress ends at once when loops stop (tab hidden, off screen, or
+  // reduced motion), so the board never waits on a frame that will not come.
+  $effect(() => {
+    if (carry.active && !motion.running) carry.finishNow();
+  });
   const handsAvailable = handArt(HANDS_MODE) != null;
   /** The hand shown on a snapped move's destination, or null when no hand is showing. */
   let snapHand = $state(/** @type {{hand: 'left' | 'right', square: string} | null} */ (null));
@@ -257,6 +267,20 @@
     }
   }
 
+  /**
+   * After a user move, the pupils look at the destination for 1200 ms, then release.
+   * A restart cancels the release timer through the game generation.
+   * @param {string} square
+   */
+  function focusUserMove(square) {
+    clearTimeout(focusTimer);
+    userFocus = lookFromSquare(square, boardOrientation());
+    const generation = gameGeneration;
+    focusTimer = setTimeout(() => {
+      if (generation === gameGeneration) userFocus = null;
+    }, 1200);
+  }
+
   /** The shared end of a bot move: last-move marker, skull reaction and status text. */
   function settleBotMove(move) {
     reactToMove(move);
@@ -412,6 +436,8 @@
     // A restart drops any carry in progress: no more board calls from the old game.
     carry.cancel();
     clearTimeout(snapTimer);
+    clearTimeout(focusTimer);
+    userFocus = null;
     snapHand = null;
     carrying = false;
     engine?.stop();
@@ -482,6 +508,7 @@
     clearTimeout(botTimer);
     clearTimeout(reactionTimer);
     clearTimeout(snapTimer);
+    clearTimeout(focusTimer);
     carry.cancel();
     board?.destroy();
     void engine?.dispose();
@@ -526,6 +553,7 @@
       showLastMove(board, move.from, move.to);
       syncTimeline();
       reactToMove(move);
+      focusUserMove(move.to);
       board?.setPosition(game.fen(), true);
       refreshStatus();
       if (playing && game.turn() !== userColor) scheduleBotMove();
@@ -598,7 +626,11 @@
       <section class="board-column" aria-label="Chess game" bind:this={boardColumnEl}>
         {#if playing || outcome}
           <div class="skull-wrap" aria-hidden="true">
-            <SkullSentinel state={skullState} gaze={skullGaze} />
+            <SkullSentinel
+              state={skullState}
+              gaze={skullGaze}
+              look={carry.frame?.look ?? userFocus}
+            />
           </div>
         {/if}
         <div class="board-shell">

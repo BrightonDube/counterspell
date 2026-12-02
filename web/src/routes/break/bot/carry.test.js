@@ -256,6 +256,36 @@ describe('bot snap under reduced motion', () => {
   });
 });
 
+describe('bot carry motion gate and user focus', () => {
+  it('finishes the carry at once when the tab is hidden', async () => {
+    await startBotOpening();
+    advanceTo(planHideTime());
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    try {
+      await waitFor(() => {
+        const liveGame = new Chess();
+        liveGame.move({ from: 'e2', to: 'e4' });
+        expect(boardMock.positionCalls.at(-1)?.[0]).toBe(liveGame.fen());
+      });
+    } finally {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+    }
+  });
+
+  it('turns the pupils toward the destination after a user move', async () => {
+    stockfishMock.chooseMove.mockResolvedValue({ uci: 'e7e5', engine: 'stockfish' });
+    render(BotPage);
+    await screen.findByRole('heading', { name: 'Chess bot' });
+    await fireEvent.click(screen.getByRole('button', { name: /start game|restart/i }));
+    await waitFor(() => expect(boardMock.inputHandler).toBeDefined());
+    const pupilX = () => Number(document.querySelector('circle.pupil-right')?.getAttribute('cx'));
+    const before = pupilX();
+    boardMock.inputHandler({ type: 'validateMoveInput', squareFrom: 'e2', squareTo: 'e4' });
+    await waitFor(() => expect(pupilX()).toBeGreaterThan(before));
+  });
+});
+
 /** The time at which the origin square is cleared, from the same plan the route uses. */
 function planHideTime() {
   return e2e4Plan().hooks.find((hook) => hook.type === 'hide').at + 1;
