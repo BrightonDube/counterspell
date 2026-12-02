@@ -3,7 +3,7 @@
 import { cleanup, render, waitFor } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import ProblemsPage from './+page.svelte';
 
 afterEach(() => {
@@ -33,7 +33,7 @@ function stubCatalogue(body: unknown): void {
 
 describe('Grimoire route composition (T63)', () => {
   const source = readFileSync(
-    fileURLToPath(new URL('./+page.svelte', import.meta.url)),
+    join(process.cwd(), 'src/routes/problems/+page.svelte'),
     'utf8'
   );
 

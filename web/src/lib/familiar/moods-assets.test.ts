@@ -1,10 +1,9 @@
 // Checks the Familiar mood derivatives (Requirement 26.1, 26.4). It reads each WebP header to confirm the pixel
 // size, and it checks that the mascot SVG points at the 256 px files.
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const WEB_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const WEB_ROOT = `${process.cwd()}/`;
 const MOODS = ['1-furious', '2-angry', '3-uneasy', '4-pleased', '5-laughing'];
 
 /** Reads width and height from a WebP header (VP8X, VP8 or VP8L). Throws when the bytes are not WebP. */
