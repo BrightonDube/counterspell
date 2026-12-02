@@ -511,7 +511,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- GrimoireList`, then `npm --prefix web run check`.
   - _Requirements: 15.4, 15.5, 15.6, 15.7, 16.3, 3.7_
 
-- [ ] 63. **T61 Grimoire states: loading, error, no matches and empty**
+- [x] 63. **T61 Grimoire states: loading, error, no matches and empty**
   - Files: `web/src/lib/grimoire/GrimoireList.svelte`, `web/src/lib/grimoire/GrimoireList.test.ts`, `web/src/lib/grimoire/GrimoireScreen.test.ts` (new, state cases only).
   - Red: tests. Loading shows skeleton rows and skeleton sidebar entries that match the final layout. A catalogue error shows plain-text "Try again" which repeats the request. No matches shows the empty grimoire, "No spells match these filters" and "Clear filters". An empty published list with default filters says no spells are published yet.
   - Green: add the states using `Skeleton` (T25).

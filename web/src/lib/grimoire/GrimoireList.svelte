@@ -1,24 +1,57 @@
 <script lang="ts">
 	// dashboard-grimoire-v3 T60-T61: the Grimoire list, grouped by school (Requirements 15.4-15.7, 16.3, 3.7). Each row
 	// is one link with a single tab stop. Difficulty is shown as text with a shape marker, never colour alone.
+	// T61 adds the loading, error and empty states (Requirements 18.1-18.4).
 	import type { SchoolGroup } from './catalogue-view';
 	import CandleStatusIcon from './CandleStatusIcon.svelte';
+	import Skeleton from '../shared/Skeleton.svelte';
 	import './grimoire-row.css';
 
 	let {
 		groups,
 		expanded,
-		onToggle
+		onToggle,
+		phase = 'ready',
+		emptyKind = 'none-published',
+		onRetry = () => {},
+		onClearFilters = () => {}
 	}: {
 		groups: SchoolGroup[];
 		/** School slugs that are open. */
 		expanded: ReadonlySet<string>;
 		onToggle: (slug: string) => void;
+		/** `loading` shows skeleton rows, `error` shows a retry, `ready` shows the list or an empty state. */
+		phase?: 'loading' | 'error' | 'ready';
+		/** Which empty state to show when `groups` is empty: nothing published, or filters match nothing. */
+		emptyKind?: 'none-published' | 'no-matches';
+		onRetry?: () => void;
+		onClearFilters?: () => void;
 	} = $props();
 
 	const DIFFICULTY_NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard' } as const;
 </script>
 
+{#if phase === 'loading'}
+	<div class="list" aria-busy="true" aria-label="Loading spells">
+		{#each [0, 1, 2, 3] as index (index)}
+			<Skeleton height="60px" />
+		{/each}
+	</div>
+{:else if phase === 'error'}
+	<div class="state" role="alert">
+		<p class="state-text">The catalogue could not load.</p>
+		<button type="button" class="state-action focus-candle" onclick={onRetry}>Try again</button>
+	</div>
+{:else if groups.length === 0 && emptyKind === 'no-matches'}
+	<div class="state">
+		<p class="state-title">No spells match these filters</p>
+		<button type="button" class="state-action focus-candle" onclick={onClearFilters}>Clear filters</button>
+	</div>
+{:else if groups.length === 0}
+	<div class="state">
+		<p class="state-title">No spells are published yet</p>
+	</div>
+{:else}
 <div class="list">
 	<p class="column-label">Sorted: unsolved first</p>
 
@@ -77,12 +110,40 @@
 		</section>
 	{/each}
 </div>
+{/if}
 
 <style>
 	.list {
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
+	}
+
+	.state {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.75rem;
+		padding: 2rem;
+		border: 1px dashed var(--border-strong);
+		border-radius: 0.75rem;
+		background: var(--surface);
+	}
+
+	.state-title,
+	.state-text {
+		font-size: 0.9375rem;
+		line-height: 1.5rem;
+		color: var(--text);
+	}
+
+	.state-action {
+		min-height: 44px;
+		padding: 0 1rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--border-strong);
+		background: var(--raised);
+		color: var(--accent-candle);
 	}
 
 	.column-label {

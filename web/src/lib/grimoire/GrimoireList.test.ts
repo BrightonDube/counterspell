@@ -82,3 +82,36 @@ describe('GrimoireList rows', () => {
 		expect(screen.getByText('Sorted: unsolved first')).toBeTruthy();
 	});
 });
+
+describe('GrimoireList states (T61)', () => {
+	it('shows skeleton rows while the catalogue loads', () => {
+		const { container } = render(GrimoireList, {
+			props: { groups: [], expanded: new Set(), onToggle: () => {}, phase: 'loading' }
+		});
+		expect(container.querySelectorAll('.skeleton-box')).toHaveLength(4);
+		expect(screen.queryAllByRole('link')).toHaveLength(0);
+	});
+
+	it('shows a plain-text error and repeats the request on Try again', async () => {
+		const onRetry = vi.fn();
+		render(GrimoireList, { props: { groups: [], expanded: new Set(), onToggle: () => {}, phase: 'error', onRetry } });
+		expect(screen.getByText('The catalogue could not load.')).toBeTruthy();
+		await fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+		expect(onRetry).toHaveBeenCalledOnce();
+	});
+
+	it('shows the empty grimoire and a Clear filters action when no spell matches', async () => {
+		const onClearFilters = vi.fn();
+		render(GrimoireList, {
+			props: { groups: [], expanded: new Set(), onToggle: () => {}, emptyKind: 'no-matches', onClearFilters }
+		});
+		expect(screen.getByText('No spells match these filters')).toBeTruthy();
+		await fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+		expect(onClearFilters).toHaveBeenCalledOnce();
+	});
+
+	it('says no spells are published yet when the published list is empty', () => {
+		render(GrimoireList, { props: { groups: [], expanded: new Set(), onToggle: () => {}, emptyKind: 'none-published' } });
+		expect(screen.getByText('No spells are published yet')).toBeTruthy();
+	});
+});
