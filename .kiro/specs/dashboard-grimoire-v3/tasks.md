@@ -550,7 +550,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- grimoire-layout GrimoireSidebar`, then `npm --prefix web run build`.
   - _Requirements: 20.1, 20.2, 20.3, 20.4_
 
-- [ ] 68. **T66 No horizontal page scroll**
+- [x] 68. **T66 No horizontal page scroll**
   - Files: `web/src/lib/dashboard/dashboard-layout.css`, `web/src/lib/grimoire/grimoire-layout.css`, `web/src/lib/dashboard/CandleLedger.svelte`, `web/src/lib/dashboard/dashboard-layout.test.ts`.
   - Red: CSS-text test asserts the ledger grid wrapper has `overflow-x: auto` (the scroll stays inside its panel) and no page element overflows at 390 px. A component test asserts range changes do not widen the page.
   - Green: add the wrapper overflow and any `min-width: 0` needed for the grid.

@@ -316,4 +316,12 @@ describe('CandleLedger facts, padding and future days (ported from ContributionH
     render(CandleLedger, { props: { activityStats: sameMonthActivity, today: '2026-11-26' } });
     expect(document.body.textContent).not.toContain('2026-11-27');
   });
+
+  // dashboard-grimoire-v3 T66 (requirement 20.7): the grid scrolls inside its own wrapper, not the page.
+  it('keeps the grid inside a horizontally scrollable wrapper', () => {
+    const { container } = render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
+    const wrapper = container.querySelector('.scroller');
+    expect(wrapper?.classList.contains('ledger-scroll')).toBe(true);
+    expect(wrapper?.querySelector('[role="grid"]')).not.toBeNull();
+  });
 });

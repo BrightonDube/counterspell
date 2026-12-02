@@ -113,7 +113,7 @@
   {:else}
     <p class="summary">{view.summary}</p>
 
-    <div class="scroller">
+    <div class="scroller ledger-scroll">
       <div class="month-row" aria-hidden="true" style="height: 20px; position: relative;">
         {#each view.monthLabels as label (label.column)}
           <span class="month" style="left: {label.column * cellStep}px;">{label.text}</span>
