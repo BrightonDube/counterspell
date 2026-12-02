@@ -339,7 +339,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- heatmap.property`, then `npm --prefix web run check`.
   - _Requirements: 12.4, 12.7, 12.9, 12.11, 3.7_
 
-- [ ] 39. **T37 Ledger keyboard model: nextCell and its property test**
+- [x] 39. **T37 Ledger keyboard model: nextCell and its property test**
   - Files: `web/src/lib/dashboard/ledger-nav.ts` (new), `web/src/lib/dashboard/ledger-nav.test.ts` (new), `web/src/lib/dashboard/ledger-nav.property.test.ts` (new).
   - Red: examples for ArrowUp/Down (±1), ArrowLeft/Right (±7), Home and End (first and last selectable), and a blocked move keeping the index. Property 14 over any grid length that is a multiple of 7 and any selectable mask.
   - Green: implement `nextCell(index, key, selectable)`.
