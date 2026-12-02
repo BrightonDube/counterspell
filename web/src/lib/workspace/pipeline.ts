@@ -20,7 +20,7 @@ export interface PipelineModel {
   steps: readonly [PipelineStep, PipelineStep, PipelineStep, PipelineStep];
   /** Plain-text line under the steps, or null when the steps say enough. */
   line: string | null;
-  /** Run duration such as "1.4 s", shown only for a finished Run_View. */
+  /** Run duration such as "2.3 s", shown only for a finished Run_View. */
   duration: string | null;
 }
 

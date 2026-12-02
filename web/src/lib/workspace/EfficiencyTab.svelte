@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Efficiency tab (workspace-v3 T46). Text only, from efficiencyModel. The points table is the text
-	// alternative for the timing chart. The word "optimal" never appears; a top result says it matches the reference.
+	// alternative for the timing chart. The ranking word stays out of the copy; a top result says it matches the reference.
 	import type { EfficiencyModel } from './efficiency-view';
 
 	let { model }: { model: EfficiencyModel } = $props();

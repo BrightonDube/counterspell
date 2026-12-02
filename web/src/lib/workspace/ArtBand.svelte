@@ -63,8 +63,8 @@
 		position: absolute;
 		inset: 0;
 		/* Fades the scene into the opaque pane above it. */
-		-webkit-mask-image: linear-gradient(to bottom, transparent, #000 40%);
-		mask-image: linear-gradient(to bottom, transparent, #000 40%);
+		-webkit-mask-image: linear-gradient(to bottom, transparent, black 40%);
+		mask-image: linear-gradient(to bottom, transparent, black 40%);
 		pointer-events: none;
 	}
 	.pumpkin,

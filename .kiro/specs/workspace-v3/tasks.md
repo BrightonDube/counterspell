@@ -463,7 +463,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- reduced-motion.workspace`, then `npm --prefix web run check`.
   - _Requirements: 25.3, 25.4, 30.3_
 
-- [ ] 60. **T58 Source guard and CSS motion guard for the workspace**
+- [x] 60. **T58 Source guard and CSS motion guard for the workspace**
   - Files: the spec-1 source guard (T67) and CSS motion guard (T68) test files, as they are on `main`, extended to `web/src/lib/{workspace,editor,familiar,scene,motion}` and `web/src/routes/problems/[slug]`.
   - Red: the guard fails on raw hex colours other than `#0d1214` and `rgb(190 208 245)`, `{@html`, `<video`, `.webm`, `.mp4`, GSAP imports outside `familiar/mascot/timelines.ts`, `font-wordmark` outside the shell, mockup strings (`calm_gaps`, `The Calm Gaps`, `Two passes in`, `1.4 s`, `Running tests (2 of 3)`, `O(1) space`, `optimal`) outside test files, production imports of `__fixtures__`, and `AnimatedJacko` or `AnimatedArt` imports. The CSS guard checks keyframe properties, bob ≤ 4 px at 5 s, fog ≥ 12 s, and `will-change` only on animated selectors.
   - Green: fix each violation the scan finds in the workspace code.

@@ -1,5 +1,5 @@
 // View model for the Efficiency tab. It states only what the server measured: bench sizes, bench points and
-// the complexity fact. It never ranks a solution as "optimal" and never reads the guess layer.
+// the complexity fact. It never ranks a solution as the best possible and never reads the guess layer.
 import type { RunStreamState } from '../runs/reducer';
 import type { RunView } from '../runs/types';
 

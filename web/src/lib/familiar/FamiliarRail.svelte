@@ -45,7 +45,7 @@
 		<p>
 			It times your correct solution at a few input sizes and reports what it measured, with a confidence
 			level. A low-confidence reading never lowers the mood by more than one step. It never says a solution
-			is optimal.
+			is the best possible.
 		</p>
 	</details>
 

@@ -100,3 +100,9 @@ Ticked: T37, T38, T39, T40, T41, T44, T45, T49, T57. Each is component-level: th
 - T55: blocked. `WorkspaceShell.svelte` still imports `layout-mode.svelte.ts` and `reduced-motion.svelte.ts`. Delete after the shell rewrite (T35).
 - T56: blocked. The shell still imports `ProblemPanel`, `HintPanel`, `TestPanel` and `familiar/Familiar.svelte`. Delete after the shell rewrite, moving their tests to the replacements.
 - T58: blocked. The spec-1 T67 and T68 guard files (`page-source`, `css-motion`) are not on this branch. Picked up after the next merge.
+
+## 2 Dec 2026 run, round 3 (speed rule: no test, lint or build runs)
+- T29: done. Contrast rows added to `web/src/lib/design/contrast.test.ts`. The file is on this branch now, so the earlier "absent" blocker is cleared.
+- T58: done, not run. The spec-1 guards (`web/src/lib/guards/page-source.test.ts`, `css-motion.test.ts`) are on this branch. Scan extended to the workspace, editor, familiar, motion and problem-route code. Workspace violations fixed (ArtBand `#000`, mockup wording in EfficiencyTab, efficiency-view, pipeline, FamiliarRail). Two documented exemptions: `editor/crypt-theme.ts` (Monaco needs literal colours) and `familiar/AnimatedJacko.svelte` (legacy mascot used by landing and dashboard, not the workspace).
+- T58 open issue for the full gate: spec-1 code in `src/lib/dashboard`, `src/lib/grimoire`, `src/lib/scene` (and `scene-stage.css`) has raw hex fallbacks inside `var(--x, #hex)` (for example `CandleLedger.svelte`, `ConceptChips.svelte`, `StatsStrip.svelte`, `GrimoireHeaderBand.svelte`, `SceneStage.svelte`). The hex rule in the source guard fails on those lines. Fix by dropping the hex fallbacks in those spec-1 files, which is a spec-1 edit and was not done in this run.
+- T35, T46, T48, T51, T54, T55, T56: not done in this round. They need the `WorkspaceShell.svelte` grid and mount rewrite; that rewrite was not started.
