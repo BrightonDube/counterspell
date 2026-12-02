@@ -63,3 +63,29 @@ export function hoverUnits(square, orientation = 'white', handWidthUnits = 1) {
 	}
 	return { u: rightU, v: centreV - 0.05, mirrored: false };
 }
+
+/** Offset of each grip from the board centre, in board units (design N1). */
+export const GRIP_OFFSET = 1.6;
+
+/**
+ * Hand width in board units. Pinch is 0.9, other poses 1.0. Small boards scale by 0.85.
+ * @param {'grip'|'reach'|'pinch'|'release'} pose
+ * @param {boolean} small
+ */
+export function handWidthUnits(pose, small = false) {
+	const base = pose === 'pinch' ? 0.9 : 1.0;
+	return small ? base * 0.85 : base;
+}
+
+/**
+ * Grip anchors on the top rail, in board units. The rail sits above row 0 (v < 0).
+ * The fingertip point is at v = -rail/2, so it is always above the playable top edge.
+ * Holds by construction for any rail >= 0. Property 16.
+ * @param {number} railUnits rail height in board units
+ */
+export function gripAnchors(railUnits) {
+	return {
+		left: { u: 4 - GRIP_OFFSET, v: -railUnits / 2 },
+		right: { u: 4 + GRIP_OFFSET, v: -railUnits / 2 }
+	};
+}

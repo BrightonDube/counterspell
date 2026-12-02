@@ -85,7 +85,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/geometry`, then `npm --prefix web run check`.
   - _Requirements: 4.8, 18.1_
 
-- [ ] 8. **T04 Hand widths and grip anchors**
+- [x] 8. **T04 Hand widths and grip anchors**
   - Files: `web/src/lib/break/chess/sentinel/geometry.js`, `web/src/lib/break/chess/sentinel/geometry.test.js`.
   - Red: `handWidthUnits('reach', false)` is `1.0`, and `handWidthUnits('pinch', false)` is `0.9`. Both are multiplied by `0.85` when `small` is true. Test `gripAnchors(0.32)` gives `v = −0.16` and `u` values `2.4` and `5.6` (`GRIP_OFFSET = 1.6`, from design N1). Property 16 (`// Feature: chess-bot-v3, Property 16`): for any rail, the fingertip point `v` is at most 0, so it is above the Playable_Rect top. Property 16 holds by construction, so the test says so in a comment. Run them; they fail.
   - Green: export `GRIP_OFFSET = 1.6`, `handWidthUnits(pose, small)` and `gripAnchors(railUnits)`. The `pinch` hand width is 0.9 and the `reach`, `grip` and `release` hand widths are 1.0.

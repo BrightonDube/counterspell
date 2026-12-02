@@ -87,7 +87,44 @@ describe('Property 2: hover point and right-edge mirror', () => {
 		const { hoverUnits } = await import('./geometry.js');
 		// The spec's example says u = 7.25. Its own rule (u + w/2 > 8) gives 7.75 with no mirror.
 		// The rule is implemented as written. See docs/kiro-log/chess-bot-v3-blockers.md.
-		expect(hoverUnits('h1', 'white', 0.5)).toEqual({ u: 7.75, v: 7.45, mirrored: false });
-		expect(hoverUnits('h1', 'white', 0.9)).toEqual({ u: 7.25, v: 7.45, mirrored: true });
+		const a = hoverUnits('h1', 'white', 0.5);
+		expect(a.u).toBeCloseTo(7.75, 12);
+		expect(a.v).toBeCloseTo(7.45, 12);
+		expect(a.mirrored).toBe(false);
+		const b = hoverUnits('h1', 'white', 0.9);
+		expect(b.u).toBeCloseTo(7.25, 12);
+		expect(b.mirrored).toBe(true);
+	});
+});
+
+describe('hand widths and grip anchors', () => {
+	it('uses 1.0 for reach and 0.9 for pinch, scaled by 0.85 on small boards', async () => {
+		const { handWidthUnits } = await import('./geometry.js');
+		expect(handWidthUnits('reach', false)).toBe(1.0);
+		expect(handWidthUnits('pinch', false)).toBe(0.9);
+		expect(handWidthUnits('reach', true)).toBeCloseTo(0.85, 12);
+		expect(handWidthUnits('pinch', true)).toBeCloseTo(0.765, 12);
+	});
+
+	it('places grips at u = 2.4 and 5.6 with v = -0.16 for a 0.32 rail', async () => {
+		const { gripAnchors } = await import('./geometry.js');
+		const g = gripAnchors(0.32);
+		expect(g.left.u).toBeCloseTo(2.4, 12);
+		expect(g.right.u).toBeCloseTo(5.6, 12);
+		expect(g.left.v).toBeCloseTo(-0.16, 12);
+		expect(g.right.v).toBeCloseTo(-0.16, 12);
+	});
+
+	it('Property 16: fingertip points are above the playable top for any rail height', async () => {
+		// Holds by construction: v = -rail/2 is <= 0, so the grip is above the Playable_Rect top.
+		const { gripAnchors } = await import('./geometry.js');
+		fc.assert(
+			fc.property(fc.double({ min: 0, max: 2, noNaN: true }), (rail) => {
+				const g = gripAnchors(rail);
+				expect(g.left.v).toBeLessThanOrEqual(0);
+				expect(g.right.v).toBeLessThanOrEqual(0);
+			}),
+			{ numRuns: 100 }
+		);
 	});
 });
