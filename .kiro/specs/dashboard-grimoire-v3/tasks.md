@@ -247,7 +247,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- props`, then `npm --prefix web run build`.
   - _Requirements: 6.5, 6.6_
 
-- [ ] 27. **T25 Skeleton primitive**
+- [x] 27. **T25 Skeleton primitive**
   - Files: `web/src/lib/shared/Skeleton.svelte` (new), `web/src/lib/shared/Skeleton.test.ts` (new).
   - Red: test that the skeleton renders a box with a fixed `height` or `aspect-ratio`, `aria-hidden="true"`, and no shimmer when reduced motion is on. The shimmer reuses the existing `.skeleton` class from `web/src/app.css`.
   - Green: implement the component.
