@@ -217,7 +217,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- contract.property`, then `npm --prefix web run check`.
   - _Requirements: 2.7, 20.8_
 
-- [ ] 27. **T25 Mood-still derivatives and SVG repoint**
+- [x] 27. **T25 Mood-still derivatives and SVG repoint**
   - Files: `web/static/art/familiar/moods/familiar-{1-furious,2-angry,3-uneasy,4-pleased,5-laughing}-256.webp` and `-512.webp` (new, resized from the approved `familiar-{n}-{name}.webp` only), `web/static/familiar/jack-o-lantern.svg` (five `<image>` hrefs point to `-256`), `web/src/lib/familiar/moods-assets.test.ts` (new).
   - Red: the asset test reads each WebP header and asserts 256 and 512 pixel sizes, and that the SVG points at the `-256` files. It fails before the files exist.
   - Green: resize with an installed tool (for example ImageMagick or cwebp). Do not repaint or generate art. If no tool exists, log the blocker and stop. If an existing Mascot test pins the old file names, change it with `// test-change: FAM-1`.
