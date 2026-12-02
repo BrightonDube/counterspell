@@ -25,7 +25,7 @@ describe('Property 14: the Ghost Engine card moves only on ghost events', () => 
         let huntSeen = false;
         for (const [index, payload] of payloads.entries()) {
           const before = state;
-          state = applyEvent(state, { runId: 'run-p14', seq: index + 1, attempt: 1, payload } as RunEventEnvelope);
+          state = applyEvent(state, { runId: 'run-p14', seq: index + 1, attempt: 1, payload } as unknown as RunEventEnvelope);
           if (payload.kind === 'ghost_hunting') huntSeen = true;
           const model = ghostCardModel({ mode: 'submit', phase: 'streaming', stream: state });
           if (model.state === 'found') expect(state.ghost).toBeDefined();

@@ -151,7 +151,7 @@ describe('WorkspaceShell', () => {
   // Breaks if a region is unnamed, so a screen-reader user cannot jump between problem, editor and results.
   it('exposes the problem, editor and results as named landmarks', () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'desktop' }
+      props: { problem, languages }
     });
     expect(screen.getByRole('complementary', { name: 'Problem' })).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Editor' })).toBeTruthy();
@@ -162,7 +162,7 @@ describe('WorkspaceShell', () => {
   // the Steel Night frame is supposed to wear it.
   it('dresses the frame with a decorative ember hidden from assistive tech', () => {
     const { container } = render(WorkspaceShell, {
-      props: { problem, languages, layout: 'desktop' }
+      props: { problem, languages }
     });
     const ember = container.querySelector('.workspace-ember');
     expect(ember, 'costume ember').not.toBeNull();
@@ -172,7 +172,7 @@ describe('WorkspaceShell', () => {
   // Breaks if the problem column cannot be collapsed, which leaves no room for the editor on a tablet.
   it('collapses and restores the problem column from its toggle', async () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'desktop' }
+      props: { problem, languages }
     });
     const toggle = screen.getByRole('button', { name: 'Hide problem' });
     const aside = screen.getByRole('complementary', { name: 'Problem' });
@@ -187,7 +187,7 @@ describe('WorkspaceShell', () => {
   // Breaks if a double click on Run queues two runs for one learner action.
   it('sends one run when Run is clicked twice', async () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'desktop' }
+      props: { problem, languages }
     });
     const run = screen.getByRole('button', { name: 'Run samples' });
     await fireEvent.click(run);
@@ -205,7 +205,7 @@ describe('WorkspaceShell', () => {
   // Breaks if the tablet layout hides the problem or results behind a trigger again.
   it('keeps the problem and results visible on tablet with no drawer', () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'tablet' }
+      props: { problem, languages }
     });
     expect(screen.getByRole('region', { name: 'Editor' })).toBeTruthy();
     expect(screen.getByRole('complementary', { name: 'Problem' })).toBeTruthy();
@@ -219,7 +219,7 @@ describe('WorkspaceShell', () => {
   // see the run phase or terminal verdict while the results drawer is closed.
   it('shows a persistent status strip on tablet', () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'tablet' }
+      props: { problem, languages }
     });
     const strip = screen.getByRole('status', { name: 'Run status' });
     expect(strip.textContent).toContain('No run yet');
@@ -229,7 +229,7 @@ describe('WorkspaceShell', () => {
   // problem summary, then the editor and controls, then tests and results.
   it('stacks problem, editor and results in reading order when narrow', () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'narrow' }
+      props: { problem, languages }
     });
     const problemRegion = screen.getByRole('complementary', {
       name: 'Problem'
@@ -258,7 +258,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream)
       }
     });
@@ -298,7 +297,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps
       }
     });
@@ -347,7 +345,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream),
         familiarDeps: { loadPreferences, savePreferences, requestSpeech },
         atmosphere: true
@@ -387,7 +384,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream),
         familiarDeps: { loadPreferences, savePreferences, requestSpeech },
         atmosphere: true
@@ -432,7 +428,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream, 'run-anon'),
         familiarDeps: {
           loadPreferences,
@@ -467,7 +462,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         atmosphere: true,
         familiarDeps: {
           loadPreferences,
@@ -496,7 +490,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         atmosphere: true,
         familiarDeps: {
           loadPreferences: () => pending,
@@ -532,7 +525,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream, 'run-hints'),
         familiarDeps: familiarOff(),
         requestHint
@@ -604,7 +596,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: deps,
         familiarDeps: familiarOff(),
         requestHint
@@ -654,7 +645,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream, 'run-hints-fail'),
         familiarDeps: familiarOff(),
         requestHint
@@ -693,7 +683,6 @@ describe('WorkspaceShell', () => {
         props: {
           problem,
           languages,
-          layout: 'desktop',
           sessionDeps: ghostSessionDeps(stream, 'run-marks-91c2'),
           familiarDeps: familiarOff()
         }
@@ -749,7 +738,6 @@ describe('WorkspaceShell', () => {
           props: {
             problem,
             languages,
-            layout: 'desktop',
             sessionDeps: ghostSessionDeps(stream, 'run-remount'),
             atmosphere: true
           }
@@ -786,7 +774,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream)
       }
     });
@@ -878,7 +865,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps,
         familiarDeps: familiarOff()
       }
@@ -923,7 +909,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps
       }
     });

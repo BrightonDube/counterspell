@@ -236,7 +236,7 @@ describe('accessibility', () => {
   // Breaks if any interactive element lacks a name or a 44px target.
   it('gives every shell control an accessible name and a 44px target', () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'desktop' }
+      props: { problem, languages }
     });
     for (const button of screen.getAllByRole('button')) {
       const name =
