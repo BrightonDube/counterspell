@@ -39,7 +39,9 @@ async fn row(pool: &PgPool, user: UserId, slug: &str, at: &str) -> Uuid {
 
 async fn three_slugs(pool: &PgPool) {
     for slug in ["two-sum", "count-pairs", "diagonal-total"] {
-        insert_published_fixture(pool, slug, 1).await.expect("problem");
+        insert_published_fixture(pool, slug, 1)
+            .await
+            .expect("problem");
     }
 }
 
@@ -83,7 +85,9 @@ async fn pg_without_a_problem_the_result_matches_the_unfiltered_read(pool: PgPoo
     row(&pool, owner, "two-sum", "2026-12-01T10:00:00Z").await;
     row(&pool, owner, "count-pairs", "2026-12-01T09:00:00Z").await;
 
-    let unfiltered = read_submission_history(&pool, owner, 25, None).await.expect("unfiltered");
+    let unfiltered = read_submission_history(&pool, owner, 25, None)
+        .await
+        .expect("unfiltered");
     let none = read_submission_history_for_problem(&pool, owner, 25, None, None)
         .await
         .expect("no filter");

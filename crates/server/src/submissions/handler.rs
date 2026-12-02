@@ -48,16 +48,17 @@ pub async fn get_submissions(
         })?),
     };
     let problem = parse_problem(query.problem.as_deref())?;
-    let response = read_submission_history_for_problem(&state.pool, owner, limit, before, problem.as_deref())
-        .await
-        .map_err(|error| {
-            tracing::error!(error = %error, "submission history read failed");
-            ApiError::new(
-                StatusCode::SERVICE_UNAVAILABLE,
-                "submissions_unavailable",
-                "Your submission history is unavailable right now. Try again in a moment.",
-            )
-        })?;
+    let response =
+        read_submission_history_for_problem(&state.pool, owner, limit, before, problem.as_deref())
+            .await
+            .map_err(|error| {
+                tracing::error!(error = %error, "submission history read failed");
+                ApiError::new(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    "submissions_unavailable",
+                    "Your submission history is unavailable right now. Try again in a moment.",
+                )
+            })?;
     Ok(Json(response))
 }
 
