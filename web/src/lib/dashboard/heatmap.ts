@@ -8,6 +8,8 @@ export interface HeatmapActivityDay {
   distinctProblems: number;
   completedSubmits: number;
   acceptedSubmits: number;
+  /** Run and Submit rows for the day, or absent or `null` when the server does not send the count. */
+  attempts?: number | null;
 }
 
 export interface HeatmapDay {
@@ -19,6 +21,8 @@ export interface HeatmapDay {
   distinctProblems: number;
   completedSubmits: number;
   acceptedSubmits: number;
+  /** Run and Submit rows for the day, or `null` when the server does not send the count. */
+  attempts: number | null;
   today: boolean;
   future: boolean;
   inSelectedRange: boolean;
@@ -102,6 +106,7 @@ export function buildContributionHeatmap(
       const distinctProblems = activity?.distinctProblems ?? 0;
       const completedSubmits = activity?.completedSubmits ?? 0;
       const acceptedSubmits = activity?.acceptedSubmits ?? 0;
+      const attempts = activity?.attempts ?? null;
       const future = start + index > todayNumber;
       const isToday = date === today;
       const inSelectedRange = start + index >= rangeStartNumber;
@@ -116,6 +121,7 @@ export function buildContributionHeatmap(
         distinctProblems,
         completedSubmits,
         acceptedSubmits,
+        attempts,
         today: isToday,
         future,
         inSelectedRange,
@@ -127,7 +133,10 @@ export function buildContributionHeatmap(
           isToday,
           future,
           inSelectedRange
-        )
+        ) +
+          (attempts === null
+            ? ''
+            : `, ${attempts} ${attempts === 1 ? 'attempt' : 'attempts'}`)
       } satisfies HeatmapDay;
     });
     weeks.push({ startDate: days[0]?.date ?? formatDay(start), days });
@@ -205,6 +214,30 @@ function activeText(
 ): string {
   if (distinctProblems === 0) return 'no completed practice';
   return `${distinctProblems} distinct ${distinctProblems === 1 ? 'problem' : 'problems'}, ${completedSubmits} completed ${completedSubmits === 1 ? 'submission' : 'submissions'}, ${acceptedSubmits} accepted ${acceptedSubmits === 1 ? 'submission' : 'submissions'}`;
+}
+
+/**
+ * The tooltip text for one day, one line per fact. The attempts line appears only when the server sent the count.
+ * The same facts feed the accessible label, so a sighted tooltip and a screen reader say the same thing.
+ */
+export function tooltipLines(day: HeatmapDay): string[] {
+  const lines = [
+    day.date,
+    `${day.distinctProblems} distinct ${day.distinctProblems === 1 ? 'problem' : 'problems'}`,
+    `${day.acceptedSubmits} accepted ${day.acceptedSubmits === 1 ? 'solution' : 'solutions'}`
+  ];
+  if (day.attempts !== null) {
+    lines.push(`${day.attempts} ${day.attempts === 1 ? 'attempt' : 'attempts'}`);
+  }
+  return lines;
+}
+
+/** The active days inside the selected range, newest first. Future days are never listed. */
+export function activeDayList(view: ContributionHeatmapView): HeatmapDay[] {
+  return view.weeks
+    .flatMap((week) => week.days)
+    .filter((day) => day.active && day.inSelectedRange && !day.future)
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
 
 export function subtractUtcMonths(date: string, months: number): string {

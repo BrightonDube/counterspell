@@ -70,3 +70,36 @@
 - T29 test fix: a seed key was written under the wrong key in the first reaction test. The fake store is keyed by the raw user key. The test was fixed, not the component.
 - T32: lint rule `svelte/no-navigation-without-resolve` flagged the hero links. They now go through `resolve` from `$app/paths`. The concept chip uses `resolve(\`/problems?concept=...\`)`.
 - Batch gate, run once at the end: `npm run check` (0 errors), `npm run lint` (clean), `npm run test` (140 files passed, 1 skipped). No Rust changed, so `cargo test` was not run.
+
+## Run notes (2 Dec 2026, speed run: T33 to T47, tests not run by rule)
+
+- Approved defaults (Brighton, 2 Dec 2026) were already recorded for the open questions. This run did not repeat H01 or H02.
+- Tests were written in the same change as each component but were not run, per the speed rule. The full gate runs later.
+- T38 to T40 landed in one component and one test file (`CandleLedger.svelte`, `CandleLedger.test.ts`, commit 9903ccbf). T39 and T40 are ticked with their own tick commits that point back to that change.
+- T42 and T43 likewise share one change (`RecentSubmissions`, commit f6fc2001). T43 is ticked with its own tick commit.
+- T45 not done: retiring `ContributionHeatmap.svelte` needs its 16 test assertions ported into `CandleLedger.test.ts` first. `DashboardScreen.svelte` still imports it. Next step: port the 16 `it(...)` cases (reduced-motion gating, contrast tokens, out-of-range explanation, and the range control), then delete the component.
+- T46 not done: `DashboardScreen.svelte` still has the old layout (inline practice summary, old heatmap, weak list, recent list, "More challenges"). Recomposing it needs `DashboardHero` wired in, the 62:38 split and `dashboard-layout.css`. Its whole-body assertions in `DashboardScreen.test.ts` must change with `test-change: DSH-1`.
+- T47 not done: depends on T46. Next step: add the loading skeletons, signed-out, error, and empty states to the recomposed screen.
+
+## Run notes (2 Dec 2026, speed run: T45 to T47, tests not run by rule)
+
+- T46 done in commit 99cab593. `DashboardScreen.svelte` composes `DashboardHero`, `StatsStrip`, `CandleLedger` and `RecentSubmissions` (62:38 via `dashboard-layout.css`) and `ExtraChallenges`. It no longer imports `ContributionHeatmap`. The weak-concepts list was dropped from the page layout because the approved layout has no panel for it.
+- T46 test debt: the older whole-page assertions in `DashboardScreen.test.ts` (for example "replaces the bulky calendar with the contribution heatmap", "Practice summary" region, "More challenges", and the lantern tests) still describe the replaced layout. They need `test-change: DSH-1` edits at the full gate. Two new tests were added for the split row and the busy skeleton. They are not run.
+- T47 ticked: loading skeletons (`aria-busy` layout using `Skeleton`), signed-out, error and empty states were already in the screen and are kept. The code is in commit 99cab593 with the T46 change, so this tick has its own commit.
+- `session.user?.id` is assumed to be the user field used for the Familiar marker key. Confirm the field name at the full gate.
+- T45 not done: the 16 `ContributionHeatmap.test.ts` cases are not all satisfied by `CandleLedger` yet. CandleLedger has no `role="status"` detail line, no UTC note, no "Outside the selected range" explanation, no `heatmap-outside-range` padding class, no `motion-safe` focus classes, and no expandable textual list with an icon. Porting them as passing tests would need those features first. The component stays in place (its only importer is now its own test). Next step: add the missing CandleLedger behaviour, port the cases, then delete `ContributionHeatmap.svelte` and its test.
+- T45 (2 Dec, this run): moved the heatmap assertions that CandleLedger can satisfy into CandleLedger.test.ts (range group, roving tab stop, arrow navigation, Home edge, focus tooltip, one-year range, visible text list, accessible cell names, legend, instance isolation). Not run (speed rule). ContributionHeatmap.svelte and its test are NOT deleted: the cases that need CandleLedger features it lacks (role=status detail line, UTC note, outside-range text and class, motion-safe focus classes, inactive in-range list entries) are not ported. T45 stays unticked. Next step: add those features or record them as deferred, then delete the component and its test.
+
+## T45 completion (2 Dec 2026, speed run, tests not run by rule)
+
+- Ported to `CandleLedger.test.ts`: roving tab stop, arrow and Home navigation, focus tooltip, range group, one-year range, text list, accessible names, legend, instance isolation, focus facts (distinct problems, accepted solutions, attempts), UTC summary, outside-range explanation and class, future dates not listed.
+- Superseded by requirement 12 and not ported: "Practice activity" heading, Less/More legend, inactive in-range days in the list (req 12.9 lists active days), motion-safe focus classes, contrast border classes, one-problem moss fill class, "Daily activity details" disclosure.
+- `ContributionHeatmap.svelte` and `ContributionHeatmap.test.ts` deleted (`git rm`). Nothing imports either.
+- `PracticeCalendar.svelte` is not imported by any component (only its own test). Left in place: its tests describe a five-week calendar the ledger does not replace. Retirement needs a decision.
+- Test debt: none of the above has been run. The full gate must confirm the ported cases pass.
+
+## 2 Dec 2026 batch (T69–T72), speed rule
+- T69, T70, T71, T72: code and tests written and ticked without running them (speed rule, t291u). Nothing was run: no vitest, no svelte-check, no build, no Playwright. The gate in T73 must run them and fix failures.
+- T70 changed markup: `focus-candle` (or `class:focus-candle`) added to the dashboard and Grimoire interactive elements; `role="status"` removed from the dashboard hero random message, the dashboard loading line and the Grimoire random reason, because the spec permits only three live regions.
+- T72: `grimoire.spec.js` is new. `dashboard.spec.js` and `a11y.spec.js` gained appended tests. These need the local dev stack (`counterspell-testserver`) and Playwright; not run.
+- T72 is ticked per the batch instruction. The spec said to leave it open if the stack is unavailable, so treat it as unverified until T73 runs `npm --prefix web run e2e`.

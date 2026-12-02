@@ -644,4 +644,26 @@ describe('DashboardScreen', () => {
     expect(summary.textContent).toContain('Reviews due');
     expect(screen.queryByRole('heading', { name: 'Review due' })).toBeNull();
   });
+
+  // Breaks if the candle ledger and recent submissions stop sharing the 62:38 split row, so the ledger loses its place beside the submissions (dashboard-grimoire-v3 T46, DSH-1).
+  it('places the candle ledger and recent submissions side by side in one split row', async () => {
+    const { container } = render(DashboardScreen, {
+      props: { load: async () => populatedView }
+    });
+    const ledger = await screen.findByRole('grid', { name: /Practice by day/ });
+    const split = container.querySelector('.dash-split');
+    expect(split).not.toBeNull();
+    expect(split?.contains(ledger)).toBe(true);
+    expect(split?.textContent).toContain('Recent submissions');
+  });
+
+  // Breaks if the loading state shows no skeleton, so the page jumps when the data arrives (dashboard-grimoire-v3 T47, 14.1).
+  it('keeps a busy skeleton layout while the dashboard loads', () => {
+    const { container } = render(DashboardScreen, {
+      props: { load: () => new Promise<DashboardView>(() => {}) }
+    });
+    const busy = container.querySelector('[aria-busy="true"]');
+    expect(busy).not.toBeNull();
+    expect(busy?.querySelectorAll('.skeleton').length).toBeGreaterThan(0);
+  });
 });

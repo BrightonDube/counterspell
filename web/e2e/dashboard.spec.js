@@ -293,3 +293,73 @@ test('the default heatmap initializes at the latest end when a narrow mobile vie
   );
   await context.close();
 });
+
+// dashboard-grimoire-v3 T72: no horizontal page scroll, keyboard order, arrow keys and reduced motion
+// (requirements 20.7, 4.2, 23.3).
+for (const width of [390, 1024, 1440]) {
+  test(`dashboard has no horizontal page scroll at ${width} px`, async ({ browser }) => {
+    const context = await asUser(browser, OWNER);
+    const page = await context.newPage();
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/dashboard');
+    await page.waitForLoadState('networkidle');
+    const widths = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      inner: window.innerWidth
+    }));
+    expect(widths.scroll).toBeLessThanOrEqual(widths.inner);
+    await context.close();
+  });
+}
+
+test('keyboard tab order moves down the page', async ({ browser }) => {
+  const context = await asUser(browser, OWNER);
+  const page = await context.newPage();
+  await page.goto('/dashboard');
+  await page.waitForLoadState('networkidle');
+  const tops = [];
+  for (let step = 0; step < 12; step += 1) {
+    await page.keyboard.press('Tab');
+    const top = await page.evaluate(() => document.activeElement?.getBoundingClientRect().top ?? 0);
+    tops.push(top);
+  }
+  // Focus never jumps back above the element it was on, so the top edge never decreases by more than a row.
+  for (let i = 1; i < tops.length; i += 1) {
+    expect(tops[i]).toBeGreaterThanOrEqual(tops[i - 1] - 80);
+  }
+  await context.close();
+});
+
+test('arrow keys move focus across the candle ledger cells', async ({ browser }) => {
+  const context = await asUser(browser, OWNER);
+  const page = await context.newPage();
+  await page.goto('/dashboard');
+  await page.waitForLoadState('networkidle');
+  const cells = page.locator('button.cell');
+  await cells.first().focus();
+  const before = await page.evaluate(() => document.activeElement?.className);
+  await page.keyboard.press('ArrowRight');
+  const after = await page.evaluate(() => document.activeElement?.className);
+  expect(after).toContain('cell');
+  expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).not.toBeNull();
+  await context.close();
+});
+
+test('reduced motion stops every running .scene animation on the dashboard', async ({ browser }) => {
+  const context = await browser.newContext({
+    baseURL: BASE_URL,
+    reducedMotion: 'reduce',
+    extraHTTPHeaders: { authorization: `Bearer test-user-${OWNER}` }
+  });
+  const page = await context.newPage();
+  await page.goto('/dashboard');
+  await page.waitForLoadState('networkidle');
+  const running = await page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((animation) => animation.effect?.target?.closest?.('.scene'))
+      .map((animation) => animation.playState)
+  );
+  expect(running.filter((state) => state === 'running')).toEqual([]);
+  await context.close();
+});

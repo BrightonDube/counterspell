@@ -2,6 +2,8 @@
 // replaced with a fake, so no test calls the network. Each test names the break it catches.
 import { cleanup, render, waitFor } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import ProblemsPage from './+page.svelte';
 
 afterEach(() => {
@@ -28,6 +30,28 @@ function stubCatalogue(body: unknown): void {
       })
   );
 }
+
+describe('Grimoire route composition (T63)', () => {
+  const source = readFileSync(
+    fileURLToPath(new URL('./+page.svelte', import.meta.url)),
+    'utf8'
+  );
+
+  // Breaks if the route reintroduces the old table, difficulty colours or the progress ring.
+  it('has no difficulty colour mapping and no status colours on this page', () => {
+    expect(source).not.toContain('DIFF_COLORS');
+    expect(source).not.toContain('var(--success)');
+    expect(source).not.toContain('var(--danger)');
+    expect(source).not.toContain('ProgressRing');
+  });
+
+  // Breaks if the route stops composing the shared shell, head and the Grimoire screen.
+  it('only composes Seo, AppShell and GrimoireScreen', () => {
+    expect(source).toContain('<Seo');
+    expect(source).toContain('<AppShell');
+    expect(source).toContain('<GrimoireScreen');
+  });
+});
 
 describe('Grimoire page catalogue loading', () => {
   // Breaks if a malformed body renders rows with guessed values instead of the existing error text.

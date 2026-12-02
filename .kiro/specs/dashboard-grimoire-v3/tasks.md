@@ -311,105 +311,105 @@ Every server change is additive. Existing fields keep their names, types and mea
 
 ### Wave 5: dashboard sections
 
-- [ ] 35. **T33 Stats strip: four statistics and reviews**
+- [x] 35. **T33 Stats strip: four statistics and reviews**
   - Files: `web/src/lib/dashboard/StatsStrip.svelte` (new), `web/src/lib/dashboard/StatsStrip.test.ts` (new).
   - Red: tests. Spells solved shows "`total` / `published_total`" when present, else `total` alone. Streak shows `streak.current_days` with "Practised today" when `active_today`. Active days come from `summariseActivity`. Reviews due is 0 when `review_summary` is null. Numbers use JetBrains Mono 28–32 px. Icons are `objects/grimoire`, `objects/candle-flame-96`, `objects/crystal-ball-128` and `objects/hourglass` with explicit width and height.
   - Green: implement the strip with the design labels.
   - Check: `npm --prefix web run test -- StatsStrip`, then `npm --prefix web run check`.
   - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.8, 8.2_
 
-- [ ] 36. **T34 Difficulty breakdown and its property test**
+- [x] 36. **T34 Difficulty breakdown and its property test**
   - Files: `web/src/lib/dashboard/StatsStrip.svelte`, `web/src/lib/dashboard/StatsStrip.test.ts`, `web/src/lib/dashboard/difficulty-breakdown.property.test.ts` (new).
   - Red: Property 7 test: widths are `count / total * 100` and sum to 100 when total is above 0. All zero gives an empty track and the text "No spells solved yet". Also test the label "Solved by difficulty", the text `Easy n · Medium n · Hard n`, and shape markers (circle, diamond, triangle) for difficulty, not colour alone.
   - Green: implement the breakdown and its own track, separate from completion. Difficulty uses neutral tokens (Easy `--accent-moss`, Medium `--accent-candle`, Hard `--info`).
   - Check: `npm --prefix web run test -- difficulty-breakdown StatsStrip`, then `npm --prefix web run check`.
   - _Requirements: 11.5, 11.6, 11.7, 3.7, 3.6_
 
-- [ ] 37. **T35 Ledger: heatmap model gains attempts, tooltip lines and aria labels**
+- [x] 37. **T35 Ledger: heatmap model gains attempts, tooltip lines and aria labels**
   - Files: `web/src/lib/dashboard/heatmap.ts`, `web/src/lib/dashboard/heatmap.test.ts`.
   - Red: examples. `attempts` is `null` when absent. `tooltipLines(day)` returns the date, "n distinct problems", "n accepted solutions" with singular and plural forms, and an attempts line only when `attempts` is set. `ariaLabel` uses the same parts. `activeDayList(view)` returns the active, in-range, non-future days, newest first.
   - Green: extend the existing model. Keep every existing test.
   - Check: `npm --prefix web run test -- heatmap`, then `npm --prefix web run check`.
   - _Requirements: 12.3, 12.7, 12.9, 12.11_
 
-- [ ] 38. **T36 Ledger: property tests for tooltips, labels and month positions**
+- [x] 38. **T36 Ledger: property tests for tooltips, labels and month positions**
   - Files: `web/src/lib/dashboard/heatmap.property.test.ts` (new).
   - Red: Property 13 (tooltip and label state exactly the day's counts, and an attempts line only when `attempts` is set). Property 15 (each month label sits over the week containing day 1, except the optional first partial label at column 0). Include the existing leap-year and month-boundary behaviour.
   - Green: fix `heatmap.ts` only if a property finds a gap.
   - Check: `npm --prefix web run test -- heatmap.property`, then `npm --prefix web run check`.
   - _Requirements: 12.4, 12.7, 12.9, 12.11, 3.7_
 
-- [ ] 39. **T37 Ledger keyboard model: nextCell and its property test**
+- [x] 39. **T37 Ledger keyboard model: nextCell and its property test**
   - Files: `web/src/lib/dashboard/ledger-nav.ts` (new), `web/src/lib/dashboard/ledger-nav.test.ts` (new), `web/src/lib/dashboard/ledger-nav.property.test.ts` (new).
   - Red: examples for ArrowUp/Down (±1), ArrowLeft/Right (±7), Home and End (first and last selectable), and a blocked move keeping the index. Property 14 over any grid length that is a multiple of 7 and any selectable mask.
   - Green: implement `nextCell(index, key, selectable)`.
   - Check: `npm --prefix web run test -- ledger-nav`, then `npm --prefix web run check`.
   - _Requirements: 12.8, 4.2_
 
-- [ ] 40. **T38 CandleLedger: grid, legend, today ring and range control**
+- [x] 40. **T38 CandleLedger: grid, legend, today ring and range control**
   - Files: `web/src/lib/dashboard/CandleLedger.svelte` (new), `web/src/lib/dashboard/CandleLedger.test.ts` (new).
   - Red: tests. A `role="grid"` with Mon–Sun rows and a named label. Cells 21 px at 6 and 3 months, 11 px at 1 year. The intensity legend reads "Unlit" to "Blazing" as text. Today has a dashed inner ring. The summary line comes from the model. The range toggle is a Bits UI `ToggleGroup` (3, 6, 1 year). The default is 6 when `matchMedia('(min-width: 768px)')` matches, else 3. Unlit cells have a border and a text label.
   - Green: render the grid from `buildContributionHeatmap`. Use the Steel Night intensity tokens from the design.
   - Check: `npm --prefix web run test -- CandleLedger`, then `npm --prefix web run build`.
   - _Requirements: 12.1, 12.2, 12.5, 12.6, 12.10, 3.7, 3.2_
 
-- [ ] 41. **T39 CandleLedger: keyboard focus, tooltip and text alternative**
+- [x] 41. **T39 CandleLedger: keyboard focus, tooltip and text alternative**
   - Files: `web/src/lib/dashboard/CandleLedger.svelte`, `web/src/lib/dashboard/CandleLedger.test.ts`.
   - Red: tests. Exactly one cell has `tabindex="0"`. Arrow keys and Home and End move focus with `nextCell`. Focus, pointer enter, and tap show one shared `role="tooltip"` with `aria-describedby`. Escape hides it. A `<details>` "List active days" holds the same lines as an `<ol>`.
   - Green: add the roving tabindex, the shared tooltip, and the `<details>` list.
   - Check: `npm --prefix web run test -- CandleLedger`, then `npm --prefix web run check`.
   - _Requirements: 12.7, 12.8, 12.9, 4.1, 4.2, 4.3_
 
-- [ ] 42. **T40 CandleLedger: empty state and month-label placement**
+- [x] 42. **T40 CandleLedger: empty state and month-label placement**
   - Files: `web/src/lib/dashboard/CandleLedger.svelte`, `web/src/lib/dashboard/CandleLedger.test.ts`.
   - Red: with empty `activity_stats`, the component shows the unlit candle (the `unattempted` icon from T53 when it exists; until then use an inline SVG) and "Light your first candle: practise a spell." with a link to `/problems`, and no grid summary. Month labels render at their `column` in a header row.
   - Green: implement the empty state and the month header.
   - Check: `npm --prefix web run test -- CandleLedger`, then `npm --prefix web run check`.
   - _Requirements: 12.12, 14.4, 12.4_
 
-- [ ] 43. **T41 Concept chips**
+- [x] 43. **T41 Concept chips**
   - Files: `web/src/lib/dashboard/ConceptChips.svelte` (new), `web/src/lib/dashboard/ConceptChips.test.ts` (new).
   - Red: tests. Each chip is an `<a href="/problems?concept={encodeURIComponent(slug)}">` with the name and `failure_count` in JetBrains Mono, and an `aria-label` such as "{name}, {n} failed attempts, open in Grimoire". The list is omitted when `weak_concepts` is empty.
   - Green: implement the component.
   - Check: `npm --prefix web run test -- ConceptChips`, then `npm --prefix web run check`.
   - _Requirements: 13.2, 13.3, 13.9_
 
-- [ ] 44. **T42 Recent submissions: judged rows**
+- [x] 44. **T42 Recent submissions: judged rows**
   - Files: `web/src/lib/dashboard/RecentSubmissions.svelte` (new), `web/src/lib/dashboard/RecentSubmissions.test.ts` (new).
   - Red: tests. Each row is 60 px high with the problem title, `lang · passed/total tests` in JetBrains Mono, the verdict word with an `aria-hidden` icon (check, cross, bolt, hourglass or exclamation), and the finish time. `ghost_found: true` shows "ghost counterexample" with a ghost icon and text. Verdict colour: `--success` for accepted, `--danger` for failures.
   - Green: implement the judged rows.
   - Check: `npm --prefix web run test -- RecentSubmissions`, then `npm --prefix web run check`.
   - _Requirements: 13.4, 13.5, 3.6, 3.7_
 
-- [ ] 45. **T43 Recent submissions: active rows, history link and empty state**
+- [x] 45. **T43 Recent submissions: active rows, history link and empty state**
   - Files: `web/src/lib/dashboard/RecentSubmissions.svelte`, `web/src/lib/dashboard/RecentSubmissions.test.ts`.
   - Red: tests. Active rows show lifecycle words ("Queued", "Running", "Checking") with no verdict and come first. The footer links to `/dashboard/submissions`. With no judged and no active rows, the sleeping Familiar (`DashboardFamiliar` sleeping state, 72 px) and "No runs yet. Open a spell and press Run." with a link to `/problems` show.
   - Green: add the active rows, footer and empty state.
   - Check: `npm --prefix web run test -- RecentSubmissions`, then `npm --prefix web run check`.
   - _Requirements: 13.6, 13.7, 14.5_
 
-- [ ] 46. **T44 Extra challenges rows**
+- [x] 46. **T44 Extra challenges rows**
   - Files: `web/src/lib/dashboard/ExtraChallenges.svelte` (new), `web/src/lib/dashboard/ExtraChallenges.test.ts` (new).
   - Red: tests. One `<ol>` with each suggested challenge other than the featured problem as a single link row, 56 px high, with title, difficulty label with its shape marker, and first concept. The list is omitted when empty.
   - Green: implement the component from `selectPrimaryAction(...).secondary`.
   - Check: `npm --prefix web run test -- ExtraChallenges`, then `npm --prefix web run check`.
   - _Requirements: 13.8, 1.1_
 
-- [ ] 47. **T45 Retire the old heatmap component**
+- [x] 47. **T45 Retire the old heatmap component**
   - Files: `web/src/lib/dashboard/ContributionHeatmap.svelte` (delete), `web/src/lib/dashboard/ContributionHeatmap.test.ts` (tests move, not deleted), `web/src/lib/dashboard/CandleLedger.test.ts`.
   - Red: move each assertion from `ContributionHeatmap.test.ts` into `CandleLedger.test.ts`, so the new file covers them. Run and confirm the moved tests fail against the empty component, then pass.
   - Green: delete `ContributionHeatmap.svelte` only after the moved tests pass. Leave `PracticeCalendar.svelte` alone unless no file imports it. If none does, retire it in the same way.
   - Check: `npm --prefix web run test`, then `npm --prefix web run check`.
   - _Requirements: 12.1, 1.1_
 
-- [ ] 48. **T46 Dashboard screen recomposition**
+- [x] 48. **T46 Dashboard screen recomposition**
   - Files: `web/src/lib/dashboard/DashboardScreen.svelte`, `web/src/lib/dashboard/DashboardScreen.test.ts`, `web/src/lib/dashboard/dashboard-layout.css` (new).
   - Red: tests. The screen renders the hero, the stats strip, then a 62:38 split of the ledger panel (with the lantern prop from T24 placed outside the range controls) and recent submissions, then extra challenges. The `load` prop and the four phases stay. Any old assertion on the replaced layout changes in the same edit with `test-change: DSH-1`.
   - Green: compose the new panels from props only. No panel fetches data.
   - Check: `npm --prefix web run test -- DashboardScreen`, then `npm --prefix web run build`.
   - _Requirements: 13.1, 1.1, 10.2, 6.6_
 
-- [ ] 49. **T47 Dashboard states: loading, signed out, error, and empty**
+- [x] 49. **T47 Dashboard states: loading, signed out, error, and empty**
   - Files: `web/src/lib/dashboard/DashboardScreen.svelte`, `web/src/lib/dashboard/DashboardScreen.test.ts`.
   - Red: tests. While loading, skeletons match the hero, strip, ledger and submissions boxes. Signed out shows the existing message and link. A network, server or contract error shows a themed plain-text message with "Try again", which calls `refresh()`. Empty activity, no submissions, and no featured problem each show their invitation, and every panel keeps its final box size.
   - Green: add the states using the `Skeleton` primitive (T25).
@@ -420,112 +420,112 @@ Every server change is additive. Existing fields keep their names, types and mea
 
 ### Wave 6: Grimoire sections
 
-- [ ] 50. **T48 Catalogue view model and its grouping property**
+- [x] 50. **T48 Catalogue view model and its grouping property**
   - Files: `web/src/lib/grimoire/catalogue-view.ts` (new), `web/src/lib/grimoire/catalogue-view.test.ts` (new), `web/src/lib/grimoire/catalogue-view.property.test.ts` (new).
   - Red: examples and Property 8. Every problem is in exactly one school group. Groups keep first-seen API order. `total` and `solved` are correct. `masteredCount` is the solved count. Topic counts are correct.
   - Green: implement `buildCatalogueView(problems, filters)` with default filters.
   - Check: `npm --prefix web run test -- catalogue-view`, then `npm --prefix web run check`.
   - _Requirements: 1.2, 15.2, 15.4, 15.8_
 
-- [ ] 51. **T49 Unsolved-first sort and its property test**
+- [x] 51. **T49 Unsolved-first sort and its property test**
   - Files: `web/src/lib/grimoire/catalogue-view.ts`, `web/src/lib/grimoire/catalogue-view.test.ts`, `web/src/lib/grimoire/sort.property.test.ts` (new).
   - Red: Property 9. `sortUnsolvedFirst` is a stable permutation with every non-solved row before every solved row.
   - Green: implement the stable sort (`Array.prototype.sort` is stable; copy the array first).
   - Check: `npm --prefix web run test -- sort.property catalogue-view`, then `npm --prefix web run check`.
   - _Requirements: 15.7_
 
-- [ ] 52. **T50 Filter model: defaults, matching and search**
+- [x] 52. **T50 Filter model: defaults, matching and search**
   - Files: `web/src/lib/grimoire/filters.ts` (new), `web/src/lib/grimoire/filters.test.ts` (new).
   - Red: examples. Search is case-insensitive on trimmed text across title, track name and concept names. Difficulty, status (unsolved = `unattempted` or `attempted`, `null` matches as unsolved for anonymous), school, and topics (AND semantics) combine with AND.
   - Green: implement `FilterState`, `DEFAULT_FILTERS` and `matches`.
   - Check: `npm --prefix web run test -- grimoire/filters`, then `npm --prefix web run check`.
   - _Requirements: 17.1, 17.2_
 
-- [ ] 53. **T51 Filter chips, clear-all and the filter property test**
+- [x] 53. **T51 Filter chips, clear-all and the filter property test**
   - Files: `web/src/lib/grimoire/filters.ts`, `web/src/lib/grimoire/filters.test.ts`, `web/src/lib/grimoire/filters.property.test.ts` (new).
   - Red: Property 10. The result equals the problems that match every non-default part. `matchCount` is the result length. Chip count is non-default parts plus one per extra topic. Removing a chip resets only that part. `clearAll` returns defaults.
   - Green: implement `activeChips`, `removeChip` and `clearAll`.
   - Check: `npm --prefix web run test -- filters`, then `npm --prefix web run check`.
   - _Requirements: 17.3, 17.4, 17.5, 18.2_
 
-- [ ] 54. **T52 Concept query and school expansion, with their property tests**
+- [x] 54. **T52 Concept query and school expansion, with their property tests**
   - Files: `web/src/lib/grimoire/filters.ts`, `web/src/lib/grimoire/filters.test.ts`, `web/src/lib/grimoire/filters.property.test.ts`.
   - Red: Property 11 (with a non-empty search, every school with a match is expanded, whatever the manual collapse set). Property 12 (`applyConceptParam` adds the slug only when known, and otherwise returns the state unchanged).
   - Green: implement `applyConceptParam` and `expandedSchools`.
   - Check: `npm --prefix web run test -- filters`, then `npm --prefix web run check`.
   - _Requirements: 17.6, 17.7, 17.8_
 
-- [ ] 55. **T53 Candle status icons**
+- [x] 55. **T53 Candle status icons**
   - Files: `web/src/lib/grimoire/status-icon.ts` (new), `web/src/lib/grimoire/status-icon.test.ts` (new), `web/src/lib/grimoire/CandleStatusIcon.svelte` (new), `web/src/lib/grimoire/CandleStatusIcon.test.ts` (new).
   - Red: `statusIcon` returns the names "Not attempted", "Attempted", "Solved", and "Sign in to track progress" for `null`. Component tests: the unattempted icon has no flame, attempted has a smoke wisp, solved has a teardrop flame in `--success`. No lock, keyhole, chain or tombstone path (assert on the SVG path count and shape names). A tooltip opens on hover and focus with the same text.
   - Green: add inline SVG icons on a shared candle body, in Steel Night tokens.
   - Check: `npm --prefix web run test -- CandleStatusIcon status-icon`, then `npm --prefix web run check`.
   - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 3.7_
 
-- [ ] 56. **T54 Flame flicker on row hover and focus**
+- [x] 56. **T54 Flame flicker on row hover and focus**
   - Files: `web/src/lib/grimoire/CandleStatusIcon.svelte`, `web/src/lib/grimoire/CandleStatusIcon.test.ts`, `web/src/lib/grimoire/grimoire-row.css` (new).
   - Red: CSS-text test asserts the flicker keyframes run only under `.row:hover` and `.row:focus-visible`, and never under reduced motion. Component test asserts no animation class is applied without hover.
   - Green: add the flicker CSS (opacity 0.85 to 1, scaleY 0.96 to 1).
   - Check: `npm --prefix web run test -- CandleStatusIcon`, then `npm --prefix web run build`.
   - _Requirements: 6.10, 16.5_
 
-- [ ] 57. **T55 Continue target**
+- [x] 57. **T55 Continue target**
   - Files: `web/src/lib/grimoire/continue-target.ts` (new), `web/src/lib/grimoire/continue-target.test.ts` (new).
   - Red: examples. `continueTarget(recent, problems)` returns the newest `recent_submissions` problem whose catalogue status is `attempted`. Otherwise it returns the first `unattempted` in catalogue order. Anonymous (null recent) and no candidates return null.
   - Green: implement the pure function.
   - Check: `npm --prefix web run test -- continue-target`, then `npm --prefix web run check`.
   - _Requirements: 15.10, 17.10, 18.5_
 
-- [ ] 58. **T56 Grimoire header band**
+- [x] 58. **T56 Grimoire header band**
   - Files: `web/src/lib/grimoire/GrimoireHeaderBand.svelte` (new), `web/src/lib/grimoire/GrimoireHeaderBand.test.ts` (new).
   - Red: tests. The title is "Grimoire" (Geist 32/40), the supporting line is "Every published spell, grouped by school of magic.", and the progress line for a signed-in caller reads "N of M spells mastered" with a thin bar labelled the same. Anonymous callers see the published count and no progress line. When `totalPublished > problems.length`, a notice reads "Showing the first {n} spells.". The art zone is `SceneStage variant="band"` with `Wraith name="wraith-green"`.
   - Green: implement the band with the existing typography classes.
   - Check: `npm --prefix web run test -- GrimoireHeaderBand`, then `npm --prefix web run build`.
   - _Requirements: 15.1, 15.2, 15.3, 5.6, 5.7_
 
-- [ ] 59. **T57 Grimoire sidebar and streak nudge**
+- [x] 59. **T57 Grimoire sidebar and streak nudge**
   - Files: `web/src/lib/grimoire/GrimoireSidebar.svelte` (new), `web/src/lib/grimoire/GrimoireSidebar.test.ts` (new), `web/src/lib/grimoire/CandleStreakNudge.svelte` (new).
   - Red: tests. "All spells" plus one entry per school with `solved/total` in JetBrains Mono and `aria-pressed`. The topics list shows three topics and a "Show all topics ({n})" button that expands. The nudge shows "One spell a night keeps the streak alive. You're on {n} nights." when signed in with a streak, "Light a candle tonight to start a streak." at 0, and nothing when anonymous. The candle glow is gated by `data-motion` (4 s).
   - Green: implement the sidebar and nudge.
   - Check: `npm --prefix web run test -- GrimoireSidebar`, then `npm --prefix web run check`.
   - _Requirements: 15.8, 15.9, 6.5_
 
-- [ ] 60. **T58 Filter toolbar, filter chips and live count**
+- [x] 60. **T58 Filter toolbar, filter chips and live count**
   - Files: `web/src/lib/grimoire/GrimoireToolbar.svelte` (new), `web/src/lib/grimoire/FilterChips.svelte` (new), `web/src/lib/grimoire/GrimoireToolbar.test.ts` (new).
   - Red: tests. Controls for search, difficulty (All, Easy, Medium, Hard), status (Any, Unsolved, Solved; disabled for anonymous with the reason "Sign in to filter by progress"), school and topics. Each chip has a remove button named "Remove filter: {label}". "Clear all" shows when a chip exists. The match count is "{n} matching spells" in a `role="status"` live region that updates only when the number changes.
   - Green: implement the controls with Bits UI primitives, using the `--accent-moss-muted` boundary tokens and `.focus-candle` (T01).
   - Check: `npm --prefix web run test -- GrimoireToolbar`, then `npm --prefix web run build`.
   - _Requirements: 17.1, 17.3, 17.4, 17.5, 16.4, 3.2_
 
-- [ ] 61. **T59 Toolbar actions: Continue, Random unsolved and the `/` shortcut**
+- [x] 61. **T59 Toolbar actions: Continue, Random unsolved and the `/` shortcut**
   - Files: `web/src/lib/grimoire/GrimoireToolbar.svelte`, `web/src/lib/grimoire/GrimoireToolbar.test.ts`.
   - Red: tests. "Continue" is disabled with `aria-describedby` text when `continueTarget` is null, anonymous, or the dashboard failed. "Random unsolved" uses `pickRandomUnsolved` and is disabled with a reason when the pool is empty or the caller is anonymous. Pressing "/" when focus is not in an input, textarea, select or contenteditable moves focus to the search field.
   - Green: wire the buttons and a window `keydown` listener in `$effect`, with cleanup.
   - Check: `npm --prefix web run test -- GrimoireToolbar`, then `npm --prefix web run check`.
   - _Requirements: 15.10, 17.9, 17.10, 4.6, 18.5_
 
-- [ ] 62. **T60 Grimoire list: school groups and rows**
+- [x] 62. **T60 Grimoire list: school groups and rows**
   - Files: `web/src/lib/grimoire/GrimoireList.svelte` (new), `web/src/lib/grimoire/GrimoireList.test.ts` (new).
   - Red: tests. Each school header is a `<button aria-expanded>` with the school name, `solved / total` in mono, and a 90 px mini bar with `role="img"` and label "{solved} of {total} solved". Each row is a single `<a href="/problems/{slug}">` with one tab stop, 58–64 px high, the status icon, the title at 14–15 px, topic chips as spans inside the link, and the difficulty label right-aligned with its shape marker. The column label "Sorted: unsolved first" is static text.
   - Green: implement the list with rows sorted by `sortUnsolvedFirst`.
   - Check: `npm --prefix web run test -- GrimoireList`, then `npm --prefix web run check`.
   - _Requirements: 15.4, 15.5, 15.6, 15.7, 16.3, 3.7_
 
-- [ ] 63. **T61 Grimoire states: loading, error, no matches and empty**
+- [x] 63. **T61 Grimoire states: loading, error, no matches and empty**
   - Files: `web/src/lib/grimoire/GrimoireList.svelte`, `web/src/lib/grimoire/GrimoireList.test.ts`, `web/src/lib/grimoire/GrimoireScreen.test.ts` (new, state cases only).
   - Red: tests. Loading shows skeleton rows and skeleton sidebar entries that match the final layout. A catalogue error shows plain-text "Try again" which repeats the request. No matches shows the empty grimoire, "No spells match these filters" and "Clear filters". An empty published list with default filters says no spells are published yet.
   - Green: add the states using `Skeleton` (T25).
   - Check: `npm --prefix web run test -- GrimoireList GrimoireScreen`, then `npm --prefix web run check`.
   - _Requirements: 18.1, 18.2, 18.3, 18.4_
 
-- [ ] 64. **T62 Grimoire screen composition and dashboard isolation**
+- [x] 64. **T62 Grimoire screen composition and dashboard isolation**
   - Files: `web/src/lib/grimoire/GrimoireScreen.svelte` (new), `web/src/lib/grimoire/GrimoireScreen.test.ts`.
   - Red: tests. The screen loads the catalogue, and loads the dashboard only when signed in. A dashboard failure omits the streak nudge, disables "Continue", and keeps the catalogue usable. The `?concept=` query is read once on mount; a known slug selects the topic and an unknown slug is ignored. Expanded schools use `expandedSchools`.
   - Green: compose the header band, sidebar, toolbar, chips and list.
   - Check: `npm --prefix web run test -- GrimoireScreen`, then `npm --prefix web run build`.
   - _Requirements: 17.7, 17.8, 18.5, 1.2_
 
-- [ ] 65. **T63 Grimoire route reduced to the screen, neutral difficulty colours**
+- [x] 65. **T63 Grimoire route reduced to the screen, neutral difficulty colours**
   - Files: `web/src/routes/problems/+page.svelte`, `web/src/routes/problems/page.test.ts`.
   - Red: test asserts the route renders `Seo`, `AppShell` and `GrimoireScreen`, and that no `DIFF_COLORS` mapping to `--success` or `--danger` remains (assert on the source text). The existing route test from T13 still passes.
   - Green: reduce the route to the composition. Remove `DIFF_COLORS` and `ProgressRing` use on this page (keep the file).
@@ -536,21 +536,21 @@ Every server change is additive. Existing fields keep their names, types and mea
 
 ### Wave 7: responsive layout
 
-- [ ] 66. **T64 Dashboard responsive layout**
+- [x] 66. **T64 Dashboard responsive layout**
   - Files: `web/src/lib/dashboard/dashboard-layout.css`, `web/src/lib/dashboard/dashboard-layout.test.ts` (new).
   - Red: CSS-text tests. At 1280 and wider, content is 1200 px wide and the lower split is 62:38. At 1024–1279 the margin is 24 px and the split is 60:40. At 768–1023 the ledger and submissions stack. Below 768 the layout is one column with 16 px padding, the hero art zone is above the text, the stats strip is a two-column grid with the breakdown on its own row, the ledger defaults to 3 months, and interactive targets are at least 44 px.
   - Green: add the media queries.
   - Check: `npm --prefix web run test -- dashboard-layout`, then `npm --prefix web run build`.
   - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6_
 
-- [ ] 67. **T65 Grimoire responsive layout**
+- [x] 67. **T65 Grimoire responsive layout**
   - Files: `web/src/lib/grimoire/grimoire-layout.css` (new), `web/src/lib/grimoire/grimoire-layout.test.ts` (new), `web/src/lib/grimoire/GrimoireSidebar.svelte`.
   - Red: CSS-text tests. Sidebar 228 px at 1280+ and 208 px at 1024–1279. At 768–1023 the sidebar sits in a `<details>` above the list. Below 768 the toolbar and chips wrap, and each row becomes status plus title with the difficulty under the title.
   - Green: add the media queries and the `<details>` wrapper.
   - Check: `npm --prefix web run test -- grimoire-layout GrimoireSidebar`, then `npm --prefix web run build`.
   - _Requirements: 20.1, 20.2, 20.3, 20.4_
 
-- [ ] 68. **T66 No horizontal page scroll**
+- [x] 68. **T66 No horizontal page scroll**
   - Files: `web/src/lib/dashboard/dashboard-layout.css`, `web/src/lib/grimoire/grimoire-layout.css`, `web/src/lib/dashboard/CandleLedger.svelte`, `web/src/lib/dashboard/dashboard-layout.test.ts`.
   - Red: CSS-text test asserts the ledger grid wrapper has `overflow-x: auto` (the scroll stays inside its panel) and no page element overflows at 390 px. A component test asserts range changes do not widen the page.
   - Green: add the wrapper overflow and any `min-width: 0` needed for the grid.
@@ -561,42 +561,42 @@ Every server change is additive. Existing fields keep their names, types and mea
 
 ### Wave 8: accessibility, reduced motion and guards
 
-- [ ] 69. **T67 Source guard for both pages**
+- [x] 69. **T67 Source guard for both pages**
   - Files: `web/src/lib/guards/page-source.test.ts` (new).
   - Red: the test scans `web/src/lib/{dashboard,grimoire,scene,catalogue,familiar/dashboard-familiar.ts}` and the two routes. It fails on raw hex colours other than `#0d1214` and `rgb(190 208 245)`, on `<video>`, `.webm`, `.mp4`, a GSAP import outside `familiar/`, `font-wordmark` outside the header and shell, and the mockup strings "18 / 200", "The Calm Gaps", "6 days" and "41 nights" outside test files.
   - Green: fix any violation the scan finds in the page code.
   - Check: `npm --prefix web run test -- page-source`, then `npm --prefix web run check`.
   - _Requirements: 1.5, 2.1, 3.1, 5.9, 22.2, 22.3_
 
-- [ ] 70. **T68 CSS motion guard**
+- [x] 70. **T68 CSS motion guard**
   - Files: `web/src/lib/guards/css-motion.test.ts` (new).
   - Red: reads every CSS file under `web/src/lib/{dashboard,grimoire,scene}` and asserts keyframes touch only allowed properties, fog durations are at least 12 s, wraith 8 s with 6–10 px, bob 5 s with at most 4 px, lantern 6 s with at most 2°, candle glow 4 s, and `will-change` appears only on animated selectors.
   - Green: fix any CSS that breaks a rule.
   - Check: `npm --prefix web run test -- css-motion`, then `npm --prefix web run build`.
   - _Requirements: 6.1, 6.2, 6.3, 6.5, 6.6, 6.9, 22.3_
 
-- [ ] 71. **T69 Contrast table**
+- [x] 71. **T69 Contrast table**
   - Files: `web/src/lib/design/contrast.ts` (new), `web/src/lib/design/contrast.test.ts` (new).
   - Red: a table test of `contrastRatio(a, b)` for the token pairs in design "Contrast tokens", against the values in `docs/palette.md`. It asserts each text pair is at least 4.5:1, large text and control boundaries at least 3:1, and `--border` and `--border-strong` are not used for controls.
   - Green: implement the WCAG relative-luminance helper.
   - Check: `npm --prefix web run test -- contrast`, then `npm --prefix web run check`.
   - _Requirements: 3.2, 3.3, 3.4_
 
-- [ ] 72. **T70 Focus, keyboard and live-region audit**
+- [x] 72. **T70 Focus, keyboard and live-region audit**
   - Files: `web/src/lib/guards/a11y-audit.test.ts` (new).
   - Red: component-level audit. Every interactive element on both pages has the `.focus-candle` class. Only three live regions exist: the new Latest_Result announcement, the Grimoire count, and load errors. No animation frame is announced. Every informative icon has an accessible name.
   - Green: fix the markup the audit finds.
   - Check: `npm --prefix web run test -- a11y-audit`, then `npm --prefix web run check`.
   - _Requirements: 4.1, 4.2, 4.3, 4.5, 9.9_
 
-- [ ] 73. **T71 Reduced-motion pass on both pages**
+- [x] 73. **T71 Reduced-motion pass on both pages**
   - Files: `web/src/lib/guards/reduced-motion.test.ts` (new).
   - Red: with `matchMedia` reporting reduced motion, the dashboard and Grimoire render with no running decorative loop (scene, wraith, lantern, candle glow, bob), no `.react` class on the Familiar, the static still shown with its status text, and the heatmap cells unchanged. The skeleton has no shimmer.
   - Green: fix any loop that still runs.
   - Check: `npm --prefix web run test -- reduced-motion`, then `npm --prefix web run build`.
   - _Requirements: 7.1, 7.2, 7.3, 23.2_
 
-- [ ] 74. **T72 E2E and axe checks**
+- [x] 74. **T72 E2E and axe checks**
   - Files: `web/e2e/dashboard.spec.js`, `web/e2e/grimoire.spec.js` (new), `web/e2e/a11y.spec.js`.
   - Red: Playwright specs. Both pages have no horizontal scroll at 390, 1024 and 1440 (`scrollWidth <= innerWidth`). Keyboard tab order runs hero, strip, ledger, submissions. Arrow keys move ledger focus. "/" focuses search. Reduced motion has no running `.scene` animations (`document.getAnimations()`). Axe runs on both pages in loading, ready, empty and error states.
   - Green: fix the failures the specs expose.

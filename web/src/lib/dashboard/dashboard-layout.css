@@ -1,0 +1,91 @@
+/* Dashboard page layout (dashboard-grimoire-v3 T46, T64, T66; requirements 13.1, 1.1, 20.1 to 20.7).
+   Below 1024 px the ledger and recent submissions stack. From 1024 px the split is 60:40, and from 1280 px the
+   content is 1200 px wide with a 62:38 split. */
+
+.dash-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.dash-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.dash-split > * {
+  min-width: 0;
+}
+
+/* The ledger grid scrolls inside its own panel, so a range change never widens the page (requirement 20.7). */
+.dash-page .ledger-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.dash-skeleton-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .dash-page {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dash-page {
+    padding-inline: 1.5rem;
+  }
+
+  .dash-split {
+    grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+    gap: 2rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .dash-page {
+    padding-inline: 0;
+  }
+
+  .dash-split {
+    grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+  }
+}
+
+/* Below 768 px: one column, the hero art above the text, a two-column stats strip with the breakdown on its own row. */
+@media (max-width: 767px) {
+  .dash-page {
+    padding-inline: 1rem;
+  }
+
+  .dashboard-hero {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dashboard-hero .hero-art {
+    order: -1;
+  }
+
+  .dash-page section.stats-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-page section.difficulty {
+    grid-column: 1 / -1;
+  }
+
+  .dash-page button,
+  .dash-page a,
+  .dash-page [role='gridcell'] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

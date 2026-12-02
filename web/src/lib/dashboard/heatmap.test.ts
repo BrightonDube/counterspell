@@ -168,3 +168,50 @@ describe('buildContributionHeatmap', () => {
     ).toThrow('duplicate activity date');
   });
 });
+
+// dashboard-grimoire-v3 T35: attempts, tooltip lines and the active-day list (Requirements 12.3, 12.7, 12.9, 12.11).
+import { activeDayList, tooltipLines } from './heatmap';
+
+describe('heatmap attempts, tooltip lines and active day list', () => {
+	// Breaks if an absent attempts count is reported as zero, which would show a false "0 attempts" line.
+	it('keeps attempts null when the server did not send the count', () => {
+		const view = buildContributionHeatmap([{ date: '2026-12-01', distinctProblems: 1, completedSubmits: 1, acceptedSubmits: 0 }], '2026-12-02', 3);
+		const day = view.weeks.flatMap((week) => week.days).find((item) => item.date === '2026-12-01');
+		expect(day?.attempts).toBeNull();
+	});
+
+	// Breaks if the tooltip omits the date or uses the wrong singular and plural forms.
+	it('builds tooltip lines with singular and plural forms and no attempts line when attempts is absent', () => {
+		const view = buildContributionHeatmap([{ date: '2026-12-01', distinctProblems: 1, completedSubmits: 1, acceptedSubmits: 1 }], '2026-12-02', 3);
+		const day = view.weeks.flatMap((week) => week.days).find((item) => item.date === '2026-12-01');
+		if (!day) throw new Error('missing day');
+		expect(tooltipLines(day)).toEqual(['2026-12-01', '1 distinct problem', '1 accepted solution']);
+	});
+
+	// Breaks if the attempts line is missing when the server sent a count, or uses the wrong plural.
+	it('adds an attempts line with the plural form when attempts is set', () => {
+		const view = buildContributionHeatmap(
+			[{ date: '2026-12-01', distinctProblems: 2, completedSubmits: 3, acceptedSubmits: 2, attempts: 4 }],
+			'2026-12-02',
+			3
+		);
+		const day = view.weeks.flatMap((week) => week.days).find((item) => item.date === '2026-12-01');
+		if (!day) throw new Error('missing day');
+		expect(tooltipLines(day)).toEqual(['2026-12-01', '2 distinct problems', '2 accepted solutions', '4 attempts']);
+		expect(day.ariaLabel).toContain('4 attempts');
+	});
+
+	// Breaks if future or out-of-range days appear in the list, or if the list is not newest first.
+	it('lists active in-range non-future days newest first', () => {
+		const view = buildContributionHeatmap(
+			[
+				{ date: '2026-11-20', distinctProblems: 1, completedSubmits: 1, acceptedSubmits: 1 },
+				{ date: '2026-12-01', distinctProblems: 2, completedSubmits: 2, acceptedSubmits: 1 },
+				{ date: '2026-12-09', distinctProblems: 1, completedSubmits: 1, acceptedSubmits: 1 }
+			],
+			'2026-12-02',
+			3
+		);
+		expect(activeDayList(view).map((day) => day.date)).toEqual(['2026-12-01', '2026-11-20']);
+	});
+});
