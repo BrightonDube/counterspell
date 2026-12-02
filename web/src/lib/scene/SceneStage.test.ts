@@ -27,7 +27,8 @@ const fileName = (src: string | null) => (src ?? '').split('/').pop();
 describe('SceneStage static render', () => {
 	it('renders the eleven layers in z-order', () => {
 		const { container } = render(SceneStage);
-		const images = Array.from(container.querySelectorAll('img'));
+		// test-change: DSH-1. Bats are now wrappers inside the stage (T21), so the layer test reads only the direct layer images.
+		const images = Array.from(container.querySelectorAll('.scene > img'));
 		expect(images.map((img) => fileName(img.getAttribute('src')))).toEqual(ORDER);
 	});
 
@@ -92,5 +93,53 @@ describe('SceneStage static render', () => {
 		for (const [index, img] of images.entries()) {
 			if (index !== 3) expect(img.hidden, `layer ${index}`).toBe(false);
 		}
+	});
+});
+
+// dashboard-grimoire-v3 T21: bats. By default the stage shows one near bat (a) and one distant bat (Requirements 6.4, 5.2).
+describe('SceneStage bats', () => {
+	it('renders one near bat and one distant bat by default', () => {
+		const { container } = render(SceneStage);
+		expect(container.querySelectorAll('.bat-near')).toHaveLength(1);
+		expect(container.querySelector('.bat-near')?.getAttribute('data-bat')).toBe('a');
+		expect(container.querySelectorAll('.bat-distant')).toHaveLength(1);
+	});
+
+	it('does not render near bats b or c by default', () => {
+		const { container } = render(SceneStage);
+		expect(container.querySelector('[data-bat="b"]')).toBeNull();
+		expect(container.querySelector('[data-bat="c"]')).toBeNull();
+	});
+
+	it('crosses the near bat in 11 seconds and flaps every 0.6 seconds', () => {
+		const { container } = render(SceneStage);
+		const bat = container.querySelector<HTMLElement>('.bat-near') as HTMLElement;
+		expect(bat.style.getPropertyValue('--cross')).toBe('11s');
+		expect(bat.style.getPropertyValue('--fp')).toBe('0.6s');
+	});
+
+	it('flaps the near bat through the frames 06a, 06b, 06c, 06b', () => {
+		const { container } = render(SceneStage);
+		const frames = ['f1', 'f2', 'f3', 'f4'].map((name) =>
+			container.querySelector(`.bat-near .${name}`)
+		);
+		expect(frames.map((frame) => fileName(frame?.getAttribute('src') ?? null))).toEqual([
+			'06a-bat-wings-up.svg',
+			'06b-bat-wings-mid.svg',
+			'06c-bat-wings-down.svg',
+			'06b-bat-wings-mid.svg'
+		]);
+	});
+
+	it('uses the static distant bat art', () => {
+		const { container } = render(SceneStage);
+		const distant = container.querySelector('.bat-distant img');
+		expect(fileName(distant?.getAttribute('src') ?? null)).toBe('06d-bat-distant.svg');
+	});
+
+	it('renders the near bats it is asked for and no distant bats when none are requested', () => {
+		const { container } = render(SceneStage, { props: { nearBats: ['a', 'b'], distantBats: 0 } });
+		expect(container.querySelectorAll('.bat-near')).toHaveLength(2);
+		expect(container.querySelectorAll('.bat-distant')).toHaveLength(0);
 	});
 });

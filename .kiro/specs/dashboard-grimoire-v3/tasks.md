@@ -219,7 +219,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- scene-motion`, then `npm --prefix web run build`.
   - _Requirements: 6.1, 6.2, 6.9, 5.1_
 
-- [ ] 23. **T21 Bats: one near bat and one distant bat**
+- [x] 23. **T21 Bats: one near bat and one distant bat**
   - Files: `web/src/lib/scene/SceneStage.svelte`, `web/src/lib/scene/bats.css` (new), `web/src/lib/scene/SceneStage.test.ts`.
   - Red: test that the default render shows one near bat (`nearBats = ['a']`) and one distant bat. Test that the near bat crossing duration is 11 s and the flap is 0.6 s. Test that a flap uses four frames `06a`, `06b`, `06c`, `06b`.
   - Green: add the bat wrappers and the `nearBats` and `distantBats` props with defaults. Do not render bats B and C by default.
