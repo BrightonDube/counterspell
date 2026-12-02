@@ -138,7 +138,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
 
 ### Wave 2: frame function, eyes, presentation, motion seam and runner
 
-- [ ] 15. **T11 Easing and arc**
+- [x] 15. **T11 Easing and arc**
   - Files: `web/src/lib/break/chess/sentinel/carry-frame.js` (new), `web/src/lib/break/chess/sentinel/carry-frame.test.js` (new).
   - Red: `cubicBezier(0.2, 0.9, 0.25, 1.15)` at 0 is 0 and at 1 is 1. Smoothstep at 0.5 is 0.5. Property 11 (`// Feature: chess-bot-v3, Property 11`): `arcPoint(a, b, s, arc)` equals `a` at `s = 0` and `b` at `s = 1`. Its `v` is never below the straight line. Its lift peaks at `s = 0.5` and equals `arc`. `s` is clamped to `[0, 1]`. Run them; they fail.
   - Green: `cubicBezier(x1, y1, x2, y2)` with about 25 lines of Newton iteration, and `arcPoint`. Also `smoothstep`.
