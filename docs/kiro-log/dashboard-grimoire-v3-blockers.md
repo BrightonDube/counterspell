@@ -70,3 +70,13 @@
 - T29 test fix: a seed key was written under the wrong key in the first reaction test. The fake store is keyed by the raw user key. The test was fixed, not the component.
 - T32: lint rule `svelte/no-navigation-without-resolve` flagged the hero links. They now go through `resolve` from `$app/paths`. The concept chip uses `resolve(\`/problems?concept=...\`)`.
 - Batch gate, run once at the end: `npm run check` (0 errors), `npm run lint` (clean), `npm run test` (140 files passed, 1 skipped). No Rust changed, so `cargo test` was not run.
+
+## Run notes (2 Dec 2026, speed run: T33 to T47, tests not run by rule)
+
+- Approved defaults (Brighton, 2 Dec 2026) were already recorded for the open questions. This run did not repeat H01 or H02.
+- Tests were written in the same change as each component but were not run, per the speed rule. The full gate runs later.
+- T38 to T40 landed in one component and one test file (`CandleLedger.svelte`, `CandleLedger.test.ts`, commit 9903ccbf). T39 and T40 are ticked with their own tick commits that point back to that change.
+- T42 and T43 likewise share one change (`RecentSubmissions`, commit f6fc2001). T43 is ticked with its own tick commit.
+- T45 not done: retiring `ContributionHeatmap.svelte` needs its 16 test assertions ported into `CandleLedger.test.ts` first. `DashboardScreen.svelte` still imports it. Next step: port the 16 `it(...)` cases (reduced-motion gating, contrast tokens, out-of-range explanation, and the range control), then delete the component.
+- T46 not done: `DashboardScreen.svelte` still has the old layout (inline practice summary, old heatmap, weak list, recent list, "More challenges"). Recomposing it needs `DashboardHero` wired in, the 62:38 split and `dashboard-layout.css`. Its whole-body assertions in `DashboardScreen.test.ts` must change with `test-change: DSH-1`.
+- T47 not done: depends on T46. Next step: add the loading skeletons, signed-out, error, and empty states to the recomposed screen.
