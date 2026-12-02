@@ -232,7 +232,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Rust lesson: explain how `Option<String>` in a query struct means the parameter is optional, and why validation happens before the database call.
   - _Requirements: 28.1, 28.2, 28.3, 28.5_
 
-- [ ] 29. **T27 CONDITIONAL (only if H02 approves Requirement 28): SQL filter and `pg_` tests**
+- [x] 29. **T27 CONDITIONAL (only if H02 approves Requirement 28): SQL filter and `pg_` tests**
   - Files: `crates/server/src/submissions/` (the history read function), `crates/server/tests/pg_submissions_history.rs` (new).
   - Red: `pg_` tests with two users and three slugs over more than one page. A filtered request returns only the caller's rows for that slug, newest first. Another user's rows never appear. A request without `problem` returns the same body as before.
   - Green: add `AND ($n::text IS NULL OR s.problem_slug = $n)` after the owner predicate, so ownership is applied first and the cursor order stays `created_at desc, id desc`.
