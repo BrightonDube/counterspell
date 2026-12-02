@@ -175,7 +175,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- ghost-card`, then `npm --prefix web run check`.
   - _Requirements: 20.1, 20.2, 20.4, 20.5, 20.6_
 
-- [ ] 21. **T19 Familiar still model and Property 15**
+- [x] 21. **T19 Familiar still model and Property 15**
   - Files: `web/src/lib/familiar/familiar-still.ts` (new), `web/src/lib/familiar/familiar-still.test.ts` (new), `web/src/lib/familiar/familiar-still.property.test.ts` (new).
   - Red: neutral body when no `familiar` event exists; the mood still with its `srcset` after a `familiar` event; `restarted` returns to neutral. Property 15: the result depends only on the stream state, with no other input in the signature.
   - Green: implement `familiarStill`.
