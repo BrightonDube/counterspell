@@ -1,0 +1,372 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Check brief, refs and spec-1 files exist
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Prework
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Failed: Model stream stalled: no data received for 300000ms
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Append to File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] Replace in File
+[tool] status: Completed
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+The `workspace-v3` spec now has its requirements and design documents. Both pass the spec format check. There is no task list, and I changed no code, tests, assets or config, and made no commits.
+
+## Requirements
+- **Spec-1 dependency:** a table lists each spec-1 shared module this spec uses, by task ID (T01, T15–T27, T53, T67–T69). Where the workspace needs more, it extends the same module instead of copying it:
+  - `rail` and `foot` crop variants, plus a `still` mode, on `SceneStage`;
+  - a reaction rule for live results;
+  - verdict icons;
+  - more contrast rows and guard coverage.
+- **Data map:** every UI element is tied to the real endpoint, field, run event or asset it reads, marked existing, derived or missing.
+- **30 requirements**, each with a user story and EARS acceptance criteria:
+  - the gate on spec 1 merging first, and the no-fabricated-data rule;
+  - type, palette and contrast, and the four responsive layouts;
+  - the problem pane: Spell, Hints and Submissions tabs, and the art band;
+  - Monaco loading and failure, and the run pipeline;
+  - every verdict, network-failure and 429 state;
+  - the Console, Efficiency and Ghost hunt tabs, and the Familiar rail and complexity meter;
+  - the motion budget, reduced motion, assets with no video, keyboard use and live announcements;
+  - deferred and out-of-scope items, and verification.
+
+**Gaps found in the code:**
+- No run event gives the Submit test count before `done`.
+- There is no "judging" event, and `claimed` is never streamed.
+- `GET /api/submissions` has no problem filter.
+- Nothing measures space complexity.
+- 205 of 209 pack statements repeat the Constraints that the API also sends as a separate list.
+- `AnimatedJacko.svelte` plays `.webm` files, so the workspace must not use it.
+- The number of hint rungs (4) is a constant in the code, not an API value.
+
+## Design
+- **Architecture:** a component tree with props, the data and event flow, and Svelte 5 runes.
+  - `WorkspaceShell` keeps its logic but gets new markup, and the old drawers are retired.
+  - The layout switches by CSS only, so Monaco never remounts on resize.
+  - The run reducer gets two new optional fields, `stage` and `ghostHuntSeen`.
+  - The hints client stops dropping the `next_rung` the server already sends.
+  - Both tab lists use Bits UI `Tabs`.
+- **Spec-1 links:** a table says where each spec-1 module is used and what may start before spec 1 merges.
+- **Motion:** one animated scene (the rail) plus three loops: the Familiar bob, the wraith only while searching, and the art-band fog. A table gives the reduced-motion version of each.
+- **Assets:** paths, pixel sizes and formats, all WebP or SVG stills. The new 256 px and 512 px mood-painting resizes are marked missing.
+- **Testing:** 21 property-tested correctness properties for the pure functions, plus component, a11y and reduced-motion tests. It ends with the Opus visual check at 1440×900, 1024 and 390 wide, plus reduced motion.
+- **Task order:** about 53 small slices suited to claude-haiku-5.5. The risky parts are flagged:
+  - splitting the 639-line shell;
+  - the old layout tests, which need `test-change:` markers;
+  - unknowns in the stream client (how it signals a reconnect and a malformed ghost event);
+  - the rail crop, which can't match the mockup exactly;
+  - time: roughly 50 slices in about 2.5 days, with a cut order if it runs short.
+
+## Open questions for Brighton (defaults in brackets)
+1. When can work start? [Wait for spec-1 tasks T01 and T15–T27 to merge. Only work that imports nothing from spec 1 starts earlier.]
+2. Submit has no test count until `done`. [No event change. Run shows "n of m" from the sample count; Submit shows "n done".]
+3. How is elapsed time shown? [No ticking clock. Show the duration after the run finishes.]
+4. Queued and Running placeholder rows? [Run only, inferred from the sample order.]
+5. Can the server get a submissions filter? [Approve an additive `?problem={slug}` filter. If you decline, the tab links to `/dashboard/submissions`.]
+6. The mockup's carved "{ }" pumpkin face isn't an approved asset. [Use the approved orange jack-o'-lantern still.]
+7. Statements repeat Constraints and Examples. [Show the API's lists and drop the statement's own sections when a list is non-empty.]
+8. Spec 1's rule skips the first-run reaction. [Extend spec 1's `seen-result.ts` with a live-result rule.]
+9. What happens to the complexity guess and the space line? [Keep the guess as a labelled line that never moves the meter or mood. Drop the space line.]
+10. Run/Submit when Monaco fails to load? [Disable both until the editor is ready.]
+11. Where does the rail go on tablet? [Under the editor.]
+12. Loop budget? [Only the rail scene animates. The art band stays still apart from one fog drift.]
+13. Hint rung count? [Keep 4, and treat `next_rung: null` as no more hints.]
+14. Rail crop: without mirroring the art, the moon sits top-left rather than top-right as in the mockup. [Don't mirror. Tune the crop during the visual check.]
+15. Mood paintings: the current set loads about 780 KB. [Make 256 px and 512 px WebP resizes of the approved paintings. No repainting.]
+16. Tabs? [Bits UI `Tabs` instead of custom keyboard code.]
+17. Old components? [Retire `ProblemPanel`, `HintPanel`, `TestPanel`, `Familiar.svelte`, `layout-mode` and `reduced-motion` once nothing imports them. Move their tests rather than delete them.]
+18. A failed run has no measured mood for the burst animation. [A 1000 ms "glower" on the plain pumpkin.]
+19. A 429 with no wait time? [Say "about 30 s".]
+20. Signed-out visitors? [Store the reaction marker under `anon`.]
+21. `fast-check` isn't available yet? [If spec-1 T11 hasn't merged, the first pure-model task adds it.]
+
+The design also uses spec 1's neutral colours for the difficulty chip instead of the mockup's green "Easy", because green is reserved for passes.
+
+Everything is still uncommitted for you to review; nothing has been pushed or merged.

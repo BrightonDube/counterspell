@@ -515,3 +515,8 @@ Other tools used are disclosed separately in README.md (rules: "must disclose an
 ### 2026-12-01 12:30-12:31 SAST: spec-lifecycle-steering (Kiro CLI, claude-haiku-5.5, mode default)
 - Prompt: `docs/kiro-prompts/spec-lifecycle-steering-2026-12-01.md`. Transcript: `docs/kiro-log/2026-12-01T1230-spec-lifecycle-steering.log`. Exit 0.
 - Plan credits: `scripts/kiro-run.sh` still scrapes the exhausted kiroween-2026 bonus pool, so it reported 0.00/4000. A direct `/usage` read showed 3.28/1000 plan credits both immediately before and after this run (delta too small to register, or not yet settled).
+
+### 2026-12-02 04:52-05:26 SAST: workspace-v3 spec (Kiro CLI; setup claude-haiku-5.5 default, requirements+design claude-opus-5.5 spec, tasks claude-haiku-5.5 spec)
+- Prompts: `docs/kiro-prompts/workspace-v3-{setup,requirements-design,tasks}-2026-12-02.md`. Transcripts: `docs/kiro-log/2026-12-02T0452-workspace-v3-setup.log`, `docs/kiro-log/2026-12-02T0453-workspace-v3-requirements-design.log`, `docs/kiro-log/2026-12-02T0521-workspace-v3-tasks.log`. All exit 0. Spec-phase guard active for the spec runs (marker `~/.kiro/spec-phase.on` = `workspace-v3`, 59 guard checks, no blocks).
+- Wrote steering `.kiro/steering/workspace-v3.md` and `.kiro/specs/workspace-v3/` (30 requirements, 63 tasks, none ticked).
+- Plan credits used (from /usage): setup 0.90, requirements+design 104.34, tasks 5.17; total 110.41 (plan credits used now 195.19/1000).

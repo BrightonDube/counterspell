@@ -617,3 +617,21 @@
  AGENTS.md                 | 1 +
  docs/kiro-log/sessions.md | 2 ++
  2 files changed, 3 insertions(+)
+- 2026-12-02T02:52:43Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
+ | diff stat:
+ docs/kiro-log/sessions.md                | 2 ++
+ scripts/kiro-hooks/guard-secrets.sh      | 5 +++++
+ scripts/kiro-hooks/test-guard-secrets.sh | 2 ++
+ 3 files changed, 9 insertions(+)
+- 2026-12-02T03:21:10Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
+ | diff stat:
+ docs/kiro-log/sessions.md                | 8 ++++++++
+ scripts/kiro-hooks/guard-secrets.sh      | 5 +++++
+ scripts/kiro-hooks/test-guard-secrets.sh | 2 ++
+ 3 files changed, 15 insertions(+)
+- 2026-12-02T03:26:30Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
+ | diff stat:
+ docs/kiro-log/sessions.md                | 14 ++++++++++++++
+ scripts/kiro-hooks/guard-secrets.sh      |  5 +++++
+ scripts/kiro-hooks/test-guard-secrets.sh |  2 ++
+ 3 files changed, 21 insertions(+)
