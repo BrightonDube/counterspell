@@ -116,3 +116,13 @@ Ticked: T37, T38, T39, T40, T41, T44, T45, T49, T57. Each is component-level: th
 - T55: blocked. `WorkspaceShell.svelte` still imports `layout-mode.svelte.ts` (the mode switch) and `reduced-motion.svelte.ts`. Replacing the mode switch with CSS media queries is the next step, then the deletion.
 - T56: blocked. The shell still imports `ProblemPanel`, `TestPanel`, `HintPanel` and `familiar/Familiar.svelte` (the Familiar is now in the rail column). Delete after T51 and T46 move their tests.
 - T29 and T58: already ticked in `tasks.md` (found on this run). No further work.
+
+## 2 Dec 2026 run, T46/T48/T51/T54/T55/T56 (no shell edits made; no task ticked)
+- Reviewed `WorkspaceShell.svelte` (539 lines). It still mounts `ProblemPanel`, `TestPanel`, `HintPanel`, `familiar/Familiar.svelte` and imports `layout-mode.svelte.ts` and `reduced-motion.svelte.ts`. `ResultsTabs` and `MobileRunBar` are not mounted. `RailFamiliar`, `FamiliarRail` and `GhostHuntTab` are mounted only partly.
+- T46: needs `ResultsTabs` (`tests`, `consoleBody`, `efficiency` snippets, `consoleCount`, `forceTab`) in the results region, with `EfficiencyTab` in the efficiency snippet. Needs the shell test pass against the new markup.
+- T48: needs `GhostEngineCard` mounted and `GhostHuntTab`'s `onRunInput` wired to `requestRun`. The reveal-once rule and reduced-motion rule are still open.
+- T51: needs `RailFamiliar` in the rail in place of `Familiar.svelte`, then one `$effect` for the reaction decision and `localStorageMarkerStore` writes.
+- T54: needs the run gate lifted out of `EditorPanel`/`RunControls` into the shell, then `MobileRunBar` mounted below 768 px and the toolbar Run and Submit hidden there.
+- T55: after the shell no longer imports `layout-mode.svelte.ts` and `reduced-motion.svelte.ts`, delete both and move their tests. Depends on T54 for the mode switch.
+- T56: after the shell no longer imports `ProblemPanel`, `HintPanel`, `TestPanel` and `familiar/Familiar.svelte`, delete them and move their tests (`HintPanel.test.ts`, `ProblemPanel.test.ts`, `TestPanel.test.ts`, `safety-a11y.test.ts`). Depends on T46, T51 and T54.
+- Suggested order for the next shell session: T46, T48, T51, T54, then T55 and T56, each with `npm --prefix web run test -- WorkspaceShell` and the moved test files.
