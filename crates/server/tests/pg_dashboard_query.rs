@@ -744,3 +744,86 @@ async fn pg_published_total_counts_only_published_problems_and_keeps_solved_tota
     assert_eq!(response.solved.published_total, 3);
     assert_eq!(response.solved.total, 1);
 }
+
+/// Saves a row that is still queued (not completed), so it must not count as an attempt.
+async fn save_queued(pool: &PgPool, user: UserId, problem_slug: &str, at: &str) {
+    sqlx::query(
+        "INSERT INTO submissions (id, user_id, problem_slug, lang, mode, code, code_sha256, status, \
+         passed, total, score, created_at) \
+         VALUES ($1, $2, $3, 'python', 'submit', 'pass', $4, 'queued', 0, 1, 0, $5::timestamptz)",
+    )
+    .bind(Uuid::new_v4())
+    .bind(user.as_uuid())
+    .bind(problem_slug)
+    .bind(vec![9u8; 32])
+    .bind(at)
+    .execute(pool)
+    .await
+    .expect("queued submission row");
+}
+
+/// DSH-1 / 19.2: `attempts` counts the owner's completed Run and Submit rows per UTC day. Queued
+/// rows and another learner's rows do not count.
+#[ignore = "needs DATABASE_URL"]
+#[sqlx::test(migrations = "../../migrations")]
+async fn pg_attempts_count_only_the_owners_completed_runs_and_submits_per_day(pool: PgPool) {
+    insert_published_fixture(&pool, "two-sum", 1)
+        .await
+        .expect("two-sum");
+    insert_published_fixture(&pool, "lookup-pairs", 1)
+        .await
+        .expect("lookup-pairs");
+    let learner = make_user(&pool, 609).await;
+    let other = make_user(&pool, 610).await;
+    save_completed_run_mode(&pool, learner, "two-sum", "accepted").await;
+    save_completed(
+        &pool,
+        learner,
+        "two-sum",
+        "accepted",
+        "2026-11-14T12:00:00Z",
+    )
+    .await;
+    save_queued(&pool, learner, "lookup-pairs", "2026-11-14T13:00:00Z").await;
+    save_completed(
+        &pool,
+        learner,
+        "lookup-pairs",
+        "wrong_answer",
+        "2026-11-13T09:00:00Z",
+    )
+    .await;
+
+    let day = |response: &DashboardResponse, date: &str| {
+        response
+            .activity_stats
+            .iter()
+            .find(|stats| stats.date == date)
+            .cloned()
+            .expect("the day has activity")
+    };
+
+    let before = read_dashboard(&pool, learner, now())
+        .await
+        .expect("dashboard reads");
+    let same_day = day(&before, "2026-11-14");
+    assert_eq!(
+        same_day.attempts, 2,
+        "one Run and one Submit, not the queued row"
+    );
+    assert_eq!(same_day.completed_submits, 1);
+    assert!(same_day.attempts >= same_day.completed_submits);
+    assert_eq!(day(&before, "2026-11-13").attempts, 1);
+
+    save_completed(&pool, other, "two-sum", "accepted", "2026-11-14T14:00:00Z").await;
+    save_completed_run_mode(&pool, other, "lookup-pairs", "accepted").await;
+
+    let after = read_dashboard(&pool, learner, now())
+        .await
+        .expect("dashboard reads");
+    assert_eq!(
+        day(&after, "2026-11-14").attempts,
+        2,
+        "another learner's rows must not change this learner's attempts"
+    );
+}

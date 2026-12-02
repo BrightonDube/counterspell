@@ -106,7 +106,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Rust lesson: explain how a `count(*)` grouped by date is a single pass over rows the query already filtered.
   - _Requirements: 19.2, 19.6, 19.9_
 
-- [ ] 8. **T06 Server: pg test for `attempts` and ownership**
+- [x] 8. **T06 Server: pg test for `attempts` and ownership**
   - Files: `crates/server/tests/pg_dashboard_query.rs`, `crates/server/tests/pg_dashboard_privacy.rs`.
   - Red: `pg_` tests. One learner has a Run and a Submit on the same UTC day, one unfinished row, and one row on a different day. Assert `attempts` counts only the two completed rows. A second learner's rows must not change the first learner's `attempts`.
   - Green: fix any SQL gap these tests expose. Do not weaken the assertions.
