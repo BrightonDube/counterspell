@@ -63,7 +63,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- reducer`, then `npm --prefix web run check`.
   - _Requirements: 14.2, 14.3, 14.4, 14.5, 14.8, 14.11_
 
-- [ ] 5. **T03 Recorded run-event fixtures**
+- [x] 5. **T03 Recorded run-event fixtures**
   - Files: `web/src/lib/workspace/__fixtures__/run-events.ts` (new, test-only), `web/src/lib/workspace/__fixtures__/run-events.test.ts` (new).
   - Red: every fixture sequence parses through `parseEventEnvelope` and reduces through `applyEvent` with no error. Sequences: accepted, wrong answer, runtime error, compile error, time limit, internal error (`retries_exhausted`), restarted, ghost found, ghost not found, Run with samples, Submit with hidden rows.
   - Green: write the fixtures as labelled test data. No production file imports them.
