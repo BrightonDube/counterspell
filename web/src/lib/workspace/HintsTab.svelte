@@ -31,7 +31,8 @@
 		<p class="muted">Run or submit once to unlock hints.</p>
 	{:else if status === 'unauthorized'}
 		<p class="muted">Sign in to see hints for this spell.</p>
-		<p><a href={signInHref}>Sign in</a></p>
+		<p><!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+		<a href={signInHref}>Sign in</a></p>
 	{:else}
 		{#if revealed.length > 0}
 			<ol class="ladder">

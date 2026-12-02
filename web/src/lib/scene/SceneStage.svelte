@@ -34,8 +34,6 @@
 
 	/** The layers the foot variant paints: sky, graves and the two fog banks. */
 	const FOOT_LAYERS: readonly string[] = ['sky', 'graves', 'fog-mid', 'fog-near'];
-	/** The layers that keep drifting under `fogDrift`. */
-	const FOG_DRIFT_LAYERS: readonly string[] = ['fog-mid', 'fog-near'];
 	const visibleLayers = $derived(
 		variant === 'foot' ? SCENE_LAYERS.filter((layer) => FOOT_LAYERS.includes(layer.id)) : SCENE_LAYERS
 	);

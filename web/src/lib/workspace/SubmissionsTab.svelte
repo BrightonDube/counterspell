@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	// Submissions tab (workspace-v3 T41). Loads this spell's history through the history client. The `problem`
 	// filter is sent only when the server supports it (Requirement 28, `filterSupported`). Otherwise the tab
 	// links to the full history page.
@@ -79,7 +80,7 @@
 	<h2 id="submissions-heading">Submissions</h2>
 
 	{#if !filterSupported}
-		<p><a href="/dashboard/submissions">See your full submission history</a></p>
+		<p><a href={resolve('/dashboard/submissions')}>See your full submission history</a></p>
 	{:else if status === 'loading' && rows.length === 0}
 		<div class="skeleton-rows" aria-live="polite">
 			<Skeleton height="2.25rem" />
@@ -88,7 +89,8 @@
 		</div>
 	{:else if status === 'unauthorized'}
 		<p class="muted">Sign in to see your submissions.</p>
-		<p><a href={signInHref}>Sign in</a></p>
+		<p><!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+		<a href={signInHref}>Sign in</a></p>
 	{:else if status === 'error'}
 		<p class="error" role="alert">Your submissions could not be loaded.</p>
 		<button type="button" onclick={reload}>Try again</button>

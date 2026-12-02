@@ -1,5 +1,5 @@
 // Tests for the authored hint adapter (ide-workspace T17). HintPanel cases moved to workspace/HintsTab.test.ts (T56). Each test names the break it catches.
-import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
+import { cleanup } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadRevealedHints, requestAuthoredHint } from './hints';
 import { ApiRequestError } from './client';

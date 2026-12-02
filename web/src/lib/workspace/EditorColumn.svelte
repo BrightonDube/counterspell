@@ -79,7 +79,8 @@
 	{:else if requestFailure === 'unauthorized'}
 		<div class="failed" role="alert">
 			<p>Sign in to run your code.</p>
-			<a href={signInHref}>Sign in</a>
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+		<a href={signInHref}>Sign in</a>
 		</div>
 	{:else if requestFailure === 'result'}
 		<div class="failed" role="alert">

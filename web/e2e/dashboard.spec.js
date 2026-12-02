@@ -337,11 +337,13 @@ test('arrow keys move focus across the candle ledger cells', async ({ browser })
   await page.waitForLoadState('networkidle');
   const cells = page.locator('button.cell');
   await cells.first().focus();
-  const before = await page.evaluate(() => document.activeElement?.className);
+  const before = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
   await page.keyboard.press('ArrowRight');
   const after = await page.evaluate(() => document.activeElement?.className);
   expect(after).toContain('cell');
-  expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).not.toBeNull();
+  const afterLabel = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
+  expect(afterLabel).not.toBeNull();
+  expect(afterLabel).not.toBe(before);
   await context.close();
 });
 

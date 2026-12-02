@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SvelteSet } from 'svelte/reactivity';
 	// dashboard-grimoire-v3 T62-T63: the Grimoire screen (Requirements 17.7, 17.8, 18.5, 1.2). It loads the catalogue,
 	// and loads the dashboard only for a signed-in caller. A dashboard failure never blocks the catalogue.
 	import { onMount } from 'svelte';
@@ -109,7 +110,7 @@
 	});
 
 	function toggleSchool(slug: string) {
-		const next = new Set(collapsed);
+		const next = new SvelteSet(collapsed);
 		if (next.has(slug)) next.delete(slug);
 		else next.add(slug);
 		collapsed = next;

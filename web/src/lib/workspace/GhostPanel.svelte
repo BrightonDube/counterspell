@@ -1,7 +1,8 @@
 <script module lang="ts">
+  import { SvelteSet } from 'svelte/reactivity';
   // Ghosts whose reveal has already played in this page. A remount (a tab switch, a new stream event)
   // shows the static list instead of replaying the reveal. Keyed by ghost content, like the marks below.
-  const revealedGhosts = new Set<string>();
+  const revealedGhosts = new SvelteSet<string>();
 </script>
 
 <script lang="ts">

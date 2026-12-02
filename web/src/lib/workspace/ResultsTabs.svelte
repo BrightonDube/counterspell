@@ -34,7 +34,6 @@
 		...(hasGhost ? [{ id: 'ghost' as const, label: 'Ghost hunt' }] : [])
 	]);
 
-	// svelte-ignore state_referenced_locally
 	let active = $state<TabId>('tests');
 	let buttons = $state<HTMLButtonElement[]>([]);
 
@@ -49,7 +48,7 @@
 
 	function onKeydown(event: KeyboardEvent) {
 		const index = TABS.findIndex((tab) => tab.id === active);
-		let next = index;
+		let next: number;
 		if (event.key === 'ArrowRight') next = (index + 1) % TABS.length;
 		else if (event.key === 'ArrowLeft') next = (index - 1 + TABS.length) % TABS.length;
 		else if (event.key === 'Home') next = 0;

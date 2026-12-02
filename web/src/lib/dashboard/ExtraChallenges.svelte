@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
   // Extra challenges as real rows (dashboard-grimoire-v3 T44, requirements 13.8, 1.1). The featured problem is
   // shown by the hero, so the parent passes `selectPrimaryAction(...).secondary` here. Empty input renders nothing.
   import type { SuggestedChallenge } from './types';
@@ -19,7 +20,7 @@
     <ol class="rows">
       {#each challenges as challenge (challenge.slug)}
         <li>
-          <a class="row" href="/problems/{encodeURIComponent(challenge.slug)}" class:focus-candle={true}>
+          <a class="row" href={resolve('/problems/[slug]', { slug: challenge.slug })} class:focus-candle={true}>
             <span class="name">{challenge.title}</span>
             <span class="difficulty" data-difficulty={challenge.difficulty}>
               <span aria-hidden="true">{SHAPES[challenge.difficulty]}</span>

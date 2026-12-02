@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	// Workspace toolbar (workspace-v3 T37): breadcrumb, language picker and Run and Submit behind the run gate.
 	// The buttons and the keyboard shortcuts share one check, so a closed gate ignores both.
 	import type { LanguageSummary } from '../api/types';
@@ -37,7 +38,7 @@
 <div class="toolbar">
 	<nav aria-label="Breadcrumb">
 		<ol class="crumbs">
-			<li><a href="/problems">Grimoire</a></li>
+			<li><a href={resolve('/problems')}>Grimoire</a></li>
 			<li class="sep" aria-hidden="true">›</li>
 			<li>{trackName}</li>
 			<li class="sep" aria-hidden="true">›</li>
