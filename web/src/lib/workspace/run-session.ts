@@ -41,6 +41,12 @@ export interface RunSessionSnapshot {
   readonly error?: string;
   /** The stable API error code, when the failure carried one (for example unauthenticated). */
   readonly errorCode?: string;
+  /** The HTTP status of a failed start or read, when the API answered. */
+  readonly errorStatus?: number;
+  /** Seconds to wait before retrying, from a 429 response's Retry-After. Absent when the server did not say. */
+  readonly retryAfterSeconds?: number;
+  /** True while the live stream is retrying a dropped connection. */
+  readonly reconnecting?: boolean;
 }
 
 /** The side effects the session uses. Tests replace them with fakes. */
@@ -64,6 +70,11 @@ export interface RunSession {
   start(input: SessionStartInput): boolean;
   /** Stops watching and ignores anything the old run sends later. Used when the learner leaves. */
   cancel(): void;
+  /**
+   * Fetches the read model for an existing run again. It never starts a run. Returns false when a run is
+   * already in progress, so the caller keeps the current state.
+   */
+  reload(runId: string): boolean;
   snapshot(): RunSessionSnapshot;
 }
 
@@ -85,6 +96,14 @@ function safeMessage(error: unknown): string {
 
 function safeCode(error: unknown): string | undefined {
   return error instanceof ApiRequestError ? error.code : undefined;
+}
+
+function safeStatus(error: unknown): number | undefined {
+  return error instanceof ApiRequestError ? error.status : undefined;
+}
+
+function safeRetryAfter(error: unknown): number | undefined {
+  return error instanceof ApiRequestError ? error.retryAfterSeconds : undefined;
 }
 
 function isBusy(phase: SessionPhase): boolean {
@@ -123,7 +142,10 @@ export function createRunSession(
       runId,
       stream,
       error: undefined,
-      errorCode: undefined
+      errorCode: undefined,
+      errorStatus: undefined,
+      retryAfterSeconds: undefined,
+      reconnecting: false
     });
     pending = new AbortController();
     deps
@@ -152,6 +174,10 @@ export function createRunSession(
       onState: (stream) => {
         if (token !== generation) return;
         publish({ ...current, stream });
+      },
+      onReconnecting: (reconnecting) => {
+        if (token !== generation) return;
+        publish({ ...current, reconnecting });
       },
       onDone: (stream) => {
         if (token !== generation) return;
@@ -218,7 +244,9 @@ export function createRunSession(
           view: current.view,
           stream: priorStream,
           error: safeMessage(error),
-          errorCode: safeCode(error)
+          errorCode: safeCode(error),
+          errorStatus: safeStatus(error),
+          retryAfterSeconds: safeRetryAfter(error)
         });
       });
     return true;
@@ -232,9 +260,20 @@ export function createRunSession(
     publish({ phase: 'idle', view: current.view });
   }
 
+  function reload(runId: string): boolean {
+    if (isBusy(current.phase)) return false;
+    generation += 1;
+    const token = generation;
+    stopWatch();
+    pending?.abort();
+    loadResult(token, runId, current.stream ?? initialRunState(runId));
+    return true;
+  }
+
   return {
     start,
     cancel,
+    reload,
     snapshot: () => current
   };
 }

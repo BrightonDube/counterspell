@@ -196,14 +196,14 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- announce`, then `npm --prefix web run check`.
   - _Requirements: 27.3, 27.4_
 
-- [ ] 24. **T22 Session snapshot fields and `reload`**
+- [x] 24. **T22 Session snapshot fields and `reload`**
   - Files: `web/src/lib/workspace/run-session.ts`, `web/src/lib/workspace/run-session.test.ts`.
   - Red: a failed POST sets `errorStatus` and `retryAfterSeconds` from `ApiRequestError`. `reload(runId)` calls `fetchRun` only and never starts a run (spy on the start path). Existing tests in `run-session.test.ts` and `run-session.axum.test.ts` stay unchanged.
   - Green: add the optional fields and the method.
   - Check: `npm --prefix web run test -- run-session`, then `npm --prefix web run check`.
   - _Requirements: 17.1, 17.2, 17.3, 17.4_
 
-- [ ] 25. **T23 Reconnect signal**
+- [x] 25. **T23 Reconnect signal**
   - Files: `web/src/lib/runs/stream.ts`, `web/src/lib/runs/stream.test.ts`, `web/src/lib/workspace/run-session.ts`.
   - Red: the stream reports `reconnecting` true while it retries and false after it reconnects. Record in the report how `watchRun` reports a malformed single event (design risk), and do not change that behaviour.
   - Green: add a small callback. If the change is more than a small edit, log the gap in the blockers file and omit the reconnect line (Requirement 17.5).

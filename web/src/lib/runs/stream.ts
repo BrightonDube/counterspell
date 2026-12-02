@@ -46,6 +46,11 @@ export interface WatchOptions {
   createEventSource?: EventSourceFactory;
   /** How many gap reconnects are allowed before the watch gives up. */
   maxReconnects?: number;
+  /**
+   * Called with true when the stream starts retrying a dropped connection, and with false once a valid event
+   * arrives again. A malformed event is not a reconnect: it still stops the watch through `onFailure`.
+   */
+  onReconnecting?: (reconnecting: boolean) => void;
 }
 
 export interface RunWatch {
@@ -66,6 +71,13 @@ export function watchRun(options: WatchOptions): RunWatch {
   let source: EventSourceLike | undefined;
   let reconnects = 0;
   let stopped = false;
+  let reconnecting = false;
+
+  function setReconnecting(next: boolean): void {
+    if (reconnecting === next) return;
+    reconnecting = next;
+    options.onReconnecting?.(next);
+  }
 
   function stop(): void {
     stopped = true;
@@ -83,6 +95,7 @@ export function watchRun(options: WatchOptions): RunWatch {
       options.onFailure(error);
       return;
     }
+    setReconnecting(false);
     if (next.gap) {
       state = next;
       reopen();
@@ -123,12 +136,17 @@ export function watchRun(options: WatchOptions): RunWatch {
       );
       return;
     }
+    setReconnecting(true);
     open();
   }
 
   function onSourceError(failed: EventSourceLike): void {
     if (stopped || failed !== source) return;
-    if (failed.readyState !== READY_STATE_CLOSED) return;
+    if (failed.readyState !== READY_STATE_CLOSED) {
+      // The browser is retrying on its own. Tell the page, and clear the flag on the next valid event.
+      setReconnecting(true);
+      return;
+    }
     // The browser retries on its own while CONNECTING. A CLOSED stream means the server ended it.
     stop();
     options.onClosed(state);
