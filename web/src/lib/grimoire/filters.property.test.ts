@@ -110,3 +110,41 @@ describe('filter properties (Property 10)', () => {
 		);
 	});
 });
+
+describe('concept query and school expansion (Properties 11 and 12)', () => {
+	// Breaks if a school with a match stays collapsed while a search is active.
+	it('with a non-empty search, opens every school that holds a match, whatever the manual collapse set', () => {
+		fc.assert(
+			fc.property(
+				fc.array(problemArb, { maxLength: 30 }),
+				fc.stringMatching(/^[a-z]{1,4}$/),
+				fc.uniqueArray(fc.constantFrom('arrays', 'stacks'), { maxLength: 2 }),
+				(problems, search, manualList) => {
+					const filters: FilterState = { ...DEFAULT_FILTERS, search };
+					const view = buildCatalogueView(problems, filters);
+					const expanded = expandedSchools(view, filters, new Set(manualList));
+					const schoolsWithMatch = new Set(problems.filter((p) => matches(p, filters)).map((p) => p.track.slug));
+					for (const slug of schoolsWithMatch) {
+						expect(expanded.has(slug)).toBe(true);
+					}
+				}
+			)
+		);
+	});
+
+	// Breaks if an unknown slug is added to the topic filter, or if a known slug is dropped.
+	it('applyConceptParam adds a known slug once, and returns the state unchanged for anything else', () => {
+		const known = new Set(CONCEPTS.map((c) => c.slug));
+		fc.assert(
+			fc.property(filterArb, fc.option(fc.stringMatching(/^[a-z-]{1,12}$/), { nil: null }), (filters, param) => {
+				const after = applyConceptParam(filters, param, known);
+				if (param !== null && known.has(param)) {
+					expect(after.topics).toContain(param);
+					expect(after.topics.filter((t) => t === param)).toHaveLength(1);
+				} else {
+					expect(after).toBe(filters);
+				}
+			})
+		);
+	});
+});

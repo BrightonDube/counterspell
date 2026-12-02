@@ -448,7 +448,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- filters`, then `npm --prefix web run check`.
   - _Requirements: 17.3, 17.4, 17.5, 18.2_
 
-- [ ] 54. **T52 Concept query and school expansion, with their property tests**
+- [x] 54. **T52 Concept query and school expansion, with their property tests**
   - Files: `web/src/lib/grimoire/filters.ts`, `web/src/lib/grimoire/filters.test.ts`, `web/src/lib/grimoire/filters.property.test.ts`.
   - Red: Property 11 (with a non-empty search, every school with a match is expanded, whatever the manual collapse set). Property 12 (`applyConceptParam` adds the slug only when known, and otherwise returns the state unchanged).
   - Green: implement `applyConceptParam` and `expandedSchools`.
