@@ -361,14 +361,14 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- RunPipeline`, then `npm --prefix web run build`.
   - _Requirements: 14.1, 14.7, 14.9, 14.10, 17.5, 25.4_
 
-- [ ] 46. **T44 Results tabs and test rows**
+- [x] 46. **T44 Results tabs and test rows**
   - Files: `web/src/lib/workspace/ResultsTabs.svelte` (new), `web/src/lib/workspace/TestResultsTab.svelte` (new), both with tests.
   - Red: WAI-ARIA tabs with Test results selected on load. Rows show the verdict word (PASSED, FAILED, RUNNING, QUEUED) with an icon, the time in JetBrains Mono, and a Skeleton bar for running rows (static under reduced motion). Failed sample rows are expanded. Hidden rows show no output. The empty state "No run yet. Run samples or submit to see results here." The "Previous run" label.
   - Green: compose `resultRows` output into the tab.
   - Check: `npm --prefix web run test -- ResultsTabs TestResultsTab`, then `npm --prefix web run build`.
   - _Requirements: 15.1, 15.2, 15.3, 15.6, 15.7, 15.9, 16.2, 27.1_
 
-- [ ] 47. **T45 Outcome strip and "Run again"**
+- [x] 47. **T45 Outcome strip and "Run again"**
   - Files: `web/src/lib/workspace/TestResultsTab.svelte`, `web/src/lib/workspace/TestResultsTab.test.ts`, `web/src/lib/workspace/ResultsTabs.svelte`.
   - Red: the outcome heading, passed line and failing ordinals come from `outcomeModel`. "Run again" resends the same mode and language with the current editor source. The retries-exhausted error reads "Internal error (not a wrong answer)" with no wrong-answer icon. A compile error selects the Console tab.
   - Green: render the outcome strip above the rows and wire "Run again".
