@@ -19,7 +19,7 @@ describe('familiarStill', () => {
       seq: 1,
       attempt: 1,
       payload: { kind: 'familiar', familiar: { mood: 5, reason: 'x', layer: 'measured' } }
-    } as RunEventEnvelope);
+    } as unknown as RunEventEnvelope);
     expect(familiarStill(state)).toEqual({
       kind: 'mood',
       mood: 5,
@@ -35,13 +35,13 @@ describe('familiarStill', () => {
       seq: 1,
       attempt: 1,
       payload: { kind: 'familiar', familiar: { mood: 2, reason: 'x', layer: 'measured' } }
-    } as RunEventEnvelope);
+    } as unknown as RunEventEnvelope);
     const restarted = applyEvent(withMood, {
       runId: 'r',
       seq: 2,
       attempt: 2,
       payload: { kind: 'restarted' }
-    } as RunEventEnvelope);
+    } as unknown as RunEventEnvelope);
     expect(familiarStill(restarted).kind).toBe('neutral');
   });
 });

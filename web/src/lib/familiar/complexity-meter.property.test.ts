@@ -23,8 +23,8 @@ describe('Property 17: the complexity meter marks only measured and reference cl
           const model = meterModel(fact);
           expect(model.kind === 'empty').toBe(fact === undefined);
           if (fact === undefined) return;
-          const measuredIndex = CLASS_ORDER.indexOf(fact.measuredClass);
-          const referenceIndex = CLASS_ORDER.indexOf(fact.reference);
+          const measuredIndex = (CLASS_ORDER as readonly string[]).indexOf(fact.measuredClass);
+          const referenceIndex = (CLASS_ORDER as readonly string[]).indexOf(fact.reference);
           expect(model.measured?.index).toBe(measuredIndex);
           expect(model.measured?.position).toBeCloseTo(measuredIndex / 6);
           expect(model.reference?.index).toBe(referenceIndex);

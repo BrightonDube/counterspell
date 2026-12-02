@@ -29,14 +29,14 @@
 		reaction?: ReactionKind | null;
 		/** Changes once per reaction, so the animation restarts even when the kind repeats. */
 		reactionSeq?: number;
-		onShow: () => void;
+		onShow?: () => void;
 	} = $props();
-
-	// Muted and reduced-motion visitors see the still and the text line only, with no reaction classes.
-	const playing = $derived(reaction !== null && !muted && !motion.reducedMotion ? reaction : null);
 
 	let root = $state<HTMLElement | undefined>();
 	const motion = createMotion(() => root);
+
+	// Muted and reduced-motion visitors see the still and the text line only, with no reaction classes.
+	const playing = $derived(reaction !== null && !muted && !motion.reducedMotion ? reaction : null);
 
 	const still = $derived(familiarStill(stream));
 	const fadeMs = $derived(motion.reducedMotion ? 0 : 300);
@@ -47,7 +47,7 @@
 </script>
 
 {#if hidden}
-	<button type="button" class="show" onclick={onShow}>Show the Familiar</button>
+	<button type="button" class="show" onclick={() => onShow?.()}>Show the Familiar</button>
 {:else}
 	<div class="familiar" bind:this={root} data-motion={motion.running ? 'on' : 'off'}>
 		<div class="bob">
