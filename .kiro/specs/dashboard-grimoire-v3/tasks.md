@@ -469,7 +469,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- CandleStatusIcon`, then `npm --prefix web run build`.
   - _Requirements: 6.10, 16.5_
 
-- [ ] 57. **T55 Continue target**
+- [x] 57. **T55 Continue target**
   - Files: `web/src/lib/grimoire/continue-target.ts` (new), `web/src/lib/grimoire/continue-target.test.ts` (new).
   - Red: examples. `continueTarget(recent, problems)` returns the newest `recent_submissions` problem whose catalogue status is `attempted`. Otherwise it returns the first `unattempted` in catalogue order. Anonymous (null recent) and no candidates return null.
   - Green: implement the pure function.
