@@ -80,3 +80,52 @@ export function phaseAt(plan, t) {
 export function airborneAt(plan, t) {
 	return plan.tracks.filter((track) => t >= track.start && t < track.end).length;
 }
+
+import { gripAnchors, handWidthUnits } from './geometry.js';
+
+/** Phases where the hand is holding or moving a piece. Their hand width is the pinch width. */
+const IN_MOTION = new Set(['reach', 'grasp_lift', 'carry', 'place', 'pluck', 'carry_off']);
+const REACH_EASE = cubicBezier(0.2, 0.9, 0.25, 1.15);
+const GRIP_RAIL = 0.32;
+
+/** Easing per phase: the reach snaps, the rest is smooth. */
+function easeFor(phase, x) {
+	return phase === 'reach' ? REACH_EASE(x) : smoothstep(x);
+}
+
+/**
+ * Where one hand is at time t, in board units.
+ * Outside every segment the hand rests on its grip anchor.
+ */
+function handAt(segments, hand, t, small) {
+	const hit = segments.find((s) => t >= s.start && t < s.end);
+	const width = IN_MOTION.has(hit ? hit.phase : 'grip') ? handWidthUnits('pinch', small) : handWidthUnits('grip', small);
+	if (!hit) {
+		return { pos: { ...gripAnchors(GRIP_RAIL)[hand] }, width, phase: 'grip' };
+	}
+	const p = (t - hit.start) / (hit.end - hit.start);
+	const pos = arcPoint(hit.from, hit.to, easeFor(hit.phase, p), hit.lift);
+	return { pos, width, phase: hit.phase };
+}
+
+/**
+ * The full frame at time t, in board units (1 unit = 1 square).
+ * @param {object} plan a plan from planCarry
+ * @param {number} t milliseconds from the start of the plan
+ * @returns {{t: number, hands: object, pieces: Array<{symbol: string, u: number, v: number}>, phase: {left: string, right: string}}}
+ */
+export function frameAt(plan, t) {
+	const hands = {
+		left: handAt(plan.segments.left, 'left', t, plan.small),
+		right: handAt(plan.segments.right, 'right', t, plan.small)
+	};
+	const pieces = [];
+	for (const track of plan.tracks) {
+		if (t < track.start || t >= track.end) continue;
+		const p = (t - track.start) / (track.end - track.start);
+		const pos = arcPoint(track.from, track.to, smoothstep(p), track.lift);
+		const swapped = track.swap && t >= track.swap.at && t < track.swap.at + track.swap.duration;
+		pieces.push({ symbol: swapped ? track.swap.symbol : track.symbol, u: pos.u, v: pos.v });
+	}
+	return { t, hands, pieces, phase: phaseAt(plan, t) };
+}

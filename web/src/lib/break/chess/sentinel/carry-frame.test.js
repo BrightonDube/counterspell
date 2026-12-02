@@ -110,3 +110,60 @@ describe('Property 10: airborne count', () => {
 		});
 	});
 });
+
+import { frameAt } from './carry-frame.js';
+import { gripAnchors } from './geometry.js';
+
+describe('frameAt', () => {
+	it('at t = 0 the moving hand and the resting hand are both on their grips', () => {
+		const plan = planCarry(E7E5_QUIET, { orientation: 'white' });
+		const f = frameAt(plan, 0);
+		const grips = gripAnchors(0.32);
+		expect(f.hands.right.pos.u).toBeCloseTo(grips.right.u, 9);
+		expect(f.hands.right.pos.v).toBeCloseTo(grips.right.v, 9);
+		expect(f.hands.left.pos).toEqual(grips.left);
+		expect(f.pieces).toEqual([]);
+	});
+
+	it('Property 3: hand width is 1.0 at rest and at most 0.9 in motion, times 0.85 on small boards', () => {
+		// Feature: chess-bot-v3, Property 3: hand width
+		forAll(legalMoveArbitrary, ({ move }) => {
+			for (const small of [false, true]) {
+				const plan = planCarry(move, { orientation: 'white', small });
+				const scale = small ? 0.85 : 1;
+				for (let t = 0; t <= plan.total; t += 50) {
+					const f = frameAt(plan, t);
+					for (const hand of ['left', 'right']) {
+						const phase = f.hands[hand].phase;
+						const w = f.hands[hand].width;
+						if (IN_MOTION_PHASES.includes(phase)) {
+							expect(w).toBeLessThanOrEqual(0.9 * scale + 1e-9);
+						} else {
+							expect(w).toBeCloseTo(1.0 * scale, 9);
+						}
+					}
+				}
+			}
+		});
+	});
+
+	it('Property 4 (second half): finite values, contiguous segments, and rest at the end with nothing airborne', () => {
+		// Feature: chess-bot-v3, Property 4: frame is finite and ends at rest
+		forAll(legalMoveArbitrary, ({ move }) => {
+			const plan = planCarry(move, { orientation: 'white' });
+			for (const hand of ['left', 'right']) {
+				const segs = plan.segments[hand];
+				for (let i = 1; i < segs.length; i++) expect(segs[i].start).toBe(segs[i - 1].end);
+			}
+			const f = frameAt(plan, plan.total + 200);
+			for (const hand of ['left', 'right']) {
+				expect(Number.isFinite(f.hands[hand].pos.u)).toBe(true);
+				expect(Number.isFinite(f.hands[hand].pos.v)).toBe(true);
+				expect(f.hands[hand].phase).toBe('grip');
+			}
+			expect(f.pieces).toEqual([]);
+		});
+	});
+});
+
+const IN_MOTION_PHASES = ['reach', 'grasp_lift', 'carry', 'place', 'pluck', 'carry_off'];

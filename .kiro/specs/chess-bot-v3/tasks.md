@@ -152,7 +152,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/carry-frame`, then `npm --prefix web run check`.
   - _Requirements: 5.3, 7.4, 13.3_
 
-- [ ] 17. **T13 Frame in board units (hand size and total)**
+- [x] 17. **T13 Frame in board units (hand size and total)**
   - Files: `web/src/lib/break/chess/sentinel/carry-frame.js`, `web/src/lib/break/chess/sentinel/carry-frame.test.js`.
   - Red: Property 3 (`// Feature: chess-bot-v3, Property 3`): for any `t`, hand `widthUnits` is 1.0 at rest and at most 0.9 while in `reach`, `grasp_lift`, `carry`, `place`, `pluck` or `carry_off`, and multiplied by 0.85 on small boards. Property 4 second half (`// Feature: chess-bot-v3, Property 4`): `frameAt` returns finite numbers only, every hand's segments are contiguous and ordered, and at `t ≥ total` both hands are `grip` at their anchors with no airborne piece. Literal: `frameAt(e7e5 plan, 0)` is the rest frame. Run them; they fail.
   - Green: `frameAt(plan, t, orientation, small)` returns `{ t, hands, pieces, look, headGaze, phase }` in board units. Use the easing from T11 per phase. Never return `NaN`.
