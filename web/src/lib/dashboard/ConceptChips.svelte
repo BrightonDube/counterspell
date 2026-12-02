@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   // Weak concepts as chips that open the Grimoire filtered to the concept (dashboard-grimoire-v3 T41,
   // requirements 13.2, 13.3, 13.9). The list is omitted when the learner has no weak concepts.
   import type { WeakConcept } from './types';
@@ -18,7 +19,7 @@
         <li>
           <a
             class="chip"
-            href="/problems?concept={encodeURIComponent(concept.slug)}"
+            href={resolve(`/problems?concept=${encodeURIComponent(concept.slug)}`)}
             aria-label="{concept.name}, {concept.failureCount} failed attempts, open in Grimoire"
            class:focus-candle={true}>
             <span class="name">{concept.name}</span>

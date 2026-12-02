@@ -337,7 +337,6 @@ test('arrow keys move focus across the candle ledger cells', async ({ browser })
   await page.waitForLoadState('networkidle');
   const cells = page.locator('button.cell');
   await cells.first().focus();
-  const before = await page.evaluate(() => document.activeElement?.className);
   await page.keyboard.press('ArrowRight');
   const after = await page.evaluate(() => document.activeElement?.className);
   expect(after).toContain('cell');

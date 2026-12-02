@@ -24,6 +24,7 @@
 	import GrimoireToolbar from './GrimoireToolbar.svelte';
 	import GrimoireList from './GrimoireList.svelte';
 	import Skeleton from '../shared/Skeleton.svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
 
 	let {
@@ -109,7 +110,7 @@
 	});
 
 	function toggleSchool(slug: string) {
-		const next = new Set(collapsed);
+		const next = new SvelteSet(collapsed);
 		if (next.has(slug)) next.delete(slug);
 		else next.add(slug);
 		collapsed = next;

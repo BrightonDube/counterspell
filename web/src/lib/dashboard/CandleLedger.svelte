@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   // Candle ledger: the dashboard practice grid (dashboard-grimoire-v3 T38 to T40, requirements 12.1 to 12.12).
   // It replaces the contribution heatmap. Every fact comes from the activity stats the page loads.
   import { ToggleGroup } from 'bits-ui';
@@ -108,7 +109,7 @@
         <path d="M24 8c3 4 4 6 0 9-4-3-3-5 0-9z" fill="none" stroke="currentColor" stroke-width="2" />
       </svg>
       <p>Light your first candle: practise a spell.</p>
-      <a href="/problems" class:focus-candle={true}>Open the Grimoire</a>
+      <a href={resolve('/problems')} class:focus-candle={true}>Open the Grimoire</a>
     </div>
   {:else}
     <p class="summary">{view.summary}</p>

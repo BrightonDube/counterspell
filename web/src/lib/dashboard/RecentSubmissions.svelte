@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   // Recent submissions: active runs first, then judged rows (dashboard-grimoire-v3 T42 and T43,
   // requirements 13.4 to 13.7, 3.6, 3.7, 14.5). Each verdict pairs a colour with an icon and a word.
   import DashboardFamiliar from './DashboardFamiliar.svelte';
@@ -64,7 +65,7 @@
         <DashboardFamiliar latest={null} {userKey} />
       </div>
       <p>No runs yet. Open a spell and press Run.</p>
-      <a href="/problems" class:focus-candle={true}>Browse the Grimoire</a>
+      <a href={resolve('/problems')} class:focus-candle={true}>Browse the Grimoire</a>
     </div>
   {:else}
     <ul class="rows">
@@ -92,7 +93,7 @@
         </li>
       {/each}
     </ul>
-    <a class="footer" href="/dashboard/submissions" class:focus-candle={true}>All submissions</a>
+    <a class="footer" href={resolve('/dashboard/submissions')} class:focus-candle={true}>All submissions</a>
   {/if}
 </section>
 

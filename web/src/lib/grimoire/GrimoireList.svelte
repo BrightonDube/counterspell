@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
 	// dashboard-grimoire-v3 T60-T61: the Grimoire list, grouped by school (Requirements 15.4-15.7, 16.3, 3.7). Each row
 	// is one link with a single tab stop. Difficulty is shown as text with a shape marker, never colour alone.
 	// T61 adds the loading, error and empty states (Requirements 18.1-18.4).
@@ -82,7 +83,7 @@
 				<ul class="rows">
 					{#each group.rows as problem (problem.slug)}
 						<li>
-							<a class="row focus-candle" href={`/problems/${problem.slug}`} data-row>
+							<a class="row focus-candle" href={resolve('/problems/[slug]', { slug: problem.slug })} data-row>
 								<CandleStatusIcon status={problem.status} />
 								<span class="row-title">{problem.title}</span>
 								<span class="row-topics">
