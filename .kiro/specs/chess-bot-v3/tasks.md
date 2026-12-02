@@ -258,7 +258,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- break/bot`, then `npm --prefix web run check`, then `npm --prefix web run build`.
   - _Requirements: 9.3, 9.4, 9.5, 11.2, 11.4, 14.4, 14.5_
 
-- [ ] 31. **T27 Bot route: restart, unmount, history review and game end**
+- [x] 31. **T27 Bot route: restart, unmount, history review and game end**
   - Files: `web/src/routes/break/bot/+page.svelte`, `web/src/routes/break/bot/page.test.js`.
   - Red: restart mid-carry makes no further board calls after restart, and the hands show the grip with no carried piece. Unmount mid-carry cancels all timers. History review mid-carry runs `finishNow` so the board ends on the live position before the review position is set. A mating bot move opens the result dialog only after the reveal (the dialog is not in the DOM before it). Run them; they fail.
   - Green: `startGame()` and `onDestroy` call `carry.cancel()`, clear the timers, and set `carrying = false`. `reviewMove()` calls `carry.finishNow()` first. Move the outcome to `onReveal` so `refreshStatus()` runs after the piece lands.

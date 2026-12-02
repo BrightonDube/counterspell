@@ -109,13 +109,14 @@ function e2e4Plan() {
 /** Start a game as Black. The bot opens with e2e4, so its carry runs straight away. */
 async function startBotOpening() {
   stockfishMock.chooseMove.mockResolvedValue({ uci: 'e2e4', engine: 'stockfish' });
-  render(BotPage);
+  const view = render(BotPage);
   await screen.findByRole('heading', { name: 'Chess bot' });
   await fireEvent.click(screen.getByRole('button', { name: 'Play Black' }));
   boardMock.pieceCalls.length = 0;
   boardMock.positionCalls.length = 0;
   await fireEvent.click(screen.getByRole('button', { name: /start game|restart/i }));
   await waitFor(() => expect(boardMock.pieceCalls.length).toBeGreaterThan(0));
+  return view;
 }
 
 beforeEach(() => {
@@ -185,6 +186,31 @@ describe('bot carry wiring', () => {
     expect(boardMock.added).toHaveLength(0);
     advanceTo(reveal.at + 1);
     expect(boardMock.added.map(([, square]) => square)).toEqual(expect.arrayContaining(['e2', 'e4']));
+  });
+});
+
+describe('bot carry lifecycle', () => {
+  it('stops the carry when the page unmounts mid-carry', async () => {
+    const view = await startBotOpening();
+    advanceTo(planHideTime());
+    view.unmount();
+    const callsAtUnmount = boardMock.pieceCalls.length + boardMock.positionCalls.length;
+    expect(() => advanceTo(3000)).not.toThrow();
+    expect(boardMock.pieceCalls.length + boardMock.positionCalls.length).toBe(callsAtUnmount);
+  });
+
+  it('lands on the live position before a history review is shown', async () => {
+    await startBotOpening();
+    advanceTo(planHideTime());
+    const liveGame = new Chess();
+    liveGame.move({ from: 'e2', to: 'e4' });
+    await fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
+    const fens = boardMock.positionCalls.map(([fen]) => fen);
+    const liveIndex = fens.indexOf(liveGame.fen());
+    expect(liveIndex).toBeGreaterThanOrEqual(0);
+    // The review position (the start of the game) is set after the live one.
+    expect(fens.at(-1)).toBe(new Chess().fen());
+    expect(liveIndex).toBeLessThan(fens.length - 1);
   });
 });
 

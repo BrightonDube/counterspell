@@ -409,6 +409,11 @@
     gameGeneration += 1;
     requestSeq += 1;
     clearTimeout(botTimer);
+    // A restart drops any carry in progress: no more board calls from the old game.
+    carry.cancel();
+    clearTimeout(snapTimer);
+    snapHand = null;
+    carrying = false;
     engine?.stop();
     userColor = selectedColor;
     activeDifficulty = getDifficulty(difficultyId);
@@ -434,6 +439,8 @@
 
   /** @param {number} ply */
   function reviewMove(ply) {
+    // Land the board on the live position first, then show the history position.
+    carry.finishNow();
     reviewPly = Math.max(0, Math.min(ply, livePly));
     board?.setPosition(timelinePosition(timeline, reviewPly));
     status = 'Reviewing history. Return to live to continue.';
@@ -474,6 +481,8 @@
     gameGeneration += 1;
     clearTimeout(botTimer);
     clearTimeout(reactionTimer);
+    clearTimeout(snapTimer);
+    carry.cancel();
     board?.destroy();
     void engine?.dispose();
     fallback?.dispose();
