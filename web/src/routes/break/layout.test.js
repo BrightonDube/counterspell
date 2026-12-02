@@ -51,10 +51,11 @@ describe('puzzle route layout and idle grip', () => {
 	});
 
 	it('renders nothing when the daily puzzle fails to load', () => {
-		// The skull and the hands both sit behind the playing condition, so with no puzzle state
+		// Both the skull and the hands sit behind the playing condition, so with no puzzle state
 		// neither is mounted.
-		expect(puzzle).toContain("{#if puzzleState?.status === 'playing'}");
-		expect(puzzle).not.toMatch(/<SkullSentinel(?![^>]*\n?[^>]*)\s*\/>\s*\n\s*\{:else\}/);
+		const skullAt = puzzle.indexOf('<SkullSentinel');
+		const gate = puzzle.lastIndexOf('{#if', skullAt);
+		expect(puzzle.slice(gate, skullAt)).toContain("puzzleState?.status === 'playing'");
 	});
 
 	it('keeps the board shell as the hands container with position relative', () => {
