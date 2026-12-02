@@ -70,11 +70,7 @@ const additiveArb: fc.Arbitrary<Additive> = fc.record({
     fc.constant(null),
     fc.integer({ min: 1, max: 5 })
   ),
-  ghostFound: fc.oneof(
-    fc.constant(undefined),
-    fc.constant(null),
-    fc.boolean()
-  )
+  ghostFound: fc.oneof(fc.constant(undefined), fc.constant(null), fc.boolean())
 });
 
 /** Puts the additive values into a legacy body. Undefined values leave their key out entirely. */
@@ -128,7 +124,9 @@ describe('dashboard parser additive fields (Property 1)', () => {
       fc.property(additiveArb, (additive) => {
         const view = parseDashboard(extend(additive));
         expect(legacyFields(view)).toEqual(baseline);
-        expect(view.solved.publishedTotal).toBe(additive.publishedTotal ?? null);
+        expect(view.solved.publishedTotal).toBe(
+          additive.publishedTotal ?? null
+        );
         expect(view.activityStats[0]?.attempts).toBe(additive.attempts ?? null);
         expect(view.recentJudgedSubmissions[0]?.familiarMood).toBe(
           additive.familiarMood ?? null
@@ -148,14 +146,29 @@ describe('dashboard parser additive fields (Property 1)', () => {
         field: fc.constant('published'),
         value: fc.integer({ min: 0, max: 2 })
       }),
-      fc.record({ field: fc.constant('published'), value: fc.integer({ max: -1 }) }),
-      fc.record({ field: fc.constant('attempts'), value: fc.integer({ min: 0, max: 1 }) }),
-      fc.record({ field: fc.constant('attempts'), value: fc.integer({ max: -1 }) }),
+      fc.record({
+        field: fc.constant('published'),
+        value: fc.integer({ max: -1 })
+      }),
+      fc.record({
+        field: fc.constant('attempts'),
+        value: fc.integer({ min: 0, max: 1 })
+      }),
+      fc.record({
+        field: fc.constant('attempts'),
+        value: fc.integer({ max: -1 })
+      }),
       fc.record({
         field: fc.constant('mood'),
-        value: fc.oneof(fc.integer({ max: 0 }), fc.integer({ min: 6, max: 100 }))
+        value: fc.oneof(
+          fc.integer({ max: 0 }),
+          fc.integer({ min: 6, max: 100 })
+        )
       }),
-      fc.record({ field: fc.constant('ghost'), value: fc.oneof(fc.string(), fc.integer()) })
+      fc.record({
+        field: fc.constant('ghost'),
+        value: fc.oneof(fc.string(), fc.integer())
+      })
     );
     fc.assert(
       fc.property(invalidArb, (bad) => {

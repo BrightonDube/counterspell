@@ -384,9 +384,7 @@ function extendedBody({
   return {
     ...populatedDashboard,
     solved: { ...populatedDashboard.solved, published_total: published },
-    activity_stats: [
-      { ...populatedDashboard.activity_stats[0], attempts }
-    ],
+    activity_stats: [{ ...populatedDashboard.activity_stats[0], attempts }],
     recent_judged_submissions: [
       { ...populatedDashboard.recent_judged_submissions[0], ...judged }
     ]
