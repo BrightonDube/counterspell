@@ -367,7 +367,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- CandleLedger`, then `npm --prefix web run check`.
   - _Requirements: 12.12, 14.4, 12.4_
 
-- [ ] 43. **T41 Concept chips**
+- [x] 43. **T41 Concept chips**
   - Files: `web/src/lib/dashboard/ConceptChips.svelte` (new), `web/src/lib/dashboard/ConceptChips.test.ts` (new).
   - Red: tests. Each chip is an `<a href="/problems?concept={encodeURIComponent(slug)}">` with the name and `failure_count` in JetBrains Mono, and an `aria-label` such as "{name}, {n} failed attempts, open in Grimoire". The list is omitted when `weak_concepts` is empty.
   - Green: implement the component.
