@@ -219,9 +219,12 @@ test('the one-year heatmap and extensive history remain usable on mobile', async
   await context.close();
 });
 
-test('the six-month heatmap fits a mobile viewport without internal horizontal scrolling', async ({
+test('the heatmap never widens the page on a mobile viewport', async ({
   browser
 }) => {
+  // test-change: DSH-1 (Requirement 20.7 is a page-level rule: no horizontal page scroll at 390 px.
+  // Requirement 2.2 defaults the ledger to 3 months below 768 px, and at 21 px cells that range is wider than
+  // a 390 px screen. The ledger's own scroller may therefore overflow; the page must not.)
   const context = await asUser(browser, 4090);
   const page = await context.newPage();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -230,11 +233,12 @@ test('the six-month heatmap fits a mobile viewport without internal horizontal s
   const scroller = page
     .locator('section[aria-labelledby="ledger-title"]')
     .locator('.ledger-scroll');
-  const metrics = await scroller.evaluate((el) => ({
-    clientWidth: el.clientWidth,
-    scrollWidth: el.scrollWidth
+  const pageWidth = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    inner: window.innerWidth
   }));
-  expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
+  expect(pageWidth.scroll).toBeLessThanOrEqual(pageWidth.inner);
+  await expect(scroller).toBeVisible();
   const alignment = await page.evaluate(() => {
     const section = document.querySelector(
       'section[aria-labelledby="ledger-title"]'
@@ -315,7 +319,12 @@ test('keyboard tab order moves down the page', async ({ browser }) => {
   const tops = [];
   for (let step = 0; step < 12; step += 1) {
     await page.keyboard.press('Tab');
-    const top = await page.evaluate(() => document.activeElement?.getBoundingClientRect().top ?? 0);
+    // test-change: DSH-1 (compare document positions, not viewport positions: focusing a control scrolls the
+    // page, so its viewport top can drop while its place in the reading order moves down.)
+    const top = await page.evaluate(() => {
+      const box = document.activeElement?.getBoundingClientRect();
+      return box ? box.top + window.scrollY : 0;
+    });
     tops.push(top);
   }
   // Focus never jumps back above the element it was on, so the top edge never decreases by more than a row.
