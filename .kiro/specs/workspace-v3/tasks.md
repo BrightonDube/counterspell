@@ -105,7 +105,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- result-rows.property`, then `npm --prefix web run check`.
   - _Requirements: 15.2, 15.3, 15.4, 15.6, 15.9, 2.1_
 
-- [ ] 11. **T09 Outcome model and Property 6**
+- [x] 11. **T09 Outcome model and Property 6**
   - Files: `web/src/lib/workspace/outcome.ts` (new), `web/src/lib/workspace/outcome.test.ts` (new), `web/src/lib/workspace/outcome.property.test.ts` (new).
   - Red: one example per row of the outcome table in `design.md` (accepted, wrong answer, runtime error, compile error, time limit, memory and output limits, `retries_exhausted`, other error). Property 6: `failingOrdinals` ascending; `retries_exhausted` never gives the wrong-answer heading or icon; `selectTab` is `console` only for compile error; `runAgain` only for time limit or an error.
   - Green: implement `outcomeModel`.
