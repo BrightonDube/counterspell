@@ -490,7 +490,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- GrimoireSidebar`, then `npm --prefix web run check`.
   - _Requirements: 15.8, 15.9, 6.5_
 
-- [ ] 60. **T58 Filter toolbar, filter chips and live count**
+- [x] 60. **T58 Filter toolbar, filter chips and live count**
   - Files: `web/src/lib/grimoire/GrimoireToolbar.svelte` (new), `web/src/lib/grimoire/FilterChips.svelte` (new), `web/src/lib/grimoire/GrimoireToolbar.test.ts` (new).
   - Red: tests. Controls for search, difficulty (All, Easy, Medium, Hard), status (Any, Unsolved, Solved; disabled for anonymous with the reason "Sign in to filter by progress"), school and topics. Each chip has a remove button named "Remove filter: {label}". "Clear all" shows when a chip exists. The match count is "{n} matching spells" in a `role="status"` live region that updates only when the number changes.
   - Green: implement the controls with Bits UI primitives, using the `--accent-moss-muted` boundary tokens and `.focus-candle` (T01).
