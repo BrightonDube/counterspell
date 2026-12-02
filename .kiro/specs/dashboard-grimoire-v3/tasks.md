@@ -455,7 +455,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- filters`, then `npm --prefix web run check`.
   - _Requirements: 17.6, 17.7, 17.8_
 
-- [ ] 55. **T53 Candle status icons**
+- [x] 55. **T53 Candle status icons**
   - Files: `web/src/lib/grimoire/status-icon.ts` (new), `web/src/lib/grimoire/status-icon.test.ts` (new), `web/src/lib/grimoire/CandleStatusIcon.svelte` (new), `web/src/lib/grimoire/CandleStatusIcon.test.ts` (new).
   - Red: `statusIcon` returns the names "Not attempted", "Attempted", "Solved", and "Sign in to track progress" for `null`. Component tests: the unattempted icon has no flame, attempted has a smoke wisp, solved has a teardrop flame in `--success`. No lock, keyhole, chain or tombstone path (assert on the SVG path count and shape names). A tooltip opens on hover and focus with the same text.
   - Green: add inline SVG icons on a shared candle body, in Steel Night tokens.
