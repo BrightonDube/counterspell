@@ -219,7 +219,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/hand-assets`, then `npm --prefix web run check`, then `npm --prefix web run build`.
   - _Requirements: 15.2, 15.6, 15.9_
 
-- [ ] 26. **T22 Board geometry (reactive measurement)**
+- [x] 26. **T22 Board geometry (reactive measurement)**
   - Files: `web/src/lib/break/chess/sentinel/board-geometry.svelte.js` (new), `web/src/lib/break/chess/sentinel/board-geometry.test.js` (new).
   - Red: test that `createBoardGeometry` measures after mount (with a stub board). Test that `remeasure()` updates `value` after a stub size change. Test that with no `ResizeObserver` it measures on `resize`. Test that `value` is `null` for an unmounted board or width 0. Test that the effect's cleanup disconnects the observer. Run them; they fail.
   - Green: `createBoardGeometry(getBoardEl, getContainer)` returns `{ value }` with `$state.raw`. Use one `ResizeObserver` (guarded), `orientationchange`, and `resize` as fallback. Each `$effect` returns its cleanup.
