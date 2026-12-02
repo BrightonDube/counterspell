@@ -138,7 +138,7 @@
               <button
                 bind:this={cellElements[index]}
                 type="button"
-                class="cell"
+                class={day.inSelectedRange ? 'cell' : 'cell outside-range'}
                 data-intensity={day.intensity}
                 data-today={day.today ? 'true' : undefined}
                 data-active={day.active ? 'true' : undefined}
@@ -213,6 +213,7 @@
   .cell[data-intensity='2'] { background: var(--accent-moss-muted, #5d7265); }
   .cell[data-intensity='3'] { background: var(--accent-candle, #d9a25b); }
   .cell[data-intensity='4'] { background: var(--accent-candle-glow, #e8b978); }
+  .cell.outside-range { border-style: dashed; opacity: 0.5; background: transparent; }
   .cell[data-today='true'] { outline: 1px dashed var(--text-muted, #a9b6c2); outline-offset: 2px; }
   .cell:focus-visible { outline: 2px solid var(--focus, #d9a25b); outline-offset: 3px; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

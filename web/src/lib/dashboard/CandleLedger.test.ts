@@ -267,3 +267,53 @@ describe('CandleLedger keyboard and range (moved from ContributionHeatmap, T45)'
     expect(first.container.contains(document.activeElement)).toBe(false);
   });
 });
+
+// Remaining assertions from ContributionHeatmap.test.ts (dashboard-grimoire-v3 T45). Cases that
+// requirement 12 replaces (Less/More legend, inactive days in the list, motion classes, contrast
+// classes, "Practice activity" heading) are recorded as superseded in the blockers log, not ported.
+describe('CandleLedger facts, padding and future days (ported from ContributionHeatmap, T45)', () => {
+  const sameMonthActivity: HeatmapActivityDay[] = [
+    { date: '2026-11-20', distinctProblems: 1, completedSubmits: 1, acceptedSubmits: 0, attempts: 1 }
+  ];
+
+  // Breaks if a focused day shows no exact UTC facts (distinct problems, accepted solutions) to a keyboard user.
+  it('shows exact UTC practice facts in the tooltip for a focused day', async () => {
+    const { container } = render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
+    const day = container.querySelector('button.cell[aria-label^="2026-12-01"]') as HTMLButtonElement;
+    await fireEvent.focus(day);
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip.textContent).toContain('2 distinct problems');
+    expect(tooltip.textContent).toContain('1 accepted solution');
+    expect(tooltip.textContent).toContain('3 attempts');
+  });
+
+  // Breaks if the summary line drops the UTC statement, so learners cannot tell the day boundary.
+  it('states that dates use UTC in the summary line', () => {
+    render(CandleLedger, { props: { activityStats: activity, today: TODAY } });
+    expect(screen.getByText(/Dates use UTC/)).toBeTruthy();
+  });
+
+  // Breaks if a focused day outside the selected range is not explained as outside it.
+  it('explains when a cell is outside the selected range', () => {
+    const { container } = render(CandleLedger, { props: { activityStats: sameMonthActivity, today: '2026-11-26' } });
+    const outside = container.querySelector('button.cell.outside-range') as HTMLButtonElement | null;
+    expect(outside).not.toBeNull();
+    expect(outside?.getAttribute('aria-label')).toContain('outside the selected range');
+  });
+
+  // Breaks if Monday-alignment padding is painted like in-range activity instead of a separate style.
+  it('marks Monday-alignment padding with the outside-range class, not as in-range cells', () => {
+    const { container } = render(CandleLedger, { props: { activityStats: sameMonthActivity, today: '2026-11-26' } });
+    const padding = container.querySelectorAll('button.cell.outside-range');
+    expect(padding.length).toBeGreaterThan(0);
+    for (const cell of Array.from(padding)) {
+      expect(cell.getAttribute('data-active')).toBeNull();
+    }
+  });
+
+  // Breaks if future dates are listed as practice days in the text alternative.
+  it('never lists future dates in the active-day text alternative', () => {
+    render(CandleLedger, { props: { activityStats: sameMonthActivity, today: '2026-11-26' } });
+    expect(document.body.textContent).not.toContain('2026-11-27');
+  });
+});

@@ -395,7 +395,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- ExtraChallenges`, then `npm --prefix web run check`.
   - _Requirements: 13.8, 1.1_
 
-- [ ] 47. **T45 Retire the old heatmap component**
+- [x] 47. **T45 Retire the old heatmap component**
   - Files: `web/src/lib/dashboard/ContributionHeatmap.svelte` (delete), `web/src/lib/dashboard/ContributionHeatmap.test.ts` (tests move, not deleted), `web/src/lib/dashboard/CandleLedger.test.ts`.
   - Red: move each assertion from `ContributionHeatmap.test.ts` into `CandleLedger.test.ts`, so the new file covers them. Run and confirm the moved tests fail against the empty component, then pass.
   - Green: delete `ContributionHeatmap.svelte` only after the moved tests pass. Leave `PracticeCalendar.svelte` alone unless no file imports it. If none does, retire it in the same way.
