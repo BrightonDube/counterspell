@@ -99,7 +99,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/geometry`, then `npm --prefix web run check`.
   - _Requirements: 4.5, 4.7, 16.1, 18.1_
 
-- [ ] 10. **T06 Move helpers (`pieceSymbol`, `capturedSquare`, `castleRook`, `moveKind`)**
+- [x] 10. **T06 Move helpers (`pieceSymbol`, `capturedSquare`, `castleRook`, `moveKind`)**
   - Files: `web/src/lib/break/chess/sentinel/carry-plan.js` (new), `web/src/lib/break/chess/sentinel/carry-plan.test.js` (new).
   - Red: literal tests. `pieceSymbol('b', 'q')` is `'bq'`. `capturedSquare` on a normal capture is `to`. On en passant (flag `e`, `from = d5`, `to = e6`) it is `e5`. On a non-capture it is `null`. `castleRook` gives `h1→f1`, `a1→d1`, `h8→f8`, `a8→d8` for the colour and flag, and `null` otherwise. `moveKind` returns one of `quiet`, `capture`, `en_passant`, `castle`, `promotion`, `promotion_capture`. Property 6 (`// Feature: chess-bot-v3, Property 6`): for any legal capturing move from `legalMove()`, the captured square in the position before the move holds an opposite-colour piece of type `move.captured`. Run them; they fail.
   - Green: implement the four helpers, with the TypedDefs from `design.md`.
