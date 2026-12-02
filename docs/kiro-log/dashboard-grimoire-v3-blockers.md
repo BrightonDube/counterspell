@@ -41,3 +41,10 @@
 **Other notes from this run:**
 - `target/` was 61 GB, so `cargo clean` ran (no `cargo-sweep`). The clippy gate then rebuilt cleanly (`--all-features --locked -- -D warnings`, exit 0). The `counterspell-server` lib suite passed (256 tests, 12 ignored `pg_`/`sbx_`).
 - `pgrep` showed two `kiro-cli` processes. They are this run's own wrapper and agent, not other work, so the run continued.
+
+## Blocker update: T04 still blocked, this run (2 Dec 2026)
+
+- Fresh check: the test URL's host `127.0.0.1`, port `55432`, refuses TCP connections (`Connection refused`). `docker port cs-dev-pg` lists no published port. `docker exec cs-dev-pg pg_isready` reports the server accepting connections inside the container, so the database itself is up.
+- The blocker described above is unchanged: a published host port (or a reachable throwaway Postgres 17) is needed before the `pg_` verification can run.
+- T04 stays unticked. The RED test and the `DSH-1` test-change marker remain uncommitted in `crates/server/tests/pg_dashboard_query.rs`, to be committed with T04.
+- No container was started, stopped or reconfigured. Tasks T05 onward depend on the `pg_` gate for their dashboard SQL, so the run stops here.
