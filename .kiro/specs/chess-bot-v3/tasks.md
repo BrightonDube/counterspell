@@ -31,7 +31,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
 
 ### Wave 0: Brighton decisions and assets (no agent code)
 
-- [ ] 1. **H01 HUMAN: decide the spec-1 ordering gate**
+- [x] 1. **H01 HUMAN: decide the spec-1 ordering gate**
   - Confirm whether spec 1 has merged these tasks into `main`: `dashboard-grimoire-v3` **T15** (`web/src/lib/motion/motion-core.ts`: `loopsRunning`, `reactionAllowed`), **T16** (`web/src/lib/motion/motion.svelte.ts`: `createMotion`) and **T11** (`fast-check`, blocked by its H02(a)).
   - If they are not in `main` (the expected case), the run uses the local adapter in T17 and leaves T34 unchecked. If they are merged, T17 re-exports them and T34 is not needed.
   - Record the answer in `docs/kiro-log/chess-bot-v3-blockers.md`. Do not re-implement any spec-1 module here.
