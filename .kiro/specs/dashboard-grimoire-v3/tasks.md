@@ -198,7 +198,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- scene/layers`, then `npm --prefix web run check`.
   - _Requirements: 5.1, 5.2, 5.4, 8.1, 8.2_
 
-- [ ] 20. **T18 SceneStage: static render with lazy loading and error hiding**
+- [x] 20. **T18 SceneStage: static render with lazy loading and error hiding**
   - Files: `web/src/lib/scene/SceneStage.svelte` (new), `web/src/lib/scene/SceneStage.test.ts` (new).
   - Red: the test renders the stage and asserts 11 layers in z-order, every image with `alt=""`, `aria-hidden="true"`, `decoding="async"`, and `loading="lazy"` except sky. It asserts no `<video>`. An `error` event on one image hides only that layer.
   - Green: render the layers from `SCENE_LAYERS`. Set the placeholder colour `#0d1214` on the wrapper.
