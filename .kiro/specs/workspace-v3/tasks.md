@@ -354,7 +354,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- EditorColumn EditorPanel`, then `npm --prefix web run build`.
   - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 27.4, 27.6_
 
-- [ ] 45. **T43 Run pipeline component**
+- [x] 45. **T43 Run pipeline component**
   - Files: `web/src/lib/workspace/RunPipeline.svelte` (new), `web/src/lib/workspace/RunPipeline.test.ts` (new).
   - Red: four steps, each with an icon and label. The active dot pulses only when motion is allowed, and is static under reduced motion. The duration shows only when finished. The reconnect line shows only while reconnecting. A stopped step shows the stop icon.
   - Green: render `pipelineModel` output.
@@ -424,7 +424,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- FamiliarRail`, then `npm --prefix web run build`.
   - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.5, 23.6, 23.7_
 
-- [ ] 55. **T53 Complexity meter and guess line**
+- [x] 55. **T53 Complexity meter and guess line**
   - Files: `web/src/lib/familiar/ComplexityMeter.svelte` (new), `web/src/lib/familiar/ComplexityMeter.test.ts` (new), `web/src/lib/familiar/FamiliarRail.svelte`.
   - Red: "Not measured yet" with an empty track when no fact. The measured marker is a filled circle, and hollow with "low confidence" text at low confidence. The reference is a triangle tick. Both have text labels. The guess line reads "Guess from reading your code: …" and changing it does not move the markers.
   - Green: render `meterModel` output and place the existing `GuessBubble` as a labelled line.
