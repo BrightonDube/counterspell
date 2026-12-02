@@ -396,7 +396,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- GhostEngineCard GhostHuntTab`, then `npm --prefix web run build`.
   - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9_
 
-- [ ] 51. **T49 Rail scene and Familiar panel**
+- [x] 51. **T49 Rail scene and Familiar panel**
   - Files: `web/src/lib/familiar/FamiliarRail.svelte` (new), `web/src/lib/familiar/RailScene.svelte` (new), both with tests. `Familiar.svelte` stays until T56.
   - Red: the rail scene uses `SceneStage variant="rail"` with the mask. The panel has the heading, Mute and Hide with names and `aria-pressed`, the description "Judges your measured runtime, not your style.", and the existing "How does it judge me?" disclosure. A scene image failure keeps the placeholder colour and the controls. No `<video>`.
   - Green: compose the rail from these components.
