@@ -161,7 +161,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- submission`, then `npm --prefix web run check`.
   - _Requirements: 11.2, 28.3, 2.1_
 
-- [ ] 19. **T17 Efficiency view model and Property 13**
+- [x] 19. **T17 Efficiency view model and Property 13**
   - Files: `web/src/lib/workspace/efficiency-view.ts` (new), `web/src/lib/workspace/efficiency-view.test.ts` (new), `web/src/lib/workspace/efficiency-view.property.test.ts` (new).
   - Red: the three empty-state sentences from the requirements; `formatNs` boundaries (999 ns, 1 µs, 1 ms, 1 s); `fact` present only after a `complexity` event; `matches` only when class equals reference. Property 13: points match `bench_point` events; no output contains "optimal".
   - Green: implement `efficiencyModel` and `formatNs`.
