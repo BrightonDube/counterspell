@@ -187,6 +187,9 @@ pub struct DashboardSubmission {
     pub created_at: String,
     /// When the run finished, in RFC 3339 UTC, or `null` while it is still active.
     pub finished_at: Option<String>,
+    /// The Efficiency Familiar's measured mood, from 1 (furious) to 5 (laughing). `null` when no
+    /// mood was measured for this run.
+    pub familiar_mood: Option<u8>,
 }
 
 /// A concept shown next to a problem.

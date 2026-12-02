@@ -113,7 +113,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `cargo test -p counterspell-server --all-features --locked -- --ignored pg_dashboard`, then the Rust gate.
   - _Requirements: 19.2, 19.7, 19.9_
 
-- [ ] 9. **T07 Server: `recent_judged_submissions[].familiar_mood` (1–5, nullable)**
+- [x] 9. **T07 Server: `recent_judged_submissions[].familiar_mood` (1–5, nullable)**
   - Files: `crates/server/src/dashboard/types.rs`, `crates/server/src/dashboard/query.rs`.
   - Red: unit tests assert a row with `familiar_mood = 4` maps to `Some(4)`, a null maps to `None`, and a value of 6 is a decode error. Also assert `active_submissions` rows emit `familiar_mood: null`.
   - Green: add the field to `DashboardSubmission`, the raw type and the SQL select (`s.familiar_mood`).

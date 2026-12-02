@@ -81,7 +81,7 @@ active AS (
 ),
 recent_judged AS (
     SELECT s.id, s.created_at, s.finished_at, s.lang, s.mode, s.status, s.verdict,
-           s.passed, s.total, s.score, s.problem_slug, p.slug, p.title, p.difficulty
+           s.passed, s.total, s.score, s.familiar_mood, s.problem_slug, p.slug, p.title, p.difficulty
     FROM submissions s
     LEFT JOIN problems p ON p.slug = s.problem_slug
     WHERE s.user_id = $1 AND s.mode = 'submit' AND s.status = 'completed'
@@ -199,6 +199,7 @@ SELECT jsonb_build_object(
                    'passed', passed,
                    'total', total,
                    'score', score,
+                   'familiar_mood', familiar_mood,
                    'created_at', to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
                    'finished_at', to_char(finished_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
                ORDER BY created_at DESC, id DESC), '[]'::jsonb)
@@ -328,6 +329,9 @@ struct RawDashboardSubmission {
     score: Option<i32>,
     created_at: String,
     finished_at: Option<String>,
+    /// Missing on active rows, which do not select the mood. Checked by `familiar_mood`.
+    #[serde(default)]
+    familiar_mood: Option<i16>,
 }
 
 #[derive(Deserialize)]
@@ -450,7 +454,7 @@ fn build_response(
             .active_submissions
             .into_iter()
             .map(dashboard_submission)
-            .collect(),
+            .collect::<Result<Vec<_>, sqlx::Error>>()?,
         suggested_challenges: rank_suggestions(&candidates, &weak, SUGGESTION_LIMIT),
         review_summary: raw.review_summary.map(review_summary).transpose()?,
         activity_days: public_days.iter().map(|day| iso_date(*day)).collect(),
@@ -470,7 +474,7 @@ fn build_response(
             .recent_judged_submissions
             .into_iter()
             .map(dashboard_submission)
-            .collect(),
+            .collect::<Result<Vec<_>, sqlx::Error>>()?,
     })
 }
 
@@ -517,8 +521,9 @@ fn recent_submission(run: RawRecentRun) -> RecentSubmission {
     }
 }
 
-fn dashboard_submission(run: RawDashboardSubmission) -> DashboardSubmission {
-    DashboardSubmission {
+fn dashboard_submission(run: RawDashboardSubmission) -> Result<DashboardSubmission, sqlx::Error> {
+    let familiar_mood = run.familiar_mood.map(familiar_mood).transpose()?;
+    Ok(DashboardSubmission {
         id: run.id,
         problem_slug: run.problem_slug,
         problem: run.problem,
@@ -531,7 +536,17 @@ fn dashboard_submission(run: RawDashboardSubmission) -> DashboardSubmission {
         score: run.score,
         created_at: run.created_at,
         finished_at: run.finished_at,
-    }
+        familiar_mood,
+    })
+}
+
+/// The database keeps a measured mood between 1 and 5 (`submissions_familiar_ck`). Any other value
+/// is a broken row, so the mapper rejects it instead of showing it.
+fn familiar_mood(raw: i16) -> Result<u8, sqlx::Error> {
+    u8::try_from(raw)
+        .ok()
+        .filter(|mood| (1..=5).contains(mood))
+        .ok_or_else(|| sqlx::Error::Decode(format!("familiar_mood {raw} is outside 1 to 5").into()))
 }
 
 /// Formats a UTC date as `YYYY-MM-DD`, the form the response uses for activity dates.
@@ -757,6 +772,57 @@ mod tests {
         assert_eq!(recent.verdict, None);
         assert_eq!(recent.finished_at, None);
         assert_eq!(recent.problem.slug, "two-sum");
+    }
+
+    #[test]
+    fn judged_rows_map_the_familiar_mood_and_reject_values_outside_one_to_five() {
+        // test-change: DSH-1 (additive `recent_judged_submissions[].familiar_mood`, T07)
+        let judged = |mood: Value| {
+            let mut read = empty_read();
+            read["recent_judged_submissions"] = json!([{
+                "id": "00000000-0000-0000-0000-00000000beef",
+                "problem_slug": "two-sum",
+                "problem": {"slug": "two-sum", "title": "Two Sum", "difficulty": "easy"},
+                "lang": "python", "mode": "submit", "status": "completed", "verdict": "accepted",
+                "passed": 3, "total": 3, "score": 3,
+                "created_at": "2026-11-14T08:00:00Z", "finished_at": "2026-11-14T08:00:02Z",
+                "familiar_mood": mood
+            }]);
+            build_response(read, &[], date(2026, Month::November, 15))
+        };
+
+        let pleased = judged(json!(4)).expect("a mood of 4 maps");
+        assert_eq!(pleased.recent_judged_submissions[0].familiar_mood, Some(4));
+        let json = serde_json::to_value(&pleased.recent_judged_submissions[0]).expect("serialise");
+        assert_eq!(json["familiar_mood"], json!(4));
+
+        let unmeasured = judged(Value::Null).expect("a null mood maps");
+        assert_eq!(unmeasured.recent_judged_submissions[0].familiar_mood, None);
+
+        assert!(judged(json!(6)).is_err(), "a mood of 6 is outside 1 to 5");
+        assert!(judged(json!(0)).is_err(), "a mood of 0 is outside 1 to 5");
+    }
+
+    #[test]
+    fn active_rows_without_a_measured_mood_serialise_familiar_mood_as_null() {
+        let mut read = empty_read();
+        read["active_submissions"] = json!([{
+            "id": "00000000-0000-0000-0000-00000000cafe",
+            "problem_slug": "two-sum",
+            "problem": {"slug": "two-sum", "title": "Two Sum", "difficulty": "easy"},
+            "lang": "python", "mode": "submit", "status": "queued", "verdict": null,
+            "passed": null, "total": null, "score": null,
+            "created_at": "2026-11-15T08:00:00Z", "finished_at": null
+        }]);
+
+        let response = build_response(read, &[], date(2026, Month::November, 15)).expect("maps");
+
+        let json = serde_json::to_value(&response.active_submissions[0]).expect("serialise");
+        assert!(
+            json.get("familiar_mood").is_some(),
+            "the key is always present"
+        );
+        assert_eq!(json["familiar_mood"], Value::Null);
     }
 
     #[test]
