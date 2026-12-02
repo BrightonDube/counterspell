@@ -37,7 +37,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Record the answer in `docs/kiro-log/chess-bot-v3-blockers.md`. Do not re-implement any spec-1 module here.
   - _Requirements: 12.2, 12.3_
 
-- [ ] 2. **H02 HUMAN: approve three tooling decisions**
+- [x] 2. **H02 HUMAN: approve three tooling decisions**
   - (a) Approve `fast-check` as a dev dependency only (design open question N3; the same as spec-1 H02(a)). If no, T01's `forAll` runs the seeded table.
   - (b) Approve the dev-only preview route `web/src/routes/break/bot/hands-preview/` (design N4). If no, T31 is dropped.
   - (c) Decide whether the concept-sprite placeholders in `web/static/art/chess/hands/placeholder/` may stay in `web/static` (they ship in the build but are unused in production), or be moved out before deploy.
