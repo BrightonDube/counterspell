@@ -84,7 +84,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- pipeline`, then `npm --prefix web run check`.
   - _Requirements: 14.4, 14.11, 2.1, 2.2_
 
-- [ ] 8. **T06 Run duration and Property 4**
+- [x] 8. **T06 Run duration and Property 4**
   - Files: `web/src/lib/workspace/pipeline.ts`, `web/src/lib/workspace/pipeline.test.ts`, `web/src/lib/workspace/duration.property.test.ts` (new).
   - Red: examples for `formatDuration` (absent, unparsable and negative values give null; below 0.1 s gives "< 0.1 s"; otherwise one decimal in seconds). Property 4 over pairs of timestamps.
   - Green: implement `formatDuration`, and show duration only when the phase is `finished`.

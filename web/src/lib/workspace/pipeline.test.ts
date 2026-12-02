@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyEvent, initialRunState, type RunStreamState } from '../runs/reducer';
 import { parseEventEnvelope } from '../runs/types';
 import { fixtureMessages, type FixtureName } from './__fixtures__/run-events';
-import { pipelineModel, runningLabel, type PipelineInput, type StepState } from './pipeline';
+import { formatDuration, pipelineModel, runningLabel, type PipelineInput, type StepState } from './pipeline';
 
 /** The stream state after the first `count` recorded messages of a fixture. */
 export function streamAfter(name: FixtureName, count: number): RunStreamState {
@@ -101,5 +101,22 @@ describe('runningLabel', () => {
   });
   it('shows the bare label before the first test', () => {
     expect(runningLabel(0, 'run', 3)).toBe('Running tests');
+  });
+});
+
+describe('formatDuration', () => {
+  // Requirement 14.10: the duration comes only from both real timestamps.
+  it('returns null when a timestamp is absent, unparsable or reversed', () => {
+    expect(formatDuration(undefined, '2026-12-02T10:00:01.000Z')).toBeNull();
+    expect(formatDuration('2026-12-02T10:00:00.000Z', undefined)).toBeNull();
+    expect(formatDuration('not a time', '2026-12-02T10:00:01.000Z')).toBeNull();
+    expect(formatDuration('2026-12-02T10:00:02.000Z', '2026-12-02T10:00:01.000Z')).toBeNull();
+  });
+  it('shows "< 0.1 s" below 100 ms', () => {
+    expect(formatDuration('2026-12-02T10:00:00.000Z', '2026-12-02T10:00:00.040Z')).toBe('< 0.1 s');
+  });
+  it('rounds to one decimal in seconds', () => {
+    expect(formatDuration('2026-12-02T10:00:00.000Z', '2026-12-02T10:00:01.400Z')).toBe('1.4 s');
+    expect(formatDuration('2026-12-02T10:00:00.000Z', '2026-12-02T10:00:00.100Z')).toBe('0.1 s');
   });
 });
