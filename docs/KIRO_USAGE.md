@@ -539,3 +539,17 @@ Other tools used are disclosed separately in README.md (rules: "must disclose an
 - Prompt: `docs/kiro-prompts/dashboard-grimoire-v3-tasks-2026-12-02.md`. Transcript: `docs/kiro-log/2026-12-02T0036-dashboard-grimoire-v3-tasks.log`. Exit 0. Spec-phase guard active.
 - Wrote `.kiro/specs/dashboard-grimoire-v3/tasks.md`: 77 tasks (T01-T74 plus HUMAN H01-H03), none ticked; validator passes.
 - Plan credits used (from /usage): 8.10 (plan credits used now 84.78/1000).
+
+
+### 2026-12-02 15:11 SAST: chess-bot-v3 cs984 fast1 (Kiro CLI, claude-haiku-5.5, mode default, no-test speed rule t291u)
+- Transcript: `docs/kiro-log/2026-12-02T1501-chess-bot-v3-cs984-fast1.log`. Exit 0. Plan credits used (from /usage): 22.25 (now 355.69/1000). Open tasks in scope: 38 -> 20.
+
+### 2026-12-02 15:31 SAST: chess-bot-v3 cs984 fast2 (Kiro CLI, claude-haiku-5.5, mode default, no-test speed rule t291u)
+- Transcript: `docs/kiro-log/2026-12-02T1511-chess-bot-v3-cs984-fast2.log`. Exit 0. Plan credits used (from /usage): 50.00 (now 405.69/1000). Open tasks in scope: 20 -> 2.
+
+### 2026-12-02 15:34 SAST: chess-bot-v3 cs984 fast3 (Kiro CLI, claude-haiku-5.5, mode default, no-test speed rule t291u)
+- Transcript: `docs/kiro-log/2026-12-02T1531-chess-bot-v3-cs984-fast3.log`. Exit 0. Plan credits used (from /usage): 4.80 (now 410.49/1000). Open tasks in scope: 2 -> 0.
+
+### 2026-12-02 15:57-00:18 SAST: chess-bot-v3 gate and fix loop, Opus T35 visual (Kiro CLI)
+- Gate fix rounds on claude-haiku-5.5 (fix1-fix3, transcripts in docs/kiro-log/*chess-bot-v3-gate-fix*.log). Gate green at ac396e0d (check, lint, vitest, build, fmt, clippy, cargo-test, e2e).
+- T35 visual check on claude-opus-5.5 (t292u): stopped at the budget cap after 51 min; logged cost 100.23 (includes a concurrent dashboard-grimoire-v3 Haiku session). Partial edits not committed. T35 stays open.

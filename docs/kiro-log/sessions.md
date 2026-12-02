@@ -670,3 +670,13 @@
  scripts/kiro-hooks/guard-secrets.sh                |  5 ++
  scripts/kiro-hooks/test-guard-secrets.sh           |  2 +
  4 files changed, 81 insertions(+), 36 deletions(-)
+- 2026-12-02T20:57:05Z | model: not reported | last commit: 109fdc85 chess-bot-v3: record gate fix blockers and decisions for Brighton
+ | diff stat:
+ .../baseline-latest.json                           | 262 +++++++++++----------
+ docs/kiro-log/sessions.md                          |   2 +
+ 2 files changed, 142 insertions(+), 122 deletions(-)
+- 2026-12-02T21:11:54Z | model: not reported | last commit: ac396e0d chess-bot-v3: record cargo-test gate failure root cause (shared CARGO_TARGET_DIR, no code change)
+ | diff stat:
+ .../baseline-latest.json                           | 262 +++++++++++----------
+ docs/kiro-log/sessions.md                          |   7 +
+ 2 files changed, 147 insertions(+), 122 deletions(-)
