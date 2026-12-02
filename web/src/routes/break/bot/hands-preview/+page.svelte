@@ -32,6 +32,7 @@
 
   /** @param {{type: string, square?: string, symbol?: string}} hook */
   function applyHook(hook) {
+    if (hook.square === undefined) return;
     if (hook.type === 'hide' || hook.type === 'clear') board?.setPiece(hook.square, null, false);
     else if (hook.type === 'place') board?.setPiece(hook.square, hook.symbol, false);
     else if (hook.type === 'reveal') board?.setPosition(previewGame.fen(), false);
@@ -39,7 +40,7 @@
 
   onMount(async () => {
     if (!boardEl) return;
-    const mounted = await mountThemedBoard(boardEl, entry.fen, 'white');
+    const mounted = await mountThemedBoard(boardEl, entry.fen, 'w');
     board = mounted.board;
     carry.play(plan, { orientation: 'white', small: false, applyHook });
   });

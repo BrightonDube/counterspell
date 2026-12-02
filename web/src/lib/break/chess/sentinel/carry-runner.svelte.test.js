@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 
 import { planCarry } from './carry-plan.js';
 import { createCarryRunner } from './carry-runner.svelte.js';
+import { defined } from './test-arbitraries.js';
 
+/** @typedef {import('./types.js').Move} Move */
+/** @typedef {import('./types.js').Hook} Hook */
+
+/** @type {Move} */
 const E7E5 = { from: 'e7', to: 'e5', color: 'b', flags: 'b', piece: 'p', san: 'e5', lan: 'e7e5' };
 
 /**
@@ -12,10 +17,12 @@ const E7E5 = { from: 'e7', to: 'e5', color: 'b', flags: 'b', piece: 'p', san: 'e
  */
 function fakeClock() {
 	let time = 0;
+	/** @type {(() => void) | null} */
 	let pending = null;
 	let nextId = 1;
 	return {
 		now: () => time,
+		/** @param {() => void} cb */
 		requestFrame(cb) {
 			pending = cb;
 			return nextId++;
@@ -23,6 +30,7 @@ function fakeClock() {
 		cancelFrame() {
 			pending = null;
 		},
+		/** @param {number} t */
 		set(t) {
 			time = t;
 		},
@@ -36,17 +44,23 @@ function fakeClock() {
 
 /** Options that record every hook, the reveal count and the done count. */
 function recorder() {
+	/** @type {Hook[]} */
 	const applied = [];
-	const log = { applied, reveals: 0, dones: 0 };
-	log.options = {
-		orientation: 'white',
-		small: false,
-		applyHook: (hook) => applied.push(hook),
-		onReveal: () => {
-			log.reveals++;
-		},
-		onDone: () => {
-			log.dones++;
+	const log = {
+		applied,
+		reveals: 0,
+		dones: 0,
+		options: {
+			orientation: /** @type {'white' | 'black'} */ ('white'),
+			small: false,
+			/** @param {Hook} hook */
+			applyHook: (hook) => applied.push(hook),
+			onReveal: () => {
+				log.reveals++;
+			},
+			onDone: () => {
+				log.dones++;
+			}
 		}
 	};
 	return log;
@@ -140,8 +154,9 @@ describe('carry runner', () => {
 		clock.set(1500);
 		clock.drive();
 		expect(runner.frame).not.toBeNull();
-		expect(runner.frame.look).toEqual(expect.objectContaining({ x: expect.any(Number), y: expect.any(Number) }));
-		expect(runner.frame.headGaze).toEqual(expect.objectContaining({ x: expect.any(Number) }));
+		const frame = defined(runner.frame);
+		expect(frame.look).toEqual(expect.objectContaining({ x: expect.any(Number), y: expect.any(Number) }));
+		expect(frame.headGaze).toEqual(expect.objectContaining({ x: expect.any(Number) }));
 	});
 
 	it('finishes the running carry before a new play starts', () => {

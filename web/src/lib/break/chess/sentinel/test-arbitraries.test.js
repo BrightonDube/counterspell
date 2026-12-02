@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Chess } from 'chess.js';
-import { forAll, legalMove, legalMoveArbitrary, boardWidth, orientation } from './test-arbitraries.js';
+import { defined, forAll, legalMove, legalMoveArbitrary, boardWidth, orientation } from './test-arbitraries.js';
 
 describe('legalMove', () => {
 	it('returns a move that the position accepts and that is in its legal list', () => {
@@ -24,7 +24,7 @@ describe('legalMove', () => {
 	it('reaches a capture on a position chosen by the test', () => {
 		// Fixed literal: white knight on f3 takes the black pawn on e5 after the opening moves.
 		const game = new Chess('rnbqkbnr/pppp1ppp/8/4p3/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 2');
-		const capture = game.moves({ verbose: true }).find((m) => m.flags.includes('c'));
+		const capture = defined(game.moves({ verbose: true }).find((m) => m.flags.includes('c')));
 		expect(capture).toBeDefined();
 		expect(capture.to).toBe('e5');
 		expect(capture.captured).toBe('p');

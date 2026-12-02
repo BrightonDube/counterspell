@@ -14,7 +14,10 @@ export const START_FENS = [
 	'1n2k3/P7/8/8/8/8/8/4K3 w - - 0 1'
 ];
 
-/** Small seeded random generator (mulberry32). Returns a function giving values in [0, 1). */
+/**
+ * Small seeded random generator (mulberry32). Returns a function giving values in [0, 1).
+ * @param {number} seed
+ */
 export function seededRandom(seed) {
 	let a = seed >>> 0;
 	return () => {
@@ -29,7 +32,7 @@ export function seededRandom(seed) {
 /**
  * Build one legal position and pick one legal move from it.
  * @param {{start?: number, plies?: number, seed?: number}} spec
- * @returns {{before: string, move: object}}
+ * @returns {{before: string, move: import('./types.js').Move}}
  */
 export function legalMove({ start = 0, plies = 0, seed = 1 } = {}) {
 	const rnd = seededRandom(seed);
@@ -64,8 +67,9 @@ export const legalMoveArbitrary = fc.constantFrom(...LEGAL_POOL);
 
 /**
  * Run a predicate over 100 generated cases.
- * @param {fc.Arbitrary} arbitrary
- * @param {(value: any) => boolean | void} predicate
+ * @template T
+ * @param {fc.Arbitrary<T>} arbitrary
+ * @param {(value: T) => boolean | void} predicate
  */
 export function forAll(arbitrary, predicate) {
 	fc.assert(fc.property(arbitrary, predicate), { numRuns: 100 });
@@ -83,4 +87,16 @@ export function orientation(seed = 1) {
 
 export function boardWidth(seed = 1) {
 	return 200 + Math.floor(seededRandom(seed)() * 1001);
+}
+
+/**
+ * Return the value, or throw when it is null or undefined. Test helper for find() results and
+ * optional fields, so a missing value fails the test with a clear error.
+ * @template T
+ * @param {T | null | undefined} value
+ * @returns {T}
+ */
+export function defined(value) {
+	if (value === null || value === undefined) throw new Error('expected a value, got ' + value);
+	return value;
 }

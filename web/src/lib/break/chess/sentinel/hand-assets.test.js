@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HAND_POSES, handArt, poseForPhase } from './hand-assets.js';
+import { defined } from './test-arbitraries.js';
+
+const HANDS = /** @type {const} */ (['left', 'right']);
 
 // Plain paths, not `new URL(...)`: under happy-dom the global URL is not Node's, and fs rejects it.
 const here = dirname(fileURLToPath(import.meta.url));
@@ -16,7 +19,10 @@ afterEach(() => {
 	vi.resetModules();
 });
 
-/** Read width and height from a PNG's IHDR chunk. */
+/**
+ * Read width and height from a PNG's IHDR chunk.
+ * @param {string} path
+ */
 function pngSize(path) {
 	const bytes = readFileSync(path);
 	return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
@@ -61,8 +67,8 @@ describe('handArt', () => {
 	});
 
 	it('gives every hand and pose a source, size and anchor in placeholder mode', () => {
-		const art = handArt('placeholder');
-		for (const hand of ['left', 'right']) {
+		const art = defined(handArt('placeholder'));
+		for (const hand of HANDS) {
 			for (const pose of HAND_POSES) {
 				const entry = art[hand][pose];
 				expect(entry.src).toMatch(/^\/art\/chess\/hands\/placeholder\/.+\.png$/);
@@ -75,15 +81,15 @@ describe('handArt', () => {
 	});
 
 	it('points the pinch pose at the tap sprites', () => {
-		const art = handArt('placeholder');
+		const art = defined(handArt('placeholder'));
 		expect(art.left.pinch.src).toContain('hand-tap-left.png');
 		expect(art.right.pinch.src).toContain('hand-tap-right.png');
 	});
 
 	it('gives every production hand and pose a 160 x 256 WebP and the reported anchor', () => {
 		const anchors = JSON.parse(readFileSync(ANCHORS_FILE, 'utf8'));
-		const art = handArt('production');
-		for (const hand of ['left', 'right']) {
+		const art = defined(handArt('production'));
+		for (const hand of HANDS) {
 			for (const pose of HAND_POSES) {
 				const entry = art[hand][pose];
 				const key = `hand-${hand}-${pose}`;
@@ -97,8 +103,8 @@ describe('handArt', () => {
 });
 
 describe('production hand files', () => {
-	const names = [];
-	for (const hand of ['left', 'right']) {
+	const names = /** @type {string[]} */ ([]);
+	for (const hand of HANDS) {
 		for (const pose of HAND_POSES) {
 			names.push(`hand-${hand}-${pose}`);
 		}

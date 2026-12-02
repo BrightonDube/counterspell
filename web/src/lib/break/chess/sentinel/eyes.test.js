@@ -3,14 +3,22 @@ import { describe, expect, it } from 'vitest';
 
 import { SOCKETS, gazeYFromMove, lookFromSquare, pupilOffsets, restLook } from './eyes.js';
 
-/** Whether a point lies inside a socket ellipse (boundary included, with a small tolerance). */
+/**
+ * Whether a point lies inside a socket ellipse (boundary included, with a small tolerance).
+ * @param {{x: number, y: number}} point
+ * @param {{cx: number, cy: number, rx: number, ry: number}} socket
+ */
 function insideSocket(point, socket) {
 	const nx = (point.x - socket.cx) / socket.rx;
 	const ny = (point.y - socket.cy) / socket.ry;
 	return nx * nx + ny * ny <= 1 + 1e-9;
 }
 
-/** The centre and 16 rim points of a pupil disc. */
+/**
+ * The centre and 16 rim points of a pupil disc.
+ * @param {{cx: number, cy: number}} centre
+ * @param {number} r
+ */
 function pupilSamples(centre, r) {
 	const points = [{ x: centre.cx, y: centre.cy }];
 	for (let i = 0; i < 16; i++) {
@@ -80,7 +88,7 @@ describe('pupilOffsets', () => {
 				fc.double({ min: 0, max: 1, noNaN: true }),
 				(x, y) => {
 					const offsets = pupilOffsets({ x, y });
-					for (const side of ['left', 'right']) {
+					for (const side of /** @type {const} */ (['left', 'right'])) {
 						const socket = SOCKETS[side];
 						const centre = offsets[side];
 						for (const point of pupilSamples(centre, offsets.r)) {

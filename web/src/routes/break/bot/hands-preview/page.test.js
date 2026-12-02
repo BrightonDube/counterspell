@@ -39,7 +39,7 @@ describe('hands preview route guard', () => {
       caught = error;
     }
     expect(caught).not.toBeNull();
-    expect(caught.status).toBe(404);
+    expect(caught).toHaveProperty('status', 404);
   });
 
   it('loads normally in development', () => {

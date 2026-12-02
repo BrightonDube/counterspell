@@ -5,11 +5,11 @@
 import { measurePlayable } from './geometry.js';
 
 /**
- * @param {() => ({getBoundingClientRect: () => any, querySelector?: (s: string) => any} | null | undefined)} getBoardEl
- * @param {() => ({getBoundingClientRect: () => any} | null | undefined)} getContainer
+ * @param {() => (Element | null | undefined)} getBoardEl
+ * @param {() => (Element | null | undefined)} getContainer
  */
 export function createBoardGeometry(getBoardEl, getContainer) {
-	/** The measured geometry, or null when the board is not mounted or has no width. */
+	/** @type {ReturnType<typeof measurePlayable>} The measured geometry, or null when the board is not mounted or has no width. */
 	let value = $state.raw(null);
 
 	/** Measure again and publish the result. */

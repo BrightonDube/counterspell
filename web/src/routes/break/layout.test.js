@@ -11,7 +11,11 @@ const bot = readFileSync(resolve(here, './bot/+page.svelte'), 'utf8');
 const puzzle = readFileSync(resolve(here, './puzzle/+page.svelte'), 'utf8');
 const skull = readFileSync(resolve(here, '../../lib/break/chess/SkullSentinel.svelte'), 'utf8');
 
-/** The text of the first CSS rule whose selector starts with `selector {`. */
+/**
+ * The text of the first CSS rule whose selector starts with `selector {`.
+ * @param {string} source
+ * @param {string} selector
+ */
 function ruleBody(source, selector) {
 	const start = source.indexOf(`${selector} {`);
 	if (start < 0) return '';

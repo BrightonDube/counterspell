@@ -4,10 +4,19 @@
 
 import { frameAt, headGazeAt, lookAt } from './carry-frame.js';
 
+/** @typedef {import('./types.js').CarryPlan} CarryPlan */
+/** @typedef {import('./types.js').Hook} Hook */
+/** @typedef {import('./types.js').Orientation} Orientation */
+
 /**
- * @typedef {{ orientation?: 'white'|'black' | (() => 'white'|'black'),
+ * @typedef {{ orientation?: Orientation | (() => Orientation),
  *   small?: boolean | (() => boolean),
- *   applyHook: (hook: object) => void, onReveal?: () => void, onDone?: () => void }} CarryOptions
+ *   applyHook: (hook: Hook) => void, onReveal?: () => void, onDone?: () => void }} CarryOptions
+ */
+
+/**
+ * One drawn frame: the hand frame from frameAt plus the pupil look and the head gaze.
+ * @typedef {ReturnType<typeof frameAt> & {look: {x: number, y: number}, headGaze: {x: number, tilt: number}}} CarryFrame
  */
 
 /**
@@ -18,10 +27,11 @@ export function createCarryRunner({
 	requestFrame = (cb) => requestAnimationFrame(cb),
 	cancelFrame = (id) => cancelAnimationFrame(id)
 } = {}) {
-	/** The frame being drawn, or null when no carry runs. */
+	/** @type {CarryFrame | null} The frame being drawn, or null when no carry runs. */
 	let frame = $state.raw(null);
 	let active = $state.raw(false);
 
+	/** @type {CarryPlan | null} */
 	let plan = null;
 	/** @type {CarryOptions | null} */
 	let opts = null;
@@ -31,14 +41,24 @@ export function createCarryRunner({
 	/** @type {number | null} */
 	let rafId = null;
 
-	/** Read an option that may be a plain value or a getter, on every frame. */
+	/**
+	 * Read an option that may be a plain value or a getter, on every frame.
+	 * @template {Orientation | boolean} T
+	 * @param {T | (() => T) | undefined} value
+	 * @param {T} fallback
+	 * @returns {T}
+	 */
 	function read(value, fallback) {
 		if (typeof value === 'function') return value();
 		return value ?? fallback;
 	}
 
-	/** Apply every hook whose time is after the last applied time and at or before `t`. */
+	/**
+	 * Apply every hook whose time is after the last applied time and at or before `t`.
+	 * @param {number} t
+	 */
 	function applyDueHooks(t) {
+		if (!plan || !opts) return;
 		for (const hook of plan.hooks) {
 			if (hook.at > doneUpTo && hook.at <= t) {
 				opts.applyHook(hook);
@@ -48,8 +68,13 @@ export function createCarryRunner({
 		doneUpTo = Math.max(doneUpTo, t);
 	}
 
-	/** The frame at time t, with the live orientation and size and the pupil and head look. */
+	/**
+	 * The frame at time t, with the live orientation and size and the pupil and head look.
+	 * @param {number} t
+	 * @returns {CarryFrame | null}
+	 */
 	function frameFor(t) {
+		if (!plan || !opts) return null;
 		const live = {
 			...plan,
 			orientation: read(opts.orientation, plan.orientation),
@@ -78,7 +103,7 @@ export function createCarryRunner({
 
 	function tick() {
 		rafId = null;
-		if (!active) return;
+		if (!active || !plan) return;
 		const t = now() - t0;
 		if (t >= plan.total) {
 			finish();
@@ -102,7 +127,7 @@ export function createCarryRunner({
 
 	/**
 	 * Start a carry. A carry that is still running is finished first.
-	 * @param {object} nextPlan a plan from planCarry
+	 * @param {CarryPlan} nextPlan a plan from planCarry
 	 * @param {CarryOptions} options
 	 */
 	function play(nextPlan, options) {

@@ -3,12 +3,16 @@ import { flushSync } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createBoardGeometry } from './board-geometry.svelte.js';
+import { defined } from './test-arbitraries.js';
 
 afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-/** A stub board whose size the test can change. Without an inner border rect, measurement insets width/25. */
+/**
+ * A stub board whose size the test can change. Without an inner border rect, measurement insets width/25.
+ * @param {number} width
+ */
 function stubBoard(width) {
 	const board = {
 		width,
@@ -19,14 +23,19 @@ function stubBoard(width) {
 	return board;
 }
 
-/** Mount the geometry in an effect root and flush the effects, the way a component would. */
+/**
+ * Mount the geometry in an effect root and flush the effects, the way a component would.
+ * The getter returns a stub element, so its type is any.
+ * @param {() => any} getBoard
+ */
 function mount(getBoard) {
+	/** @type {ReturnType<typeof createBoardGeometry> | undefined} */
 	let geometry;
 	const destroy = $effect.root(() => {
 		geometry = createBoardGeometry(getBoard, () => null);
 	});
 	flushSync();
-	return { geometry, destroy };
+	return { geometry: defined(geometry), destroy };
 }
 
 describe('createBoardGeometry', () => {
@@ -34,7 +43,7 @@ describe('createBoardGeometry', () => {
 		const board = stubBoard(400);
 		const { geometry, destroy } = mount(() => board);
 		// 400 wide, inset 400/25 = 16 on each side: 368 across eight squares.
-		expect(geometry.value.sq).toBeCloseTo(46, 6);
+		expect(defined(geometry.value).sq).toBeCloseTo(46, 6);
 		destroy();
 	});
 
@@ -44,7 +53,7 @@ describe('createBoardGeometry', () => {
 		board.width = 800;
 		geometry.remeasure();
 		// 800 wide, inset 32: 736 across eight squares.
-		expect(geometry.value.sq).toBeCloseTo(92, 6);
+		expect(defined(geometry.value).sq).toBeCloseTo(92, 6);
 		destroy();
 	});
 
@@ -54,7 +63,7 @@ describe('createBoardGeometry', () => {
 		const { geometry, destroy } = mount(() => board);
 		board.width = 800;
 		window.dispatchEvent(new Event('resize'));
-		expect(geometry.value.sq).toBeCloseTo(92, 6);
+		expect(defined(geometry.value).sq).toBeCloseTo(92, 6);
 		destroy();
 	});
 

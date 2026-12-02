@@ -22,15 +22,16 @@ const SNAP_HAND_MS = 400;
  * 5. otherwise carry, with the plan.
  *
  * @param {PresentInputs} inputs
- * @param {{from: string, to: string, color: 'w'|'b', flags: string}} move
- * @param {object} plan the carry plan for this move (from planCarry)
+ * @param {import('./types.js').Move} move
+ * @param {import('./types.js').CarryPlan | null} plan the carry plan for this move (from planCarry)
  * @param {'white'|'black'} [orientation]
- * @returns {{mode: 'review'} | {mode: 'slide'} | {mode: 'carry', plan: object} | {mode: 'snap', steps: SnapStep[]}}
+ * @returns {{mode: 'review'} | {mode: 'slide'} | {mode: 'carry', plan: import('./types.js').CarryPlan} | {mode: 'snap', steps: SnapStep[]}}
  */
 export function resolvePresentation(inputs, move, plan, orientation = 'white') {
 	if (inputs.reviewing) return { mode: 'review' };
 
 	if (inputs.reducedMotion || !inputs.reactionAllowed) {
+		/** @type {SnapStep[]} */
 		const steps = [];
 		const captured = capturedSquare(move);
 		if (captured) steps.push({ type: 'clear', square: captured });
@@ -42,9 +43,10 @@ export function resolvePresentation(inputs, move, plan, orientation = 'white') {
 		return { mode: 'snap', steps };
 	}
 
-	if (!inputs.handsAvailable || !inputs.boardMeasured) return { mode: 'slide' };
+	if (!inputs.handsAvailable || !inputs.boardMeasured || !plan) return { mode: 'slide' };
 
 	if (!inputs.spriteReady) {
+		/** @type {SnapStep[]} */
 		const steps = [];
 		const captured = capturedSquare(move);
 		if (captured) steps.push({ type: 'clear', square: captured });

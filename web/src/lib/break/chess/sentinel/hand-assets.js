@@ -33,6 +33,7 @@ export const PRODUCTION_ANCHORS = {
 };
 
 /** Concept files per pose and hand, with their pixel sizes. */
+/** @type {Record<string, Record<'left' | 'right', {file: string, width: number, height: number}>>} */
 const PLACEHOLDER_FILES = {
 	grip: {
 		left: { file: 'hand-idle-left.png', width: 121, height: 206 },
@@ -60,6 +61,7 @@ const PLACEHOLDER_FILES = {
  */
 export function handArt(mode) {
 	if (mode === 'production') {
+		/** @type {Record<'left' | 'right', Record<string, {src: string, width: number, height: number, anchor: {x: number, y: number}}>>} */
 		const map = { left: {}, right: {} };
 		for (const pose of HAND_POSES) {
 			for (const hand of /** @type {const} */ (['left', 'right'])) {
@@ -74,6 +76,7 @@ export function handArt(mode) {
 		return map;
 	}
 	if (mode !== 'placeholder') return null;
+	/** @type {Record<'left' | 'right', Record<string, {src: string, width: number, height: number, anchor: {x: number, y: number}}>>} */
 	const map = { left: {}, right: {} };
 	for (const pose of HAND_POSES) {
 		for (const hand of /** @type {const} */ (['left', 'right'])) {

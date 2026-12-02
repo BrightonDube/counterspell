@@ -19,7 +19,8 @@ declare module 'cm-chessboard' {
     constructor(context: HTMLElement, props?: Record<string, unknown>);
     setPosition(fen: string, animated?: boolean): Promise<void>;
     getPosition(): string;
-    setPiece(square: string, piece?: string, animated?: boolean): Promise<void>;
+    /** `null` removes the piece from the square. */
+    setPiece(square: string, piece?: string | null, animated?: boolean): Promise<void>;
     enableMoveInput(
       eventHandler: (event: MoveInputEvent) => boolean | undefined,
       color?: string

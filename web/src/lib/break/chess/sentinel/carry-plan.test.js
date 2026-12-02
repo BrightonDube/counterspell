@@ -1,7 +1,18 @@
 import { describe, it, expect } from 'vitest';
 import { Chess } from 'chess.js';
-import { forAll, legalMoveArbitrary } from './test-arbitraries.js';
+import { defined, forAll, legalMoveArbitrary } from './test-arbitraries.js';
 import { pieceSymbol, capturedSquare, castleRook, moveKind } from './carry-plan.js';
+
+/** @typedef {import('./types.js').Move} Move */
+
+/**
+ * Type guard for a chess.js square name such as 'e5'.
+ * @param {string} value
+ * @returns {value is import('chess.js').Square}
+ */
+function isSquare(value) {
+	return /^[a-h][1-8]$/.test(value);
+}
 
 describe('move helpers', () => {
 	it('pieceSymbol joins colour and type', () => {
@@ -37,15 +48,17 @@ describe('Property 6: captured square holds the captured piece', () => {
 	it('the square before the move holds an opposite-colour piece of the captured type', () => {
 		forAll(legalMoveArbitrary, ({ before, move }) => {
 			if (!move.flags.includes('c') && !move.flags.includes('e')) return;
-			const sq = capturedSquare(move);
+			const sq = defined(capturedSquare(move));
+			if (!isSquare(sq)) throw new Error(`not a square: ${sq}`);
 			const piece = new Chess(before).get(sq);
 			expect(piece).toBeTruthy();
-			expect(piece.color).not.toBe(move.color);
-			expect(piece.type).toBe(move.captured);
+			expect(defined(piece).color).not.toBe(move.color);
+			expect(defined(piece).type).toBe(move.captured);
 		});
 	});
 });
 
+/** @type {Move} */
 const E7E5_QUIET = { from: 'e7', to: 'e5', piece: 'p', color: 'b', flags: 'n', san: 'e5', lan: 'e7e5' };
 
 describe('planCarry, quiet move', () => {
@@ -95,13 +108,15 @@ describe('planCarry, quiet move', () => {
 	it('rejects a missing field with TypeError and an unknown flag with TypeError', async () => {
 		const { planCarry } = await import('./carry-plan.js');
 		const { san: _san, ...noSan } = E7E5_QUIET;
-		expect(() => planCarry(noSan)).toThrow(TypeError);
+		// Deliberately invalid input: a move with a missing field, passed as a test mock.
+		expect(() => planCarry(/** @type {any} */ (noSan))).toThrow(TypeError);
 		expect(() => planCarry({ ...E7E5_QUIET, flags: 'x' })).toThrow(TypeError);
 	});
 
 	it('gives the same plan from a full move and from a copy holding only the seven required fields', async () => {
 		const { planCarry } = await import('./carry-plan.js');
 		const full = { ...E7E5_QUIET, captured: undefined, lan: 'e7e5' };
+		/** @type {Move} */
 		const copy = {
 			from: E7E5_QUIET.from, to: E7E5_QUIET.to, piece: E7E5_QUIET.piece, color: E7E5_QUIET.color,
 			flags: E7E5_QUIET.flags, san: E7E5_QUIET.san, lan: E7E5_QUIET.lan
@@ -110,7 +125,9 @@ describe('planCarry, quiet move', () => {
 	});
 });
 
+/** @type {Move} */
 const EXD5 = { from: 'e4', to: 'd5', piece: 'p', color: 'w', flags: 'c', captured: 'p', san: 'exd5', lan: 'e4d5' };
+/** @type {Move} */
 const DXE6 = { from: 'd5', to: 'e6', piece: 'p', color: 'w', flags: 'e', captured: 'p', san: 'dxe6', lan: 'd5e6' };
 
 describe('planCarry, captures and en passant', () => {
@@ -139,8 +156,8 @@ describe('planCarry, captures and en passant', () => {
 		const plan = planCarry(EXD5, { orientation: 'white', small: true });
 		expect(plan.total).toBe(3270);
 		const moving = plan.segments.right;
-		expect(moving.find((s) => s.phase === 'reach').start).toBe(1390);
-		expect(plan.hooks.find((h) => h.type === 'reveal').at).toBeCloseTo(2812, 9);
+		expect(defined(moving.find((s) => s.phase === 'reach')).start).toBe(1390);
+		expect(defined(plan.hooks.find((h) => h.type === 'reveal')).at).toBeCloseTo(2812, 9);
 	});
 
 	it('Property 5 and 6 for captures: clear before the single final reveal, on the captured square', async () => {
@@ -150,8 +167,8 @@ describe('planCarry, captures and en passant', () => {
 			if (move.flags.includes('p')) return; // promotion captures are planned in T10
 			if (!move.flags.includes('c') && !move.flags.includes('e')) return;
 			const plan = planCarry(move, { orientation: 'white' });
-			const reveal = plan.hooks.find((h) => h.type === 'reveal');
-			const clear = plan.hooks.find((h) => h.type === 'clear');
+			const reveal = defined(plan.hooks.find((h) => h.type === 'reveal'));
+			const clear = defined(plan.hooks.find((h) => h.type === 'clear'));
 			expect(clear.square).toBe(capturedSquare(move));
 			expect(clear.at).toBeLessThan(reveal.at);
 			expect(plan.hooks[plan.hooks.length - 1]).toBe(reveal);
@@ -162,9 +179,10 @@ describe('planCarry, captures and en passant', () => {
 describe('planCarry, castling', () => {
 	it('e1g1 (white): king placed at 1842, rook hidden at 2500, rook revealed at 3350, total 3800', async () => {
 		const { planCarry } = await import('./carry-plan.js');
+		/** @type {Move} */
 		const castle = { from: 'e1', to: 'g1', piece: 'k', color: 'w', flags: 'k', san: 'O-O', lan: 'e1g1' };
 		const plan = planCarry(castle, { orientation: 'white' });
-		expect(plan.hooks.find((h) => h.type === 'set').at).toBe(1842);
+		expect(defined(plan.hooks.find((h) => h.type === 'set')).at).toBe(1842);
 		expect(plan.hooks).toContainEqual({ at: 2500, type: 'hide', square: 'h1' });
 		expect(plan.hooks.find((h) => h.type === 'reveal')).toMatchObject({ at: 3350, square: 'f1' });
 		expect(plan.total).toBe(3800);
@@ -177,9 +195,9 @@ describe('planCarry, castling', () => {
 		forAll(legalMoveArbitrary, ({ move }) => {
 			if (!move.flags.includes('k') && !move.flags.includes('q')) return;
 			const plan = planCarry(move, { orientation: 'white' });
-			const rook = castleRook(move);
-			const kingPlace = plan.hooks.find((h) => h.type === 'set');
-			const rookHide = plan.hooks.find((h) => h.type === 'hide' && h.square === rook.from);
+			const rook = defined(castleRook(move));
+			const kingPlace = defined(plan.hooks.find((h) => h.type === 'set'));
+			const rookHide = defined(plan.hooks.find((h) => h.type === 'hide' && h.square === rook.from));
 			expect(kingPlace.at).toBeLessThan(rookHide.at);
 			const kingTrack = plan.tracks[0];
 			const rookTrack = plan.tracks[1];
@@ -193,12 +211,14 @@ describe('planCarry, castling', () => {
 describe('Property 9: promotion swap', () => {
 	it('e7e8q (white): swap to wq at 1610 lasting 180 ms, before the 1842 reveal', async () => {
 		const { planCarry } = await import('./carry-plan.js');
+		/** @type {Move} */
 		const promo = { from: 'e7', to: 'e8', piece: 'p', color: 'w', flags: 'p', promotion: 'q', san: 'e8=Q', lan: 'e7e8q' };
 		const plan = planCarry(promo, { orientation: 'white' });
 		const track = plan.tracks[0];
 		expect(track.symbol).toBe('wp');
 		expect(track.swap).toEqual({ at: 1610, duration: 180, symbol: 'wq' });
-		expect(track.swap.at + track.swap.duration).toBeLessThan(plan.hooks.find((h) => h.type === 'reveal').at);
+		const swap = defined(track.swap);
+		expect(swap.at + swap.duration).toBeLessThan(defined(plan.hooks.find((h) => h.type === 'reveal')).at);
 	});
 
 	it('Property 9: every promotion, with or without capture, swaps to the chosen piece before the reveal', async () => {
@@ -208,10 +228,11 @@ describe('Property 9: promotion swap', () => {
 			if (!move.flags.includes('p')) return;
 			const plan = planCarry(move, { orientation: 'white' });
 			const track = plan.tracks[0];
-			expect(track.swap.at).toBe(1610);
-			expect(track.swap.duration).toBe(180);
-			expect(track.swap.symbol).toBe(pieceSymbol(move.color, move.promotion));
-			expect(track.swap.at + track.swap.duration).toBeLessThan(plan.hooks.find((h) => h.type === 'reveal').at);
+			const swap = defined(track.swap);
+			expect(swap.at).toBe(1610);
+			expect(swap.duration).toBe(180);
+			expect(swap.symbol).toBe(pieceSymbol(move.color, defined(move.promotion)));
+			expect(swap.at + swap.duration).toBeLessThan(defined(plan.hooks.find((h) => h.type === 'reveal')).at);
 		});
 	});
 });

@@ -4,13 +4,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frameAt } from './carry-frame.js';
 import { planCarry } from './carry-plan.js';
+import { defined } from './test-arbitraries.js';
 import SentinelHands from './SentinelHands.svelte';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
+/** @type {import('./types.js').Move} */
 const E7E5 = { from: 'e7', to: 'e5', color: 'b', flags: 'b', piece: 'p', san: 'e5', lan: 'e7e5' };
+const HANDS = /** @type {const} */ (['left', 'right']);
 const svgSource = readFileSync(resolve(here, './SentinelHands.svelte'), 'utf8');
 
 afterEach(cleanup);
@@ -18,8 +21,14 @@ afterEach(cleanup);
 /** A 400 px board with 50 px squares, measured from the top-left of the container. */
 const GEOMETRY = { rect: { left: 0, top: 0, width: 400, height: 400 }, sq: 50, rail: 17.5 };
 
-/** Art whose file names carry the pose, so a test can see which pose was drawn. */
+/**
+ * Art whose file names carry the pose, so a test can see which pose was drawn.
+ */
 function makeArt() {
+	/**
+	 * @param {string} hand
+	 * @param {string} pose
+	 */
 	const entry = (hand, pose) => ({
 		src: `/${pose}-${hand}.png`,
 		width: 100,
@@ -33,12 +42,27 @@ function makeArt() {
 	};
 }
 
-/** The hand images in the rendered root. */
+/**
+ * The hand images in the rendered root.
+ * @param {HTMLElement} container
+ */
 function handImages(container) {
-	return [...container.querySelectorAll('.sentinel-hands img')];
+	return [...container.querySelectorAll('.sentinel-hands img')].filter(isHtmlElement);
 }
 
-/** The top offset in pixels of a hand image, read from its inline style. */
+/**
+ * Type guard: keeps only HTML elements, which all rendered hand images are.
+ * @param {Element} el
+ * @returns {el is HTMLElement}
+ */
+function isHtmlElement(el) {
+	return el instanceof HTMLElement;
+}
+
+/**
+ * The top offset in pixels of a hand image, read from its inline style.
+ * @param {HTMLElement} img
+ */
 function topOf(img) {
 	return Number.parseFloat(img.style.top);
 }
@@ -51,7 +75,7 @@ describe('SentinelHands accessibility', () => {
 		const root = container.querySelector('.sentinel-hands');
 		expect(root?.getAttribute('aria-hidden')).toBe('true');
 		expect(root?.getAttribute('style')).toContain('pointer-events: none');
-		expect(getComputedStyle(root).pointerEvents).toBe('none');
+		expect(getComputedStyle(defined(root)).pointerEvents).toBe('none');
 	});
 
 	it('has no focusable element', () => {
@@ -99,7 +123,7 @@ describe('SentinelHands rest poses', () => {
 			props: { geometry: GEOMETRY, art: makeArt(), onhanderror }
 		});
 		const left = handImages(container).find((img) => img.getAttribute('src') === '/grip-left.png');
-		await fireEvent.error(left);
+		await fireEvent.error(defined(left));
 		expect(onhanderror).toHaveBeenCalledWith('left');
 		expect(handImages(container).map((img) => img.getAttribute('src'))).toEqual(['/grip-right.png']);
 	});
@@ -152,7 +176,7 @@ describe('SentinelHands carry drawing', () => {
 		});
 		const imgs = handImages(container);
 		const hands = { left: imgs[0], right: imgs[1] };
-		for (const hand of ['left', 'right']) {
+		for (const hand of HANDS) {
 			const pos = frame.hands[hand].pos;
 			const width = frame.hands[hand].width * GEOMETRY.sq;
 			const scale = width / 100;
@@ -184,7 +208,7 @@ describe('SentinelHands idle twitch and reduced motion (source check)', () => {
 	it('repeats the twitch no faster than every 3 seconds', () => {
 		const match = svgSource.match(/animation:\s*hand-twitch\s+([\d.]+)s/);
 		expect(match).not.toBeNull();
-		expect(Number(match[1])).toBeGreaterThanOrEqual(3);
+		expect(Number(match?.[1])).toBeGreaterThanOrEqual(3);
 		expect(svgSource).toContain('rotate: 2deg');
 	});
 

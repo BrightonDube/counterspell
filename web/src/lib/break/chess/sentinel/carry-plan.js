@@ -3,6 +3,15 @@
 
 import { squareUnits, hoverUnits, gripAnchors, handWidthUnits, squareCell } from './geometry.js';
 
+/** @typedef {import('./types.js').Move} Move */
+/** @typedef {import('./types.js').Orientation} Orientation */
+/** @typedef {import('./types.js').HandSide} HandSide */
+/** @typedef {import('./types.js').BoardPoint} BoardPoint */
+/** @typedef {import('./types.js').Segment} Segment */
+/** @typedef {import('./types.js').Track} Track */
+/** @typedef {import('./types.js').Hook} Hook */
+/** @typedef {import('./types.js').CarryPlan} CarryPlan */
+
 /** Phase boundaries in milliseconds for a quiet move (desktop). */
 export const TIMINGS = {
 	eyes: [0, 420],
@@ -17,10 +26,15 @@ export const TIMINGS = {
 const REVEAL_FRACTION = 0.8;
 /** Rail height in board units, used for the grip anchors. */
 const RAIL = 0.32;
-const REQUIRED_FIELDS = ['from', 'to', 'piece', 'color', 'flags', 'san', 'lan'];
+const REQUIRED_FIELDS = /** @type {const} */ (['from', 'to', 'piece', 'color', 'flags', 'san', 'lan']);
 const FLAG_LETTERS = 'nbecpkq';
 
-/** Piece symbol used by the board sprites, e.g. ('b', 'q') -> 'bq'. */
+/**
+ * Piece symbol used by the board sprites, e.g. ('b', 'q') -> 'bq'.
+ * @param {string} color
+ * @param {string} type
+ * @returns {string}
+ */
 export function pieceSymbol(color, type) {
 	return `${color}${type}`;
 }
@@ -28,7 +42,8 @@ export function pieceSymbol(color, type) {
 /**
  * The square of the piece removed by a move, or null when nothing is captured.
  * En passant removes the pawn beside the landing square, on the origin rank.
- * @param {{from: string, to: string, flags: string}} move
+ * @param {Pick<Move, 'from' | 'to' | 'flags'>} move
+ * @returns {string | null}
  */
 export function capturedSquare(move) {
 	if (move.flags.includes('e')) return `${move.to[0]}${move.from[1]}`;
@@ -53,6 +68,7 @@ export function castleRook(move) {
 
 /**
  * Classify a move by its chess.js flags.
+ * @param {Pick<Move, 'flags'>} move
  * @returns {'quiet'|'capture'|'en_passant'|'castle'|'promotion'|'promotion_capture'}
  */
 export function moveKind(move) {
@@ -66,7 +82,7 @@ export function moveKind(move) {
 
 /**
  * Check the fields the planner needs. Throws TypeError on a missing field or an unknown flag.
- * @param {object} move
+ * @param {Move} move
  */
 export function validate(move) {
 	if (!move || typeof move !== 'object') {
@@ -87,13 +103,26 @@ export function validate(move) {
 /**
  * The moving hand. Right by default. Left when the origin is on the far right file,
  * because the right hand would have to hover past the board edge (see blockers log).
- * @returns {'left'|'right'}
+ * @param {Move} move
+ * @param {Orientation} orientation
+ * @returns {HandSide}
  */
 export function chooseHand(move, orientation) {
 	const { col } = squareCell(move.from, orientation);
 	return col === 7 ? 'left' : 'right';
 }
 
+/**
+ * One hand segment of a plan.
+ * @param {HandSide} hand
+ * @param {string} phase
+ * @param {number} start
+ * @param {number} end
+ * @param {BoardPoint} from
+ * @param {BoardPoint} to
+ * @param {number} [lift]
+ * @returns {Segment}
+ */
 function seg(hand, phase, start, end, from, to, lift = 0) {
 	return { hand, phase, start, end, from, to, lift };
 }
@@ -124,7 +153,16 @@ const SMALL_CAPTURE = {
 	offTotal: 3270
 };
 
-/** Segments for the moving hand: eyes, reach, lift, carry, place, return. */
+/**
+ * Segments for the moving hand: eyes, reach, lift, carry, place, return.
+ * @param {HandSide} hand
+ * @param {BoardPoint} grip
+ * @param {BoardPoint} pf
+ * @param {BoardPoint} pt
+ * @param {number} lift
+ * @param {typeof DESKTOP | typeof SMALL_CAPTURE} T
+ * @returns {Segment[]}
+ */
 function movingSegments(hand, grip, pf, pt, lift, T) {
 	return [
 		seg(hand, 'eyes', 0, T.reach[0], grip, grip),
@@ -136,7 +174,14 @@ function movingSegments(hand, grip, pf, pt, lift, T) {
 	];
 }
 
-/** Common plan builder for quiet moves, captures and en passant. */
+/**
+ * Common plan builder for quiet moves, captures and en passant.
+ * @param {Move} move
+ * @param {Orientation} orientation
+ * @param {boolean} small
+ * @param {string} kind
+ * @returns {CarryPlan}
+ */
 function buildPlan(move, orientation, small, kind) {
 	const isCapture = kind === 'capture' || kind === 'en_passant' || kind === 'promotion_capture';
 	const lift = small ? 0.2 : 0.3;
@@ -144,6 +189,7 @@ function buildPlan(move, orientation, small, kind) {
 	const offHand = hand === 'right' ? 'left' : 'right';
 	const width = handWidthUnits('pinch', small);
 	const grips = gripAnchors(RAIL);
+	/** @param {HandSide} h */
 	const gripOf = (h) => (h === 'right' ? grips.right : grips.left);
 	const hoverFrom = hoverUnits(move.from, orientation, width);
 	const hoverTo = hoverUnits(move.to, orientation, width);
@@ -164,6 +210,7 @@ function buildPlan(move, orientation, small, kind) {
 	const tracks = [];
 	const movingStart = movingTimes.grasp[0];
 	hooks.push({ at: movingStart, type: 'hide', square: move.from });
+	/** @type {Track} */
 	const carried = { symbol, start: movingStart, end: movingTimes.place[1], from, to, lift };
 	if (move.promotion) {
 		// The carried pawn turns into the promoted piece while it is held, before it is placed.
@@ -171,15 +218,20 @@ function buildPlan(move, orientation, small, kind) {
 	}
 	tracks.push(carried);
 
+	/** @type {Segment[]} */
 	let offSegments = [seg(offHand, 'grip', 0, total, gripOf(offHand), gripOf(offHand))];
+	/** @type {{at: number, duration: number} | null} */
 	let offHandFade = null;
 	if (isCapture) {
 		const cap = capturedSquare(move);
+		if (cap === null) {
+			throw new RangeError(`capture move has no captured square: ${move.san}`);
+		}
 		const cp = hoverUnits(cap, orientation, width);
 		const pc = { u: cp.u, v: cp.v };
 		const side = squareCell(cap, orientation).col <= 3 ? -0.5 : 8.5;
 		const edge = { u: side, v: pc.v };
-		const capSymbol = pieceSymbol(move.color === 'w' ? 'b' : 'w', move.captured);
+		const capSymbol = pieceSymbol(move.color === 'w' ? 'b' : 'w', String(move.captured));
 		const cc = squareUnits(cap, orientation);
 		const offTotal = T.offTotal;
 		offSegments = [
@@ -206,6 +258,10 @@ function buildPlan(move, orientation, small, kind) {
 
 	const movingSide = hand === 'right' ? 'right' : 'left';
 	const restingSide = movingSide === 'right' ? 'left' : 'right';
+	/** @type {Record<HandSide, Segment[]>} */
+	const segments = { left: [], right: [] };
+	segments[movingSide] = moving;
+	segments[restingSide] = offSegments;
 	return {
 		move: { from: move.from, to: move.to, color: move.color, kind },
 		orientation,
@@ -215,16 +271,17 @@ function buildPlan(move, orientation, small, kind) {
 		tracks,
 		hooks,
 		offHandFade,
-		segments: {
-			[movingSide]: moving,
-			[restingSide]: offSegments
-		}
+		segments
 	};
 }
 
 /**
  * Castling: the king is carried as a quiet move, then the same hand carries the rook.
  * Only one piece is in the air at a time. The rook carry is lower than the king's.
+ * @param {Move} move
+ * @param {Orientation} orientation
+ * @param {boolean} small
+ * @returns {CarryPlan}
  */
 function buildCastlePlan(move, orientation, small) {
 	const hand = chooseHand(move, orientation);
@@ -234,6 +291,7 @@ function buildCastlePlan(move, orientation, small) {
 	const offHand = hand === 'right' ? 'left' : 'right';
 	const offGrip = offHand === 'right' ? grips.right : grips.left;
 	const rook = castleRook(move);
+	if (!rook) throw new RangeError(`castle move has no rook squares: ${move.san}`);
 	const kingFrom = hoverUnits(move.from, orientation, width);
 	const kingTo = hoverUnits(move.to, orientation, width);
 	const rookFrom = hoverUnits(rook.from, orientation, width);
@@ -261,6 +319,10 @@ function buildCastlePlan(move, orientation, small) {
 	const rookRevealAt = 3150 + 0.8 * (3400 - 3150);
 	const kingSymbol = pieceSymbol(move.color, 'k');
 	const rookSymbol = pieceSymbol(move.color, 'r');
+	/** @type {Record<HandSide, Segment[]>} */
+	const segments = { left: [], right: [] };
+	segments[hand] = moving;
+	segments[offHand] = [seg(offHand, 'grip', 0, 3800, offGrip, offGrip)];
 	return {
 		move: { from: move.from, to: move.to, color: move.color, kind: 'castle' },
 		orientation,
@@ -278,17 +340,15 @@ function buildCastlePlan(move, orientation, small) {
 			{ at: rookRevealAt, type: 'reveal', square: rook.to, symbol: rookSymbol }
 		],
 		offHandFade: null,
-		segments: {
-			[hand]: moving,
-			[offHand]: [seg(offHand, 'grip', 0, 3800, offGrip, offGrip)]
-		}
+		segments
 	};
 }
 
 /**
  * Build the timed carry plan for one move.
- * @param {object} move chess.js verbose move
- * @param {{orientation?: 'white'|'black', small?: boolean}} [options]
+ * @param {Move} move chess.js verbose move
+ * @param {{orientation?: Orientation, small?: boolean}} [options]
+ * @returns {CarryPlan}
  */
 export function planCarry(move, { orientation = 'white', small = false } = {}) {
 	validate(move);

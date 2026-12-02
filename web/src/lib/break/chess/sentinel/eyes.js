@@ -24,7 +24,13 @@ const PUPIL_RADIUS_SHARE = 0.42;
  */
 const TRAVEL_SHARE = 0.4;
 
-/** Clamp a number to [lo, hi]. */
+/**
+ * Clamp a number to [lo, hi].
+ * @param {number} x
+ * @param {number} lo
+ * @param {number} hi
+ * @returns {number}
+ */
 function clampTo(x, lo, hi) {
 	return Math.min(hi, Math.max(lo, x));
 }
@@ -58,6 +64,10 @@ export function gazeYFromMove(move, orientation = 'white') {
 export function pupilOffsets(look) {
 	const x = clampTo(Number(look?.x) || 0, -1, 1);
 	const y = clampTo(Number(look?.y ?? REST_LOOK_Y), 0, 1);
+	/**
+	 * @param {{cx: number, cy: number, rx: number, ry: number}} socket
+	 * @returns {{cx: number, cy: number}}
+	 */
 	const place = (socket) => ({
 		cx: socket.cx + x * TRAVEL_SHARE * socket.rx,
 		cy: socket.cy + (2 * y - 1) * TRAVEL_SHARE * socket.ry

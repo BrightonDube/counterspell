@@ -3,21 +3,25 @@
   import { gripAnchors, handWidthUnits, hoverUnits } from './geometry.js';
   import { poseForPhase } from './hand-assets.js';
 
+  /** @typedef {'left' | 'right'} HandSide */
+  /** @typedef {{src: string, width: number, height: number, anchor: {x: number, y: number}}} HandArtEntry */
+  /** @typedef {{pos: {u: number, v: number}, width: number, phase: string}} HandPose */
+  /** @typedef {{hands: Record<HandSide, HandPose>, pieces: Array<{symbol: string, u: number, v: number}>}} HandFrame */
+
   /**
    * The two skeletal hands that hold the board rail and carry the bot's pieces.
    * Decorative: aria-hidden, no focusable element, no text, pointer-events none.
    * Positions come from the measured board geometry, in board units (1 unit = 1 square).
    * @type {{
    *   geometry?: { rect: {left: number, top: number}, sq: number } | null,
-   *   art?: Record<'left' | 'right', Record<string, {src: string, width: number, height: number, anchor: {x: number, y: number}}>> | null,
-   *   frame?: { hands: Record<'left' | 'right', {pos: {u: number, v: number}, width: number, phase: string}>,
-   *             pieces: Array<{symbol: string, u: number, v: number}> } | null,
-   *   snap?: { hand: 'left' | 'right', square: string } | null,
+   *   art?: Record<HandSide, Record<string, HandArtEntry>> | null,
+   *   frame?: HandFrame | null,
+   *   snap?: { hand: HandSide, square: string } | null,
    *   orientation?: 'white' | 'black',
    *   pose?: 'idle' | 'watching' | 'thinking' | 'move' | 'capture' | 'check' | 'victorious' | 'defeated' | 'draw',
    *   small?: boolean,
    *   motion?: 'on' | 'off',
-   *   onhanderror?: (hand: 'left' | 'right') => void
+   *   onhanderror?: (hand: HandSide) => void
    * }}
    */
   let {
@@ -38,10 +42,13 @@
   /** Grip anchors on the rail, in board units. They do not depend on the board size. */
   const grip = gripAnchors(GRIP_RAIL);
 
+  /** The two hands, in the order the template draws them. */
+  const HANDS = /** @type {const} */ (['left', 'right']);
+
   /**
    * Where one hand is drawn when nothing is carried: its rest pose, the victory or defeat
    * variant, or a snap to the destination square.
-   * @param {'left' | 'right'} hand
+   * @param {HandSide} hand
    */
   function restPlacement(hand) {
     const outward = hand === 'left' ? -1 : 1;
@@ -64,10 +71,11 @@
 
   /**
    * Where one hand is drawn during a carry frame: the frame's position and phase pose.
-   * @param {'left' | 'right'} hand
+   * @param {HandSide} hand
+   * @param {HandFrame} current the frame being drawn
    */
-  function framePlacement(hand) {
-    const h = frame.hands[hand];
+  function framePlacement(hand, current) {
+    const h = current.hands[hand];
     return {
       u: h.pos.u,
       v: h.pos.v,
@@ -82,39 +90,49 @@
   }
 
   /**
+   * Draw data for one hand. The image's anchor sits on the target point, and the image is
+   * scaled to the hand width.
+   * @param {HandSide} hand
+   * @param {{rect: {left: number, top: number}, sq: number}} geo
+   * @param {Record<HandSide, Record<string, HandArtEntry>>} artMap
+   * @param {HandFrame | null} current
+   */
+  function handDraw(hand, geo, artMap, current) {
+    const { rect, sq } = geo;
+    const place = current ? framePlacement(hand, current) : restPlacement(hand);
+    const entry = artMap[hand][place.poseName] ?? artMap[hand].grip;
+    const widthPx = place.widthUnits * sq;
+    const scale = widthPx / entry.width;
+    const heightPx = entry.height * scale;
+    const anchorX = entry.anchor.x * scale;
+    const anchorY = entry.anchor.y * scale;
+    const x = rect.left + place.u * sq + place.dx;
+    const y = rect.top + place.v * sq + place.dy;
+    return {
+      src: entry.src,
+      left: x - anchorX,
+      top: y - anchorY,
+      width: widthPx,
+      height: heightPx,
+      originX: anchorX,
+      originY: anchorY,
+      imageWidth: entry.width,
+      imageHeight: entry.height,
+      flinch: place.flinch,
+      outward: place.outward,
+      twitch: place.twitch
+    };
+  }
+
+  /**
    * Draw data for each hand, or null when nothing can be drawn (no geometry or no art).
-   * The image's anchor sits on the target point, and the image is scaled to the hand width.
    */
   const hands = $derived.by(() => {
     if (!geometry || !art) return null;
-    const { rect, sq } = geometry;
-    const result = {};
-    for (const hand of ['left', 'right']) {
-      const place = frame ? framePlacement(hand) : restPlacement(hand);
-      const entry = art[hand][place.poseName] ?? art[hand].grip;
-      const widthPx = place.widthUnits * sq;
-      const scale = widthPx / entry.width;
-      const heightPx = entry.height * scale;
-      const anchorX = entry.anchor.x * scale;
-      const anchorY = entry.anchor.y * scale;
-      const x = rect.left + place.u * sq + place.dx;
-      const y = rect.top + place.v * sq + place.dy;
-      result[hand] = {
-        src: entry.src,
-        left: x - anchorX,
-        top: y - anchorY,
-        width: widthPx,
-        height: heightPx,
-        originX: anchorX,
-        originY: anchorY,
-        imageWidth: entry.width,
-        imageHeight: entry.height,
-        flinch: place.flinch,
-        outward: place.outward,
-        twitch: place.twitch
-      };
-    }
-    return result;
+    return {
+      left: handDraw('left', geometry, art, frame),
+      right: handDraw('right', geometry, art, frame)
+    };
   });
 
   /** Airborne carried pieces, each drawn as one square of the board's own sprite. */
@@ -129,7 +147,10 @@
     }));
   });
 
-  /** Mark a hand as broken, hide it and tell the route. */
+  /**
+   * Mark a hand as broken, hide it and tell the route.
+   * @param {HandSide} hand
+   */
   function handFailed(hand) {
     broken = { ...broken, [hand]: true };
     onhanderror(hand);
@@ -138,7 +159,7 @@
 
 {#if hands}
   <div class="sentinel-hands" aria-hidden="true" data-motion={motion} style="pointer-events: none;">
-    {#each ['left', 'right'] as hand (hand)}
+    {#each HANDS as hand (hand)}
       {#if !broken[hand]}
         <img
           class="hand hand-{hand}"

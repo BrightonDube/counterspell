@@ -261,6 +261,7 @@
    * @param {{type: string, square?: string, symbol?: string}} hook
    */
   function applyCarryHook(hook) {
+    if (hook.square === undefined) return;
     if (hook.type === 'hide' || hook.type === 'clear') {
       board?.setPiece(hook.square, null, false);
     } else if (hook.type === 'place') {
@@ -284,7 +285,10 @@
     }, 1200);
   }
 
-  /** The shared end of a bot move: last-move marker, skull reaction and status text. */
+  /**
+   * The shared end of a bot move: last-move marker, skull reaction and status text.
+   * @param {{from: string, to: string, captured?: string}} move
+   */
   function settleBotMove(move) {
     reactToMove(move);
     showLastMove(board, move.from, move.to);
@@ -295,8 +299,8 @@
   /**
    * Run a snapped move: the captured piece goes, the official position appears at once, and the
    * moving hand (when hands are shown) rests on the destination for 400 ms before the grip.
-   * @param {Array<{type: string, square?: string, hand?: 'left' | 'right', ms?: number}>} steps
-   * @param {any} move
+   * @param {Array<import('../../../lib/break/chess/sentinel/present-mode.js').SnapStep>} steps
+   * @param {{from: string, to: string}} move
    */
   function runSnapSteps(steps, move) {
     for (const step of steps) {

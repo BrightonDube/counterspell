@@ -9,7 +9,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 const skullSource = readFileSync(resolve(here, '../SkullSentinel.svelte'), 'utf8');
 
-/** The body of a named @keyframes block, or '' when it is missing. */
+/**
+ * The body of a named @keyframes block, or '' when it is missing.
+ * @param {string} source
+ * @param {string} name
+ */
 function keyframesBody(source, name) {
 	const start = source.indexOf(`@keyframes ${name}`);
 	if (start < 0) return '';
@@ -33,7 +37,7 @@ describe('Skull Sentinel motion budget (source check)', () => {
 	it('runs skull-sway for 8 to 10 seconds with a ±3% shift and ±4deg turn', () => {
 		const match = skullSource.match(/animation:\s*skull-sway\s+([\d.]+)s/);
 		expect(match).not.toBeNull();
-		const seconds = Number(match[1]);
+		const seconds = Number(match?.[1]);
 		expect(seconds).toBeGreaterThanOrEqual(8);
 		expect(seconds).toBeLessThanOrEqual(10);
 		const body = keyframesBody(skullSource, 'skull-sway');

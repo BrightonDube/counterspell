@@ -2,12 +2,14 @@
 // Board units: 1 unit = one square. Columns and rows run 0..7 from the top-left
 // of the playable 8x8 area, as seen on screen.
 
+/** @typedef {import('./types.js').Orientation} Orientation */
+
 /**
  * Map a square name to its on-screen cell.
  * orientation 'white': user plays White (a on the left, rank 8 at the top).
  * orientation 'black': board flipped (h on the left, rank 1 at the top).
  * @param {string} square e.g. 'e2'
- * @param {'white'|'black'} orientation
+ * @param {Orientation} [orientation]
  * @returns {{col: number, row: number}}
  */
 export function squareCell(square, orientation = 'white') {
@@ -24,7 +26,13 @@ export function squareCell(square, orientation = 'white') {
 
 /**
  * Centre of a square in board units (0..8 on both axes).
+ * @param {string} square
+ * @param {Orientation} [orientation]
  * @returns {{u: number, v: number}}
+ */
+/**
+ * @param {string} square
+ * @param {Orientation} [orientation]
  */
 export function squareUnits(square, orientation = 'white') {
 	const { col, row } = squareCell(square, orientation);
@@ -33,6 +41,9 @@ export function squareUnits(square, orientation = 'white') {
 
 /**
  * Centre of a square in pixels inside a rect ({left, top, width, height}).
+ * @param {string} square
+ * @param {{left: number, top: number, width: number, height: number}} rect
+ * @param {Orientation} [orientation]
  * @returns {{x: number, y: number}}
  */
 export function squarePoint(square, rect, orientation = 'white') {
@@ -49,8 +60,8 @@ export function squarePoint(square, rect, orientation = 'white') {
  * slightly above it. If the hand would run past the right edge of the board,
  * it mirrors to the left of the piece.
  * @param {string} square
- * @param {'white'|'black'} orientation
- * @param {number} handWidthUnits hand width in board units
+ * @param {Orientation} [orientation]
+ * @param {number} [handWidthUnits] hand width in board units
  * @returns {{u: number, v: number, mirrored: boolean}}
  */
 export function hoverUnits(square, orientation = 'white', handWidthUnits = 1) {
@@ -70,7 +81,8 @@ export const GRIP_OFFSET = 1.6;
 /**
  * Hand width in board units. Pinch is 0.9, other poses 1.0. Small boards scale by 0.85.
  * @param {'grip'|'reach'|'pinch'|'release'} pose
- * @param {boolean} small
+ * @param {boolean} [small]
+ * @returns {number}
  */
 export function handWidthUnits(pose, small = false) {
 	const base = pose === 'pinch' ? 0.9 : 1.0;
@@ -82,6 +94,7 @@ export function handWidthUnits(pose, small = false) {
  * The fingertip point is at v = -rail/2, so it is always above the playable top edge.
  * Holds by construction for any rail >= 0. Property 16.
  * @param {number} railUnits rail height in board units
+ * @returns {{left: {u: number, v: number}, right: {u: number, v: number}}}
  */
 export function gripAnchors(railUnits) {
 	return {
@@ -94,8 +107,8 @@ export function gripAnchors(railUnits) {
  * Measure the playable 8x8 rect of a mounted board, relative to its container.
  * All DOM reads happen here. Uses the cm-chessboard `rect.border-inner` child when
  * present, otherwise an inset of width/25 on each side.
- * @param {{getBoundingClientRect: () => any, querySelector?: (s: string) => any} | null} boardEl
- * @param {{getBoundingClientRect: () => any} | null} container
+ * @param {{getBoundingClientRect: () => any, querySelector?: (s: string) => any} | null | undefined} boardEl
+ * @param {{getBoundingClientRect: () => any} | null | undefined} container
  * @returns {{rect: {left:number, top:number, width:number, height:number}, sq: number, rail: number} | null}
  */
 export function measurePlayable(boardEl, container) {

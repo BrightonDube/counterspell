@@ -6,6 +6,7 @@ import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { planCarry } from '#lib/break/chess/sentinel/carry-plan.js';
+import { defined } from '#lib/break/chess/sentinel/test-arbitraries.js';
 
 const api = vi.hoisted(() => ({ saveScore: vi.fn() }));
 
@@ -92,6 +93,7 @@ let nowMs = 0;
 let pendingFrame = null;
 
 /** Run frames up to time t, in steps, so the carry reaches every hook on the way. */
+/** @param {number} t */
 function advanceTo(t) {
   for (let step = nowMs; step <= t; step += 50) {
     nowMs = step;
@@ -178,7 +180,7 @@ describe('bot carry wiring', () => {
   it('leaves the board untouched until the reveal, then sets the official position once', async () => {
     await startBotOpening();
     const plan = e2e4Plan();
-    const reveal = plan.hooks.find((hook) => hook.type === 'reveal');
+    const reveal = defined(plan.hooks.find((hook) => hook.type === 'reveal'));
 
     advanceTo(reveal.at - 100);
     expect(boardMock.positionCalls).toHaveLength(0);
@@ -196,7 +198,7 @@ describe('bot carry wiring', () => {
 
   it('shows the last-move frame after the reveal, not before', async () => {
     await startBotOpening();
-    const reveal = e2e4Plan().hooks.find((hook) => hook.type === 'reveal');
+    const reveal = defined(e2e4Plan().hooks.find((hook) => hook.type === 'reveal'));
     advanceTo(reveal.at - 100);
     expect(boardMock.added).toHaveLength(0);
     advanceTo(reveal.at + 1);
@@ -234,7 +236,7 @@ describe('bot carry input and status', () => {
     await startBotOpening();
     advanceTo(planHideTime());
     expect(screen.getByText('The bot is moving.')).toBeTruthy();
-    const accepted = boardMock.inputHandler({
+    const accepted = defined(boardMock.inputHandler)({
       type: 'validateMoveInput',
       squareFrom: 'e7',
       squareTo: 'e5'
@@ -244,7 +246,7 @@ describe('bot carry input and status', () => {
 
   it('says it is the user move again once the piece is revealed', async () => {
     await startBotOpening();
-    const reveal = e2e4Plan().hooks.find((hook) => hook.type === 'reveal');
+    const reveal = defined(e2e4Plan().hooks.find((hook) => hook.type === 'reveal'));
     advanceTo(reveal.at + 1);
     await tick();
     expect(screen.getByText('Your move.')).toBeTruthy();
@@ -269,10 +271,10 @@ describe('bot snap under reduced motion', () => {
     await fireEvent.click(screen.getByRole('button', { name: /start game|restart/i }));
     await waitFor(() => expect(boardMock.positionCalls.length).toBeGreaterThan(0));
     // The official position lands at once, not animated, with e2 empty and e4 filled.
-    expect(boardMock.positionCalls.at(-1)[1]).toBe(false);
+    expect(defined(boardMock.positionCalls.at(-1))[1]).toBe(false);
     const afterE4 = new Chess();
     afterE4.move({ from: 'e2', to: 'e4' });
-    expect(boardMock.positionCalls.at(-1)[0]).toBe(afterE4.fen());
+    expect(defined(boardMock.positionCalls.at(-1))[0]).toBe(afterE4.fen());
   });
 });
 
@@ -301,7 +303,7 @@ describe('bot carry motion gate and user focus', () => {
     await waitFor(() => expect(boardMock.inputHandler).toBeDefined());
     const pupilX = () => Number(document.querySelector('circle.pupil-right')?.getAttribute('cx'));
     const before = pupilX();
-    boardMock.inputHandler({ type: 'validateMoveInput', squareFrom: 'e2', squareTo: 'e4' });
+    defined(boardMock.inputHandler)({ type: 'validateMoveInput', squareFrom: 'e2', squareTo: 'e4' });
     await tick();
     expect(pupilX()).toBeGreaterThan(before);
   });
@@ -309,5 +311,5 @@ describe('bot carry motion gate and user focus', () => {
 
 /** The time at which the origin square is cleared, from the same plan the route uses. */
 function planHideTime() {
-  return e2e4Plan().hooks.find((hook) => hook.type === 'hide').at + 1;
+  return defined(e2e4Plan().hooks.find((hook) => hook.type === 'hide')).at + 1;
 }
