@@ -84,6 +84,11 @@
     });
   }
 
+  /** Runs the current source on the stored ghost input. The shell calls this from the Ghost card. */
+  export function runStoredGhost(): void {
+    requestGhost();
+  }
+
   const statuses = new SvelteMap<string, SessionStatus>();
   // A raw state so the session object is not wrapped in a proxy.
   let session = $state.raw<EditorSession | null>(null);

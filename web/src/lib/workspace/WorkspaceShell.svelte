@@ -42,6 +42,8 @@
   import ResultsTabs from './ResultsTabs.svelte';
   import EditorPanel from './EditorPanel.svelte';
   import GhostHuntTab from './GhostHuntTab.svelte';
+  import GhostEngineCard from './GhostEngineCard.svelte';
+  import { ghostCardModel } from './ghost-card';
   import HintPanel from './HintPanel.svelte';
   import {
     failRung,
@@ -233,6 +235,14 @@
   });
 
   const canRerunGhost = $derived(runs.stream?.ghost !== undefined);
+  // The editor owns the source, so "Run with this input" asks it to post the stored ghost.
+  let editorPanel = $state<{ runStoredGhost(): void }>();
+  function runStoredGhostInput(): void {
+    editorPanel?.runStoredGhost();
+  }
+  const ghostCard = $derived(
+    ghostCardModel({ stream: runs.stream, phase: runs.phase })
+  );
 
   // The measured-only Familiar state. Only stream facts reach it; the mood can
   // never be guessed from edits or speech.
@@ -446,11 +456,13 @@
     {/snippet}
   </ResultsTabs>
   {#if runs.stream}
+    <GhostEngineCard model={ghostCard} onRunInput={runStoredGhostInput} />
     <GhostHuntTab
       status={runs.stream.status}
       ghost={runs.stream.ghost ?? null}
       shrinkSteps={runs.stream.shrinkSteps}
       reducedMotion={motion.value}
+      onRunInput={runStoredGhostInput}
     />
   {/if}
   {#if runs.phase === 'finished' && runs.runId !== undefined}
@@ -511,6 +523,7 @@
 
 {#snippet editor()}
   <EditorPanel
+    bind:this={editorPanel}
     {problem}
     {languages}
     busy={inProgress}

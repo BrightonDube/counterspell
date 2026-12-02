@@ -140,3 +140,8 @@ Ticked: T37, T38, T39, T40, T41, T44, T45, T49, T57. Each is component-level: th
 - T56: blocked. Still imported by live code: `ProblemPanel`, `HintPanel`, `TestPanel`, `Familiar.svelte`. `api/hints.test.ts` imports `HintPanel.svelte` directly, and `safety-a11y.test.ts` imports several of them. Move each test to its replacement (`ProblemPane`, `HintsTab`, `TestResultsTab`, `FamiliarRail`) with a `test-change:` marker before deleting.
 - Order for the next shell session: T51 (with Familiar's mute/hide/speech kept), T54 (lift gate), T48 (GhostEngineCard and onRunInput), then T55 and T56.
 - Already ticked, no action: T29 and T58 (tasks.md), T35 (shell grid).
+
+## 2 Dec 2026 run, T48 wiring (shell chain; affected tests run)
+- T48 (partial, not ticked): `GhostEngineCard` is mounted in the results region with `ghostCardModel` and "Run with this input" wired through `EditorPanel.runStoredGhost()` (new exported method, the shell calls it via `bind:this`). `GhostHuntTab` gets the same `onRunInput`. Ran WorkspaceShell, EditorPanel, GhostEngineCard and GhostHuntTab tests: pass after two fixes to the GhostHuntTab test (fixture lacked `autopsy`; missing `cleanup`).
+- T48 still open: the reveal-once rule, the reduced-motion rule (no wraith float or reveal), and "Counterexample found" opening the Ghost hunt tab (needs `ResultsTabs` forced tab).
+- T51, T54, T55, T56: not started in this chain. Still need the rail swap from `familiar/Familiar.svelte` to `FamiliarRail` plus the reaction `$effect`, lifting the run gate out of `EditorPanel` for `MobileRunBar`, and then the old-module deletions with their tests moved.
