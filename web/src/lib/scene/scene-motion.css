@@ -2,174 +2,36 @@
    Durations use the calmer set in design.md. Only transform, opacity and visibility animate, plus the moon's brightness
    filter. Every rule is scoped under .scene, and will-change is set only on the animated fog, tree and smoke layers. */
 
-@keyframes moon-glow {
-  0%,
-  100% {
-    opacity: 0.3;
-  }
-  50% {
-    opacity: 0.8;
-  }
-}
-@keyframes moon-lift {
-  0%,
-  100% {
-    filter: brightness(1);
-  }
-  50% {
-    filter: brightness(1.07);
-  }
-}
-@keyframes fog-drift {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(var(--a));
-  }
-  75% {
-    transform: translateX(calc(var(--a) * -1));
-  }
-}
-@keyframes sway-l {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(0.7deg);
-  }
-  75% {
-    transform: rotate(-0.7deg);
-  }
-}
-@keyframes sway-r {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(0.9deg);
-  }
-  75% {
-    transform: rotate(-0.9deg);
-  }
-}
-@keyframes smoke-sway {
-  0%,
-  100% {
-    transform: translateX(0) rotate(0);
-  }
-  25% {
-    transform: translateX(14px) rotate(2.5deg);
-  }
-  75% {
-    transform: translateX(-14px) rotate(-2.5deg);
-  }
-}
-@keyframes smoke-rise {
-  0% {
-    transform: translate(0, 60px) scale(1);
-    opacity: 0;
-  }
-  50% {
-    transform: translate(0, -25px) scale(1.04);
-    opacity: 0.45;
-  }
-  100% {
-    transform: translate(0, -110px) scale(1.08);
-    opacity: 0;
-  }
-}
+@keyframes moon-glow { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.8; } }
+@keyframes moon-lift { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.07); } }
+@keyframes fog-drift { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(var(--a)); } 75% { transform: translateX(calc(var(--a) * -1)); } }
+@keyframes sway-l { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(0.7deg); } 75% { transform: rotate(-0.7deg); } }
+@keyframes sway-r { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(0.9deg); } 75% { transform: rotate(-0.9deg); } }
+@keyframes smoke-sway { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(14px) rotate(2.5deg); } 75% { transform: translateX(-14px) rotate(-2.5deg); } }
+@keyframes smoke-rise { 0% { transform: translate(0, 60px) scale(1); opacity: 0; } 50% { transform: translate(0, -25px) scale(1.04); opacity: 0.45; } 100% { transform: translate(0, -110px) scale(1.08); opacity: 0; } }
 
-.scene .moon-glow {
-  filter: drop-shadow(0 0 70px rgb(190 208 245));
-  animation: moon-glow 9s ease-in-out infinite;
-}
-.scene .moon {
-  animation: moon-lift 9s ease-in-out infinite;
-}
-.scene .fog-far {
-  --a: 24px;
-  animation: fog-drift 18s ease-in-out infinite;
-  animation-delay: 0s;
-  will-change: transform;
-}
-.scene .fog-mid {
-  --a: 48px;
-  animation: fog-drift 14s ease-in-out infinite;
-  animation-delay: -3.5s;
-  will-change: transform;
-}
-.scene .fog-near {
-  --a: 90px;
-  animation: fog-drift 12s ease-in-out infinite;
-  animation-delay: -6s;
-  will-change: transform;
-}
-.scene .tree-left {
-  transform-origin: 50% 100%;
-  animation: sway-l 12s ease-in-out infinite;
-  will-change: transform;
-}
-.scene .tree-right {
-  transform-origin: 50% 100%;
-  animation: sway-r 12s ease-in-out infinite;
-  animation-delay: -4.2s;
-  will-change: transform;
-}
-.scene .smoke-main {
-  transform-origin: 50% 100%;
-  animation: smoke-sway 9s ease-in-out infinite;
-  will-change: transform;
-}
-.scene .smoke-ghost {
-  transform-origin: 50% 100%;
-  animation: smoke-rise 18s linear infinite;
-  will-change: transform;
-}
+.scene .moon-glow { filter: drop-shadow(0 0 70px rgb(190 208 245)); animation: moon-glow 9s ease-in-out infinite; }
+.scene .moon { animation: moon-lift 9s ease-in-out infinite; }
+.scene .fog-far { --a: 24px; animation: fog-drift 18s ease-in-out infinite; animation-delay: 0s; will-change: transform; }
+.scene .fog-mid { --a: 48px; animation: fog-drift 14s ease-in-out infinite; animation-delay: -3.5s; will-change: transform; }
+.scene .fog-near { --a: 90px; animation: fog-drift 12s ease-in-out infinite; animation-delay: -6s; will-change: transform; }
+.scene .tree-left { transform-origin: 50% 100%; animation: sway-l 12s ease-in-out infinite; will-change: transform; }
+.scene .tree-right { transform-origin: 50% 100%; animation: sway-r 12s ease-in-out infinite; animation-delay: -4.2s; will-change: transform; }
+.scene .smoke-main { transform-origin: 50% 100%; animation: smoke-sway 9s ease-in-out infinite; will-change: transform; }
+.scene .smoke-ghost { transform-origin: 50% 100%; animation: smoke-rise 18s linear infinite; will-change: transform; }
 
 /* dashboard-grimoire-v3 T22: the stage sets data-motion="off" while it is off screen or the tab is hidden. */
-.scene[data-motion='off'] * {
-  animation-play-state: paused;
-}
+.scene[data-motion="off"] * { animation-play-state: paused; }
 
 /* Reduced motion: the still composition from ANIMATION-NOTES, scoped to .scene. Every loop stops, and the near bat
    is parked at 60 percent of the stage width in its mid-wing pose. */
 @media (prefers-reduced-motion: reduce) {
-  .scene *,
-  .scene *::before,
-  .scene *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-  .scene .moon-glow {
-    opacity: 0.55;
-  }
-  .scene .fog-far,
-  .scene .fog-mid,
-  .scene .fog-near {
-    transform: none;
-  }
-  .scene .tree-left,
-  .scene .tree-right,
-  .scene .smoke-main {
-    transform: none;
-  }
-  .scene .smoke-ghost,
-  .scene .bat-distant {
-    display: none;
-  }
-  .scene .bat-near .f1,
-  .scene .bat-near .f3,
-  .scene .bat-near .f4 {
-    display: none;
-  }
-  .scene .bat-near .f2 {
-    visibility: visible;
-  }
-  .scene .bat-near[data-bat='a'] {
-    transform: translateX(60cqw);
-  }
+.scene *, .scene *::before, .scene *::after { animation: none !important; transition: none !important; }
+.scene .moon-glow { opacity: 0.55; }
+.scene .fog-far, .scene .fog-mid, .scene .fog-near { transform: none; }
+.scene .tree-left, .scene .tree-right, .scene .smoke-main { transform: none; }
+.scene .smoke-ghost, .scene .bat-distant { display: none; }
+.scene .bat-near .f1, .scene .bat-near .f3, .scene .bat-near .f4 { display: none; }
+.scene .bat-near .f2 { visibility: visible; }
+.scene .bat-near[data-bat="a"] { transform: translateX(60cqw); }
 }

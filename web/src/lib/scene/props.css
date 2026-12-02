@@ -2,48 +2,29 @@
    at most 2 degrees on a 6 s loop, and the candle glow changes opacity on a 4 s loop. Both stop when data-motion is off. */
 
 .lantern {
-  position: relative;
+	position: relative;
 }
 
 .lantern .lantern-body {
-  position: relative;
-  transform-origin: 50% 0%;
-  animation: lantern-sway 6s ease-in-out infinite;
-  will-change: transform;
+	position: relative;
+	transform-origin: 50% 0%;
+	animation: lantern-sway 6s ease-in-out infinite;
+	will-change: transform;
 }
 
-@keyframes lantern-sway {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(1.5deg);
-  }
-  75% {
-    transform: rotate(-1.5deg);
-  }
-}
+@keyframes lantern-sway { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(1.5deg); } 75% { transform: rotate(-1.5deg); } }
 
 .candle-glow {
-  position: absolute;
-  inset: 30% 30% 20%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(217 162 91 / 0.55), transparent 70%);
-  animation: candle-glow 4s ease-in-out infinite;
-  pointer-events: none;
+	position: absolute;
+	inset: 30% 30% 20%;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgb(217 162 91 / 0.55), transparent 70%);
+	animation: candle-glow 4s ease-in-out infinite;
+	pointer-events: none;
 }
 
-@keyframes candle-glow {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-  50% {
-    opacity: 0.9;
-  }
-}
+@keyframes candle-glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.9; } }
 
-.lantern[data-motion='off'] * {
-  animation-play-state: paused;
+.lantern[data-motion="off"] * {
+	animation-play-state: paused;
 }

@@ -2,20 +2,12 @@
    The loop stops when the stage is off screen, the tab is hidden or reduced motion is on, via data-motion. */
 
 .wraith {
-  animation: wraith-float 8s ease-in-out infinite;
-  will-change: transform;
+	animation: wraith-float 8s ease-in-out infinite;
+	will-change: transform;
 }
 
-@keyframes wraith-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
+@keyframes wraith-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
-.wraith[data-motion='off'] {
-  animation-play-state: paused;
+.wraith[data-motion="off"] {
+	animation-play-state: paused;
 }
