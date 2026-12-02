@@ -127,7 +127,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/carry-plan`, then `npm --prefix web run check`.
   - _Requirements: 7.1, 7.2, 7.3, 7.5, 7.6_
 
-- [ ] 14. **T10 Promotion plan**
+- [x] 14. **T10 Promotion plan**
   - Files: `web/src/lib/break/chess/sentinel/carry-plan.js`, `web/src/lib/break/chess/sentinel/carry-plan.test.js`.
   - Red: Property 9 (`// Feature: chess-bot-v3, Property 9`): for any legal promotion (with or without capture), the carried track starts as the pawn symbol, its `swap` targets `pieceSymbol(color, promotion)`, the swap starts at 1610, lasts 180 ms, and ends before the `reveal`. Literal: `e7e8q` (white promotion) has `swap` `{ at: 1610, duration: 180, symbol: 'wq' }` and a reveal at 1842. Run it; it fails.
   - Green: add the `swap` field to the carried `PieceTrack` for promotion, and combine it with the capture plan for promoting captures.

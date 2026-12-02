@@ -190,3 +190,29 @@ describe('planCarry, castling', () => {
 		});
 	});
 });
+
+describe('Property 9: promotion swap', () => {
+	it('e7e8q (white): swap to wq at 1610 lasting 180 ms, before the 1842 reveal', async () => {
+		const { planCarry } = await import('./carry-plan.js');
+		const promo = { from: 'e7', to: 'e8', piece: 'p', color: 'w', flags: 'p', promotion: 'q', san: 'e8=Q', lan: 'e7e8q' };
+		const plan = planCarry(promo, { orientation: 'white' });
+		const track = plan.tracks[0];
+		expect(track.symbol).toBe('wp');
+		expect(track.swap).toEqual({ at: 1610, duration: 180, symbol: 'wq' });
+		expect(track.swap.at + track.swap.duration).toBeLessThan(plan.hooks.find((h) => h.type === 'reveal').at);
+	});
+
+	it('Property 9: every promotion, with or without capture, swaps to the chosen piece before the reveal', async () => {
+		// Feature: chess-bot-v3, Property 9: promotion
+		const { planCarry, pieceSymbol } = await import('./carry-plan.js');
+		forAll(legalMoveArbitrary, ({ move }) => {
+			if (!move.flags.includes('p')) return;
+			const plan = planCarry(move, { orientation: 'white' });
+			const track = plan.tracks[0];
+			expect(track.swap.at).toBe(1610);
+			expect(track.swap.duration).toBe(180);
+			expect(track.swap.symbol).toBe(pieceSymbol(move.color, move.promotion));
+			expect(track.swap.at + track.swap.duration).toBeLessThan(plan.hooks.find((h) => h.type === 'reveal').at);
+		});
+	});
+});

@@ -138,7 +138,7 @@ function movingSegments(hand, grip, pf, pt, lift, T) {
 
 /** Common plan builder for quiet moves, captures and en passant. */
 function buildPlan(move, orientation, small, kind) {
-	const isCapture = kind === 'capture' || kind === 'en_passant';
+	const isCapture = kind === 'capture' || kind === 'en_passant' || kind === 'promotion_capture';
 	const lift = small ? 0.2 : 0.3;
 	const hand = chooseHand(move, orientation);
 	const offHand = hand === 'right' ? 'left' : 'right';
@@ -164,7 +164,12 @@ function buildPlan(move, orientation, small, kind) {
 	const tracks = [];
 	const movingStart = movingTimes.grasp[0];
 	hooks.push({ at: movingStart, type: 'hide', square: move.from });
-	tracks.push({ symbol, start: movingStart, end: movingTimes.place[1], from, to, lift });
+	const carried = { symbol, start: movingStart, end: movingTimes.place[1], from, to, lift };
+	if (move.promotion) {
+		// The carried pawn turns into the promoted piece while it is held, before it is placed.
+		carried.swap = { at: movingTimes.place[0], duration: 180, symbol: pieceSymbol(move.color, move.promotion) };
+	}
+	tracks.push(carried);
 
 	let offSegments = [seg(offHand, 'grip', 0, total, gripOf(offHand), gripOf(offHand))];
 	let offHandFade = null;
@@ -288,7 +293,7 @@ function buildCastlePlan(move, orientation, small) {
 export function planCarry(move, { orientation = 'white', small = false } = {}) {
 	validate(move);
 	const kind = moveKind(move);
-	if (kind === 'quiet' || kind === 'capture' || kind === 'en_passant') {
+	if (kind === 'quiet' || kind === 'capture' || kind === 'en_passant' || kind === 'promotion' || kind === 'promotion_capture') {
 		return buildPlan(move, orientation, small, kind);
 	}
 	if (kind === 'castle') {
