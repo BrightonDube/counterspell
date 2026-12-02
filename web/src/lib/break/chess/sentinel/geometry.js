@@ -13,15 +13,15 @@
  * @returns {{col: number, row: number}}
  */
 export function squareCell(square, orientation = 'white') {
-	if (typeof square !== 'string' || !/^[a-h][1-8]$/.test(square)) {
-		throw new RangeError(`Invalid square: ${square}`);
-	}
-	const fileIndex = square.charCodeAt(0) - 97;
-	const rankIndex = Number(square[1]);
-	if (orientation === 'black') {
-		return { col: 7 - fileIndex, row: rankIndex - 1 };
-	}
-	return { col: fileIndex, row: 8 - rankIndex };
+  if (typeof square !== 'string' || !/^[a-h][1-8]$/.test(square)) {
+    throw new RangeError(`Invalid square: ${square}`);
+  }
+  const fileIndex = square.charCodeAt(0) - 97;
+  const rankIndex = Number(square[1]);
+  if (orientation === 'black') {
+    return { col: 7 - fileIndex, row: rankIndex - 1 };
+  }
+  return { col: fileIndex, row: 8 - rankIndex };
 }
 
 /**
@@ -35,8 +35,8 @@ export function squareCell(square, orientation = 'white') {
  * @param {Orientation} [orientation]
  */
 export function squareUnits(square, orientation = 'white') {
-	const { col, row } = squareCell(square, orientation);
-	return { u: col + 0.5, v: row + 0.5 };
+  const { col, row } = squareCell(square, orientation);
+  return { u: col + 0.5, v: row + 0.5 };
 }
 
 /**
@@ -47,12 +47,12 @@ export function squareUnits(square, orientation = 'white') {
  * @returns {{x: number, y: number}}
  */
 export function squarePoint(square, rect, orientation = 'white') {
-	const sq = rect.width / 8;
-	const { col, row } = squareCell(square, orientation);
-	return {
-		x: rect.left + (col + 0.5) * sq,
-		y: rect.top + (row + 0.5) * sq
-	};
+  const sq = rect.width / 8;
+  const { col, row } = squareCell(square, orientation);
+  return {
+    x: rect.left + (col + 0.5) * sq,
+    y: rect.top + (row + 0.5) * sq
+  };
 }
 
 /**
@@ -65,14 +65,14 @@ export function squarePoint(square, rect, orientation = 'white') {
  * @returns {{u: number, v: number, mirrored: boolean}}
  */
 export function hoverUnits(square, orientation = 'white', handWidthUnits = 1) {
-	const { col, row } = squareCell(square, orientation);
-	const centreU = col + 0.5;
-	const centreV = row + 0.5;
-	const rightU = centreU + 0.25;
-	if (rightU + handWidthUnits / 2 > 8) {
-		return { u: centreU - 0.25, v: centreV - 0.05, mirrored: true };
-	}
-	return { u: rightU, v: centreV - 0.05, mirrored: false };
+  const { col, row } = squareCell(square, orientation);
+  const centreU = col + 0.5;
+  const centreV = row + 0.5;
+  const rightU = centreU + 0.25;
+  if (rightU + handWidthUnits / 2 > 8) {
+    return { u: centreU - 0.25, v: centreV - 0.05, mirrored: true };
+  }
+  return { u: rightU, v: centreV - 0.05, mirrored: false };
 }
 
 /** Offset of each grip from the board centre, in board units (design N1). */
@@ -85,8 +85,8 @@ export const GRIP_OFFSET = 1.6;
  * @returns {number}
  */
 export function handWidthUnits(pose, small = false) {
-	const base = pose === 'pinch' ? 0.9 : 1.0;
-	return small ? base * 0.85 : base;
+  const base = pose === 'pinch' ? 0.9 : 1.0;
+  return small ? base * 0.85 : base;
 }
 
 /**
@@ -97,10 +97,10 @@ export function handWidthUnits(pose, small = false) {
  * @returns {{left: {u: number, v: number}, right: {u: number, v: number}}}
  */
 export function gripAnchors(railUnits) {
-	return {
-		left: { u: 4 - GRIP_OFFSET, v: -railUnits / 2 },
-		right: { u: 4 + GRIP_OFFSET, v: -railUnits / 2 }
-	};
+  return {
+    left: { u: 4 - GRIP_OFFSET, v: -railUnits / 2 },
+    right: { u: 4 + GRIP_OFFSET, v: -railUnits / 2 }
+  };
 }
 
 /**
@@ -112,31 +112,35 @@ export function gripAnchors(railUnits) {
  * @returns {{rect: {left:number, top:number, width:number, height:number}, sq: number, rail: number} | null}
  */
 export function measurePlayable(boardEl, container) {
-	if (!boardEl) return null;
-	const boardBox = boardEl.getBoundingClientRect();
-	if (!boardBox || !(boardBox.width > 0)) return null;
-	const origin = container ? container.getBoundingClientRect() : { left: 0, top: 0 };
-	const inner =
-		typeof boardEl.querySelector === 'function' ? boardEl.querySelector('rect.border-inner') : null;
-	let box;
-	if (inner) {
-		const r = inner.getBoundingClientRect();
-		box = { left: r.left, top: r.top, width: r.width, height: r.height };
-	} else {
-		const inset = boardBox.width / 25;
-		box = {
-			left: boardBox.left + inset,
-			top: boardBox.top + inset,
-			width: boardBox.width - 2 * inset,
-			height: boardBox.height - 2 * inset
-		};
-	}
-	const rect = {
-		left: box.left - origin.left,
-		top: box.top - origin.top,
-		width: box.width,
-		height: box.height
-	};
-	const sq = rect.width / 8;
-	return { rect, sq, rail: sq * 0.35 };
+  if (!boardEl) return null;
+  const boardBox = boardEl.getBoundingClientRect();
+  if (!boardBox || !(boardBox.width > 0)) return null;
+  const origin = container
+    ? container.getBoundingClientRect()
+    : { left: 0, top: 0 };
+  const inner =
+    typeof boardEl.querySelector === 'function'
+      ? boardEl.querySelector('rect.border-inner')
+      : null;
+  let box;
+  if (inner) {
+    const r = inner.getBoundingClientRect();
+    box = { left: r.left, top: r.top, width: r.width, height: r.height };
+  } else {
+    const inset = boardBox.width / 25;
+    box = {
+      left: boardBox.left + inset,
+      top: boardBox.top + inset,
+      width: boardBox.width - 2 * inset,
+      height: boardBox.height - 2 * inset
+    };
+  }
+  const rect = {
+    left: box.left - origin.left,
+    top: box.top - origin.top,
+    width: box.width,
+    height: box.height
+  };
+  const sq = rect.width / 8;
+  return { rect, sq, rail: sq * 0.35 };
 }

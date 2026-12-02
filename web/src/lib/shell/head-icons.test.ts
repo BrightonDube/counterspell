@@ -8,7 +8,9 @@ const webRoot = resolve(import.meta.dirname, '../../..');
 const appHtml = readFileSync(resolve(webRoot, 'src/app.html'), 'utf8');
 const manifest = JSON.parse(
   readFileSync(resolve(webRoot, 'static/manifest.webmanifest'), 'utf8')
-) as { icons: { src: string; sizes: string; type: string; purpose?: string }[] };
+) as {
+  icons: { src: string; sizes: string; type: string; purpose?: string }[];
+};
 
 const SCENE = '/art/scene/';
 
@@ -24,17 +26,22 @@ function findLink(predicate: (tag: string) => boolean): string {
 }
 
 describe('app head icons', () => {
-  it.each([16, 32, 64])('links the %i px skull as a rel=icon with matching sizes', (size) => {
-    const tag = findLink(
-      (t) => t.includes(`href="${SCENE}08-skull-favicon-${size}.png"`)
-    );
-    expect(tag).toMatch(/rel="icon"/);
-    expect(tag).toMatch(new RegExp(`sizes="${size}x${size}"`));
-    expect(tag).toMatch(/type="image\/png"/);
-  });
+  it.each([16, 32, 64])(
+    'links the %i px skull as a rel=icon with matching sizes',
+    (size) => {
+      const tag = findLink((t) =>
+        t.includes(`href="${SCENE}08-skull-favicon-${size}.png"`)
+      );
+      expect(tag).toMatch(/rel="icon"/);
+      expect(tag).toMatch(new RegExp(`sizes="${size}x${size}"`));
+      expect(tag).toMatch(/type="image\/png"/);
+    }
+  );
 
   it('links the 128 px skull as the apple-touch-icon', () => {
-    const tag = findLink((t) => t.includes(`href="${SCENE}08-skull-favicon-128.png"`));
+    const tag = findLink((t) =>
+      t.includes(`href="${SCENE}08-skull-favicon-128.png"`)
+    );
     expect(tag).toMatch(/rel="apple-touch-icon"/);
     expect(tag).toMatch(/sizes="128x128"/);
   });
@@ -50,20 +57,29 @@ describe('app head icons', () => {
 });
 
 describe('web manifest icons', () => {
-  it.each([128, 256, 512])('lists the %i px skull PNG with matching sizes', (size) => {
-    const icon = manifest.icons.find((i) => i.src === `${SCENE}08-skull-favicon-${size}.png`);
-    expect(icon).toBeDefined();
-    expect(icon?.type).toBe('image/png');
-    expect(icon?.sizes).toBe(`${size}x${size}`);
-  });
+  it.each([128, 256, 512])(
+    'lists the %i px skull PNG with matching sizes',
+    (size) => {
+      const icon = manifest.icons.find(
+        (i) => i.src === `${SCENE}08-skull-favicon-${size}.png`
+      );
+      expect(icon).toBeDefined();
+      expect(icon?.type).toBe('image/png');
+      expect(icon?.sizes).toBe(`${size}x${size}`);
+    }
+  );
 
   it('no longer lists the moon SVG', () => {
-    expect(manifest.icons.some((i) => i.src === '/landing/moon.svg')).toBe(false);
+    expect(manifest.icons.some((i) => i.src === '/landing/moon.svg')).toBe(
+      false
+    );
   });
 
   it('every listed icon file exists under web/static', () => {
     for (const icon of manifest.icons) {
-      expect(existsSync(resolve(webRoot, 'static', icon.src.replace(/^\//, '')))).toBe(true);
+      expect(
+        existsSync(resolve(webRoot, 'static', icon.src.replace(/^\//, '')))
+      ).toBe(true);
     }
   });
 });
@@ -71,7 +87,9 @@ describe('web manifest icons', () => {
 describe('skull favicon assets', () => {
   it.each([16, 32, 64, 128])('every head-linked PNG exists (%i px)', (size) => {
     expect(
-      existsSync(resolve(webRoot, 'static/art/scene', `08-skull-favicon-${size}.png`))
+      existsSync(
+        resolve(webRoot, 'static/art/scene', `08-skull-favicon-${size}.png`)
+      )
     ).toBe(true);
   });
 });

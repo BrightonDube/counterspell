@@ -54,18 +54,72 @@
     const outward = hand === 'left' ? -1 : 1;
     const anchor = grip[hand];
     if (snap && snap.hand === hand) {
-      const hover = hoverUnits(snap.square, orientation, handWidthUnits('release', small));
-      return { u: hover.u, v: hover.v, poseName: 'release', dx: 0, dy: 0, flinch: false, outward: 0, twitch: false, widthUnits: handWidthUnits('release', small) };
+      const hover = hoverUnits(
+        snap.square,
+        orientation,
+        handWidthUnits('release', small)
+      );
+      return {
+        u: hover.u,
+        v: hover.v,
+        poseName: 'release',
+        dx: 0,
+        dy: 0,
+        flinch: false,
+        outward: 0,
+        twitch: false,
+        widthUnits: handWidthUnits('release', small)
+      };
     }
     switch (pose) {
       case 'victorious':
-        return { u: anchor.u + outward * 0.3, v: anchor.v, poseName: 'release', dx: 0, dy: 0, flinch: false, outward: 0, twitch: false, widthUnits: handWidthUnits('release', small) };
+        return {
+          u: anchor.u + outward * 0.3,
+          v: anchor.v,
+          poseName: 'release',
+          dx: 0,
+          dy: 0,
+          flinch: false,
+          outward: 0,
+          twitch: false,
+          widthUnits: handWidthUnits('release', small)
+        };
       case 'defeated':
-        return { u: anchor.u, v: anchor.v, poseName: 'grip', dx: 0, dy: 3, flinch: false, outward: 0, twitch: false, widthUnits: handWidthUnits('grip', small) };
+        return {
+          u: anchor.u,
+          v: anchor.v,
+          poseName: 'grip',
+          dx: 0,
+          dy: 3,
+          flinch: false,
+          outward: 0,
+          twitch: false,
+          widthUnits: handWidthUnits('grip', small)
+        };
       case 'check':
-        return { u: anchor.u, v: anchor.v, poseName: 'grip', dx: 0, dy: 0, flinch: true, outward, twitch: false, widthUnits: handWidthUnits('grip', small) };
+        return {
+          u: anchor.u,
+          v: anchor.v,
+          poseName: 'grip',
+          dx: 0,
+          dy: 0,
+          flinch: true,
+          outward,
+          twitch: false,
+          widthUnits: handWidthUnits('grip', small)
+        };
       default:
-        return { u: anchor.u, v: anchor.v, poseName: 'grip', dx: 0, dy: 0, flinch: false, outward: 0, twitch: true, widthUnits: handWidthUnits('grip', small) };
+        return {
+          u: anchor.u,
+          v: anchor.v,
+          poseName: 'grip',
+          dx: 0,
+          dy: 0,
+          flinch: false,
+          outward: 0,
+          twitch: true,
+          widthUnits: handWidthUnits('grip', small)
+        };
     }
   }
 
@@ -158,7 +212,12 @@
 </script>
 
 {#if hands}
-  <div class="sentinel-hands" aria-hidden="true" data-motion={motion} style="pointer-events: none;">
+  <div
+    class="sentinel-hands"
+    aria-hidden="true"
+    data-motion={motion}
+    style="pointer-events: none;"
+  >
     {#each HANDS as hand (hand)}
       {#if !broken[hand]}
         <img

@@ -3,48 +3,48 @@
    container, so the layers' percentage positions scale with its width. */
 
 .scene-crop {
-	position: absolute;
-	inset: 0;
-	overflow: hidden;
-	background: #0d1214;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0d1214;
 }
 
 .scene {
-	position: relative;
-	width: 100%;
-	aspect-ratio: 16/9;
-	container-type: inline-size;
-	overflow: hidden;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  container-type: inline-size;
+  overflow: hidden;
 }
 
 /* Hero: the stage covers the art zone from the top left. The art fades out to the right, into the text. */
-.scene-crop[data-variant="hero"] {
-	mask-image: linear-gradient(to right, transparent 0, #000 22%);
-	-webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%);
+.scene-crop[data-variant='hero'] {
+  mask-image: linear-gradient(to right, transparent 0, #000 22%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%);
 }
 
-.scene-crop[data-variant="hero"] .scene {
-	position: absolute;
-	top: 0;
-	left: 0;
+.scene-crop[data-variant='hero'] .scene {
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 
 /* Band: the stage is taller than its box, so it is anchored 18 percent up to keep the moon, canopy and bat lane. */
-.scene-crop[data-variant="band"] {
-	mask-image: linear-gradient(to right, transparent 0, #000 22%);
-	-webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%);
+.scene-crop[data-variant='band'] {
+  mask-image: linear-gradient(to right, transparent 0, #000 22%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%);
 }
 
-.scene-crop[data-variant="band"] .scene {
-	position: absolute;
-	top: -18%;
-	left: 0;
+.scene-crop[data-variant='band'] .scene {
+  position: absolute;
+  top: -18%;
+  left: 0;
 }
 
 /* Narrow screens: the hero art sits above the text, so the mask fades top to bottom. */
 @media (max-width: 767px) {
-	.scene-crop[data-variant="hero"] {
-		mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
-		-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
-	}
+  .scene-crop[data-variant='hero'] {
+    mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+  }
 }

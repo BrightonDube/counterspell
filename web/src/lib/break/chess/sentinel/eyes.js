@@ -7,8 +7,8 @@ export { lookFromSquare };
 
 /** Eye sockets on the 512 x 512 skull raster (centre and radii in pixels). */
 export const SOCKETS = {
-	left: { cx: 135, cy: 252, rx: 23, ry: 26 },
-	right: { cx: 306, cy: 267, rx: 25, ry: 30 }
+  left: { cx: 135, cy: 252, rx: 23, ry: 26 },
+  right: { cx: 306, cy: 267, rx: 25, ry: 30 }
 };
 
 /** Rest height of the pupils: low in the sockets. */
@@ -32,7 +32,7 @@ const TRAVEL_SHARE = 0.4;
  * @returns {number}
  */
 function clampTo(x, lo, hi) {
-	return Math.min(hi, Math.max(lo, x));
+  return Math.min(hi, Math.max(lo, x));
 }
 
 /**
@@ -41,7 +41,7 @@ function clampTo(x, lo, hi) {
  * @returns {{x: number, y: number}}
  */
 export function restLook(gaze) {
-	return { x: clampTo(Number(gaze) || 0, -1, 1) * 0.35, y: REST_LOOK_Y };
+  return { x: clampTo(Number(gaze) || 0, -1, 1) * 0.35, y: REST_LOOK_Y };
 }
 
 /**
@@ -51,8 +51,8 @@ export function restLook(gaze) {
  * @returns {number | null} null when there is no move
  */
 export function gazeYFromMove(move, orientation = 'white') {
-	if (!move) return null;
-	return lookFromSquare(move.to, orientation).y;
+  if (!move) return null;
+  return lookFromSquare(move.to, orientation).y;
 }
 
 /**
@@ -62,16 +62,16 @@ export function gazeYFromMove(move, orientation = 'white') {
  * @returns {{left: {cx: number, cy: number}, right: {cx: number, cy: number}, r: number}}
  */
 export function pupilOffsets(look) {
-	const x = clampTo(Number(look?.x) || 0, -1, 1);
-	const y = clampTo(Number(look?.y ?? REST_LOOK_Y), 0, 1);
-	/**
-	 * @param {{cx: number, cy: number, rx: number, ry: number}} socket
-	 * @returns {{cx: number, cy: number}}
-	 */
-	const place = (socket) => ({
-		cx: socket.cx + x * TRAVEL_SHARE * socket.rx,
-		cy: socket.cy + (2 * y - 1) * TRAVEL_SHARE * socket.ry
-	});
-	const r = PUPIL_RADIUS_SHARE * Math.min(SOCKETS.left.rx, SOCKETS.left.ry);
-	return { left: place(SOCKETS.left), right: place(SOCKETS.right), r };
+  const x = clampTo(Number(look?.x) || 0, -1, 1);
+  const y = clampTo(Number(look?.y ?? REST_LOOK_Y), 0, 1);
+  /**
+   * @param {{cx: number, cy: number, rx: number, ry: number}} socket
+   * @returns {{cx: number, cy: number}}
+   */
+  const place = (socket) => ({
+    cx: socket.cx + x * TRAVEL_SHARE * socket.rx,
+    cy: socket.cy + (2 * y - 1) * TRAVEL_SHARE * socket.ry
+  });
+  const r = PUPIL_RADIUS_SHARE * Math.min(SOCKETS.left.rx, SOCKETS.left.ry);
+  return { left: place(SOCKETS.left), right: place(SOCKETS.right), r };
 }

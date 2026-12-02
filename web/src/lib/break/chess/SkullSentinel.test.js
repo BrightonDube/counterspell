@@ -8,7 +8,10 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-const skullSource = readFileSync(resolve(here, './SkullSentinel.svelte'), 'utf8');
+const skullSource = readFileSync(
+  resolve(here, './SkullSentinel.svelte'),
+  'utf8'
+);
 
 afterEach(cleanup);
 
@@ -120,14 +123,20 @@ describe('SkullSentinel', () => {
       props: { state: 'watching', look: { x: 1, y: 0.7 } }
     });
     const rest = render(SkullSentinel, { props: { state: 'watching' } });
-    const movedCx = Number(container.querySelector('circle.pupil-right')?.getAttribute('cx'));
-    const restCx = Number(rest.container.querySelector('circle.pupil-right')?.getAttribute('cx'));
+    const movedCx = Number(
+      container.querySelector('circle.pupil-right')?.getAttribute('cx')
+    );
+    const restCx = Number(
+      rest.container.querySelector('circle.pupil-right')?.getAttribute('cx')
+    );
     expect(movedCx).toBeGreaterThan(restCx);
   });
 
   it('sets data-motion from the motion prop', () => {
     const { container } = render(SkullSentinel, { props: { motion: 'off' } });
-    expect(container.querySelector('.skull-sentinel')?.getAttribute('data-motion')).toBe('off');
+    expect(
+      container.querySelector('.skull-sentinel')?.getAttribute('data-motion')
+    ).toBe('off');
   });
 
   it('holds the idle head at a constant -16deg downward pitch', () => {
@@ -138,8 +147,13 @@ describe('SkullSentinel', () => {
 
   it('keeps the thinking scan with a pitch between -16 and -18 degrees', () => {
     const start = skullSource.indexOf('@keyframes skull-scan');
-    const body = skullSource.slice(start, skullSource.indexOf('@keyframes', start + 5));
-    const pitches = [...body.matchAll(/rotateX\((-?\d+)deg\)/g)].map((m) => Number(m[1]));
+    const body = skullSource.slice(
+      start,
+      skullSource.indexOf('@keyframes', start + 5)
+    );
+    const pitches = [...body.matchAll(/rotateX\((-?\d+)deg\)/g)].map((m) =>
+      Number(m[1])
+    );
     expect(pitches.length).toBeGreaterThan(0);
     for (const pitch of pitches) {
       expect(pitch).toBeGreaterThanOrEqual(-18);

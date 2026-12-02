@@ -28,31 +28,37 @@ const SNAP_HAND_MS = 400;
  * @returns {{mode: 'review'} | {mode: 'slide'} | {mode: 'carry', plan: import('./types.js').CarryPlan} | {mode: 'snap', steps: SnapStep[]}}
  */
 export function resolvePresentation(inputs, move, plan, orientation = 'white') {
-	if (inputs.reviewing) return { mode: 'review' };
+  if (inputs.reviewing) return { mode: 'review' };
 
-	if (inputs.reducedMotion || !inputs.reactionAllowed) {
-		/** @type {SnapStep[]} */
-		const steps = [];
-		const captured = capturedSquare(move);
-		if (captured) steps.push({ type: 'clear', square: captured });
-		steps.push({ type: 'reveal' });
-		if (inputs.handsAvailable) {
-			steps.push({ type: 'hand_at', hand: chooseHand(move, orientation), square: move.to, ms: SNAP_HAND_MS });
-			steps.push({ type: 'hand_grip' });
-		}
-		return { mode: 'snap', steps };
-	}
+  if (inputs.reducedMotion || !inputs.reactionAllowed) {
+    /** @type {SnapStep[]} */
+    const steps = [];
+    const captured = capturedSquare(move);
+    if (captured) steps.push({ type: 'clear', square: captured });
+    steps.push({ type: 'reveal' });
+    if (inputs.handsAvailable) {
+      steps.push({
+        type: 'hand_at',
+        hand: chooseHand(move, orientation),
+        square: move.to,
+        ms: SNAP_HAND_MS
+      });
+      steps.push({ type: 'hand_grip' });
+    }
+    return { mode: 'snap', steps };
+  }
 
-	if (!inputs.handsAvailable || !inputs.boardMeasured || !plan) return { mode: 'slide' };
+  if (!inputs.handsAvailable || !inputs.boardMeasured || !plan)
+    return { mode: 'slide' };
 
-	if (!inputs.spriteReady) {
-		/** @type {SnapStep[]} */
-		const steps = [];
-		const captured = capturedSquare(move);
-		if (captured) steps.push({ type: 'clear', square: captured });
-		steps.push({ type: 'reveal' });
-		return { mode: 'snap', steps };
-	}
+  if (!inputs.spriteReady) {
+    /** @type {SnapStep[]} */
+    const steps = [];
+    const captured = capturedSquare(move);
+    if (captured) steps.push({ type: 'clear', square: captured });
+    steps.push({ type: 'reveal' });
+    return { mode: 'snap', steps };
+  }
 
-	return { mode: 'carry', plan };
+  return { mode: 'carry', plan };
 }

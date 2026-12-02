@@ -9,40 +9,43 @@ import { measurePlayable } from './geometry.js';
  * @param {() => (Element | null | undefined)} getContainer
  */
 export function createBoardGeometry(getBoardEl, getContainer) {
-	/** @type {ReturnType<typeof measurePlayable>} The measured geometry, or null when the board is not mounted or has no width. */
-	let value = $state.raw(null);
+  /** @type {ReturnType<typeof measurePlayable>} The measured geometry, or null when the board is not mounted or has no width. */
+  let value = $state.raw(null);
 
-	/** Measure again and publish the result. */
-	function measure() {
-		const measured = measurePlayable(getBoardEl() ?? null, getContainer() ?? null);
-		value = measured && measured.rect.width > 0 ? measured : null;
-	}
+  /** Measure again and publish the result. */
+  function measure() {
+    const measured = measurePlayable(
+      getBoardEl() ?? null,
+      getContainer() ?? null
+    );
+    value = measured && measured.rect.width > 0 ? measured : null;
+  }
 
-	$effect(() => {
-		measure();
-		const board = getBoardEl();
-		const hasObserver = typeof ResizeObserver === 'function';
-		/** @type {ResizeObserver | null} */
-		let observer = null;
-		if (hasObserver && board) {
-			observer = new ResizeObserver(measure);
-			observer.observe(board);
-		}
-		if (!hasObserver) window.addEventListener('resize', measure);
-		window.addEventListener('orientationchange', measure);
+  $effect(() => {
+    measure();
+    const board = getBoardEl();
+    const hasObserver = typeof ResizeObserver === 'function';
+    /** @type {ResizeObserver | null} */
+    let observer = null;
+    if (hasObserver && board) {
+      observer = new ResizeObserver(measure);
+      observer.observe(board);
+    }
+    if (!hasObserver) window.addEventListener('resize', measure);
+    window.addEventListener('orientationchange', measure);
 
-		return () => {
-			observer?.disconnect();
-			if (!hasObserver) window.removeEventListener('resize', measure);
-			window.removeEventListener('orientationchange', measure);
-		};
-	});
+    return () => {
+      observer?.disconnect();
+      if (!hasObserver) window.removeEventListener('resize', measure);
+      window.removeEventListener('orientationchange', measure);
+    };
+  });
 
-	return {
-		get value() {
-			return value;
-		},
-		/** Measure now, for example after the board flips orientation. */
-		remeasure: measure
-	};
+  return {
+    get value() {
+      return value;
+    },
+    /** Measure now, for example after the board flips orientation. */
+    remeasure: measure
+  };
 }

@@ -15,7 +15,10 @@
   import { createBoardGeometry } from '#lib/break/chess/sentinel/board-geometry.svelte.js';
   import { planCarry } from '#lib/break/chess/sentinel/carry-plan.js';
   import { resolvePresentation } from '#lib/break/chess/sentinel/present-mode.js';
-  import { handArt, HANDS_MODE } from '#lib/break/chess/sentinel/hand-assets.js';
+  import {
+    handArt,
+    HANDS_MODE
+  } from '#lib/break/chess/sentinel/hand-assets.js';
   import SentinelHands from '#lib/break/chess/sentinel/SentinelHands.svelte';
   import { createMotion } from '#lib/break/chess/sentinel/motion.js';
   import { lookFromSquare } from '#lib/break/chess/sentinel/eyes.js';
@@ -90,7 +93,10 @@
   // The carry: the bot's hand moves its piece on the board, one frame at a time.
   const carry = createCarryRunner();
   const motion = createMotion(() => boardColumnEl);
-  const geometry = createBoardGeometry(() => boardEl, () => boardColumnEl);
+  const geometry = createBoardGeometry(
+    () => boardEl,
+    () => boardColumnEl
+  );
   /** True from the start of a bot carry until the official position is revealed. */
   let carrying = $state(false);
   /** Where the pupils look after a user move (the destination square), or null for rest. */
@@ -106,7 +112,9 @@
   /** Hand art for the current mode, or null when hands are off. */
   const handsArt = handArt(HANDS_MODE);
   /** The hand shown on a snapped move's destination, or null when no hand is showing. */
-  let snapHand = $state(/** @type {{hand: 'left' | 'right', square: string} | null} */ (null));
+  let snapHand = $state(
+    /** @type {{hand: 'left' | 'right', square: string} | null} */ (null)
+  );
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let snapTimer;
 
@@ -234,7 +242,9 @@
 
   /** The on-screen orientation of the board: 'black' when the board is flipped. */
   function boardOrientation() {
-    return (playing || outcome ? userColor : selectedColor) === 'b' ? 'black' : 'white';
+    return (playing || outcome ? userColor : selectedColor) === 'b'
+      ? 'black'
+      : 'white';
   }
 
   /**
@@ -244,7 +254,10 @@
    */
   function safePlan(move) {
     try {
-      return planCarry(move, { orientation: boardOrientation(), small: smallBoard() });
+      return planCarry(move, {
+        orientation: boardOrientation(),
+        small: smallBoard()
+      });
     } catch {
       return null;
     }
@@ -372,7 +385,8 @@
     if (pick) {
       const applied = game.move(pick);
       syncTimeline();
-      fallbackNote = 'Stockfish is unavailable; a simple local move was played.';
+      fallbackNote =
+        'Stockfish is unavailable; a simple local move was played.';
       presentBotMove(applied);
       return;
     }
@@ -630,7 +644,11 @@
     </div>
 
     <div class="bot-layout">
-      <section class="board-column" aria-label="Chess game" bind:this={boardColumnEl}>
+      <section
+        class="board-column"
+        aria-label="Chess game"
+        bind:this={boardColumnEl}
+      >
         {#if playing || outcome}
           <div class="skull-wrap" aria-hidden="true">
             <SkullSentinel

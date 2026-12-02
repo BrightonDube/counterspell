@@ -2,46 +2,93 @@
    Each bat sets its own custom properties inline (size, lane, crossing time, direction, bob and flap), so one rule
    set serves every bat. Only transform and visibility animate. Every rule is scoped under .scene. */
 
-@keyframes bat-x-ltr { from { transform: translateX(calc(-1 * var(--s))); } to { transform: translateX(calc(100cqw + var(--s))); } }
-@keyframes bat-x-rtl { from { transform: translateX(calc(100cqw + var(--s))); } to { transform: translateX(calc(-1 * var(--s))); } }
-@keyframes bat-bob { 0%, 50%, 100% { transform: translateY(0); } 25% { transform: translateY(var(--bob)); } 75% { transform: translateY(calc(var(--bob) * -1)); } }
-@keyframes flap { 0% { visibility: visible; } 25%, 100% { visibility: hidden; } }
+@keyframes bat-x-ltr {
+  from {
+    transform: translateX(calc(-1 * var(--s)));
+  }
+  to {
+    transform: translateX(calc(100cqw + var(--s)));
+  }
+}
+@keyframes bat-x-rtl {
+  from {
+    transform: translateX(calc(100cqw + var(--s)));
+  }
+  to {
+    transform: translateX(calc(-1 * var(--s)));
+  }
+}
+@keyframes bat-bob {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(var(--bob));
+  }
+  75% {
+    transform: translateY(calc(var(--bob) * -1));
+  }
+}
+@keyframes flap {
+  0% {
+    visibility: visible;
+  }
+  25%,
+  100% {
+    visibility: hidden;
+  }
+}
 
 .scene .bat {
-	position: absolute;
-	left: 0;
-	top: var(--top);
-	width: var(--s);
-	animation-name: var(--travel);
-	animation-duration: var(--cross);
-	animation-timing-function: linear;
-	animation-iteration-count: infinite;
-	animation-delay: var(--delay);
-	will-change: transform;
+  position: absolute;
+  left: 0;
+  top: var(--top);
+  width: var(--s);
+  animation-name: var(--travel);
+  animation-duration: var(--cross);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-delay: var(--delay);
+  will-change: transform;
 }
 
 .scene .bat-bob {
-	position: relative;
-	width: 100%;
-	aspect-ratio: 1 / 1;
-	animation: bat-bob var(--bob-period) ease-in-out infinite;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  animation: bat-bob var(--bob-period) ease-in-out infinite;
 }
 
 .scene .bat-bob img {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	visibility: hidden;
-	animation: flap var(--fp) steps(1, end) infinite;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  animation: flap var(--fp) steps(1, end) infinite;
 }
 
 /* Frame order per flap cycle: f1 wings up (06a), f2 mid (06b), f3 down (06c), f4 mid (06b). */
-.scene .bat-near .f1 { animation-delay: 0s; }
-.scene .bat-near .f2 { animation-delay: calc(var(--fp) * 0.25); }
-.scene .bat-near .f3 { animation-delay: calc(var(--fp) * 0.5); }
-.scene .bat-near .f4 { animation-delay: calc(var(--fp) * 0.75); }
+.scene .bat-near .f1 {
+  animation-delay: 0s;
+}
+.scene .bat-near .f2 {
+  animation-delay: calc(var(--fp) * 0.25);
+}
+.scene .bat-near .f3 {
+  animation-delay: calc(var(--fp) * 0.5);
+}
+.scene .bat-near .f4 {
+  animation-delay: calc(var(--fp) * 0.75);
+}
 
 /* Distant bats are a single static pose, with no flap. */
-.scene .bat-distant { opacity: 0.9; }
-.scene .bat-distant .bat-bob img { visibility: visible; animation: none; }
+.scene .bat-distant {
+  opacity: 0.9;
+}
+.scene .bat-distant .bat-bob img {
+  visibility: visible;
+  animation: none;
+}

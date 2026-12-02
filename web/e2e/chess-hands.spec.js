@@ -6,7 +6,9 @@ import { expect, test } from '@playwright/test';
 const BASE_URL = 'http://127.0.0.1:5198';
 
 test.describe('chess hands overlay', () => {
-  test('axe finds no violations on the chess bot during a game', async ({ page }) => {
+  test('axe finds no violations on the chess bot during a game', async ({
+    page
+  }) => {
     await page.goto('/break/bot', { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /start game|restart/i }).click();
     const results = await new AxeBuilder({ page }).analyze();
@@ -15,7 +17,9 @@ test.describe('chess hands overlay', () => {
 
   for (const width of [390, 1440]) {
     for (const path of ['/break/bot', '/break/puzzle']) {
-      test(`no horizontal scroll on ${path} at ${width} px`, async ({ page }) => {
+      test(`no horizontal scroll on ${path} at ${width} px`, async ({
+        page
+      }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path, { waitUntil: 'networkidle' });
         const fits = await page.evaluate(
@@ -27,7 +31,10 @@ test.describe('chess hands overlay', () => {
   }
 
   test('reduced motion stops every hand animation', async ({ browser }) => {
-    const context = await browser.newContext({ baseURL: BASE_URL, reducedMotion: 'reduce' });
+    const context = await browser.newContext({
+      baseURL: BASE_URL,
+      reducedMotion: 'reduce'
+    });
     const page = await context.newPage();
     await page.goto('/break/bot', { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /start game|restart/i }).click();
@@ -40,7 +47,9 @@ test.describe('chess hands overlay', () => {
     await context.close();
   });
 
-  test('the hands overlay is hidden from assistive technology', async ({ page }) => {
+  test('the hands overlay is hidden from assistive technology', async ({
+    page
+  }) => {
     await page.goto('/break/bot', { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /start game|restart/i }).click();
     const root = page.locator('.sentinel-hands');

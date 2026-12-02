@@ -1,7 +1,13 @@
 // The bot's hand carries its piece on the board. These tests drive the route with a fake
 // frame clock, a board that records every piece and position call, and a bot that plays e2e4.
 import { Chess } from 'chess.js';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor
+} from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -115,7 +121,10 @@ function e2e4Plan() {
 
 /** Start a game as Black. The bot opens with e2e4, so its carry runs straight away. */
 async function startBotOpening() {
-  stockfishMock.chooseMove.mockResolvedValue({ uci: 'e2e4', engine: 'stockfish' });
+  stockfishMock.chooseMove.mockResolvedValue({
+    uci: 'e2e4',
+    engine: 'stockfish'
+  });
   const view = render(BotPage);
   await screen.findByRole('heading', { name: 'Chess bot' });
   // The board mounts after an async import. A user cannot start a game before it is there, so the
@@ -124,7 +133,9 @@ async function startBotOpening() {
   await fireEvent.click(screen.getByRole('button', { name: 'Play Black' }));
   boardMock.pieceCalls.length = 0;
   boardMock.positionCalls.length = 0;
-  await fireEvent.click(screen.getByRole('button', { name: /start game|restart/i }));
+  await fireEvent.click(
+    screen.getByRole('button', { name: /start game|restart/i })
+  );
   // The carry is scheduled but its hooks run only on the fake frame clock, so wait for the frame.
   await waitFor(() => expect(pendingFrame).not.toBeNull());
   // The start itself sets the board position. Only the carry's own calls count from here on.
@@ -198,11 +209,15 @@ describe('bot carry wiring', () => {
 
   it('shows the last-move frame after the reveal, not before', async () => {
     await startBotOpening();
-    const reveal = defined(e2e4Plan().hooks.find((hook) => hook.type === 'reveal'));
+    const reveal = defined(
+      e2e4Plan().hooks.find((hook) => hook.type === 'reveal')
+    );
     advanceTo(reveal.at - 100);
     expect(boardMock.added).toHaveLength(0);
     advanceTo(reveal.at + 1);
-    expect(boardMock.added.map(([, square]) => square)).toEqual(expect.arrayContaining(['e2', 'e4']));
+    expect(boardMock.added.map(([, square]) => square)).toEqual(
+      expect.arrayContaining(['e2', 'e4'])
+    );
   });
 });
 
@@ -211,9 +226,12 @@ describe('bot carry lifecycle', () => {
     const view = await startBotOpening();
     advanceTo(planHideTime());
     view.unmount();
-    const callsAtUnmount = boardMock.pieceCalls.length + boardMock.positionCalls.length;
+    const callsAtUnmount =
+      boardMock.pieceCalls.length + boardMock.positionCalls.length;
     expect(() => advanceTo(3000)).not.toThrow();
-    expect(boardMock.pieceCalls.length + boardMock.positionCalls.length).toBe(callsAtUnmount);
+    expect(boardMock.pieceCalls.length + boardMock.positionCalls.length).toBe(
+      callsAtUnmount
+    );
   });
 
   it('lands on the live position before a history review is shown', async () => {
@@ -246,7 +264,9 @@ describe('bot carry input and status', () => {
 
   it('says it is the user move again once the piece is revealed', async () => {
     await startBotOpening();
-    const reveal = defined(e2e4Plan().hooks.find((hook) => hook.type === 'reveal'));
+    const reveal = defined(
+      e2e4Plan().hooks.find((hook) => hook.type === 'reveal')
+    );
     advanceTo(reveal.at + 1);
     await tick();
     expect(screen.getByText('Your move.')).toBeTruthy();
@@ -261,15 +281,22 @@ describe('bot snap under reduced motion', () => {
       addEventListener() {},
       removeEventListener() {}
     }));
-    stockfishMock.chooseMove.mockResolvedValue({ uci: 'e2e4', engine: 'stockfish' });
+    stockfishMock.chooseMove.mockResolvedValue({
+      uci: 'e2e4',
+      engine: 'stockfish'
+    });
     render(BotPage);
     await screen.findByRole('heading', { name: 'Chess bot' });
     await waitFor(() => expect(boardMock.constructed).toBeGreaterThan(0));
     await fireEvent.click(screen.getByRole('button', { name: 'Play Black' }));
     boardMock.pieceCalls.length = 0;
     boardMock.positionCalls.length = 0;
-    await fireEvent.click(screen.getByRole('button', { name: /start game|restart/i }));
-    await waitFor(() => expect(boardMock.positionCalls.length).toBeGreaterThan(0));
+    await fireEvent.click(
+      screen.getByRole('button', { name: /start game|restart/i })
+    );
+    await waitFor(() =>
+      expect(boardMock.positionCalls.length).toBeGreaterThan(0)
+    );
     // The official position lands at once, not animated, with e2 empty and e4 filled.
     expect(defined(boardMock.positionCalls.at(-1))[1]).toBe(false);
     const afterE4 = new Chess();
@@ -282,7 +309,10 @@ describe('bot carry motion gate and user focus', () => {
   it('finishes the carry at once when the tab is hidden', async () => {
     await startBotOpening();
     advanceTo(planHideTime());
-    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    Object.defineProperty(document, 'hidden', {
+      configurable: true,
+      value: true
+    });
     document.dispatchEvent(new Event('visibilitychange'));
     try {
       await waitFor(() => {
@@ -291,19 +321,32 @@ describe('bot carry motion gate and user focus', () => {
         expect(boardMock.positionCalls.at(-1)?.[0]).toBe(liveGame.fen());
       });
     } finally {
-      Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+      Object.defineProperty(document, 'hidden', {
+        configurable: true,
+        value: false
+      });
     }
   });
 
   it('turns the pupils toward the destination after a user move', async () => {
-    stockfishMock.chooseMove.mockResolvedValue({ uci: 'e7e5', engine: 'stockfish' });
+    stockfishMock.chooseMove.mockResolvedValue({
+      uci: 'e7e5',
+      engine: 'stockfish'
+    });
     render(BotPage);
     await screen.findByRole('heading', { name: 'Chess bot' });
-    await fireEvent.click(screen.getByRole('button', { name: /start game|restart/i }));
+    await fireEvent.click(
+      screen.getByRole('button', { name: /start game|restart/i })
+    );
     await waitFor(() => expect(boardMock.inputHandler).toBeDefined());
-    const pupilX = () => Number(document.querySelector('circle.pupil-right')?.getAttribute('cx'));
+    const pupilX = () =>
+      Number(document.querySelector('circle.pupil-right')?.getAttribute('cx'));
     const before = pupilX();
-    defined(boardMock.inputHandler)({ type: 'validateMoveInput', squareFrom: 'e2', squareTo: 'e4' });
+    defined(boardMock.inputHandler)({
+      type: 'validateMoveInput',
+      squareFrom: 'e2',
+      squareTo: 'e4'
+    });
     await tick();
     expect(pupilX()).toBeGreaterThan(before);
   });

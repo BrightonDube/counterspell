@@ -16,7 +16,7 @@ import { gripAnchors, handWidthUnits, squareCell } from './geometry.js';
  * @returns {number}
  */
 function clamp01(x) {
-	return Math.min(1, Math.max(0, x));
+  return Math.min(1, Math.max(0, x));
 }
 
 /**
@@ -29,30 +29,30 @@ function clamp01(x) {
  * @returns {(x: number) => number}
  */
 export function cubicBezier(x1, y1, x2, y2) {
-	const cx = 3 * x1;
-	const bx = 3 * (x2 - x1) - cx;
-	const ax = 1 - cx - bx;
-	const cy = 3 * y1;
-	const by = 3 * (y2 - y1) - cy;
-	const ay = 1 - cy - by;
-	/** @param {number} t */
-	const sampleX = (t) => ((ax * t + bx) * t + cx) * t;
-	/** @param {number} t */
-	const sampleY = (t) => ((ay * t + by) * t + cy) * t;
-	/** @param {number} x */
-	const curve = (x) => {
-		if (x <= 0) return 0;
-		if (x >= 1) return 1;
-		let lo = 0;
-		let hi = 1;
-		for (let i = 0; i < 60; i++) {
-			const mid = (lo + hi) / 2;
-			if (sampleX(mid) < x) lo = mid;
-			else hi = mid;
-		}
-		return sampleY((lo + hi) / 2);
-	};
-	return curve;
+  const cx = 3 * x1;
+  const bx = 3 * (x2 - x1) - cx;
+  const ax = 1 - cx - bx;
+  const cy = 3 * y1;
+  const by = 3 * (y2 - y1) - cy;
+  const ay = 1 - cy - by;
+  /** @param {number} t */
+  const sampleX = (t) => ((ax * t + bx) * t + cx) * t;
+  /** @param {number} t */
+  const sampleY = (t) => ((ay * t + by) * t + cy) * t;
+  /** @param {number} x */
+  const curve = (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      if (sampleX(mid) < x) lo = mid;
+      else hi = mid;
+    }
+    return sampleY((lo + hi) / 2);
+  };
+  return curve;
 }
 
 /**
@@ -61,8 +61,8 @@ export function cubicBezier(x1, y1, x2, y2) {
  * @returns {number}
  */
 export function smoothstep(x) {
-	const t = clamp01(x);
-	return t * t * (3 - 2 * t);
+  const t = clamp01(x);
+  return t * t * (3 - 2 * t);
 }
 
 /**
@@ -75,11 +75,11 @@ export function smoothstep(x) {
  * @returns {BoardPoint}
  */
 export function arcPoint(a, b, s, arc = 0) {
-	const t = clamp01(s);
-	return {
-		u: a.u + (b.u - a.u) * t,
-		v: a.v + (b.v - a.v) * t - arc * Math.sin(Math.PI * t)
-	};
+  const t = clamp01(s);
+  return {
+    u: a.u + (b.u - a.u) * t,
+    v: a.v + (b.v - a.v) * t - arc * Math.sin(Math.PI * t)
+  };
 }
 
 /**
@@ -89,12 +89,15 @@ export function arcPoint(a, b, s, arc = 0) {
  * @returns {{left: string, right: string}}
  */
 export function phaseAt(plan, t) {
-	/** @param {Segment[]} segments */
-	const phaseOf = (segments) => {
-		const hit = segments.find((s) => t >= s.start && t < s.end);
-		return hit ? hit.phase : 'grip';
-	};
-	return { left: phaseOf(plan.segments.left), right: phaseOf(plan.segments.right) };
+  /** @param {Segment[]} segments */
+  const phaseOf = (segments) => {
+    const hit = segments.find((s) => t >= s.start && t < s.end);
+    return hit ? hit.phase : 'grip';
+  };
+  return {
+    left: phaseOf(plan.segments.left),
+    right: phaseOf(plan.segments.right)
+  };
 }
 
 /**
@@ -105,11 +108,19 @@ export function phaseAt(plan, t) {
  * @returns {number}
  */
 export function airborneAt(plan, t) {
-	return plan.tracks.filter((track) => t >= track.start && t < track.end).length;
+  return plan.tracks.filter((track) => t >= track.start && t < track.end)
+    .length;
 }
 
 /** Phases where the hand is holding or moving a piece. Their hand width is the pinch width. */
-const IN_MOTION = new Set(['reach', 'grasp_lift', 'carry', 'place', 'pluck', 'carry_off']);
+const IN_MOTION = new Set([
+  'reach',
+  'grasp_lift',
+  'carry',
+  'place',
+  'pluck',
+  'carry_off'
+]);
 const REACH_EASE = cubicBezier(0.2, 0.9, 0.25, 1.15);
 export const GRIP_RAIL = 0.32;
 
@@ -120,7 +131,7 @@ export const GRIP_RAIL = 0.32;
  * @returns {number}
  */
 function easeFor(phase, x) {
-	return phase === 'reach' ? REACH_EASE(x) : smoothstep(x);
+  return phase === 'reach' ? REACH_EASE(x) : smoothstep(x);
 }
 
 /**
@@ -133,14 +144,16 @@ function easeFor(phase, x) {
  * @returns {{pos: BoardPoint, width: number, phase: string}}
  */
 function handAt(segments, hand, t, small) {
-	const hit = segments.find((s) => t >= s.start && t < s.end);
-	const width = IN_MOTION.has(hit ? hit.phase : 'grip') ? handWidthUnits('pinch', small) : handWidthUnits('grip', small);
-	if (!hit) {
-		return { pos: { ...gripAnchors(GRIP_RAIL)[hand] }, width, phase: 'grip' };
-	}
-	const p = (t - hit.start) / (hit.end - hit.start);
-	const pos = arcPoint(hit.from, hit.to, easeFor(hit.phase, p), hit.lift);
-	return { pos, width, phase: hit.phase };
+  const hit = segments.find((s) => t >= s.start && t < s.end);
+  const width = IN_MOTION.has(hit ? hit.phase : 'grip')
+    ? handWidthUnits('pinch', small)
+    : handWidthUnits('grip', small);
+  if (!hit) {
+    return { pos: { ...gripAnchors(GRIP_RAIL)[hand] }, width, phase: 'grip' };
+  }
+  const p = (t - hit.start) / (hit.end - hit.start);
+  const pos = arcPoint(hit.from, hit.to, easeFor(hit.phase, p), hit.lift);
+  return { pos, width, phase: hit.phase };
 }
 
 /**
@@ -150,19 +163,26 @@ function handAt(segments, hand, t, small) {
  * @returns {{t: number, hands: Record<HandSide, {pos: BoardPoint, width: number, phase: string}>, pieces: Array<{symbol: string, u: number, v: number}>, phase: {left: string, right: string}}}
  */
 export function frameAt(plan, t) {
-	const hands = {
-		left: handAt(plan.segments.left, 'left', t, plan.small),
-		right: handAt(plan.segments.right, 'right', t, plan.small)
-	};
-	const pieces = [];
-	for (const track of plan.tracks) {
-		if (t < track.start || t >= track.end) continue;
-		const p = (t - track.start) / (track.end - track.start);
-		const pos = arcPoint(track.from, track.to, smoothstep(p), track.lift);
-		const swapped = track.swap && t >= track.swap.at && t < track.swap.at + track.swap.duration;
-		pieces.push({ symbol: swapped && track.swap ? track.swap.symbol : track.symbol, u: pos.u, v: pos.v });
-	}
-	return { t, hands, pieces, phase: phaseAt(plan, t) };
+  const hands = {
+    left: handAt(plan.segments.left, 'left', t, plan.small),
+    right: handAt(plan.segments.right, 'right', t, plan.small)
+  };
+  const pieces = [];
+  for (const track of plan.tracks) {
+    if (t < track.start || t >= track.end) continue;
+    const p = (t - track.start) / (track.end - track.start);
+    const pos = arcPoint(track.from, track.to, smoothstep(p), track.lift);
+    const swapped =
+      track.swap &&
+      t >= track.swap.at &&
+      t < track.swap.at + track.swap.duration;
+    pieces.push({
+      symbol: swapped && track.swap ? track.swap.symbol : track.symbol,
+      u: pos.u,
+      v: pos.v
+    });
+  }
+  return { t, hands, pieces, phase: phaseAt(plan, t) };
 }
 
 /** Pupils lead the head by this many milliseconds (motion spec: 180 to 250 ms). */
@@ -178,7 +198,7 @@ const REST_Y = 0.7;
  * @returns {{x: number, y: number}}
  */
 function lookFromCell(col, row) {
-	return { x: ((col - 3.5) / 3.5) * (7 / 8), y: 0.35 + 0.6 * (row / 7) };
+  return { x: ((col - 3.5) / 3.5) * (7 / 8), y: 0.35 + 0.6 * (row / 7) };
 }
 
 /**
@@ -188,8 +208,8 @@ function lookFromCell(col, row) {
  * @returns {{x: number, y: number}}
  */
 export function lookFromSquare(square, orientation = 'white') {
-	const { col, row } = squareCell(square, orientation);
-	return lookFromCell(col, row);
+  const { col, row } = squareCell(square, orientation);
+  return lookFromCell(col, row);
 }
 
 /**
@@ -200,7 +220,7 @@ export function lookFromSquare(square, orientation = 'white') {
  * @returns {number}
  */
 function clampTo(x, lo, hi) {
-	return Math.min(hi, Math.max(lo, x));
+  return Math.min(hi, Math.max(lo, x));
 }
 
 /**
@@ -212,16 +232,20 @@ function clampTo(x, lo, hi) {
  * @returns {{x: number, y: number}}
  */
 export function lookAt(plan, t) {
-	const lead = t + PUPIL_LEAD_MS;
-	const carried = plan.tracks.find((tr) => lead >= tr.start && lead < tr.end);
-	if (carried) {
-		const p = (lead - carried.start) / (carried.end - carried.start);
-		const pos = arcPoint(carried.from, carried.to, smoothstep(p), carried.lift);
-		return lookFromCell(clampTo(Math.floor(pos.u), 0, 7), clampTo(Math.floor(pos.v), 0, 7));
-	}
-	if (t < plan.tracks[0].start) return lookFromSquare(plan.move.from, plan.orientation);
-	if (t < plan.total) return lookFromSquare(plan.move.to, plan.orientation);
-	return { x: 0, y: REST_Y };
+  const lead = t + PUPIL_LEAD_MS;
+  const carried = plan.tracks.find((tr) => lead >= tr.start && lead < tr.end);
+  if (carried) {
+    const p = (lead - carried.start) / (carried.end - carried.start);
+    const pos = arcPoint(carried.from, carried.to, smoothstep(p), carried.lift);
+    return lookFromCell(
+      clampTo(Math.floor(pos.u), 0, 7),
+      clampTo(Math.floor(pos.v), 0, 7)
+    );
+  }
+  if (t < plan.tracks[0].start)
+    return lookFromSquare(plan.move.from, plan.orientation);
+  if (t < plan.total) return lookFromSquare(plan.move.to, plan.orientation);
+  return { x: 0, y: REST_Y };
 }
 
 /**
@@ -231,8 +255,8 @@ export function lookAt(plan, t) {
  * @returns {{x: number, tilt: number}}
  */
 export function headGazeAt(plan, t) {
-	const look = lookAt(plan, t);
-	return { x: look.x * 0.5, tilt: (look.y - REST_Y) * 6 };
+  const look = lookAt(plan, t);
+  return { x: look.x * 0.5, tilt: (look.y - REST_Y) * 6 };
 }
 
 /**
@@ -241,7 +265,7 @@ export function headGazeAt(plan, t) {
  * @returns {number}
  */
 export function wristAngle(angle) {
-	return clampTo(angle, -35, 35);
+  return clampTo(angle, -35, 35);
 }
 
 /**
@@ -252,5 +276,5 @@ export function wristAngle(angle) {
  * @returns {Hook[]}
  */
 export function dueHooks(plan, fromT, toT) {
-	return plan.hooks.filter((h) => h.at >= fromT && h.at <= toT);
+  return plan.hooks.filter((h) => h.at >= fromT && h.at <= toT);
 }

@@ -51,7 +51,11 @@ describe('hands preview route guard', () => {
 describe('hands preview page', () => {
   it('is titled as a development-only preview', () => {
     render(Preview);
-    expect(screen.getByRole('heading', { name: 'Hand motion preview (development only)' })).toBeTruthy();
+    expect(
+      screen.getByRole('heading', {
+        name: 'Hand motion preview (development only)'
+      })
+    ).toBeTruthy();
   });
 
   it('plays one legal move from its fixed position', () => {

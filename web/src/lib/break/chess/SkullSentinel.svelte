@@ -17,7 +17,13 @@
    *   motion?: 'on' | 'off'
    * }}
    */
-  let { state = 'idle', gaze = 0, large = false, look = null, motion = 'on' } = $props();
+  let {
+    state = 'idle',
+    gaze = 0,
+    large = false,
+    look = null,
+    motion = 'on'
+  } = $props();
 
   const clamped = $derived(Math.max(-1, Math.min(1, Number(gaze) || 0)));
   const pupils = $derived(pupilOffsets(look ?? restLook(clamped)));
@@ -48,23 +54,57 @@
       decoding="async"
       fetchpriority="low"
     />
-    <svg class="skull-pupils" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+    <svg
+      class="skull-pupils"
+      viewBox="0 0 512 512"
+      aria-hidden="true"
+      focusable="false"
+    >
       <defs>
         <clipPath id={clipId}>
-          <ellipse cx={SOCKETS.left.cx} cy={SOCKETS.left.cy} rx={SOCKETS.left.rx} ry={SOCKETS.left.ry} />
-          <ellipse cx={SOCKETS.right.cx} cy={SOCKETS.right.cy} rx={SOCKETS.right.rx} ry={SOCKETS.right.ry} />
+          <ellipse
+            cx={SOCKETS.left.cx}
+            cy={SOCKETS.left.cy}
+            rx={SOCKETS.left.rx}
+            ry={SOCKETS.left.ry}
+          />
+          <ellipse
+            cx={SOCKETS.right.cx}
+            cy={SOCKETS.right.cy}
+            rx={SOCKETS.right.rx}
+            ry={SOCKETS.right.ry}
+          />
         </clipPath>
       </defs>
       <g clip-path={`url(#${clipId})`}>
-        <circle class="pupil pupil-left" cx={pupils.left.cx} cy={pupils.left.cy} r={pupils.r} />
-        <circle class="pupil pupil-right" cx={pupils.right.cx} cy={pupils.right.cy} r={pupils.r} />
-        <circle class="catchlight" cx={pupils.left.cx - pupils.r * 0.3} cy={pupils.left.cy - pupils.r * 0.35} r={pupils.r * 0.28} />
-        <circle class="catchlight" cx={pupils.right.cx - pupils.r * 0.3} cy={pupils.right.cy - pupils.r * 0.35} r={pupils.r * 0.28} />
+        <circle
+          class="pupil pupil-left"
+          cx={pupils.left.cx}
+          cy={pupils.left.cy}
+          r={pupils.r}
+        />
+        <circle
+          class="pupil pupil-right"
+          cx={pupils.right.cx}
+          cy={pupils.right.cy}
+          r={pupils.r}
+        />
+        <circle
+          class="catchlight"
+          cx={pupils.left.cx - pupils.r * 0.3}
+          cy={pupils.left.cy - pupils.r * 0.35}
+          r={pupils.r * 0.28}
+        />
+        <circle
+          class="catchlight"
+          cx={pupils.right.cx - pupils.r * 0.3}
+          cy={pupils.right.cy - pupils.r * 0.35}
+          r={pupils.r * 0.28}
+        />
       </g>
     </svg>
   </div>
 </div>
-
 
 <style>
   .skull-sentinel {
