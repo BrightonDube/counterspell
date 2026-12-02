@@ -476,7 +476,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- continue-target`, then `npm --prefix web run check`.
   - _Requirements: 15.10, 17.10, 18.5_
 
-- [ ] 58. **T56 Grimoire header band**
+- [x] 58. **T56 Grimoire header band**
   - Files: `web/src/lib/grimoire/GrimoireHeaderBand.svelte` (new), `web/src/lib/grimoire/GrimoireHeaderBand.test.ts` (new).
   - Red: tests. The title is "Grimoire" (Geist 32/40), the supporting line is "Every published spell, grouped by school of magic.", and the progress line for a signed-in caller reads "N of M spells mastered" with a thin bar labelled the same. Anonymous callers see the published count and no progress line. When `totalPublished > problems.length`, a notice reads "Showing the first {n} spells.". The art zone is `SceneStage variant="band"` with `Wraith name="wraith-green"`.
   - Green: implement the band with the existing typography classes.
