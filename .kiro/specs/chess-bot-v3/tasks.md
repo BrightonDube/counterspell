@@ -233,7 +233,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/SentinelHands`, then `npm --prefix web run check`, then `npm --prefix web run build`.
   - _Requirements: 2.1, 2.2, 10.2, 10.3, 10.4, 10.5, 13.4, 14.1, 14.2, 14.3, 16.2_
 
-- [ ] 28. **T24 SentinelHands: carry drawing, twitch and reduced-motion CSS**
+- [x] 28. **T24 SentinelHands: carry drawing, twitch and reduced-motion CSS**
   - Files: `web/src/lib/break/chess/sentinel/SentinelHands.svelte`, `web/src/lib/break/chess/sentinel/SentinelHands.test.js`. Apply the Impeccable and svelte skills.
   - Red: with a `frame` at 1500 ms for `e7e5`, one `<use href="#bp">` exists in an `svg`, and both hands take their `frameAt` transforms. With `snap` set, the hand is at the destination for the snap step. Twitch: a 2° rotate with a 3.5 s period and 2.5 s still, so the twitch repeats no faster than every 3 s. Reduced motion: `.sentinel-hands *` has `animation: none` in the CSS source. Run them; they fail.
   - Green: draw the hands from `frame` using `transform: translate3d(…) rotate(…) scale(…)` and `opacity`, in board units times `sq`. Draw airborne pieces with `<svg viewBox="0 0 40 40"><use href="#…"/></svg>`. Add the reduced-motion block for `.sentinel-hands` (the `animation` and `transition` `none !important`).
