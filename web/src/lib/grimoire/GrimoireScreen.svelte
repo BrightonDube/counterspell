@@ -18,6 +18,7 @@
 		type FilterState
 	} from './filters';
 	import { continueTarget } from './continue-target';
+	import './grimoire-layout.css';
 	import GrimoireHeaderBand from './GrimoireHeaderBand.svelte';
 	import GrimoireSidebar from './GrimoireSidebar.svelte';
 	import GrimoireToolbar from './GrimoireToolbar.svelte';
@@ -185,7 +186,6 @@
 <style>
 	.layout {
 		display: grid;
-		grid-template-columns: 228px 24px minmax(0, 1fr);
 		margin-top: 1.5rem;
 	}
 

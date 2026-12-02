@@ -543,7 +543,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- dashboard-layout`, then `npm --prefix web run build`.
   - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6_
 
-- [ ] 67. **T65 Grimoire responsive layout**
+- [x] 67. **T65 Grimoire responsive layout**
   - Files: `web/src/lib/grimoire/grimoire-layout.css` (new), `web/src/lib/grimoire/grimoire-layout.test.ts` (new), `web/src/lib/grimoire/GrimoireSidebar.svelte`.
   - Red: CSS-text tests. Sidebar 228 px at 1280+ and 208 px at 1024–1279. At 768–1023 the sidebar sits in a `<details>` above the list. Below 768 the toolbar and chips wrap, and each row becomes status plus title with the difficulty under the title.
   - Green: add the media queries and the `<details>` wrapper.

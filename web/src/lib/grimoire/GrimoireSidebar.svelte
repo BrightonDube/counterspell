@@ -25,6 +25,8 @@
 </script>
 
 <aside class="sidebar" aria-label="Schools and topics">
+	<details class="sidebar-disclosure" open>
+	<summary class="sidebar-summary">Schools and topics</summary>
 	<h2 class="sidebar-heading">Schools</h2>
 	<ul class="entries">
 		<li>
@@ -70,6 +72,7 @@
 	{/if}
 
 	<CandleStreakNudge {streakDays} />
+	</details>
 </aside>
 
 <style>
@@ -78,6 +81,14 @@
 		flex-direction: column;
 		gap: 0.75rem;
 		width: 100%;
+	}
+
+	.sidebar-summary {
+		display: none;
+		min-height: 44px;
+		align-items: center;
+		font-size: 0.875rem;
+		color: var(--text);
 	}
 
 	.sidebar-heading {
