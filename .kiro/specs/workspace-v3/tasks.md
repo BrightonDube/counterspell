@@ -304,7 +304,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- WorkspaceShell workspace-css`, then `npm --prefix web run build`.
   - _Requirements: 5.1, 5.2, 6.1, 6.2, 6.3, 6.5, 6.6_
 
-- [ ] 38. **T36 Remove the tablet drawers**
+- [x] 38. **T36 Remove the tablet drawers**
   - Files: `web/src/lib/workspace/WorkspaceShell.svelte`, `web/src/lib/workspace/WorkspaceShell.test.ts`.
   - Red: no drawer toggle exists, and panels stay visible at tablet width. Drawer tests change in the same edit with `// test-change: IDE-5` and a one-line reason in the report. If the guard hook blocks the edit, log it and leave the drawer code until Brighton decides.
   - Green: remove the drawer markup and state that only the drawers used.

@@ -56,3 +56,10 @@ Ticked: T37, T38, T39, T40, T41, T44, T45, T49, T57. Each is component-level: th
 - T58: blocked. The spec-1 T67 and T68 guard test files are not in this branch.
 - T59: ticked (commit 5eb7d831) but not run. The e2e spec covers ready state only. The loading, running, finished (wrong answer) and error axe states are still missing. The tick went into the T52 commit (1d227dd7) because both were ticked in one `tasks.md` edit. The Playwright run needs the local dev stack.
 - T60, T61: skipped per the run instructions.
+
+## Run of 2 Dec 2026 (speed rule: no test, lint or build runs)
+- T29: blocked. `web/src/lib/design/contrast.test.ts` (spec-1 T69) is not on this branch. Picked up after the next merge.
+- T35: partly done. `WorkspaceShell.svelte` now uses a 420 px desktop column and stacks tablet and narrow layouts. The T35 grid and breakpoint tests (`WorkspaceShell`, `workspace-css`) are not written, so the task stays unticked.
+- T36: done with `// test-change: IDE-5`. Drawer markup and state are removed. Two drawer tests are replaced with a no-drawer test. Not run.
+- T46, T47, T48, T51, T54, T55, T56: not started in this run. Each needs its own component and test change, and the shell edit for T55 and T56 depends on T35.
+- T58: blocked. The spec-1 T67 and T68 guard test files are not on this branch.

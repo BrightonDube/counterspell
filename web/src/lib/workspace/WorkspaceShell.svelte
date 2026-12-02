@@ -1,10 +1,9 @@
 <script lang="ts">
-  // The workspace layout. Desktop (1200px+) shows the problem beside the editor. Tablet
-  // (768-1199px) keeps the editor visible and moves the problem and results behind
-  // drawers with a persistent status strip. Narrow (<768px) stacks the regions in
-  // reading order with the problem first and collapsible. The results region shows the
-  // live run, or the last finished run until its replacement finishes. The shell never
-  // invents a result.
+  // The workspace layout. Desktop shows the problem beside the editor in a 420 px left column.
+  // Tablet (768-1199px) and narrow layouts stack the problem, the editor and the results in
+  // reading order with no drawers; every panel stays visible. A persistent status strip
+  // shows the run phase. The results region shows the live run, or the last finished run
+  // until its replacement finishes. The shell never invents a result.
   import { onDestroy, onMount, untrack } from 'svelte';
   import { createRunMarks, markWorkspace } from '../performance';
   import type { LanguageSummary, ProblemDetail } from '../api/types';
@@ -97,11 +96,6 @@
   const motion = createReducedMotion(untrack(() => reducedMotion));
 
   let problemOpen = $state(true);
-  let drawer = $state<'problem' | 'results' | null>(null);
-  let problemTrigger = $state<HTMLButtonElement>();
-  let resultsTrigger = $state<HTMLButtonElement>();
-  let problemDrawerEl = $state<HTMLElement>();
-  let resultsDrawerEl = $state<HTMLElement>();
 
   let runs = $state<RunSessionSnapshot>({ phase: 'idle' });
   let consoleOpen = $state(false);
@@ -375,49 +369,6 @@
     });
   }
 
-  function focusFirst(el: HTMLElement): void {
-    const target = el.querySelector<HTMLElement>(
-      'button, [href], input, select, [tabindex]:not([tabindex="-1"])'
-    );
-    (target ?? el).focus();
-  }
-
-  const drawerEls = {
-    problem: () => problemDrawerEl,
-    results: () => resultsDrawerEl
-  } as const;
-  const triggers = {
-    problem: () => problemTrigger,
-    results: () => resultsTrigger
-  } as const;
-
-  function toggleDrawer(which: 'problem' | 'results'): void {
-    const closing = drawer === which;
-    drawer = closing ? null : which;
-    if (closing) triggers[which]()?.focus();
-  }
-
-  function closeDrawer(which: 'problem' | 'results'): void {
-    drawer = null;
-    triggers[which]()?.focus();
-  }
-
-  function drawerKeydown(
-    which: 'problem' | 'results',
-    event: KeyboardEvent
-  ): void {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      closeDrawer(which);
-    }
-  }
-
-  $effect(() => {
-    if (drawer !== null) {
-      const el = drawerEls[drawer]();
-      if (el) focusFirst(el);
-    }
-  });
 </script>
 
 {#snippet problemContent()}
@@ -545,72 +496,14 @@
     >
       {statusStrip}
     </p>
-    <div class="flex gap-3">
-      <button
-        type="button"
-        bind:this={problemTrigger}
-        class="min-h-11 rounded border border-border-strong px-4 text-text"
-        aria-expanded={drawer === 'problem'}
-        aria-controls="problem-drawer"
-        onclick={() => toggleDrawer('problem')}
-      >
-        Problem
-      </button>
-      <button
-        type="button"
-        bind:this={resultsTrigger}
-        class="min-h-11 rounded border border-border-strong px-4 text-text"
-        aria-expanded={drawer === 'results'}
-        aria-controls="results-drawer"
-        onclick={() => toggleDrawer('results')}
-      >
-        Results
-      </button>
-    </div>
+    {@render problemAside()}
     {@render editor()}
-    {#if drawer === 'problem'}
-      <div
-        id="problem-drawer"
-        role="dialog"
-        aria-label="Problem"
-        tabindex="-1"
-        bind:this={problemDrawerEl}
-        onkeydown={(event) => drawerKeydown('problem', event)}
-        class="rounded border border-border bg-surface p-4"
-      >
-        <div class="mb-3 flex justify-end">
-          <button
-            type="button"
-            class="min-h-11 rounded border border-border-strong px-4 text-text"
-            onclick={() => closeDrawer('problem')}
-          >
-            Close
-          </button>
-        </div>
-        {@render problemContent()}
-      </div>
-    {:else if drawer === 'results'}
-      <div
-        id="results-drawer"
-        role="dialog"
-        aria-label="Results"
-        tabindex="-1"
-        bind:this={resultsDrawerEl}
-        onkeydown={(event) => drawerKeydown('results', event)}
-        class="rounded border border-border bg-surface p-4"
-      >
-        <div class="mb-3 flex justify-end">
-          <button
-            type="button"
-            class="min-h-11 rounded border border-border-strong px-4 text-text"
-            onclick={() => closeDrawer('results')}
-          >
-            Close
-          </button>
-        </div>
-        {@render resultsContent()}
-      </div>
-    {/if}
+    <section
+      aria-label="Results"
+      class="flex flex-col gap-3 rounded border border-border bg-surface p-4"
+    >
+      {@render resultsContent()}
+    </section>
   </div>
 {:else if mode === 'narrow'}
   <div class="flex min-w-0 flex-col gap-4">
@@ -624,7 +517,7 @@
     </section>
   </div>
 {:else}
-  <div class="grid gap-4 grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]">
+  <div class="grid gap-4 grid-cols-[420px_minmax(0,1fr)]">
     {@render problemAside()}
     <div class="flex min-w-0 flex-col gap-4">
       {@render editor()}

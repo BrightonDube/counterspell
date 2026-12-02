@@ -201,38 +201,18 @@ describe('WorkspaceShell', () => {
     });
   });
 
-  // Breaks if the tablet layout leaves the problem or results inline, so the editor and
-  // controls no longer remain the only persistent regions.
-  it('moves the problem and results behind labelled triggers on tablet', () => {
+  // test-change: IDE-5 — the tablet drawers were removed (T36); panels stay visible at tablet width.
+  // Breaks if the tablet layout hides the problem or results behind a trigger again.
+  it('keeps the problem and results visible on tablet with no drawer', () => {
     render(WorkspaceShell, {
       props: { problem, languages, layout: 'tablet' }
     });
     expect(screen.getByRole('region', { name: 'Editor' })).toBeTruthy();
-    for (const name of ['Problem', 'Results']) {
-      const trigger = screen.getByRole('button', { name });
-      expect(trigger.getAttribute('aria-expanded')).toBe('false');
-    }
+    expect(screen.getByRole('complementary', { name: 'Problem' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Results' })).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.queryByRole('complementary')).toBeNull();
-  });
-
-  // Breaks if opening a drawer does not move focus inside it, or Escape does not close
-  // the drawer and return focus to its trigger.
-  it('tablet drawer moves focus inside and Escape returns focus to the trigger', async () => {
-    render(WorkspaceShell, {
-      props: { problem, languages, layout: 'tablet' }
-    });
-    const trigger = screen.getByRole('button', { name: 'Problem' });
-    trigger.focus();
-    await fireEvent.click(trigger);
-    expect(trigger.getAttribute('aria-expanded')).toBe('true');
-
-    const drawer = screen.getByRole('dialog', { name: 'Problem' });
-    expect(drawer.contains(document.activeElement)).toBe(true);
-
-    await fireEvent.keyDown(drawer, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(document.activeElement).toBe(trigger);
+    expect(screen.queryByRole('button', { name: 'Problem' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Results' })).toBeNull();
   });
 
   // Breaks if the tablet layout loses the persistent status strip, so a learner cannot
