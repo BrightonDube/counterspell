@@ -456,7 +456,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
 
 ### Wave D: verification and sign-off
 
-- [ ] 59. **T57 Reduced motion and loop pausing (component pass)**
+- [x] 59. **T57 Reduced motion and loop pausing (component pass)**
   - Files: `web/src/lib/workspace/reduced-motion.workspace.test.ts` (new).
   - Red: with `matchMedia` reporting reduced motion, every loop root has `data-motion="off"`, no reaction class is added, and the pipeline dot has no pulse class. With `document.hidden` true or the observer reporting off-screen, `data-motion="off"`. The rendered workspace output contains no `<video>`, `.webm` or `.mp4`.
   - Green: fix any loop that still runs.
