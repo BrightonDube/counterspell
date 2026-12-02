@@ -152,7 +152,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- types.property`, then `npm --prefix web run check`.
   - _Requirements: 19.6, 19.8, 19.9, 1.3, 1.6_
 
-- [ ] 14. **T12 Web: typed catalogue client and parser**
+- [x] 14. **T12 Web: typed catalogue client and parser**
   - Files: `web/src/lib/catalogue/types.ts` (new), `web/src/lib/catalogue/client.ts` (new), `web/src/lib/catalogue/types.test.ts` (new), `web/src/lib/catalogue/client.test.ts` (new).
   - Red: parser tests assert rows parse to `CatalogueProblem`, `totalPublished` is `null` when absent, a 201-row body is rejected, an unknown `status` is rejected, and `status: null` is allowed for anonymous callers. Client test asserts `loadCatalogue` calls `/api/problems` through the same request helper that the dashboard client uses (confirm the name in `web/src/lib/dashboard/client.ts`).
   - Green: implement the parser and client, with no DOM code.
