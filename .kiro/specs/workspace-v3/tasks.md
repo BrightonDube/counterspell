@@ -34,12 +34,12 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
 
 ### Wave 0: decisions for Brighton
 
-- [ ] 1. **H01 HUMAN: spec-1 ordering gate**
+- [x] 1. **H01 HUMAN: spec-1 ordering gate**
   - Brighton confirms that spec-1 tasks T01 (`page-type.css`), T15 and T16 (motion core and `createMotion`), T17 (`SCENE_LAYERS`), T18–T22 (`SceneStage`, including bats T21), T23 (`Wraith`), T25 (`Skeleton`) and T26–T27 (`seen-result.ts`) are merged into `main` with his yes. Spec-1 T53 (candle icons), T67, T68 and T69 (guards and contrast table) must also be merged before Wave B tasks T28–T30 start.
   - Then this branch is rebased on that `main`. Until then, only Wave A tasks start, and they import no spec-1 module.
   - _Requirements: 1.1, 1.2, 1.4_
 
-- [ ] 2. **H02 HUMAN: answer the open questions and approve the conditional items**
+- [x] 2. **H02 HUMAN: answer the open questions and approve the conditional items**
   - Confirm or change each of the 13 defaults in `requirements.md`, and record the answers in `docs/kiro-log/workspace-v3-blockers.md`.
   - Approve or decline each conditional item: the `problem` filter on `GET /api/submissions` (T26–T27, Requirement 28); the rail crop mirroring (design N1); the 256 and 512 px mood derivatives and the SVG repoint (design N2, T25); the loud fallback for failed runs without a measured mood (N5); and `fast-check` as a dev dependency (N8, T01).
   - If Requirement 28 is declined, T26–T27 are skipped and the Submissions tab uses the history link (Requirement 11.9).
