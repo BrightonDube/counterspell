@@ -68,7 +68,7 @@ Brighton's instruction, 2 Dec 2026. Commit 89054cde swapped the landing's transp
   - Check: `npm --prefix web run test -- page-type`, then `npm --prefix web run check`.
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 4.1_
 
-- [ ] 4. **T02 Skull favicon and manifest icons**
+- [x] 4. **T02 Skull favicon and manifest icons**
   - Files: `web/src/app.html`, `web/static/manifest.webmanifest`, `web/src/lib/shell/head-icons.test.ts` (new). Keep `web/static/favicon.ico` and `web/static/landing/moon.svg` in place.
   - Red: test that `app.html` links `08-skull-favicon-16.png`, `-32.png`, `-64.png` as `rel="icon"` with matching `sizes`, `-128.png` as `apple-touch-icon`, and `/favicon.ico` as fallback. Test that the manifest lists the 128, 256 and 512 PNGs with `type: image/png` and matching `sizes`. Test that every listed file exists under `web/static/art/scene/`.
   - Green: edit the head links and manifest. Remove only the moon SVG link from the head and manifest. Do not delete the file.
