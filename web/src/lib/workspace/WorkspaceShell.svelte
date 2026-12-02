@@ -58,8 +58,7 @@
   import TestPanel from './TestPanel.svelte';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
-  import { createLayoutMode, type LayoutMode } from './layout-mode.svelte.js';
-  import { createReducedMotion } from './reduced-motion.svelte.js';
+  import { createMotion } from '../motion/motion.svelte';
   import {
     browserRunSessionDeps,
     createRunSession,
@@ -71,7 +70,6 @@
   let {
     problem,
     languages,
-    layout,
     reducedMotion,
     atmosphere,
     sessionDeps = browserRunSessionDeps,
@@ -84,7 +82,7 @@
   }: {
     problem: ProblemDetail;
     languages: LanguageSummary[];
-    layout?: LayoutMode;
+    /** Pins reduced motion for tests. Production reads the spec-1 motion helper. */
     reducedMotion?: boolean;
     /** Force the stage-4 atmosphere (Familiar, guess bubble) on. Tests inject
      * this; production derives it from the `monaco-ready` mark. */
@@ -95,10 +93,10 @@
     requestHint?: (submissionId: string, rung: number) => Promise<AuthoredHint>;
   } = $props();
 
-  const detected = createLayoutMode();
-  const mode = $derived(layout ?? detected.mode);
-  // The injected pins only seed the detectors; live values come from the media query.
-  const motion = createReducedMotion(untrack(() => reducedMotion));
+  // One markup tree for every width. CSS breakpoints on `.workspace-shell` set the columns (T55).
+  let shellRoot = $state<HTMLElement | undefined>();
+  const motion = createMotion(() => shellRoot);
+  const motionValue = $derived(reducedMotion ?? motion.reducedMotion);
 
   let problemOpen = $state(true);
 
@@ -535,7 +533,7 @@
           status={runs.stream.status}
           ghost={runs.stream.ghost ?? null}
           shrinkSteps={runs.stream.shrinkSteps}
-          reducedMotion={motion.value}
+          reducedMotion={motionValue}
           onRunInput={runStoredGhostInput}
         />
       {/if}
@@ -544,7 +542,7 @@
   {#if runs.stream}
     <GhostEngineCard
       model={ghostCard}
-      reducedMotion={motion.value}
+      reducedMotion={motionValue}
       onOpenHunt={openGhostTab}
       onRunInput={runStoredGhostInput}
     />
@@ -627,45 +625,28 @@
   />
 {/snippet}
 
-<!-- Costume layer: one candle-glow hairline along the frame's top edge. Pure
-     decoration — aria-hidden, pointer-events none, and no script ever queries
-     it, so its absence can never produce a console warning. -->
-<div class="workspace-ember" aria-hidden="true"></div>
-
-{#if mode === 'tablet'}
-  <div class="flex flex-col gap-4">
-    <p
-      role="status"
-      aria-label="Run status"
-      class="rounded border border-border bg-surface px-4 py-3 text-sm text-text"
-    >
-      {statusStrip}
-    </p>
+<div class="workspace-shell" bind:this={shellRoot}>
+  <!-- Costume layer: one candle-glow hairline along the frame's top edge. Pure
+       decoration: aria-hidden, pointer-events none, and no script ever queries
+       it, so its absence can never produce a console warning. -->
+  <div class="workspace-ember" aria-hidden="true"></div>
+  <p
+    role="status"
+    aria-label="Run status"
+    class="run-status rounded border border-border bg-surface px-4 py-3 text-sm text-text"
+  >
+    {statusStrip}
+  </p>
+  <div class="shell-problem">
     {@render problemAside()}
-    <div class="flex min-w-0 flex-col gap-4">
-      {@render editorColumn()}
-    </div>
+  </div>
+  <div class="shell-editor flex min-w-0 flex-col gap-4">
+    {@render editorColumn()}
+  </div>
+  <div class="shell-rail flex min-w-0 flex-col gap-4">
     {@render railColumn()}
   </div>
-{:else if mode === 'narrow'}
-  <div class="flex min-w-0 flex-col gap-4">
-    {@render problemAside()}
-    <div class="flex min-w-0 flex-col gap-4">
-      {@render editorColumn()}
-    </div>
-    {@render railColumn()}
-  </div>
-{:else}
-  <div class="grid gap-4 grid-cols-[420px_minmax(0,1fr)_300px]">
-    {@render problemAside()}
-    <div class="flex min-w-0 flex-col gap-4">
-      {@render editorColumn()}
-    </div>
-    <div class="flex min-w-0 flex-col gap-4">
-      {@render railColumn()}
-    </div>
-  </div>
-{/if}
+</div>
 
 <!-- Below 768 px this bar is the run control (workspace-v3 T54). CSS hides it on wider layouts. -->
 <MobileRunBar
@@ -673,3 +654,29 @@
   onRun={() => editorPanel?.runMode('run')}
   onSubmit={() => editorPanel?.runMode('submit')}
 />
+
+<style>
+  /* Breakpoints (viewport.ts): 1280 px and up is three columns, 1024 to 1279 px a compact rail,
+     768 to 1023 px and narrower stacks the problem, editor and rail in reading order. */
+  .workspace-shell {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .run-status {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  @media (min-width: 1280px) {
+    .workspace-shell {
+      grid-template-columns: 420px minmax(0, 1fr) 300px;
+    }
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .workspace-shell {
+      grid-template-columns: 360px minmax(0, 1fr) 240px;
+    }
+  }
+</style>

@@ -438,7 +438,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- MobileRunBar workspace-css`, then `npm --prefix web run build`.
   - _Requirements: 6.3, 6.4, 6.6_
 
-- [ ] 57. **T55 Retire the old layout and motion modules**
+- [x] 57. **T55 Retire the old layout and motion modules**
   - Files: `web/src/lib/workspace/layout-mode.svelte.ts` and `web/src/lib/workspace/reduced-motion.svelte.ts` (delete only when nothing imports them), and their tests moved to `viewport.test.ts` and the motion usage tests.
   - Red: the moved tests fail against the new modules, then pass. Any edit to an old test carries `// test-change: IDE-5` with a reason in the report.
   - Green: delete the old files once the imports are gone.

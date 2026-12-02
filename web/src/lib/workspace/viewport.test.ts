@@ -15,3 +15,16 @@ describe('viewportClass', () => {
     expect(viewportClass(1280)).toBe('wide');
   });
 });
+
+// workspace-v3 T55: the shell has one markup tree and CSS breakpoints, and no longer reads the retired layout modules.
+import shellSource from './WorkspaceShell.svelte?raw';
+describe('workspace shell layout', () => {
+  it('uses CSS breakpoints on one markup tree and the spec-1 motion helper', () => {
+    expect(shellSource).toContain('@media (min-width: 1280px)');
+    expect(shellSource).toContain('@media (min-width: 1024px) and (max-width: 1279px)');
+    expect(shellSource).not.toContain('createLayoutMode');
+    expect(shellSource).not.toContain('reduced-motion.svelte');
+    expect(shellSource).toContain("from '../motion/motion.svelte'");
+  });
+});
+
