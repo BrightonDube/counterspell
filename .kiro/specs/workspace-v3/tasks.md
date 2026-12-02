@@ -224,7 +224,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- moods-assets`, then `npm --prefix web run build`.
   - _Requirements: 26.1, 26.4, 22.2_
 
-- [ ] 28. **T26 CONDITIONAL (only if H02 approves Requirement 28): Rust `problem` query parameter**
+- [x] 28. **T26 CONDITIONAL (only if H02 approves Requirement 28): Rust `problem` query parameter**
   - Files: `crates/server/src/submissions/handler.rs` (`HistoryQuery` gains `problem: Option<String>`, with unit tests in the same module).
   - Red: unit tests accept a valid catalogue slug; an invalid slug gives 400 `invalid_request` with "problem must be a catalogue slug."; a proptest over arbitrary strings for the slug rule. The existing test that asserts "Use only limit and before query parameters, each at most once." changes in the same edit with `// test-change: <ID>`. Use the `docs/requirements.md` ID that covers submission history (grep the file). If none fits, log it and stop for H02.
   - Green: reuse the existing slug validator. Do not write a new regex.

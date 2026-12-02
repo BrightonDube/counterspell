@@ -19,6 +19,7 @@ FROM submissions s
 LEFT JOIN problems p ON p.slug = s.problem_slug
 WHERE s.user_id = $1
   AND ($2::timestamptz IS NULL OR (s.created_at, s.id) < ($2::timestamptz, $3::uuid))
+  AND ($5::text IS NULL OR s.problem_slug = $5::text)
 ORDER BY s.created_at DESC, s.id DESC
 LIMIT $4
 "#;
@@ -77,11 +78,27 @@ pub async fn read_submission_history(
     limit: i64,
     before: Option<HistoryCursor>,
 ) -> Result<SubmissionHistoryResponse, sqlx::Error> {
+    read_submission_history_for_problem(pool, owner, limit, before, None).await
+}
+
+/// Reads one page like [`read_submission_history`], optionally only for one catalogue problem slug.
+/// The owner predicate always applies first, so a slug filter can never show another user's rows.
+///
+/// # Errors
+/// Returns `SQLx` errors for database failures or impossible database values.
+pub async fn read_submission_history_for_problem(
+    pool: &PgPool,
+    owner: UserId,
+    limit: i64,
+    before: Option<HistoryCursor>,
+    problem: Option<&str>,
+) -> Result<SubmissionHistoryResponse, sqlx::Error> {
     let rows: Vec<HistoryRow> = sqlx::query_as(HISTORY_SQL)
         .bind(owner.as_uuid())
         .bind(before.map(|cursor| cursor.created_at))
         .bind(before.map(|cursor| cursor.id))
         .bind(limit + 1)
+        .bind(problem)
         .fetch_all(pool)
         .await?;
     let page_len = usize::try_from(limit).unwrap_or(50);
