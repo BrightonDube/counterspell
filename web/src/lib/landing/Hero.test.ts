@@ -164,9 +164,9 @@ describe('Hero', () => {
   it('defers every overlay until after first paint, so the poster is the only first-load image (T18)', async () => {
     const { container } = render(Hero, { props: { plan: STATIC } });
     expect(sourcesOf(container)).not.toContain('/art/fx/fog-layer-cold.webp');
-    expect(sourcesOf(container)).not.toContain('/art/fx/embers-1200.avif');
+    expect(sourcesOf(container)).not.toContain('/art/fx/embers.webp');
     await waitFor(
-      () => expect(sourcesOf(container)).toContain('/art/fx/embers-1200.avif'),
+      () => expect(sourcesOf(container)).toContain('/art/fx/embers.webp'),
       {
         timeout: 3000
       }
@@ -177,9 +177,9 @@ describe('Hero', () => {
     const { container } = await renderSettled(STATIC);
     const sources = sourcesOf(container);
     expect(sources).toContain('/art/fx/fog-layer-cold.webp');
-    expect(sources).toContain('/art/fx/embers-1200.avif');
+    expect(sources).toContain('/art/fx/embers.webp');
     expect(sources).not.toContain('/art/fx/smoke-plume-ash.webp');
-    expect(sources).not.toContain('/art/fx/bat-swarm-1000.avif');
+    expect(sources).not.toContain('/art/fx/bat-swarm.webp');
   });
 
   it('adds smoke and bats in the motion plan, hidden until GSAP sets them (T16)', async () => {
@@ -187,7 +187,7 @@ describe('Hero', () => {
     const smoke = container.querySelector('img.layer-smoke');
     const bats = container.querySelector('img.layer-bats');
     expect(smoke?.getAttribute('src')).toBe('/art/fx/smoke-plume-ash.webp');
-    expect(bats?.getAttribute('src')).toBe('/art/fx/bat-swarm-1000.avif');
+    expect(bats?.getAttribute('src')).toBe('/art/fx/bat-swarm.webp');
     // Starts invisible so the overlays do not pop in before the scene timelines load.
     expect(smoke?.getAttribute('style')).toContain('opacity: 0');
     expect(bats?.getAttribute('style')).toContain('opacity: 0');
