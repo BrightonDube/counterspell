@@ -60,3 +60,23 @@ export function arcPoint(a, b, s, arc = 0) {
 		v: a.v + (b.v - a.v) * t - arc * Math.sin(Math.PI * t)
 	};
 }
+
+/**
+ * The phase each hand is in at time t. Outside every segment a hand is 'grip'.
+ * @returns {{left: string, right: string}}
+ */
+export function phaseAt(plan, t) {
+	const phaseOf = (segments) => {
+		const hit = segments.find((s) => t >= s.start && t < s.end);
+		return hit ? hit.phase : 'grip';
+	};
+	return { left: phaseOf(plan.segments.left), right: phaseOf(plan.segments.right) };
+}
+
+/**
+ * How many carried pieces are in the air at time t.
+ * A piece is in the air from its track start (inclusive) to its end (exclusive).
+ */
+export function airborneAt(plan, t) {
+	return plan.tracks.filter((track) => t >= track.start && t < track.end).length;
+}

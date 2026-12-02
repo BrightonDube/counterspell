@@ -48,3 +48,65 @@ describe('Property 11: arcPoint', () => {
 		);
 	});
 });
+
+import { forAll, legalMoveArbitrary } from './test-arbitraries.js';
+import { planCarry } from './carry-plan.js';
+import { phaseAt, airborneAt } from './carry-frame.js';
+
+const E7E5_QUIET = { from: 'e7', to: 'e5', piece: 'p', color: 'b', flags: 'n', san: 'e5', lan: 'e7e5' };
+const CASTLE = { from: 'e1', to: 'g1', piece: 'k', color: 'w', flags: 'k', san: 'O-O', lan: 'e1g1' };
+
+describe('phaseAt', () => {
+	it('at 500 ms the right hand reaches and the left hand grips (right hand moves)', () => {
+		const plan = planCarry(E7E5_QUIET, { orientation: 'white' });
+		expect(phaseAt(plan, 500)).toEqual({ left: 'grip', right: 'reach' });
+	});
+
+	it('at 1500 ms the moving hand is carrying', () => {
+		const plan = planCarry(E7E5_QUIET, { orientation: 'white' });
+		expect(phaseAt(plan, 1500).right).toBe('carry');
+	});
+
+	it('Property 4 (first half): for any move and time, each hand has exactly one phase', () => {
+		// Feature: chess-bot-v3, Property 4: one phase per hand
+		forAll(legalMoveArbitrary, ({ move }) => {
+			const plan = planCarry(move, { orientation: 'white' });
+			fc.assert(
+				fc.property(fc.integer({ min: -100, max: plan.total + 100 }), (t) => {
+					const p = phaseAt(plan, t);
+					expect(typeof p.left).toBe('string');
+					expect(typeof p.right).toBe('string');
+				}),
+				{ numRuns: 20 }
+			);
+		});
+	});
+});
+
+describe('Property 10: airborne count', () => {
+	// Feature: chess-bot-v3, Property 10: pieces in the air
+	it('castling never has two pieces in the air', () => {
+		const plan = planCarry(CASTLE, { orientation: 'white' });
+		for (let t = 0; t <= plan.total; t += 10) {
+			expect(airborneAt(plan, t)).toBeLessThanOrEqual(1);
+		}
+	});
+
+	it('small boards never have two pieces in the air', () => {
+		forAll(legalMoveArbitrary, ({ move }) => {
+			const plan = planCarry(move, { orientation: 'white', small: true });
+			for (let t = 0; t <= plan.total; t += 20) {
+				expect(airborneAt(plan, t)).toBeLessThanOrEqual(1);
+			}
+		});
+	});
+
+	it('desktop plans never have more than two pieces in the air', () => {
+		forAll(legalMoveArbitrary, ({ move }) => {
+			const plan = planCarry(move, { orientation: 'white' });
+			for (let t = 0; t <= plan.total; t += 20) {
+				expect(airborneAt(plan, t)).toBeLessThanOrEqual(2);
+			}
+		});
+	});
+});

@@ -145,7 +145,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/carry-frame`, then `npm --prefix web run check`.
   - _Requirements: 5.5, 13.2_
 
-- [ ] 16. **T12 Phase at a time and airborne count**
+- [x] 16. **T12 Phase at a time and airborne count**
   - Files: `web/src/lib/break/chess/sentinel/carry-frame.js`, `web/src/lib/break/chess/sentinel/carry-frame.test.js`.
   - Red: literal: `phaseAt(e7e5 plan, 500)` gives `{left:'reach', right:'grip'}` (the right hand is the moving hand). At 1500 the moving hand is in `carry`. Property 4 (`// Feature: chess-bot-v3, Property 4`), first half: for any legal move, any `t` from −100 to total + 100, `phaseAt` returns one phase per hand. Property 10 (`// Feature: chess-bot-v3, Property 10`): `airborneAt(plan, t) ≤ 1` for small boards and castling, and `≤ 2` otherwise. Test the castle plan from T09 with `airborneAt` (the one-piece-in-air check from T09). Run them; they fail.
   - Green: `phaseAt(plan, t)` returns `grip` outside segments. `airborneAt(plan, t)` counts tracks with `start ≤ t < end`.
