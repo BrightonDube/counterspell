@@ -55,3 +55,9 @@
 - Not covered by a test yet: the bot's random-fallback path (`playRandomFallback`), the hands-unavailable slide, the restart-mid-carry no-further-calls case, the mate dialog after the reveal, and the 1200 ms focus release.
 - Preview route (T31): reuses `planCarry`, `resolvePresentation` and `createCarryRunner`, but has its own short hook applier rather than calling the bot route's `presentBotMove` (not exported).
 - Layout (T29): `layout.test.js` checks the route sources (CSS and render gates).
+
+## Run 3 (2 Dec 2026, Brighton t291u): T33 and T34
+- T33: done. The 32 production hand files and `hand-art/` are committed first (`chess-bot-v3 T33: add production hand art and anchors`). `hand-assets.js` now copies the anchors from `anchors.json` (1x), sets `HANDS_MODE` to `'production'` outside dev, and maps production hands to the 1x WebP. The 2x files are not wired by `srcset` yet (SentinelHands reads one `src`). The placeholder folder is kept (H02(c)).
+- T33 test change: `hand-assets.test.js` changes the "off outside development" assertion to "production", marked `test-change: BRK-2`, because production hands now ship.
+- T34: no-op. `motion.js` already re-exports `loopsRunning` and `reactionAllowed` from `$lib/motion/motion-core` and `createMotion` from `$lib/motion/motion.svelte` (spec-1 modules present through the dashboard-grimoire-v3 merge). The adapter and its test were never built. Ticked with that note.
+- Test gate not run (speed rule). Deferred to the full gate: `npm --prefix web run test -- sentinel`, `npm --prefix web run check`, `npm --prefix web run build`.

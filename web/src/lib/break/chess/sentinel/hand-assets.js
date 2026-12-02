@@ -1,16 +1,36 @@
 // Which hand image to draw for each pose, and where its anchor sits. Pure data and functions.
-// Development uses the concept placeholders; production art is wired in by a later task (T33).
+// Production uses the approved hand art in static/art/chess/hands (T33). Development uses the concept placeholders.
 
 /** The four hand poses the carry draws. */
 export const HAND_POSES = ['grip', 'reach', 'pinch', 'release'];
 
 /**
- * 'placeholder' in development, 'off' otherwise, until the production art lands.
- * @type {'production' | 'placeholder' | 'off'}
+ * 'placeholder' in development, 'production' in production builds.
+ * @type {'production' | 'placeholder'}
  */
-export const HANDS_MODE = import.meta.env.DEV ? 'placeholder' : 'off';
+export const HANDS_MODE = import.meta.env.DEV ? 'placeholder' : 'production';
 
 const PLACEHOLDER_DIR = '/art/chess/hands/placeholder';
+const PRODUCTION_DIR = '/art/chess/hands';
+
+/** Canvas size of every production hand image at 1x. */
+export const PRODUCTION_SIZE = { width: 160, height: 256 };
+
+/**
+ * Anchor pixel (x, y) on the 1x canvas for each production hand file, from
+ * docs/design-refs/chess-bot-v3/hand-art/anchors.json. The grip anchor is the centre of the clasp.
+ * @type {Record<string, {x: number, y: number}>}
+ */
+export const PRODUCTION_ANCHORS = {
+	'left-grip': { x: 91, y: 179 },
+	'left-reach': { x: 103, y: 209 },
+	'left-pinch': { x: 107, y: 183 },
+	'left-release': { x: 69, y: 206 },
+	'right-grip': { x: 68, y: 179 },
+	'right-reach': { x: 56, y: 205 },
+	'right-pinch': { x: 71, y: 196 },
+	'right-release': { x: 90, y: 206 }
+};
 
 /** Concept files per pose and hand, with their pixel sizes. */
 const PLACEHOLDER_FILES = {
@@ -34,12 +54,25 @@ const PLACEHOLDER_FILES = {
 
 /**
  * Build the per-hand, per-pose art map for a mode. Returns null when hands are off.
- * The production map is not built yet (T33), so 'production' also returns null for now.
- * Anchors are the image centre until T33 supplies the measured anchors.
+ * Production entries use the 1x WebP (the 2x files are for high-density screens) and the measured anchors.
  * @param {'production' | 'placeholder' | 'off'} mode
  * @returns {Record<'left' | 'right', Record<string, {src: string, width: number, height: number, anchor: {x: number, y: number}}>> | null}
  */
 export function handArt(mode) {
+	if (mode === 'production') {
+		const map = { left: {}, right: {} };
+		for (const pose of HAND_POSES) {
+			for (const hand of /** @type {const} */ (['left', 'right'])) {
+				map[hand][pose] = {
+					src: `${PRODUCTION_DIR}/hand-${hand}-${pose}.webp`,
+					width: PRODUCTION_SIZE.width,
+					height: PRODUCTION_SIZE.height,
+					anchor: PRODUCTION_ANCHORS[`${hand}-${pose}`]
+				};
+			}
+		}
+		return map;
+	}
 	if (mode !== 'placeholder') return null;
 	const map = { left: {}, right: {} };
 	for (const pose of HAND_POSES) {

@@ -304,14 +304,14 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
 
 ### Wave 5: production art and spec-1 swap
 
-- [ ] 37. **T33 Land the production hand art (needs H04 files)**
+- [x] 37. **T33 Land the production hand art (needs H04 files)**
   - Files: `web/static/art/chess/hands/hand-{left,right}-{grip,reach,pinch,release}{,@2x}.{webp,png}` (32 files from Brighton), `web/src/lib/break/chess/sentinel/hand-assets.js`, `web/src/lib/break/chess/sentinel/hand-assets.test.js`, `web/static/art/README.md` (provenance line).
   - Red: a test that all 32 files exist, that each PNG has the header size 160 × 256 (1x) or 320 × 512 (2x), and that every pose's `anchor` matches the reported anchor from H04. A test that `HANDS_MODE` is `'production'` in production builds. Run it; it fails until the files exist.
   - Green: copy the anchors from H04 into `hand-assets.js`. Set `HANDS_MODE` to `'production'` for production builds and keep `'placeholder'` in dev. Add the provenance and licence line to `web/static/art/README.md`. Do not delete the placeholder folder yet (H02(c) decides it).
   - Check: `npm --prefix web run test -- sentinel/hand-assets`, then `npm --prefix web run check`, then `npm --prefix web run build`. If H04 files are missing, stop and log the blocker. Do not tick.
   - _Requirements: 15.2, 15.3, 15.4, 15.5, 15.10_
 
-- [ ] 38. **T34 Swap the adapter for spec-1 T15 and T16 (only after spec 1 merges)**
+- [x] 38. **T34 Swap the adapter for spec-1 T15 and T16 (only after spec 1 merges)**
   - Files: `web/src/lib/break/chess/sentinel/motion.js`, `web/src/lib/break/chess/sentinel/motion-adapter.svelte.js` (deleted), `web/src/lib/break/chess/sentinel/motion-adapter.svelte.test.js` (deleted with its module, marker `test-change: BRK-2`).
   - Red: after the swap, `motion.js` must export `loopsRunning`, `reactionAllowed` and `createMotion` from `$lib/motion/motion-core` and `$lib/motion/motion.svelte`. A test confirms the chess tests still pass against those imports (the same names and signatures). Run it; it fails until the spec-1 files exist in `main`.
   - Green: switch the single `motion.js` import line to the spec-1 modules. Delete the adapter and its test in the same change.

@@ -4,11 +4,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HAND_POSES, handArt, poseForPhase } from './hand-assets.js';
 
 const PLACEHOLDER_ROOT = new URL('../../../../../static/art/chess/hands/placeholder/', import.meta.url);
+const PRODUCTION_ROOT = new URL('../../../../../static/art/chess/hands/', import.meta.url);
+const ANCHORS_FILE = new URL('../../../../../../docs/design-refs/chess-bot-v3/hand-art/anchors.json', import.meta.url);
 
 afterEach(() => {
 	vi.unstubAllEnvs();
 	vi.resetModules();
 });
+
+/** Read width and height from a PNG's IHDR chunk. */
+function pngSize(path) {
+	const bytes = readFileSync(path);
+	return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
 
 describe('poseForPhase', () => {
 	it('maps each carry phase to its hand pose', () => {
@@ -33,11 +41,13 @@ describe('HANDS_MODE', () => {
 		expect(mod.HANDS_MODE).toBe('placeholder');
 	});
 
-	it('is off outside development', async () => {
+	// test-change: BRK-2
+	// The requirement changed (T33): production builds now ship the approved hand art, so hands are on outside development.
+	it('is production outside development', async () => {
 		vi.stubEnv('DEV', false);
 		vi.resetModules();
 		const mod = await import('./hand-assets.js');
-		expect(mod.HANDS_MODE).toBe('off');
+		expect(mod.HANDS_MODE).toBe('production');
 	});
 });
 
@@ -64,6 +74,50 @@ describe('handArt', () => {
 		const art = handArt('placeholder');
 		expect(art.left.pinch.src).toContain('hand-tap-left.png');
 		expect(art.right.pinch.src).toContain('hand-tap-right.png');
+	});
+
+	it('gives every production hand and pose a 160 x 256 WebP and the reported anchor', () => {
+		const anchors = JSON.parse(readFileSync(ANCHORS_FILE, 'utf8'));
+		const art = handArt('production');
+		for (const hand of ['left', 'right']) {
+			for (const pose of HAND_POSES) {
+				const entry = art[hand][pose];
+				const key = `hand-${hand}-${pose}`;
+				expect(entry.src).toBe(`/art/chess/hands/${key}.webp`);
+				expect(entry.width).toBe(160);
+				expect(entry.height).toBe(256);
+				expect(entry.anchor).toEqual({ x: anchors[key].anchor1x[0], y: anchors[key].anchor1x[1] });
+			}
+		}
+	});
+});
+
+describe('production hand files', () => {
+	const names = [];
+	for (const hand of ['left', 'right']) {
+		for (const pose of HAND_POSES) {
+			names.push(`hand-${hand}-${pose}`);
+		}
+	}
+
+	it('holds all 32 files, each in WebP and PNG at 1x and 2x', () => {
+		let count = 0;
+		for (const name of names) {
+			for (const suffix of ['', '@2x']) {
+				for (const ext of ['webp', 'png']) {
+					expect(existsSync(new URL(`${name}${suffix}.${ext}`, PRODUCTION_ROOT))).toBe(true);
+					count += 1;
+				}
+			}
+		}
+		expect(count).toBe(32);
+	});
+
+	it('has PNG fallbacks of 160 x 256 at 1x and 320 x 512 at 2x', () => {
+		for (const name of names) {
+			expect(pngSize(new URL(`${name}.png`, PRODUCTION_ROOT))).toEqual({ width: 160, height: 256 });
+			expect(pngSize(new URL(`${name}@2x.png`, PRODUCTION_ROOT))).toEqual({ width: 320, height: 512 });
+		}
 	});
 });
 
