@@ -258,7 +258,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- contrast`, then `npm --prefix web run check`.
   - _Requirements: 4.2, 4.3, 4.4, 4.5_
 
-- [ ] 32. **T30 Live reaction decision and Property 16**
+- [x] 32. **T30 Live reaction decision and Property 16**
   - Files: `web/src/lib/familiar/seen-result.ts` (extend spec-1 T26–T27), `web/src/lib/familiar/seen-result.test.ts`, `web/src/lib/familiar/seen-result.property.test.ts` (extend spec-1 T27).
   - Red: `decideLiveReaction(marker, result)` reacts only when the result is live and its run id differs from the marker; it never reacts on a non-live result. `reactionKind({verdict, mood, errored})` gives crack, laugh, pulse or glower as in the design. Property 16 over any sequence of results from any stored marker.
   - Green: add the two pure functions. Existing spec-1 tests stay unchanged.
