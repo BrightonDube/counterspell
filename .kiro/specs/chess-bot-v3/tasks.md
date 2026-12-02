@@ -173,7 +173,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/eyes`, then `npm --prefix web run check`.
   - _Requirements: 3.1, 3.2, 3.3, 3.7_
 
-- [ ] 20. **T16 Presentation resolver**
+- [x] 20. **T16 Presentation resolver**
   - Files: `web/src/lib/break/chess/sentinel/present-mode.js` (new), `web/src/lib/break/chess/sentinel/present-mode.test.js` (new).
   - Red: Property 14 (`// Feature: chess-bot-v3, Property 14`), with one example per rule, in this order: `reviewing` gives `review`. `reducedMotion` or `!reactionAllowed` gives `snap`, with a `clear` before one `reveal`, and when hands are available one `hand_at` on `move.to` for 400 ms, then `hand_grip`. `!handsAvailable` or `!boardMeasured` gives `slide`. `!spriteReady` gives `snap` with no `hand_at`. Otherwise `carry`. Test that snap steps contain no interpolated position. Run them; they fail.
   - Green: `resolvePresentation(inputs, move, plan)`, first match wins, using the order in `design.md`.
