@@ -325,7 +325,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- difficulty-breakdown StatsStrip`, then `npm --prefix web run check`.
   - _Requirements: 11.5, 11.6, 11.7, 3.7, 3.6_
 
-- [ ] 37. **T35 Ledger: heatmap model gains attempts, tooltip lines and aria labels**
+- [x] 37. **T35 Ledger: heatmap model gains attempts, tooltip lines and aria labels**
   - Files: `web/src/lib/dashboard/heatmap.ts`, `web/src/lib/dashboard/heatmap.test.ts`.
   - Red: examples. `attempts` is `null` when absent. `tooltipLines(day)` returns the date, "n distinct problems", "n accepted solutions" with singular and plural forms, and an attempts line only when `attempts` is set. `ariaLabel` uses the same parts. `activeDayList(view)` returns the active, in-range, non-future days, newest first.
   - Green: extend the existing model. Keep every existing test.
