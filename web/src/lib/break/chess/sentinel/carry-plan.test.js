@@ -110,3 +110,51 @@ describe('planCarry, quiet move', () => {
 		expect(planCarry(copy)).toEqual(planCarry(full));
 	});
 });
+
+const EXD5 = { from: 'e4', to: 'd5', piece: 'p', color: 'w', flags: 'c', captured: 'p', san: 'exd5', lan: 'e4d5' };
+const DXE6 = { from: 'd5', to: 'e6', piece: 'p', color: 'w', flags: 'e', captured: 'p', san: 'dxe6', lan: 'd5e6' };
+
+describe('planCarry, captures and en passant', () => {
+	it('plucks the captured piece with the off-hand, then carries it off to the left edge', async () => {
+		const { planCarry } = await import('./carry-plan.js');
+		const plan = planCarry(EXD5, { orientation: 'white' });
+		const off = plan.segments.left;
+		expect(off.find((s) => s.phase === 'reach')).toMatchObject({ start: 420, end: 780 });
+		expect(off.find((s) => s.phase === 'pluck')).toMatchObject({ start: 780, end: 1090 });
+		expect(off.find((s) => s.phase === 'carry_off')).toMatchObject({ start: 1090, end: 1390 });
+		expect(off.find((s) => s.phase === 'return')).toMatchObject({ start: 1390, end: 1790 });
+		expect(plan.offHandFade).toEqual({ at: 1790, duration: 300 });
+		expect(plan.total).toBe(2300);
+		expect(plan.hooks).toContainEqual({ at: 780, type: 'clear', square: 'd5' });
+	});
+
+	it('plucks the pawn on e5 for en passant, not the landing square e6', async () => {
+		const { planCarry } = await import('./carry-plan.js');
+		const plan = planCarry(DXE6, { orientation: 'white' });
+		expect(plan.hooks).toContainEqual({ at: 780, type: 'clear', square: 'e5' });
+		expect(plan.hooks.some((h) => h.type === 'clear' && h.square === 'e6')).toBe(false);
+	});
+
+	it('small board: total 3270, moving hand starts at 1390, reveal at 2812', async () => {
+		const { planCarry } = await import('./carry-plan.js');
+		const plan = planCarry(EXD5, { orientation: 'white', small: true });
+		expect(plan.total).toBe(3270);
+		const moving = plan.segments.right;
+		expect(moving.find((s) => s.phase === 'reach').start).toBe(1390);
+		expect(plan.hooks.find((h) => h.type === 'reveal').at).toBeCloseTo(2812, 9);
+	});
+
+	it('Property 5 and 6 for captures: clear before the single final reveal, on the captured square', async () => {
+		// Feature: chess-bot-v3, Property 5 and 6: captures
+		const { planCarry, capturedSquare } = await import('./carry-plan.js');
+		forAll(legalMoveArbitrary, ({ move }) => {
+			if (!move.flags.includes('c') && !move.flags.includes('e')) return;
+			const plan = planCarry(move, { orientation: 'white' });
+			const reveal = plan.hooks.find((h) => h.type === 'reveal');
+			const clear = plan.hooks.find((h) => h.type === 'clear');
+			expect(clear.square).toBe(capturedSquare(move));
+			expect(clear.at).toBeLessThan(reveal.at);
+			expect(plan.hooks[plan.hooks.length - 1]).toBe(reveal);
+		});
+	});
+});

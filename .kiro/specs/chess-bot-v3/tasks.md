@@ -113,7 +113,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/carry-plan`, then `npm --prefix web run check`.
   - _Requirements: 1.1, 1.2, 5.1, 5.2, 5.3, 5.4, 5.6, 5.8, 18.1_
 
-- [ ] 12. **T08 Capture, en passant and small-board sequencing**
+- [x] 12. **T08 Capture, en passant and small-board sequencing**
   - Files: `web/src/lib/break/chess/sentinel/carry-plan.js`, `web/src/lib/break/chess/sentinel/carry-plan.test.js`.
   - Red: literal capture plan (desktop) for a fixed capturing FEN. Off-hand `reach` 420–780 to the captured square, `pluck` 780–1090 with `clear(captured)` at 780, `carry_off` 1090–1390 toward the nearer side (`col ≤ 3` to the left edge), `return` 1390–1790. The off-hand fades 300 ms. Total 2300. Literal en-passant test: the pluck is from `e5`, not `e6`. Literal small-board capture: total 3270 ms, moving hand starts at 1390, reveal at 2812. Property 6 and Property 5 for captures, with every `clear` before the `reveal` (`// Feature: chess-bot-v3, Property 5 and 6`). Run them; they fail.
   - Green: extend `planCarry` for `capture`, `en_passant` and `small` (the small-board sequence in `design.md`). The lift is 0.20 × sq on small boards, 0.30 × sq on desktop.

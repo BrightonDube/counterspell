@@ -98,48 +98,122 @@ function seg(hand, phase, start, end, from, to, lift = 0) {
 	return { hand, phase, start, end, from, to, lift };
 }
 
-/** Plan a quiet move: one piece is picked up, carried and placed. */
-function planQuiet(move, orientation, small) {
+/** Desktop timings for the moving hand and the off-hand plucks (captures). */
+const DESKTOP = {
+	reach: [420, 780],
+	grasp: [780, 1090],
+	carry: [1090, 1610],
+	place: [1610, 1900],
+	ret: [1900, 2300],
+	pluck: [780, 1090],
+	carryOff: [1090, 1390],
+	offReturn: [1390, 1790],
+	offTotal: 2300
+};
+
+/** Small-board timings: the off-hand clears the capture first, then the moving hand starts at 1390. */
+const SMALL_CAPTURE = {
+	reach: [1390, 1750],
+	grasp: [1750, 2060],
+	carry: [2060, 2580],
+	place: [2580, 2870],
+	ret: [2870, 3270],
+	pluck: [780, 1090],
+	carryOff: [1090, 1390],
+	offReturn: [1390, 1790],
+	offTotal: 3270
+};
+
+/** Segments for the moving hand: eyes, reach, lift, carry, place, return. */
+function movingSegments(hand, grip, pf, pt, lift, T) {
+	return [
+		seg(hand, 'eyes', 0, T.reach[0], grip, grip),
+		seg(hand, 'reach', T.reach[0], T.reach[1], grip, pf),
+		seg(hand, 'grasp_lift', T.grasp[0], T.grasp[1], pf, pf, lift),
+		seg(hand, 'carry', T.carry[0], T.carry[1], pf, pt, lift),
+		seg(hand, 'place', T.place[0], T.place[1], pt, pt),
+		seg(hand, 'return', T.ret[0], T.ret[1], pt, grip)
+	];
+}
+
+/** Common plan builder for quiet moves, captures and en passant. */
+function buildPlan(move, orientation, small, kind) {
+	const isCapture = kind === 'capture' || kind === 'en_passant';
 	const lift = small ? 0.2 : 0.3;
 	const hand = chooseHand(move, orientation);
+	const offHand = hand === 'right' ? 'left' : 'right';
 	const width = handWidthUnits('pinch', small);
 	const grips = gripAnchors(RAIL);
-	const grip = hand === 'right' ? grips.right : grips.left;
+	const gripOf = (h) => (h === 'right' ? grips.right : grips.left);
 	const hoverFrom = hoverUnits(move.from, orientation, width);
 	const hoverTo = hoverUnits(move.to, orientation, width);
 	const pf = { u: hoverFrom.u, v: hoverFrom.v };
 	const pt = { u: hoverTo.u, v: hoverTo.v };
-	const t = TIMINGS;
+	const T = isCapture && small ? SMALL_CAPTURE : DESKTOP;
+	const useT = isCapture ? T : { ...DESKTOP, offTotal: 2300 };
 
-	const moving = [
-		seg(hand, 'eyes', t.eyes[0], t.eyes[1], grip, grip),
-		seg(hand, 'reach', t.reach[0], t.reach[1], grip, pf),
-		seg(hand, 'grasp_lift', t.grasp_lift[0], t.grasp_lift[1], pf, pf, lift),
-		seg(hand, 'carry', t.carry[0], t.carry[1], pf, pt, lift),
-		seg(hand, 'place', t.place[0], t.place[1], pt, pt),
-		seg(hand, 'return', t.return[0], t.return[1], pt, grip)
-	];
-	const offHand = hand === 'right' ? 'left' : 'right';
-	const offGrip = offHand === 'right' ? grips.right : grips.left;
-	const resting = [seg(offHand, 'grip', 0, t.return[1], offGrip, offGrip)];
-
-	const revealAt = t.place[0] + (t.place[1] - t.place[0]) * REVEAL_FRACTION;
+	// Quiet moves keep the desktop timing even on small boards.
+	const movingTimes = isCapture ? useT : { ...DESKTOP, ret: [1900, 2300] };
+	const moving = movingSegments(hand, gripOf(hand), pf, pt, lift, movingTimes);
+	const total = movingTimes.ret[1];
+	const revealAt = movingTimes.place[0] + (movingTimes.place[1] - movingTimes.place[0]) * REVEAL_FRACTION;
 	const from = squareUnits(move.from, orientation);
 	const to = squareUnits(move.to, orientation);
 	const symbol = pieceSymbol(move.color, move.piece);
+	const hooks = [];
+	const tracks = [];
+	const movingStart = movingTimes.grasp[0];
+	hooks.push({ at: movingStart, type: 'hide', square: move.from });
+	tracks.push({ symbol, start: movingStart, end: movingTimes.place[1], from, to, lift });
 
+	let offSegments = [seg(offHand, 'grip', 0, total, gripOf(offHand), gripOf(offHand))];
+	let offHandFade = null;
+	if (isCapture) {
+		const cap = capturedSquare(move);
+		const cp = hoverUnits(cap, orientation, width);
+		const pc = { u: cp.u, v: cp.v };
+		const side = squareCell(cap, orientation).col <= 3 ? -0.5 : 8.5;
+		const edge = { u: side, v: pc.v };
+		const capSymbol = pieceSymbol(move.color === 'w' ? 'b' : 'w', move.captured);
+		const cc = squareUnits(cap, orientation);
+		const offTotal = T.offTotal;
+		offSegments = [
+			seg(offHand, 'grip', 0, T.pluck[0] - 360, gripOf(offHand), gripOf(offHand)),
+			seg(offHand, 'reach', T.pluck[0] - 360, T.pluck[0], gripOf(offHand), pc),
+			seg(offHand, 'pluck', T.pluck[0], T.pluck[1], pc, pc, lift),
+			seg(offHand, 'carry_off', T.carryOff[0], T.carryOff[1], pc, edge, lift),
+			seg(offHand, 'return', T.offReturn[0], T.offReturn[1], edge, gripOf(offHand)),
+			seg(offHand, 'grip', T.offReturn[1], offTotal, gripOf(offHand), gripOf(offHand))
+		];
+		offHandFade = { at: T.offReturn[1], duration: 300 };
+		hooks.push({ at: T.pluck[0], type: 'clear', square: cap });
+		tracks.push({
+			symbol: capSymbol,
+			start: T.pluck[0],
+			end: T.carryOff[1],
+			from: cc,
+			to: { u: side, v: pc.v },
+			lift
+		});
+	}
+	const revealSymbol = move.promotion ? pieceSymbol(move.color, move.promotion) : symbol;
+	hooks.push({ at: revealAt, type: 'reveal', square: move.to, symbol: revealSymbol });
+
+	const movingSide = hand === 'right' ? 'right' : 'left';
+	const restingSide = movingSide === 'right' ? 'left' : 'right';
 	return {
-		move: { from: move.from, to: move.to, color: move.color, kind: 'quiet' },
+		move: { from: move.from, to: move.to, color: move.color, kind },
 		orientation,
 		small,
 		hand,
-		total: t.return[1],
-		tracks: [{ symbol, start: t.grasp_lift[0], end: t.place[1], from, to, lift }],
-		hooks: [
-			{ at: t.grasp_lift[0], type: 'hide', square: move.from },
-			{ at: revealAt, type: 'reveal', square: move.to, symbol }
-		],
-		segments: { left: hand === 'left' ? moving : resting, right: hand === 'right' ? moving : resting }
+		total: isCapture ? T.offTotal : total,
+		tracks,
+		hooks,
+		offHandFade,
+		segments: {
+			[movingSide]: moving,
+			[restingSide]: offSegments
+		}
 	};
 }
 
@@ -151,8 +225,8 @@ function planQuiet(move, orientation, small) {
 export function planCarry(move, { orientation = 'white', small = false } = {}) {
 	validate(move);
 	const kind = moveKind(move);
-	if (kind !== 'quiet') {
-		throw new RangeError(`move kind not planned yet: ${kind}`);
+	if (kind === 'quiet' || kind === 'capture' || kind === 'en_passant') {
+		return buildPlan(move, orientation, small, kind);
 	}
-	return planQuiet(move, orientation, small);
+	throw new RangeError(`move kind not planned yet: ${kind}`);
 }
