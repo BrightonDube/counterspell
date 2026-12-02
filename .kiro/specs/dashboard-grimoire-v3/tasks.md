@@ -205,7 +205,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- SceneStage`, then `npm --prefix web run check`.
   - _Requirements: 5.1, 5.2, 5.9, 4.4, 8.1, 8.2, 8.3, 8.4_
 
-- [ ] 21. **T19 SceneStage crop, mask and container**
+- [x] 21. **T19 SceneStage crop, mask and container**
   - Files: `web/src/lib/scene/scene-stage.css` (new), `web/src/lib/scene/SceneStage.svelte`, `web/src/lib/scene/scene-stage.test.ts` (new).
   - Red: a CSS-text test asserts `.scene-crop` has `overflow: hidden`, `.scene` has `container-type: inline-size` and `aspect-ratio: 16/9`, and the hero and band variants use the masks and anchors from design (hero left-to-right mask, band anchor `top: -18%`, mobile hero top-to-bottom mask).
   - Green: add the CSS and the `variant` prop (`hero` or `band`).
