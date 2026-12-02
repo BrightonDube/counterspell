@@ -318,7 +318,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- StatsStrip`, then `npm --prefix web run check`.
   - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.8, 8.2_
 
-- [ ] 36. **T34 Difficulty breakdown and its property test**
+- [x] 36. **T34 Difficulty breakdown and its property test**
   - Files: `web/src/lib/dashboard/StatsStrip.svelte`, `web/src/lib/dashboard/StatsStrip.test.ts`, `web/src/lib/dashboard/difficulty-breakdown.property.test.ts` (new).
   - Red: Property 7 test: widths are `count / total * 100` and sum to 100 when total is above 0. All zero gives an empty track and the text "No spells solved yet". Also test the label "Solved by difficulty", the text `Easy n · Medium n · Hard n`, and shape markers (circle, diamond, triangle) for difficulty, not colour alone.
   - Green: implement the breakdown and its own track, separate from completion. Difficulty uses neutral tokens (Easy `--accent-moss`, Medium `--accent-candle`, Hard `--info`).

@@ -2,7 +2,7 @@
   // Dashboard stats strip (dashboard-grimoire-v3 T33, Requirements 11.1 to 11.4, 11.8, 8.2).
   // Every number comes from the dashboard view model. Nothing here fetches data.
   import type { ActivityDayStats, ReviewSummary, SolvedSummary, StreakSummary } from './types';
-  import { summariseActivity } from './summary';
+  import { difficultyDistribution, summariseActivity } from './summary';
 
   interface Props {
     solved: SolvedSummary;
@@ -16,6 +16,13 @@
 
   const activeDays = $derived(summariseActivity(activityStats, today).activeDays12Months);
   const dueCount = $derived(reviewSummary?.dueCount ?? 0);
+  const slices = $derived(difficultyDistribution(solved.byDifficulty, solved.total));
+  const SHAPES = { easy: '●', medium: '◆', hard: '▲' } as const;
+  const TOKENS = {
+    easy: 'var(--accent-moss)',
+    medium: 'var(--accent-candle)',
+    hard: 'var(--info)'
+  } as const;
   const solvedText = $derived(
     solved.publishedTotal === null ? `${solved.total}` : `${solved.total} / ${solved.publishedTotal}`
   );
@@ -59,7 +66,50 @@
   </div>
 </section>
 
+<section class="difficulty" aria-label="Solved by difficulty">
+  <p class="stat-label">Solved by difficulty</p>
+  {#if solved.total === 0}
+    <p class="stat-note">No spells solved yet</p>
+  {:else}
+    <div class="track" aria-hidden="true">
+      {#each slices as slice (slice.difficulty)}
+        <span class="segment" style="width: {slice.percent}%; background: {TOKENS[slice.difficulty]};"></span>
+      {/each}
+    </div>
+    <p class="legend">
+      <span aria-hidden="true" class="shapes">
+        {#each slices as slice (slice.difficulty)}<span style="color: {TOKENS[slice.difficulty]};">{SHAPES[slice.difficulty]}</span>{/each}
+      </span>
+      Easy {solved.byDifficulty.easy} · Medium {solved.byDifficulty.medium} · Hard {solved.byDifficulty.hard}
+    </p>
+  {/if}
+</section>
+
 <style>
+  .difficulty {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    background: var(--surface-raised, #1b2630);
+    border: 1px solid var(--border-subtle, #2b3a46);
+    border-radius: 8px;
+  }
+  .track {
+    display: flex;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--border-subtle, #2b3a46);
+  }
+  .segment {
+    display: block;
+    height: 100%;
+  }
+  .legend {
+    margin: 0;
+    font: 500 13px/20px 'JetBrains Mono', ui-monospace, monospace;
+    color: var(--text-primary, #eef3f7);
+  }
   .stats-strip {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
