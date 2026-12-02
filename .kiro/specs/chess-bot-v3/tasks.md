@@ -187,7 +187,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/motion-adapter`, then `npm --prefix web run check`.
   - _Requirements: 12.1, 12.3, 12.4_
 
-- [ ] 22. **T18 Carry runner**
+- [x] 22. **T18 Carry runner**
   - Files: `web/src/lib/break/chess/sentinel/carry-runner.svelte.js` (new), `web/src/lib/break/chess/sentinel/carry-runner.svelte.test.js` (new).
   - Red: Property 15 (`// Feature: chess-bot-v3, Property 15`) with fake `now` and `requestFrame`. For any increasing frame schedule (including large jumps and duplicates), `play` applies each hook once in plan order and calls `onReveal` once. `finishNow` mid-carry applies the remaining hooks in order, with none repeated. `cancel` mid-carry runs no further hook and sets `frame` to `null`. Run them; they fail.
   - Green: `createCarryRunner({ now, requestFrame, cancelFrame })` with `$state.raw` for `frame` and `active`, and methods `play`, `finishNow` and `cancel`. Orientation and `small` are read through getters on every frame. Calling `play` while active calls `finishNow` first.
