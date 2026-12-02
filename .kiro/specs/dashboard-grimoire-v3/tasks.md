@@ -177,7 +177,7 @@ Every server change is additive. Existing fields keep their names, types and mea
 
 ### Wave 3: scene component and motion budget
 
-- [ ] 17. **T15 Motion core: pure gate functions and their property test**
+- [x] 17. **T15 Motion core: pure gate functions and their property test**
   - Files: `web/src/lib/motion/motion-core.ts` (new), `web/src/lib/motion/motion-core.test.ts` (new), `web/src/lib/motion/motion-core.property.test.ts` (new).
   - Red: examples for `loopsRunning` (true only when motion is not reduced, the document is visible and the stage is on screen) and `reactionAllowed` (false under reduced motion). Property 3 test over all combinations and sequences of inputs.
   - Green: implement the two pure functions. No DOM, no Svelte imports.
