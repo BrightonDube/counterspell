@@ -70,7 +70,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- run-events`, then `npm --prefix web run check`.
   - _Requirements: 30.2_
 
-- [ ] 6. **T04 Pipeline step model (examples)**
+- [x] 6. **T04 Pipeline step model (examples)**
   - Files: `web/src/lib/workspace/pipeline.ts` (new), `web/src/lib/workspace/pipeline.test.ts` (new).
   - Red: idle shows "No run yet" with all steps inactive; `starting` marks Queued active; stage `preparing` completes Queued; `running` completes Preparing; `judging` completes Running; `done` completes all four; `error` stops the stage step with `runOutcomeLabel`; a failed POST stops Queued with the safe message; `restarted` shows "Restarted (attempt n)". Use the T03 fixtures.
   - Green: implement `pipelineModel` and its input type.
