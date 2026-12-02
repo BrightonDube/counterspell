@@ -252,6 +252,20 @@ fn decode(error: serde_json::Error) -> sqlx::Error {
     sqlx::Error::Decode(Box::new(error))
 }
 
+/// Counts every published problem, with no filter and no row cap (dashboard-grimoire-v3 19.5).
+/// The query reads no user data, so it needs no ownership check.
+///
+/// # Errors
+///
+/// Returns the database error when the query fails, or a decode error when the count is negative.
+pub async fn count_published(pool: &PgPool) -> Result<u64, sqlx::Error> {
+    let (count,): (i64,) =
+        sqlx::query_as("SELECT count(*) FROM problems WHERE publication_state = 'published'")
+            .fetch_one(pool)
+            .await?;
+    u64::try_from(count).map_err(|error| sqlx::Error::Decode(Box::new(error)))
+}
+
 type ListRow = (
     String,
     String,

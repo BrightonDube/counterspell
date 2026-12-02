@@ -47,6 +47,8 @@ pub struct ActivityDayStats {
     pub completed_submits: u32,
     /// Completed Submit-mode rows with an accepted verdict that day.
     pub accepted_submits: u32,
+    /// Completed Run and Submit rows that day, so a Run-only day still shows practice.
+    pub attempts: u32,
 }
 
 /// The learner's spaced-repetition summary. Never fabricated: it exists only when at least one
@@ -64,6 +66,9 @@ pub struct ReviewSummary {
 pub struct SolvedSummary {
     /// Every solved problem, across all difficulties.
     pub total: u32,
+    /// Published problems in the catalogue, however many the learner has solved. Public and
+    /// ownership-free, so it is the same for every learner. Additive (dashboard-grimoire-v3 T03).
+    pub published_total: u32,
     /// Solved problems per difficulty. Each level is present, even when its count is zero.
     pub by_difficulty: DifficultyCounts,
 }
@@ -182,6 +187,11 @@ pub struct DashboardSubmission {
     pub created_at: String,
     /// When the run finished, in RFC 3339 UTC, or `null` while it is still active.
     pub finished_at: Option<String>,
+    /// The Efficiency Familiar's measured mood, from 1 (furious) to 5 (laughing). `null` when no
+    /// mood was measured for this run.
+    pub familiar_mood: Option<u8>,
+    /// True when the run stored a public `ghost` event, so the row can show the ghost marker.
+    pub ghost_found: bool,
 }
 
 /// A concept shown next to a problem.
@@ -225,12 +235,14 @@ mod tests {
 
     #[test]
     fn default_dashboard_is_the_empty_shape_with_zero_counts() {
+        // test-change: DSH-1 (additive `solved.published_total`, T03)
         let value = serde_json::to_value(DashboardResponse::default()).expect("serialise");
         assert_eq!(
             value,
             json!({
                 "solved": {
                     "total": 0,
+                    "published_total": 0,
                     "by_difficulty": {"easy": 0, "medium": 0, "hard": 0}
                 },
                 "streak": {

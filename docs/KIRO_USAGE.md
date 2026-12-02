@@ -520,3 +520,22 @@ Other tools used are disclosed separately in README.md (rules: "must disclose an
 - Prompts: `docs/kiro-prompts/workspace-v3-{setup,requirements-design,tasks}-2026-12-02.md`. Transcripts: `docs/kiro-log/2026-12-02T0452-workspace-v3-setup.log`, `docs/kiro-log/2026-12-02T0453-workspace-v3-requirements-design.log`, `docs/kiro-log/2026-12-02T0521-workspace-v3-tasks.log`. All exit 0. Spec-phase guard active for the spec runs (marker `~/.kiro/spec-phase.on` = `workspace-v3`, 59 guard checks, no blocks).
 - Wrote steering `.kiro/steering/workspace-v3.md` and `.kiro/specs/workspace-v3/` (30 requirements, 63 tasks, none ticked).
 - Plan credits used (from /usage): setup 0.90, requirements+design 104.34, tasks 5.17; total 110.41 (plan credits used now 195.19/1000).
+### 2026-12-02 00:14-00:15 SAST: dashboard-grimoire-v3-setup (Kiro CLI, claude-haiku-5.5, mode default)
+- Prompt: `docs/kiro-prompts/dashboard-grimoire-v3-setup-2026-12-02.md`. Transcript: `docs/kiro-log/2026-12-02T0014-dashboard-grimoire-v3-setup.log`. Exit 0.
+- Added steering `.kiro/steering/dashboard-grimoire-v3.md`, the spec-phase guard hook (`.kiro/hooks/spec-phase-guard.json`, `scripts/kiro-hooks/spec-phase-guard.sh` plus tests) and a vault-pass block in `guard-secrets.sh`.
+- Plan credits used (from /usage, read through the TUI): 1.56 (plan credits used now 5.75/1000).
+
+### 2026-12-02 00:16-00:18 SAST: dashboard-grimoire-v3-hook-probe (Kiro CLI, claude-haiku-5.5, mode default)
+- Transcripts: `docs/kiro-log/2026-12-02T0016-dashboard-grimoire-v3-hook-probe.log`, `docs/kiro-log/2026-12-02T0018-dashboard-grimoire-v3-hook-probe2.log`. Exit 0.
+- First probe: the guard never activated because workspace hooks do not inherit the caller's `KIRO_SPEC_PHASE` variable, and `tee /dev/stderr` could turn a block into exit 1. Fixed by also activating on `~/.kiro/spec-phase.on` and printing to stderr directly. Second probe: spec-folder write allowed, `web/` write and `git stash` blocked as intended.
+- Plan credits used (from /usage): 1.57 for both probes (plan credits used now 7.32/1000).
+
+### 2026-12-02 00:19-00:35 SAST: dashboard-grimoire-v3-requirements-design (Kiro CLI, claude-opus-5.5, mode spec)
+- Prompt: `docs/kiro-prompts/dashboard-grimoire-v3-requirements-design-2026-12-02.md`. Transcript: `docs/kiro-log/2026-12-02T0019-dashboard-grimoire-v3-requirements-design.log`. Exit 0. Spec-phase guard active (39 guard checks, no blocks).
+- Wrote `.kiro/specs/dashboard-grimoire-v3/requirements.md` (23 requirements, 12 open questions) and `design.md`.
+- Plan credits used (from /usage): 69.36 (plan credits used now 76.68/1000).
+
+### 2026-12-02 00:36-00:45 SAST: dashboard-grimoire-v3-tasks (Kiro CLI, claude-haiku-5.5, mode spec)
+- Prompt: `docs/kiro-prompts/dashboard-grimoire-v3-tasks-2026-12-02.md`. Transcript: `docs/kiro-log/2026-12-02T0036-dashboard-grimoire-v3-tasks.log`. Exit 0. Spec-phase guard active.
+- Wrote `.kiro/specs/dashboard-grimoire-v3/tasks.md`: 77 tasks (T01-T74 plus HUMAN H01-H03), none ticked; validator passes.
+- Plan credits used (from /usage): 8.10 (plan credits used now 84.78/1000).

@@ -123,9 +123,11 @@ describe('parseDashboard', () => {
   // Breaks if an empty learner's response is rejected, so a new account would see an error page.
   it('accepts the empty shape and keeps the zero counts', () => {
     const view = parseDashboard(emptyDashboard);
+    // test-change: DSH-1 (the additive publishedTotal key is null when the server does not send it)
     expect(view.solved).toEqual({
       total: 0,
-      byDifficulty: { easy: 0, medium: 0, hard: 0 }
+      byDifficulty: { easy: 0, medium: 0, hard: 0 },
+      publishedTotal: null
     });
     expect(view.streak).toEqual({
       currentDays: 0,
@@ -158,12 +160,14 @@ describe('parseDashboard', () => {
   // Breaks if heatmap facts or judged submissions are dropped, so the redesign would silently fall back to less truthful data (DR-4/DR-5).
   it('maps per-day activity statistics and recent judged submissions', () => {
     const view = parseDashboard(populatedDashboard);
+    // test-change: DSH-1 (the additive attempts key is null when the server does not send it)
     expect(view.activityStats).toEqual([
       {
         date: '2026-11-15',
         distinctProblems: 2,
         completedSubmits: 3,
-        acceptedSubmits: 1
+        acceptedSubmits: 1,
+        attempts: null
       }
     ]);
     expect(view.recentJudgedSubmissions).toHaveLength(1);
@@ -361,5 +365,88 @@ describe('parseDashboard', () => {
     badState.review_summary.due_count = 1;
     badState.review_summary.next_review.card.state = 'suspended';
     expect(() => parseDashboard(badState)).toThrow(ContractError);
+  });
+});
+
+// dashboard-grimoire-v3 T10: the four additive fields. Requirements 19.6 and 19.8 (and 1.3, 1.6 for legacy bodies).
+interface ExtendedOverrides {
+  published?: unknown;
+  attempts?: unknown;
+  judged?: Record<string, unknown>;
+}
+
+/** The populated body with all four additive fields set. Each override replaces one field for a bad-value test. */
+function extendedBody({
+  published = 5,
+  attempts = 4,
+  judged = { familiar_mood: 4, ghost_found: true }
+}: ExtendedOverrides = {}) {
+  return {
+    ...populatedDashboard,
+    solved: { ...populatedDashboard.solved, published_total: published },
+    activity_stats: [{ ...populatedDashboard.activity_stats[0], attempts }],
+    recent_judged_submissions: [
+      { ...populatedDashboard.recent_judged_submissions[0], ...judged }
+    ]
+  };
+}
+
+describe('parseDashboard additive fields (dashboard-grimoire-v3)', () => {
+  // Breaks if a present additive field is dropped or mapped to the wrong camelCase key.
+  it('maps published_total, attempts, familiar_mood and ghost_found when present', () => {
+    const view = parseDashboard(extendedBody());
+    expect(view.solved.publishedTotal).toBe(5);
+    expect(view.activityStats[0]?.attempts).toBe(4);
+    expect(view.recentJudgedSubmissions[0]?.familiarMood).toBe(4);
+    expect(view.recentJudgedSubmissions[0]?.ghostFound).toBe(true);
+  });
+
+  // Breaks if a legacy body without the new keys is rejected, so an old server would show an error page.
+  it('reads absent and null additive fields as null and keeps the legacy keys', () => {
+    const view = parseDashboard(populatedDashboard);
+    expect(view.solved.publishedTotal).toBeNull();
+    expect(view.activityStats[0]?.attempts).toBeNull();
+    expect(view.recentJudgedSubmissions[0]?.familiarMood).toBeNull();
+    expect(view.recentJudgedSubmissions[0]?.ghostFound).toBeNull();
+    expect(view.solved.total).toBe(2);
+
+    const nullView = parseDashboard(
+      extendedBody({ judged: { familiar_mood: null, ghost_found: null } })
+    );
+    expect(nullView.recentJudgedSubmissions[0]?.familiarMood).toBeNull();
+    expect(nullView.recentJudgedSubmissions[0]?.ghostFound).toBeNull();
+  });
+
+  // Breaks if a mood outside the five Familiar moods reaches the page (requirement 1.6, Familiar range).
+  it('rejects a familiar mood of 0 or 6', () => {
+    for (const mood of [0, 6]) {
+      expect(() =>
+        parseDashboard(extendedBody({ judged: { familiar_mood: mood } }))
+      ).toThrow(ContractError);
+    }
+  });
+
+  // Breaks if a published total smaller than the solved count is accepted (requirement 19.8).
+  it('rejects a published_total below solved.total', () => {
+    expect(() => parseDashboard(extendedBody({ published: 1 }))).toThrow(
+      ContractError
+    );
+  });
+
+  // Breaks if attempts below completed submissions is accepted, or a negative count gets through (requirement 19.8).
+  it('rejects attempts below completed_submits or a negative attempts count', () => {
+    expect(() => parseDashboard(extendedBody({ attempts: 2 }))).toThrow(
+      ContractError
+    );
+    expect(() => parseDashboard(extendedBody({ attempts: -1 }))).toThrow(
+      ContractError
+    );
+  });
+
+  // Breaks if a ghost flag that is not a real boolean is coerced into one (requirement 19.8).
+  it('rejects a ghost_found that is not a boolean', () => {
+    expect(() =>
+      parseDashboard(extendedBody({ judged: { ghost_found: 'yes' } }))
+    ).toThrow(ContractError);
   });
 });

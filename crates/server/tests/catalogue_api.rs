@@ -74,13 +74,15 @@ async fn list_refuses_a_track_that_is_not_a_slug_with_invalid_filter() {
 
 #[test]
 fn list_item_keys_match_the_allow_list_exactly() {
+    // test-change: PRB-1 (the list gains the additive `total_published` count, dashboard-grimoire-v3 DSH/PRB)
     let response = ProblemListResponse {
         problems: vec![sample_summary(Some(SolveStatus::Solved))],
+        total_published: 1,
     };
 
     let value = serde_json::to_value(&response).expect("serialises");
 
-    assert_eq!(keys(&value), set(&["problems"]));
+    assert_eq!(keys(&value), set(&["problems", "total_published"]));
     assert_eq!(
         keys(&value["problems"][0]),
         set(&["slug", "title", "track", "difficulty", "concepts", "status"])
