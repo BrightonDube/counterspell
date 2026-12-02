@@ -103,8 +103,12 @@ describe('CSS motion guard (T68)', () => {
 	it('bobs the workspace Familiar on a 5 s loop by at most 4 px', () => {
 		const bob = sources.find((source) => source.name.endsWith('familiar/RailFamiliar.svelte'));
 		expect(bob?.text).toMatch(/animation: familiar-bob 5s ease-in-out infinite/);
-		const amount = /translateY\(-(\d+)px\)/.exec(bob?.text ?? '');
-		expect(Number(amount?.[1])).toBeLessThanOrEqual(4);
+		// test-change: FAM-4 (the guard read the first translateY in the file, which is the one-off react-laugh bounce, not the idle bob)
+		const bobStart = bob?.text.indexOf('@keyframes familiar-bob') ?? -1;
+		const bobBody = bobStart >= 0 ? keyframeBodies((bob?.text ?? '').slice(bobStart))[0] ?? '' : '';
+		const amounts = [...bobBody.matchAll(/translateY\(-(\d+)px\)/g)].map((m) => Number(m[1]));
+		expect(amounts.length).toBeGreaterThan(0);
+		for (const px of amounts) expect(px).toBeLessThanOrEqual(4);
 	});
 
 	it('sets will-change only on selectors that animate', () => {
