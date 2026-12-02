@@ -504,7 +504,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- GrimoireToolbar`, then `npm --prefix web run check`.
   - _Requirements: 15.10, 17.9, 17.10, 4.6, 18.5_
 
-- [ ] 62. **T60 Grimoire list: school groups and rows**
+- [x] 62. **T60 Grimoire list: school groups and rows**
   - Files: `web/src/lib/grimoire/GrimoireList.svelte` (new), `web/src/lib/grimoire/GrimoireList.test.ts` (new).
   - Red: tests. Each school header is a `<button aria-expanded>` with the school name, `solved / total` in mono, and a 90 px mini bar with `role="img"` and label "{solved} of {total} solved". Each row is a single `<a href="/problems/{slug}">` with one tab stop, 58–64 px high, the status icon, the title at 14–15 px, topic chips as spans inside the link, and the difficulty label right-aligned with its shape marker. The column label "Sorted: unsolved first" is static text.
   - Green: implement the list with rows sorted by `sortUnsolvedFirst`.
