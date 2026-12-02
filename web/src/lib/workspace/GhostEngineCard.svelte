@@ -7,11 +7,14 @@
 	let {
 		model,
 		malformed = false,
+		reducedMotion = false,
 		onOpenHunt,
 		onRunInput
 	}: {
 		model: GhostCardModel;
 		malformed?: boolean;
+		/** Under reduced motion the wraith stays still, even while searching. */
+		reducedMotion?: boolean;
 		onOpenHunt?: () => void;
 		onRunInput?: (input: string) => void;
 	} = $props();
@@ -20,7 +23,7 @@
 <section class="ghost" data-state={model.state} aria-labelledby="ghost-title">
 	<h3 id="ghost-title">{model.title}</h3>
 	<div class="wraith-box">
-		{#if model.wraith === 'pale-float'}
+		{#if model.wraith === 'pale-float' && !reducedMotion}
 			<Wraith name="wraith-pale" />
 		{:else}
 			<img src="/art/creatures/wraith-pale.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy" />

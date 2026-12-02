@@ -55,4 +55,26 @@ describe('GhostEngineCard', () => {
 		const view = render(GhostEngineCard, { props: { model: found } });
 		expect(view.container.textContent).not.toContain('smallest possible');
 	});
+
+	// workspace-v3 T48: the wraith floats only while searching and only when motion is allowed.
+	it('keeps the wraith still under reduced motion while searching', () => {
+		const searching: GhostCardModel = { ...sleeping, state: 'searching', text: 'Searching.', wraith: 'pale-float' };
+		const view = render(GhostEngineCard, { props: { model: searching, reducedMotion: true } });
+		expect(view.container.querySelector('.wraith')).toBeNull();
+		expect(view.container.querySelector('img[src$="wraith-pale.webp"]')).toBeTruthy();
+	});
+
+	it('floats the wraith while searching when motion is allowed', () => {
+		const searching: GhostCardModel = { ...sleeping, state: 'searching', text: 'Searching.', wraith: 'pale-float' };
+		const view = render(GhostEngineCard, { props: { model: searching, reducedMotion: false } });
+		expect(view.container.querySelector('.wraith')).not.toBeNull();
+	});
+
+	// workspace-v3 T48: "Counterexample found" offers the Ghost hunt tab.
+	it('calls onOpenHunt from the found state', async () => {
+		const onOpenHunt = vi.fn();
+		const view = render(GhostEngineCard, { props: { model: found, onOpenHunt } });
+		await fireEvent.click(view.getByRole('button', { name: 'Open the Ghost hunt tab' }));
+		expect(onOpenHunt).toHaveBeenCalledTimes(1);
+	});
 });

@@ -389,7 +389,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- EditorColumn`, then `npm --prefix web run build`.
   - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.6, 27.4_
 
-- [ ] 50. **T48 Ghost Engine card and Ghost hunt tab**
+- [x] 50. **T48 Ghost Engine card and Ghost hunt tab**
   - Files: `web/src/lib/workspace/GhostEngineCard.svelte` (new), `web/src/lib/workspace/GhostHuntTab.svelte` (new), both with tests. Reuses `GhostPanel.svelte`, `AutopsyCard.svelte` and `shrink-playback.ts`.
   - Red: the four card states and their sentences from `ghost-card.ts`. The wraith float runs only while searching and only when the motion controller allows it. "Counterexample found" opens the Ghost hunt tab. "Run with this input" posts a ghost run with the stored input. A malformed ghost shows "The ghost result was malformed and is not shown." and no ghost values. The text never says "smallest possible". The reveal plays once per ghost, and not under reduced motion.
   - Green: compose the card and tab from `ghost-card.ts` and existing panels.

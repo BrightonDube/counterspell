@@ -240,6 +240,11 @@
   function runStoredGhostInput(): void {
     editorPanel?.runStoredGhost();
   }
+  // The Ghost Engine card opens the Ghost hunt tab. A forced tab is cleared when the learner picks a tab.
+  let forcedTab = $state<'ghost' | null>(null);
+  function openGhostTab(): void {
+    forcedTab = 'ghost';
+  }
   const ghostCard = $derived(
     ghostCardModel({ stream: runs.stream, phase: runs.phase })
   );
@@ -434,7 +439,12 @@
       {statusLabel(runs.stream?.status ?? 'queued')}
     </p>
   {/if}
-  <ResultsTabs consoleCount={consoleEntries.length}>
+  <ResultsTabs
+    consoleCount={consoleEntries.length}
+    hasGhost={runs.stream !== undefined}
+    forceTab={forcedTab}
+    onSelect={() => (forcedTab = null)}
+  >
     {#snippet tests()}
       {@render testRows()}
     {/snippet}
@@ -454,14 +464,23 @@
         })}
       />
     {/snippet}
+    {#snippet ghost()}
+      {#if runs.stream}
+        <GhostHuntTab
+          status={runs.stream.status}
+          ghost={runs.stream.ghost ?? null}
+          shrinkSteps={runs.stream.shrinkSteps}
+          reducedMotion={motion.value}
+          onRunInput={runStoredGhostInput}
+        />
+      {/if}
+    {/snippet}
   </ResultsTabs>
   {#if runs.stream}
-    <GhostEngineCard model={ghostCard} onRunInput={runStoredGhostInput} />
-    <GhostHuntTab
-      status={runs.stream.status}
-      ghost={runs.stream.ghost ?? null}
-      shrinkSteps={runs.stream.shrinkSteps}
+    <GhostEngineCard
+      model={ghostCard}
       reducedMotion={motion.value}
+      onOpenHunt={openGhostTab}
       onRunInput={runStoredGhostInput}
     />
   {/if}

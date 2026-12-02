@@ -3,27 +3,36 @@
 	// text. `forceTab` lets the outcome model select the Console tab for a compile error.
 	import type { Snippet } from 'svelte';
 
-	type TabId = 'tests' | 'console' | 'efficiency';
+	type TabId = 'tests' | 'console' | 'efficiency' | 'ghost';
 
 	let {
 		consoleCount = 0,
 		forceTab = null,
+		hasGhost = false,
+		onSelect,
 		tests,
 		consoleBody,
-		efficiency
+		efficiency,
+		ghost
 	}: {
 		consoleCount?: number;
 		forceTab?: TabId | null;
+		/** Shows the Ghost hunt tab. Only set once the run stream has a ghost search to show. */
+		hasGhost?: boolean;
+		/** Called after the learner picks a tab, so a forced tab can be asked for again. */
+		onSelect?: () => void;
 		tests: Snippet;
 		consoleBody: Snippet;
 		efficiency: Snippet;
+		ghost?: Snippet;
 	} = $props();
 
-	const TABS: { id: TabId; label: string }[] = [
+	const TABS = $derived<{ id: TabId; label: string }[]>([
 		{ id: 'tests', label: 'Test results' },
 		{ id: 'console', label: 'Console' },
-		{ id: 'efficiency', label: 'Efficiency' }
-	];
+		{ id: 'efficiency', label: 'Efficiency' },
+		...(hasGhost ? [{ id: 'ghost' as const, label: 'Ghost hunt' }] : [])
+	]);
 
 	// svelte-ignore state_referenced_locally
 	let active = $state<TabId>('tests');
@@ -32,6 +41,11 @@
 	$effect(() => {
 		if (forceTab) active = forceTab;
 	});
+
+	function select(id: TabId) {
+		active = id;
+		onSelect?.();
+	}
 
 	function onKeydown(event: KeyboardEvent) {
 		const index = TABS.findIndex((tab) => tab.id === active);
@@ -42,7 +56,7 @@
 		else if (event.key === 'End') next = TABS.length - 1;
 		else return;
 		event.preventDefault();
-		active = TABS[next].id;
+		select(TABS[next].id);
 		buttons[next]?.focus();
 	}
 </script>
@@ -58,7 +72,7 @@
 				aria-controls="results-panel-{tab.id}"
 				aria-selected={active === tab.id}
 				tabindex={active === tab.id ? 0 : -1}
-				onclick={() => (active = tab.id)}
+				onclick={() => select(tab.id)}
 			>
 				{tab.label}
 				{#if tab.id === 'console' && consoleCount > 0}
@@ -73,6 +87,8 @@
 			{@render tests()}
 		{:else if active === 'console'}
 			{@render consoleBody()}
+		{:else if active === 'ghost' && ghost}
+			{@render ghost()}
 		{:else}
 			{@render efficiency()}
 		{/if}

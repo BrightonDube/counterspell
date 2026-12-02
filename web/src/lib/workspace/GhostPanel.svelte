@@ -1,3 +1,9 @@
+<script module lang="ts">
+  // Ghosts whose reveal has already played in this page. A remount (a tab switch, a new stream event)
+  // shows the static list instead of replaying the reveal. Keyed by ghost content, like the marks below.
+  const revealedGhosts = new Set<string>();
+</script>
+
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { planPlayback } from '../ghost/shrink-playback';
@@ -29,9 +35,19 @@
 
   // The replay plan orders and times only the steps the server recorded. Steps that do not end at the
   // ghost input are not shown at all.
-  const plan = $derived(
-    ghost ? planPlayback(ghost.shrink, ghost.input, reducedMotion) : null
+  const revealKey = $derived(
+    ghost ? JSON.stringify([ghost.input, ghost.expected ?? null, ghost.got ?? null]) : ''
   );
+  // The reveal plays once per ghost, and never under reduced motion (the list is shown static).
+  const revealPlayed = $derived(revealKey !== '' && revealedGhosts.has(revealKey));
+  const plan = $derived(
+    ghost
+      ? planPlayback(ghost.shrink, ghost.input, reducedMotion || revealPlayed)
+      : null
+  );
+  $effect(() => {
+    if (plan?.mode === 'animated' && revealKey !== '') revealedGhosts.add(revealKey);
+  });
 
   // Timing marks for the replay, once per distinct ghost. The stream hands the panel a fresh copy
   // of the same ghost on every event, so the ghost is keyed by its content, and a pending end mark
