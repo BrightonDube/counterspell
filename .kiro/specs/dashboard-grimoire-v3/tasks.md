@@ -427,7 +427,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- catalogue-view`, then `npm --prefix web run check`.
   - _Requirements: 1.2, 15.2, 15.4, 15.8_
 
-- [ ] 51. **T49 Unsolved-first sort and its property test**
+- [x] 51. **T49 Unsolved-first sort and its property test**
   - Files: `web/src/lib/grimoire/catalogue-view.ts`, `web/src/lib/grimoire/catalogue-view.test.ts`, `web/src/lib/grimoire/sort.property.test.ts` (new).
   - Red: Property 9. `sortUnsolvedFirst` is a stable permutation with every non-solved row before every solved row.
   - Green: implement the stable sort (`Array.prototype.sort` is stable; copy the array first).
