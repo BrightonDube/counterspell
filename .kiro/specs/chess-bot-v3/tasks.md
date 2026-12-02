@@ -106,7 +106,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/carry-plan`, then `npm --prefix web run check`.
   - _Requirements: 6.1, 6.3, 7.5, 8.2, 5.7_
 
-- [ ] 11. **T07 Quiet move plan and input validation**
+- [x] 11. **T07 Quiet move plan and input validation**
   - Files: `web/src/lib/break/chess/sentinel/carry-plan.js`, `web/src/lib/break/chess/sentinel/carry-plan.test.js`.
   - Red: literal hook list for `e7e5` (black, quiet): `hide e7` at 780 ms, `reveal` at 1842 ms, in that order, with nothing else. Literal `TIMINGS` phase boundaries: eyes 0–420, reach 420–780, grasp_lift 780–1090, carry 1090–1610, place 1610–1900, return 1900–2300. Total 2300. Property 5 (`// Feature: chess-bot-v3, Property 5`): one `reveal`, last, at 80% of the final `place`. Property 7 (`// Feature: chess-bot-v3, Property 7`): quiet plans run 2000–2500 ms and each phase is within ±20% of its range. Test that `planCarry` with a missing field throws `TypeError`, and with a flag letter outside `n b e c p k q` also throws. Test that the plan from the full move equals the plan from a copy holding only the seven required fields. Run them; they fail.
   - Green: `planCarry(move, { orientation, small })` builds the segments and hooks for quiet moves with the `TIMINGS` table. Then `chooseHand(move, orientation)`: right hand unless origin col ≤ 3 and the right hand would leave the rect (design N2). Add `validate` at the top.
