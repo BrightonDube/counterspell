@@ -251,7 +251,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- break/bot`, then `npm --prefix web run check`, then `npm --prefix web run build`.
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 5.4, 5.8, 5.9, 5.11, 16.4_
 
-- [ ] 30. **T26 Bot route: input lock, status text and snap and slide modes**
+- [x] 30. **T26 Bot route: input lock, status text and snap and slide modes**
   - Files: `web/src/routes/break/bot/+page.svelte`, `web/src/routes/break/bot/page.test.js`.
   - Red: user input returns `false` while `carrying`. Status reads "The bot is moving." during a carry and "Your move." after the reveal. In reduced-motion mode, `setPosition` is called at once, with no travel class. A capture clears the captured square before the reveal in snap mode. With hands unavailable, the route calls `setPosition(fen, true)` (today's path). Run them; they fail.
   - Green: add the `if (carrying) return false;` guard at the top of the `enableMoveInput` callback. Set and clear the status text. Add the snap and slide branches of `resolvePresentation`.

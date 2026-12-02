@@ -22,7 +22,9 @@ const boardMock = vi.hoisted(() => ({
   /** @type {Array<[string, boolean]>} */
   positionCalls: [],
   /** @type {Array<[any, string]>} */
-  added: []
+  added: [],
+  /** @type {((event: any) => boolean) | undefined} */
+  inputHandler: undefined
 }));
 
 vi.mock('cm-chessboard', () => ({
@@ -37,7 +39,10 @@ vi.mock('cm-chessboard', () => ({
     setPosition(fen, animated) {
       boardMock.positionCalls.push([fen, animated]);
     }
-    enableMoveInput() {}
+    /** @param {(event: any) => boolean} handler */
+    enableMoveInput(handler) {
+      boardMock.inputHandler = handler;
+    }
     /** @param {any} type @param {string} square */
     addMarker(type, square) {
       boardMock.added.push([type, square]);
@@ -147,6 +152,7 @@ afterEach(() => {
   boardMock.pieceCalls.length = 0;
   boardMock.positionCalls.length = 0;
   boardMock.added.length = 0;
+  boardMock.inputHandler = undefined;
   session.user = null;
   session.capabilities = null;
   session.status = 'unknown';
@@ -179,6 +185,48 @@ describe('bot carry wiring', () => {
     expect(boardMock.added).toHaveLength(0);
     advanceTo(reveal.at + 1);
     expect(boardMock.added.map(([, square]) => square)).toEqual(expect.arrayContaining(['e2', 'e4']));
+  });
+});
+
+describe('bot carry input and status', () => {
+  it('refuses user moves and says the bot is moving while the hand carries', async () => {
+    await startBotOpening();
+    advanceTo(planHideTime());
+    expect(screen.getByText('The bot is moving.')).toBeTruthy();
+    const accepted = boardMock.inputHandler({
+      type: 'validateMoveInput',
+      squareFrom: 'e7',
+      squareTo: 'e5'
+    });
+    expect(accepted).toBe(false);
+  });
+
+  it('says it is the user move again once the piece is revealed', async () => {
+    await startBotOpening();
+    const reveal = e2e4Plan().hooks.find((hook) => hook.type === 'reveal');
+    advanceTo(reveal.at + 1);
+    expect(screen.getByText('Your move.')).toBeTruthy();
+  });
+});
+
+describe('bot snap under reduced motion', () => {
+  it('sets the official position at once, with no carry frames', async () => {
+    vi.stubGlobal('matchMedia', (/** @type {string} */ query) => ({
+      matches: query.includes('reduce'),
+      media: query,
+      addEventListener() {},
+      removeEventListener() {}
+    }));
+    stockfishMock.chooseMove.mockResolvedValue({ uci: 'e2e4', engine: 'stockfish' });
+    render(BotPage);
+    await screen.findByRole('heading', { name: 'Chess bot' });
+    await fireEvent.click(screen.getByRole('button', { name: 'Play Black' }));
+    boardMock.pieceCalls.length = 0;
+    boardMock.positionCalls.length = 0;
+    await fireEvent.click(screen.getByRole('button', { name: /start game|restart/i }));
+    await waitFor(() => expect(boardMock.positionCalls.length).toBeGreaterThan(0));
+    expect(boardMock.positionCalls.at(-1)[1]).toBe(false);
+    expect(boardMock.pieceCalls).toContainEqual(['e2', null, false]);
   });
 });
 

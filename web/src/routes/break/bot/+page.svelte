@@ -92,6 +92,10 @@
   /** True from the start of a bot carry until the official position is revealed. */
   let carrying = $state(false);
   const handsAvailable = handArt(HANDS_MODE) != null;
+  /** The hand shown on a snapped move's destination, or null when no hand is showing. */
+  let snapHand = $state(/** @type {{hand: 'left' | 'right', square: string} | null} */ (null));
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let snapTimer;
 
   let moveRows = $derived(buildMoveRows(timeline.moves));
   let livePly = $derived(timeline.moves.length);
@@ -262,6 +266,31 @@
   }
 
   /**
+   * Run a snapped move: the captured piece goes, the official position appears at once, and the
+   * moving hand (when hands are shown) rests on the destination for 400 ms before the grip.
+   * @param {Array<{type: string, square?: string, hand?: 'left' | 'right', ms?: number}>} steps
+   * @param {any} move
+   */
+  function runSnapSteps(steps, move) {
+    for (const step of steps) {
+      if (step.type === 'clear') {
+        board?.setPiece(step.square, null, false);
+      } else if (step.type === 'reveal') {
+        if (reviewPly == null) board?.setPosition(game.fen(), false);
+      } else if (step.type === 'hand_at') {
+        clearTimeout(snapTimer);
+        snapHand = { hand: step.hand, square: step.square };
+      } else if (step.type === 'hand_grip') {
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(() => {
+          snapHand = null;
+        }, 400);
+      }
+    }
+    settleBotMove(move);
+  }
+
+  /**
    * Show a bot move that the engine has already applied to `game`. The hands carry the piece
    * when they are available; otherwise the position simply updates.
    * @param {any} move
@@ -281,8 +310,13 @@
       plan,
       boardOrientation()
     );
+    if (presentation.mode === 'snap') {
+      runSnapSteps(presentation.steps, move);
+      return;
+    }
     if (presentation.mode === 'carry') {
       carrying = true;
+      status = 'The bot is moving.';
       carry.play(presentation.plan, {
         orientation: boardOrientation,
         small: smallBoard,
@@ -471,6 +505,7 @@
     if (last) showLastMove(board, last.from, last.to);
     board.enableMoveInput((event) => {
       if (event.type !== INPUT_EVENT_TYPE.validateMoveInput) return true;
+      if (carrying) return false;
       if (!playing || reviewPly != null || game.turn() !== userColor)
         return false;
       const move = game.move({
