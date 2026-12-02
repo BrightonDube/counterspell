@@ -1,6 +1,8 @@
 // Frame function for the Skull Sentinel carry: given a plan and a time, where are
 // the hands and the carried pieces, in board units. Pure functions only.
 
+import { gripAnchors, handWidthUnits, squareCell } from './geometry.js';
+
 /** Clamp a number to [0, 1]. */
 function clamp01(x) {
 	return Math.min(1, Math.max(0, x));
@@ -80,8 +82,6 @@ export function phaseAt(plan, t) {
 export function airborneAt(plan, t) {
 	return plan.tracks.filter((track) => t >= track.start && t < track.end).length;
 }
-
-import { gripAnchors, handWidthUnits } from './geometry.js';
 
 /** Phases where the hand is holding or moving a piece. Their hand width is the pinch width. */
 const IN_MOTION = new Set(['reach', 'grasp_lift', 'carry', 'place', 'pluck', 'carry_off']);
