@@ -71,7 +71,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/test-arbitraries`, then `npm --prefix web run check`.
   - _Requirements: 18.1, 18.4_
 
-- [ ] 6. **T02 Square mapping (`squareCell`, `squarePoint`)**
+- [x] 6. **T02 Square mapping (`squareCell`, `squarePoint`)**
   - Files: `web/src/lib/break/chess/sentinel/geometry.js` (new), `web/src/lib/break/chess/sentinel/geometry.test.js` (new).
   - Red: hand-derived literals for the rect `{left: 20, top: 40, width: 640, height: 640}` (sq = 80). `a8` white is `(60, 80)`. `h1` white is `(620, 640)`. `h8` white is `(620, 80)`. `a1` white is `(60, 640)`. `e2` black is `(300, 160)` (not the design's `(340,120)`; see Notes). Test that `squareCell` throws `RangeError` for `i9`. Property 1 (`// Feature: chess-bot-v3, Property 1`): the 64 squares map to 64 distinct centres inside the rect; the black point is the white point rotated 180° about the rect centre; the grip anchors match for both orientations (the grips come in T04). Run them; they fail.
   - Green: `squareCell` with `fileIndex = file − 'a'` and `rankIndex` from 1 to 8. White: `col = fileIndex`, `row = 8 − rankIndex`. Black: `col = 7 − fileIndex`, `row = rankIndex − 1`. `squarePoint` returns `rect.left + (col + 0.5) × sq` and `rect.top + (row + 0.5) × sq`, where `sq = rect.width / 8`. Also `squareUnits(square, orientation)` returns the same in board units.
