@@ -931,6 +931,10 @@
   }
 
   .bot-footer a {
+    /* WCAG 2.5.8: targets are at least 24 px tall. */
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     text-decoration: underline;
     text-underline-offset: 0.18em;
   }
