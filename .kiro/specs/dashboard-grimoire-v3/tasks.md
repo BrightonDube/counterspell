@@ -265,7 +265,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- seen-result`, then `npm --prefix web run check`.
   - _Requirements: 9.4, 9.5, 9.7, 9.6_
 
-- [ ] 29. **T27 Familiar: reaction property test**
+- [x] 29. **T27 Familiar: reaction property test**
   - Files: `web/src/lib/familiar/seen-result.property.test.ts` (new).
   - Red: Property 4. For any sequence of loads with an id or none, starting from an empty store, the number of reactions equals the number of loads whose id is non-null and differs from the marker stored before that load, excluding the first id ever seen. After each load the marker equals the newest non-null id.
   - Green: fix `seen-result.ts` only if the property finds a real gap.
