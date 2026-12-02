@@ -76,3 +76,25 @@ describe('failure and cap states', () => {
     expect(requestNext(state).rung).toBeNull();
   });
 });
+
+import { hydrate, markComplete } from './hint-ladder';
+
+describe('hydrate and markComplete', () => {
+  // Requirement 10.2: revealed rungs from the server appear in rung order, once each.
+  it('adds server rungs in rung order without duplicates', () => {
+    const state = hydrate(initialLadder(4), [
+      { rung: 2, text: 'b' },
+      { rung: 1, text: 'a' },
+      { rung: 2, text: 'b' }
+    ]);
+    expect(state.revealed).toEqual([
+      { rung: 1, text: 'a' },
+      { rung: 2, text: 'b' }
+    ]);
+  });
+  // Requirement 10.4: after the server reports no next rung, nothing more is requested.
+  it('stops requesting rungs after markComplete', () => {
+    const complete = markComplete(initialLadder(4));
+    expect(requestNext(complete).rung).toBeNull();
+  });
+});

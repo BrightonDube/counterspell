@@ -147,7 +147,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- api/hints`, then `npm --prefix web run check`.
   - _Requirements: 10.2, 10.6, 2.7_
 
-- [ ] 17. **T15 Hint ladder `hydrate` and `markComplete`, Property 11**
+- [x] 17. **T15 Hint ladder `hydrate` and `markComplete`, Property 11**
   - Files: `web/src/lib/workspace/hint-ladder.ts`, `web/src/lib/workspace/hint-ladder.test.ts`, `web/src/lib/workspace/hint-ladder.property.test.ts` (new).
   - Red: examples for `hydrate` and `markComplete`. Property 11: over any sequence of requests, replies (matching or not), failures and hydration, the revealed list holds only rungs delivered for the same request, in ascending order, once each; a failure never removes a rung; at most one rung is pending; after `markComplete` no rung is requested.
   - Green: add the two functions. Existing tests stay unchanged.

@@ -11,6 +11,8 @@ export interface LadderState {
   pending: number | null;
   error: string | null;
   capReached: boolean;
+  /** Set by `markComplete` once the server reports no further rung. Optional so older literal states stay valid. */
+  complete?: boolean;
 }
 
 export function initialLadder(total: number): LadderState {
@@ -23,7 +25,7 @@ export function requestNext(state: LadderState): {
   rung: number | null;
 } {
   const done = state.revealed.length >= state.total;
-  if (state.pending !== null || done || state.capReached) {
+  if (state.pending !== null || done || state.capReached || state.complete === true) {
     return { state, rung: null };
   }
   const rung = state.revealed.length + 1;
@@ -57,4 +59,22 @@ export function failRung(
 /** Records that the daily AI cap was reached, so the ladder stops asking. */
 export function markCapReached(state: LadderState): LadderState {
   return { ...state, pending: null, capReached: true };
+}
+
+/**
+ * Adds rungs the server already revealed (for example after a reload), in rung order, once each.
+ * Rungs already shown are kept. A pending request is left as it is.
+ */
+export function hydrate(state: LadderState, revealed: readonly RevealedHint[]): LadderState {
+  const byRung = new Map<number, RevealedHint>();
+  for (const hint of [...state.revealed, ...revealed]) {
+    if (!byRung.has(hint.rung)) byRung.set(hint.rung, hint);
+  }
+  const merged = [...byRung.values()].sort((a, b) => a.rung - b.rung);
+  return { ...state, revealed: merged };
+}
+
+/** Records that the server has no further rung. No more rungs are requested, and a late reply is ignored. */
+export function markComplete(state: LadderState): LadderState {
+  return { ...state, pending: null, complete: true };
 }
