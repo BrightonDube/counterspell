@@ -14,7 +14,11 @@
 		topics,
 		chips,
 		matchCount,
-		signedIn
+		signedIn,
+		problems = [],
+		continueSlug = null,
+		dashboardFailed = false,
+		onOpen = () => {}
 	}: {
 		filters: FilterState;
 		onChange: (next: FilterState) => void;

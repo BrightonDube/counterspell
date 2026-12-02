@@ -120,7 +120,7 @@
       <a
         href={resolve('/login?return_to=/dashboard')}
         class="inline-block rounded-md bg-accent-candle px-4 py-2 font-medium text-bg hover:bg-accent-candle-glow focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:outline-none"
-       class:focus-candle>
+       class:focus-candle={true}>
         Sign in
       </a>
     </div>
@@ -131,7 +131,7 @@
         type="button"
         onclick={refresh}
         class="rounded-md border border-border-strong bg-raised px-4 py-2 hover:bg-surface {LINK_FOCUS}"
-       class:focus-candle>
+       class:focus-candle={true}>
         Try again
       </button>
     </div>
@@ -190,7 +190,7 @@
           <a
             href={resolve('/problems')}
             class="text-sm text-accent-moss {LINK_FOCUS}"
-           class:focus-candle>
+           class:focus-candle={true}>
             Browse catalogue
           </a>
         </div>
