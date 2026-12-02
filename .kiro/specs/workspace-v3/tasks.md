@@ -403,7 +403,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- FamiliarRail RailScene`, then `npm --prefix web run build`.
   - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 23.7, 23.9, 26.2_
 
-- [ ] 52. **T50 Familiar still, idle bob and hidden state**
+- [x] 52. **T50 Familiar still, idle bob and hidden state**
   - Files: `web/src/lib/familiar/RailFamiliar.svelte` (new), `web/src/lib/familiar/RailFamiliar.test.ts` (new). Reuses `familiar/mascot/` and `familiar-still.ts`.
   - Red: the neutral still before any mood. The mood still after a `familiar` event, crossfading over 300 ms. `restarted` returns to neutral. The bob is 5 s and at most 4 px, with `data-motion` set. Under reduced motion there is no bob and the still is static. Hidden shows a 44 px "Show the Familiar" button. The `aria-live` line changes only on a new mood. The mascot mounts only after the atmosphere gate.
   - Green: implement the still switch and the bob.

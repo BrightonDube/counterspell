@@ -34,3 +34,9 @@ Ticked: T37, T38, T39, T40, T41, T44, T45, T49, T57. Each is component-level: th
 
 - T42: done and ticked. `MonacoEditor.svelte` gains optional `onready`/`onfailed`; when a parent passes `onfailed`, the internal failure box is hidden so there is one alert. Tests in `EditorPanel.failure.test.ts`.
 - T46 (partial, not ticked): console count badge and truncation note done in `ConsolePanel.svelte` (tests in `ConsolePanel.badge.test.ts`). Not done: the empty-state wording "No console output for this run" would change the pinned assertion "No console output yet." in `ConsolePanel.test.ts`. Kept the existing wording and left the change for a `test-change: IDE-6` edit. Not done: the SVG chart in `EfficiencyTab` and wiring both tabs into `ResultsTabs`.
+- T50: ticked at component level. `RailFamiliar.svelte` has the still, crossfade, bob, hidden button and live line. The atmosphere mount gate is shell wiring and waits for T51.
+- T47, T48, T51, T52, T54 (shell parts): not done. Each needs `WorkspaceShell.svelte` wiring (session reload and 429 countdown, reveal-once ghost tab, the reaction effect, speech states, media queries).
+- T55, T56: not done. `WorkspaceShell.svelte` still imports `layout-mode.svelte.ts`, `reduced-motion.svelte.ts`, `ProblemPanel`, `HintPanel`, `TestPanel` and `Familiar.svelte`. Delete only after the shell rewrite (T35/T36).
+- T35, T36: not done. Shell markup and drawer removal (`test-change: IDE-5`) need a shell rewrite with its test pass.
+- T58: blocked. spec-1 T67 and T68 guard files are not in this branch.
+- T59: not written. Needs the local dev stack for Playwright, which the run rules rule out here.
