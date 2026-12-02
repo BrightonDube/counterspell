@@ -98,7 +98,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Rust lesson: explain why the count is a scalar subquery inside one statement.
   - _Requirements: 19.1, 19.7, 19.9_
 
-- [ ] 7. **T05 Server: add `activity_stats[].attempts` (unit and SQL)**
+- [x] 7. **T05 Server: add `activity_stats[].attempts` (unit and SQL)**
   - Files: `crates/server/src/dashboard/types.rs`, `crates/server/src/dashboard/query.rs`.
   - Red: unit test asserts `attempts` on each activity item and that it is at least `completed_submits`.
   - Green: add the field to `ActivityDayStats` and the raw type. In `DASHBOARD_SQL`, count the owner's completed Run and Submit rows per UTC date.

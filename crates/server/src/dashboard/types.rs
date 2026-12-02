@@ -47,6 +47,8 @@ pub struct ActivityDayStats {
     pub completed_submits: u32,
     /// Completed Submit-mode rows with an accepted verdict that day.
     pub accepted_submits: u32,
+    /// Completed Run and Submit rows that day, so a Run-only day still shows practice.
+    pub attempts: u32,
 }
 
 /// The learner's spaced-repetition summary. Never fabricated: it exists only when at least one

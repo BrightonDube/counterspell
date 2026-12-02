@@ -92,7 +92,8 @@ activity_stats AS (
     SELECT (finished_at AT TIME ZONE 'UTC')::date AS date,
            count(DISTINCT problem_slug) AS distinct_problems,
            count(*) FILTER (WHERE mode = 'submit') AS completed_submits,
-           count(*) FILTER (WHERE mode = 'submit' AND verdict = 'accepted') AS accepted_submits
+           count(*) FILTER (WHERE mode = 'submit' AND verdict = 'accepted') AS accepted_submits,
+           count(*) AS attempts
     FROM owned_completed
     WHERE finished_at >= $3
     GROUP BY 1
@@ -206,7 +207,8 @@ SELECT jsonb_build_object(
                    'date', date,
                    'distinct_problems', distinct_problems,
                    'completed_submits', completed_submits,
-                   'accepted_submits', accepted_submits)
+                   'accepted_submits', accepted_submits,
+                   'attempts', attempts)
                ORDER BY date DESC), '[]'::jsonb)
                FROM activity_stats),
     'candidates', (SELECT COALESCE(jsonb_agg(jsonb_build_object(
@@ -334,6 +336,7 @@ struct RawActivityStats {
     distinct_problems: u32,
     completed_submits: u32,
     accepted_submits: u32,
+    attempts: u32,
 }
 
 #[derive(Deserialize)]
@@ -460,6 +463,7 @@ fn build_response(
                 distinct_problems: day.distinct_problems,
                 completed_submits: day.completed_submits,
                 accepted_submits: day.accepted_submits,
+                attempts: day.attempts,
             })
             .collect(),
         recent_judged_submissions: raw
@@ -643,6 +647,32 @@ mod tests {
         let older =
             build_response(empty_read(), &[], date(2026, Month::November, 15)).expect("maps");
         assert_eq!(older.solved.published_total, 0);
+    }
+
+    #[test]
+    fn activity_stats_map_attempts_and_keep_it_at_least_the_submit_count() {
+        // test-change: DSH-1 (additive `activity_stats[].attempts`, T05)
+        let mut read = empty_read();
+        read["activity_stats"] = json!([
+            {"date": "2026-11-14", "distinct_problems": 2, "completed_submits": 1,
+             "accepted_submits": 1, "attempts": 3}
+        ]);
+
+        let response = build_response(read, &[], date(2026, Month::November, 15)).expect("maps");
+
+        let day = &response.activity_stats[0];
+        assert_eq!(day.attempts, 3);
+        assert!(day.attempts >= day.completed_submits);
+        assert_eq!(
+            serde_json::to_value(day).expect("serialise"),
+            json!({
+                "date": "2026-11-14",
+                "distinct_problems": 2,
+                "completed_submits": 1,
+                "accepted_submits": 1,
+                "attempts": 3
+            })
+        );
     }
 
     #[test]
