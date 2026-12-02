@@ -184,7 +184,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- motion-core`, then `npm --prefix web run check`.
   - _Requirements: 7.1, 7.4, 7.5, 7.6, 23.2_
 
-- [ ] 18. **T16 Motion controller: runes wrapper over `matchMedia`, visibility and IntersectionObserver**
+- [x] 18. **T16 Motion controller: runes wrapper over `matchMedia`, visibility and IntersectionObserver**
   - Files: `web/src/lib/motion/motion.svelte.ts` (new), `web/src/lib/motion/motion.svelte.test.ts` (new).
   - Red: test with a fake `matchMedia` and `document.hidden`. Toggling reduced motion, hiding the document (`visibilitychange`), and a fake `IntersectionObserver` leaving and re-entering the viewport must each flip `running`. With no `IntersectionObserver`, `onScreen` defaults to true.
   - Green: implement `createMotion(element)` with `$derived` and cleanup in `$effect`. Clean up every listener and observer.
