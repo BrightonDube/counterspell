@@ -418,6 +418,8 @@ This map is the result of reading the real handlers and parsers on 2 Dec 2026: `
 
 Each question has an assumed default. Work proceeds on the default until Brighton answers.
 
+**Approved defaults (Brighton, 2 Dec 2026, message t286u):** Brighton approved every default below. Work proceeds on each default as written. `LIST_CAP` stays at 200 (question 10).
+
 1. **Difficulty colours.** The references colour Easy green, Medium amber and Hard red. `docs/palette.md` and the old DR-7.3 reserve green for success and red for failures, and say Hard must not be red. *Default:* difficulty uses text labels plus neutral tokens (Easy `--accent-moss`, Medium `--accent-candle`, Hard `--info` steel), never `--success` or `--danger`. The current Grimoire code (`DIFF_COLORS` in `web/src/routes/problems/+page.svelte`) uses success and danger and will be changed.
 2. **Familiar mood source on the dashboard.** The dashboard has no mood today. *Default:* add `familiar_mood` to `recent_judged_submissions` (Requirement 19.3) and show the matching approved still; when it is null, show the neutral orange body with the verdict text and no mood name. The dashboard does not compute a mood from the verdict itself.
 3. **Grimoire row description line** ("Largest haul from non-adjacent marks" in the mockup). No summary field exists in the catalogue table, packs or API. *Default:* omit the line. Adding it would need a new pack field, importer change and an additive `summary` field; that is pack content work and is not planned before 5 Dec.

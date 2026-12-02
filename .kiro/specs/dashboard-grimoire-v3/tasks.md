@@ -46,12 +46,12 @@ Brighton's instruction, 2 Dec 2026. Commit 89054cde swapped the landing's transp
 
 ### Wave 0: decisions for Brighton (before implementation)
 
-- [ ] 1. **H01 HUMAN: answer the twelve open questions in `requirements.md`**
+- [x] 1. **H01 HUMAN: answer the twelve open questions in `requirements.md`**
   - Brighton confirms or overrides each default. Record answers in `docs/kiro-log/dashboard-grimoire-v3-blockers.md`. Also decide whether to raise `LIST_CAP` (open question 10).
   - Until answered, every task uses the default written in `requirements.md` and `design.md`.
   - _Requirements: 1.1, 2.1, 9.2, 12.2_
 
-- [ ] 2. **H02 HUMAN: confirm three design defaults**
+- [x] 2. **H02 HUMAN: confirm three design defaults**
   - (a) Approve `fast-check` as a dev dependency (design open question 2), and say whether `THIRD-PARTY-NOTICES.md` lists dev tools.
   - (b) Create `.kiro/specs/dashboard-grimoire-v3/.config.kiro` (design open question 1). The agent does not create it.
   - (c) Confirm the bat flap may use `visibility` keyframes from the notes (design open question 3).
