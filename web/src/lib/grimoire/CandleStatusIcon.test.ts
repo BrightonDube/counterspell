@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import CandleStatusIcon from './CandleStatusIcon.svelte';
 
 afterEach(() => cleanup());
@@ -63,7 +63,7 @@ describe('CandleStatusIcon tooltip', () => {
 
 describe('CandleStatusIcon flicker (T54)', () => {
 	it('runs the flicker only under hover or focus of the row, and never under reduced motion', () => {
-		const css = readFileSync(fileURLToPath(new URL('./grimoire-row.css', import.meta.url)), 'utf8');
+		const css = readFileSync(join(process.cwd(), 'src/lib/grimoire/grimoire-row.css'), 'utf8');
 		const media = css.indexOf('@media (prefers-reduced-motion: no-preference)');
 		expect(media).toBeGreaterThan(-1);
 		expect(css.indexOf('.row:hover .candle-flame')).toBeGreaterThan(media);

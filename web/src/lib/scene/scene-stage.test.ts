@@ -30,15 +30,16 @@ describe('scene-stage.css', () => {
 		expect(stage).toContain('aspect-ratio: 16/9');
 	});
 
+	// test-change: DSH-1. The mask stop is the keyword black, not #000, so the page source has no raw hex (page-source guard, T67).
 	it('fades the hero art into the text with a left-to-right mask', () => {
 		expect(declarationsOf(sceneStageCss, '.scene-crop[data-variant="hero"]')).toContain(
-			'linear-gradient(to right, transparent 0, #000 22%)'
+			'linear-gradient(to right, transparent 0, black 22%)'
 		);
 	});
 
 	it('fades the band art with the same left-to-right mask', () => {
 		expect(declarationsOf(sceneStageCss, '.scene-crop[data-variant="band"]')).toContain(
-			'linear-gradient(to right, transparent 0, #000 22%)'
+			'linear-gradient(to right, transparent 0, black 22%)'
 		);
 	});
 
@@ -57,7 +58,7 @@ describe('scene-stage.css', () => {
 			sceneStageCss
 		);
 		expect(mobile, 'a mobile hero rule').not.toBeNull();
-		expect(mobile?.[1]).toContain('linear-gradient(to bottom, transparent 0, #000 22%)');
+		expect(mobile?.[1]).toContain('linear-gradient(to bottom, transparent 0, black 22%)');
 	});
 });
 
