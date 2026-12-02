@@ -24,15 +24,14 @@
   } from '../familiar/familiar-state';
   import { requestAuthoredHint, type AuthoredHint } from '../api/hints';
   import { requestSpeechOnce } from '../familiar/bubble/request';
-  // Familiar loads as a stage-4 atmosphere chunk: it mounts only after the
-  // editor is usable, so its code and media never sit on the critical path.
-  let familiarChunk: ReturnType<typeof importFamiliar> | undefined;
-  function importFamiliar() {
-    return import('../familiar/Familiar.svelte');
-  }
-  function loadFamiliar() {
-    return (familiarChunk ??= importFamiliar());
-  }
+  import FamiliarRail from '../familiar/FamiliarRail.svelte';
+  import RailFamiliar from '../familiar/RailFamiliar.svelte';
+  import {
+    decideLiveReaction,
+    localStorageMarkerStore,
+    reactionKind,
+    type ReactionKind
+  } from '../familiar/seen-result';
   import { runOutcomeLabel, statusLabel } from './test-rows';
   import { session as authSession } from '../auth/session.svelte.js';
     import ConsolePanel from './ConsolePanel.svelte';
@@ -315,9 +314,52 @@
     familiarDeps.savePreferences(changed).catch(() => {});
   }
 
+  // One reaction per live result (T51). The stored marker is the last run id that reacted, read and written
+  // through the spec-1 marker store. A replayed or reloaded result has no live stream and never reacts.
+  // Signed-out visits use the `anon` key. Muted and reduced-motion visitors still get the marker, without
+  // the animation (RailFamiliar decides that).
+  const markers = localStorageMarkerStore(
+    typeof localStorage === 'undefined' ? undefined : localStorage
+  );
+  let reaction = $state<ReactionKind | null>(null);
+  let reactionSeq = $state(0);
+  $effect(() => {
+    if (runs.phase !== 'finished' || runs.runId === undefined) return;
+    if (runs.stream?.terminal === undefined) return;
+    const runId = runs.runId;
+    const terminal = runs.stream.terminal;
+    const userKey =
+      authSession.status === 'signed_in' && authSession.user
+        ? authSession.user.id
+        : 'anon';
+    const decision = untrack(() => {
+      const marker = markers.read(userKey);
+      return decideLiveReaction(marker, { runId, live: true });
+    });
+    if (!decision.react) return;
+    untrack(() => {
+      markers.write(userKey, decision.nextMarker ?? runId);
+      reaction = reactionKind({
+        verdict: terminal.kind === 'done' ? terminal.verdict : null,
+        mood: familiar.mood,
+        errored: terminal.kind !== 'done'
+      });
+      reactionSeq += 1;
+    });
+  });
+
+  function toggleMute(): void {
+    onPrefsChange({ muted: !prefs.muted, hidden: prefs.hidden });
+  }
+
+  function toggleHide(): void {
+    onPrefsChange({ muted: prefs.muted, hidden: !prefs.hidden });
+  }
+
   // One speech request per finished run. The guard covers remounts and reconnects.
   const speechGuard = createSpeechGuard();
   let speech = $state<SpeechResult | null>(null);
+  let speechPending = $state(false);
   let speechRunId = '';
   $effect(() => {
     if (runs.phase !== 'finished' || runs.runId === undefined) return;
@@ -330,12 +372,16 @@
     if (!speechGuard.claim(runId)) return;
     speech = null;
     speechRunId = runId;
+    speechPending = true;
     untrack(() => familiarDeps)
       .requestSpeech(runId)
       .then((result) => {
         if (speechRunId === runId) speech = result;
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (speechRunId === runId) speechPending = false;
+      });
   });
 
   // The authored ladder belongs to one finished run. A new run starts a new ladder; the server
@@ -495,15 +541,24 @@
     class="flex min-w-0 flex-col gap-3 rounded border border-border bg-surface p-4"
   >
     {#if atmosphereOn}
-      {#await loadFamiliar() then { default: Familiar }}
-        <Familiar
-          measured={familiar}
-          {prefs}
-          {speech}
-          reducedMotion={motion.value}
-          {onPrefsChange}
+      <FamiliarRail
+        muted={prefs.muted}
+        hidden={prefs.hidden}
+        onMute={toggleMute}
+        onHide={toggleHide}
+        runFinished={runs.phase === 'finished'}
+        {speechPending}
+        {speech}
+      >
+        <RailFamiliar
+          stream={runs.stream}
+          hidden={prefs.hidden}
+          muted={prefs.muted}
+          {reaction}
+          {reactionSeq}
+          onShow={toggleHide}
         />
-      {/await}
+      </FamiliarRail>
     {/if}
   </section>
 {/snippet}

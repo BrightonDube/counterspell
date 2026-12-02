@@ -410,7 +410,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- RailFamiliar`, then `npm --prefix web run build`.
   - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.8, 22.9, 22.10, 23.8, 26.5_
 
-- [ ] 53. **T51 Reaction wiring in the shell**
+- [x] 53. **T51 Reaction wiring in the shell**
   - Files: `web/src/lib/workspace/WorkspaceShell.svelte` (one `$effect` for the decision), `web/src/lib/familiar/RailFamiliar.svelte` (reaction classes), `web/src/lib/familiar/RailFamiliar.test.ts`.
   - Red: one reaction per live terminal result. A replayed or reloaded run never reacts. The marker is written with spec-1 `localStorageMarkerStore` when the reaction starts, using the `anon` key when signed out. Muted or reduced motion shows the still and the text badge, and still writes the marker. Crack, laugh, pulse and glower durations fall within 800–1200 ms (assert the constants).
   - Green: add the effect and the reaction classes.

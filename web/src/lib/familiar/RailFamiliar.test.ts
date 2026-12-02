@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/svelte';
-import RailFamiliar from './RailFamiliar.svelte';
+import RailFamiliar, { REACTION_MS } from './RailFamiliar.svelte';
 import FamiliarRail from './FamiliarRail.svelte';
 import RailScene from './RailScene.svelte';
 import type { RunStreamState } from '../runs/reducer';
@@ -93,3 +93,26 @@ describe('RailScene', () => {
 		expect(view.container.querySelector('video')).toBeNull();
 	});
 });
+
+// workspace-v3 T51: one reaction per live result, 800 to 1200 ms, and none for muted or reduced-motion visitors.
+describe('RailFamiliar reaction', () => {
+	it('keeps every reaction duration within 800 to 1200 ms', () => {
+		expect(REACTION_MS).toBeGreaterThanOrEqual(800);
+		expect(REACTION_MS).toBeLessThanOrEqual(1200);
+	});
+
+	it('marks the reaction kind on the reaction layer', () => {
+		const view = render(RailFamiliar, {
+			props: { stream: withMood, reaction: 'laugh_burst', reactionSeq: 1, onShow: () => {} }
+		});
+		expect(view.container.querySelector('.react')?.getAttribute('data-reaction')).toBe('laugh_burst');
+	});
+
+	it('shows no reaction class when muted', () => {
+		const view = render(RailFamiliar, {
+			props: { stream: withMood, muted: true, reaction: 'crack_burst', reactionSeq: 1, onShow: () => {} }
+		});
+		expect(view.container.querySelector('.react')?.getAttribute('data-reaction')).toBeNull();
+	});
+});
+
