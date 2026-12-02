@@ -183,3 +183,41 @@ Still failing, not fixed in this pass:
   in this shell, which the disk-and-builds rule forbids. Left unchanged, noted for Brighton.
 - Concurrency: a chess-bot-v3 agent and another Counterspell checkout ran at the same time as this pass.
 - Commits are local only. No push, merge or PR, per the branch and approval rules.
+
+## Gate fix pass, 2 Dec 2026 late run (one gate, then fixes)
+
+Fixed and committed:
+- cargo test: `counterspell-mcp` `explain_verdict_uses_the_authored_known_ghost_for_a_matching_wrong_answer`
+  now uses the hermetic fixture pack. It used to read the sibling private checkout, whose count-pairs ghosts have other
+  ids (no `same-index`). Same assertion (commit e945d04b, `test-change: GHO-6`). Full
+  `cargo test --workspace --all-targets --all-features --locked --no-fail-fast`: 1706 passed, 0 failed.
+- vitest: `css-motion.test.ts` "bobs the workspace Familiar" read the first `translateY(-Npx)` in RailFamiliar.svelte,
+  which is the one-off `react-laugh` bounce (8 px), not the idle `familiar-bob` (4 px). The test now reads the
+  `familiar-bob` keyframe only (commit 043a3bb1, `test-change: FAM-4`). File: 7 of 7 pass.
+
+Still failing (not fixed in this pass; needs a per-test decision or a larger change):
+- vitest, 46 tests in 14 files (gate log: 47 failed incl. the one fixed above). Grouped by root cause:
+  - Dashboard markup vs tests (DashboardScreen 18, CandleLedger 6, DashboardHero 2, dashboard-layout 2): tests expect
+    regions "Practice summary", "Next practice", "Practice activity", candle range buttons, grid 62fr/38fr and 60fr/40fr.
+    Owned by dashboard-grimoire-v3; decide markup vs tests there first.
+  - WorkspaceShell hints (4): "Reveal hint 1" button not found in the Hints tab of ProblemPane. Cause still open.
+  - Duplicate-render pattern from the single markup tree (GrimoireToolbar, GhostPanel, safety-a11y "Run" 44 px target,
+    ghost-card, efficiency-view, workspace-css grid expectations, SceneStage, workspace tests): one markup tree is
+    rendered for every breakpoint, so `getByRole` finds two of each control.
+  - Source guards: page-source (raw hex colours, 50 hits; mockup strings test timed out at 5 s), reduced-motion
+    (scene/props.css not scoped under no-preference; RailFamiliar prefers-reduced-motion text). Needs per-file review.
+  - ECONNREFUSED 127.0.0.1:3000 in several test logs: some tests call a live server. Not a failure by itself, but the
+    tests that hit it should be checked for a missing fake.
+- Playwright e2e: 15 failed, 42 passed (gate log, 7.7 min). Grouped:
+  - a11y: `/problems` shell has no `<title>` in the static HTML (route SEO is client-side). Needs an SSR or prerender
+    decision for the shell fallback. Chessboard back link under 24 px. Grimoire error state axe violation.
+  - dashboard: heatmap on mobile, keyboard tab order, arrow keys on candle ledger cells, owner-only counts.
+  - landing: title screen ENTER link and first Tab stop in the static HTML (30 ms, so the page was not hydrated).
+  - workspace-perf: readiness ordering under mobile shaping, "2.90 MB of script before monaco-ready" budget.
+- Environment, not fixed:
+  - `CARGO_TARGET_DIR=/home/brighton/cs-target/shared` is set in the shell. The disk-and-builds rule forbids it.
+    It is inherited, so I did not change it.
+  - At the time of the run, two other agents were active on this machine (`dashboard-grimoire-v3` and
+    `chess-bot-v3` kiro-cli processes). They share the same `CARGO_TARGET_DIR`, so a build here can race theirs.
+    Run one agent at a time.
+- Commits in this pass are local only. No push, merge or PR.
