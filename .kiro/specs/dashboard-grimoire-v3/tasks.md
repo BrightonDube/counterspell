@@ -129,7 +129,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Rust lesson: explain why `EXISTS` stops at the first matching row.
   - _Requirements: 19.4, 19.7, 19.9_
 
-- [ ] 11. **T09 Server: `total_published` on `GET /api/problems`**
+- [x] 11. **T09 Server: `total_published` on `GET /api/problems`**
   - Files: `crates/server/src/catalogue/dto.rs`, `crates/server/src/catalogue/read.rs`, `crates/server/src/catalogue/handlers.rs`, `crates/server/tests/pg_catalogue_api.rs`.
   - Red: unit test on `ProblemListResponse` JSON asserts `total_published`. `pg_` test seeds 201 published problems and asserts `total_published = 201` while `problems.len() = 200`. A filter must not change `total_published`.
   - Green: add `count_published(pool)` to `read.rs`. Call it from the handler and fill the field. Map errors to the existing catalogue error path.

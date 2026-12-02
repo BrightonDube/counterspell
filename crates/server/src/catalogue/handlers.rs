@@ -64,5 +64,11 @@ pub async fn list_problems(
     let problems = read::list_problems(&state.pool, viewer, &filter)
         .await
         .map_err(ApiError::internal)?;
-    Ok(Json(ProblemListResponse { problems }))
+    let total_published = read::count_published(&state.pool)
+        .await
+        .map_err(ApiError::internal)?;
+    Ok(Json(ProblemListResponse {
+        problems,
+        total_published,
+    }))
 }
