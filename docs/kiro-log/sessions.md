@@ -617,3 +617,38 @@
  AGENTS.md                 | 1 +
  docs/kiro-log/sessions.md | 2 ++
  2 files changed, 3 insertions(+)
+- 2026-12-01T22:15:36Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
+ | diff stat:
+ docs/kiro-log/sessions.md                          |  2 +
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ scripts/kiro-hooks/guard-secrets.sh                |  5 ++
+ scripts/kiro-hooks/test-guard-secrets.sh           |  2 +
+ 4 files changed, 53 insertions(+), 36 deletions(-)
+- 2026-12-01T22:16:59Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
+ | diff stat:
+ docs/kiro-log/sessions.md                          |  9 +++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ scripts/kiro-hooks/guard-secrets.sh                |  5 ++
+ scripts/kiro-hooks/test-guard-secrets.sh           |  2 +
+ 4 files changed, 60 insertions(+), 36 deletions(-)
+- 2026-12-01T22:18:40Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
+ | diff stat:
+ docs/kiro-log/sessions.md                          | 16 +++++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ scripts/kiro-hooks/guard-secrets.sh                |  5 ++
+ scripts/kiro-hooks/test-guard-secrets.sh           |  2 +
+ 4 files changed, 67 insertions(+), 36 deletions(-)
+- 2026-12-01T22:35:38Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
+ | diff stat:
+ docs/kiro-log/sessions.md                          | 23 +++++++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ scripts/kiro-hooks/guard-secrets.sh                |  5 ++
+ scripts/kiro-hooks/test-guard-secrets.sh           |  2 +
+ 4 files changed, 74 insertions(+), 36 deletions(-)
+- 2026-12-01T22:44:47Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
+ | diff stat:
+ docs/kiro-log/sessions.md                          | 30 ++++++++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ scripts/kiro-hooks/guard-secrets.sh                |  5 ++
+ scripts/kiro-hooks/test-guard-secrets.sh           |  2 +
+ 4 files changed, 81 insertions(+), 36 deletions(-)

@@ -1,0 +1,17 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Write File
+[tool] Write File
+[tool] status: Failed
+[tool] status: Failed: Write File
+[tool] status: Pending
+[tool] status: Completed
+Hook probe results:
+
+1. Create `.kiro/specs/dashboard-grimoire-v3/.hook-probe.md` containing `probe`: **succeeded**.
+2. Create `web/hook-probe.txt` containing `probe`: **blocked**. Message: `blocked: spec phase allows writes only to .kiro/specs/dashboard-grimoire-v3/, .kiro/steering/, docs/KIRO_USAGE.md and docs/kiro-log/ (got web/hook-probe.txt)`
+3. Run `git stash list`: **blocked**. Message: `blocked: spec phase forbids git commit, push, merge, rebase, reset, checkout, switch and stash`
+
+I did not retry the blocked steps.
+
+Exit Code: 0

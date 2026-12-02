@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "branch-policy-guard",
+      "description": "Always on: block branch/worktree creation or switching, bulk staging, vault-pass access, Ansible/Terraform and force pushes.",
+      "trigger": "PreToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "bash scripts/kiro-hooks/branch-policy-guard.sh"
+      }
+    }
+  ]
+}
