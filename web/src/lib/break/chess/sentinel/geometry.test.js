@@ -128,3 +128,31 @@ describe('hand widths and grip anchors', () => {
 		);
 	});
 });
+
+describe('measurePlayable', () => {
+	const box = (left, top, width, height) => ({ left, top, width, height, getBoundingClientRect() { return this; } });
+
+	it('uses the rect.border-inner child when it exists', async () => {
+		const { measurePlayable } = await import('./geometry.js');
+		const inner = box(30, 50, 640, 640);
+		const board = { ...box(20, 40, 680, 680), querySelector: (s) => (s === 'rect.border-inner' ? inner : null) };
+		const container = box(10, 10, 800, 800);
+		const m = measurePlayable(board, container);
+		expect(m.rect).toEqual({ left: 20, top: 40, width: 640, height: 640 });
+		expect(m.sq).toBe(80);
+	});
+
+	it('falls back to an inset of width / 25 when the child is missing', async () => {
+		const { measurePlayable } = await import('./geometry.js');
+		const board = { ...box(0, 0, 500, 500), querySelector: () => null };
+		const m = measurePlayable(board, box(0, 0, 500, 500));
+		expect(m.rect.left).toBeCloseTo(20, 12);
+		expect(m.rect.width).toBeCloseTo(460, 12);
+	});
+
+	it('returns null for a null board and for zero width', async () => {
+		const { measurePlayable } = await import('./geometry.js');
+		expect(measurePlayable(null, box(0, 0, 1, 1))).toBeNull();
+		expect(measurePlayable({ ...box(0, 0, 0, 0), querySelector: () => null }, box(0, 0, 1, 1))).toBeNull();
+	});
+});

@@ -89,3 +89,41 @@ export function gripAnchors(railUnits) {
 		right: { u: 4 + GRIP_OFFSET, v: -railUnits / 2 }
 	};
 }
+
+/**
+ * Measure the playable 8x8 rect of a mounted board, relative to its container.
+ * All DOM reads happen here. Uses the cm-chessboard `rect.border-inner` child when
+ * present, otherwise an inset of width/25 on each side.
+ * @param {{getBoundingClientRect: () => any, querySelector?: (s: string) => any} | null} boardEl
+ * @param {{getBoundingClientRect: () => any} | null} container
+ * @returns {{rect: {left:number, top:number, width:number, height:number}, sq: number, rail: number} | null}
+ */
+export function measurePlayable(boardEl, container) {
+	if (!boardEl) return null;
+	const boardBox = boardEl.getBoundingClientRect();
+	if (!boardBox || !(boardBox.width > 0)) return null;
+	const origin = container ? container.getBoundingClientRect() : { left: 0, top: 0 };
+	const inner =
+		typeof boardEl.querySelector === 'function' ? boardEl.querySelector('rect.border-inner') : null;
+	let box;
+	if (inner) {
+		const r = inner.getBoundingClientRect();
+		box = { left: r.left, top: r.top, width: r.width, height: r.height };
+	} else {
+		const inset = boardBox.width / 25;
+		box = {
+			left: boardBox.left + inset,
+			top: boardBox.top + inset,
+			width: boardBox.width - 2 * inset,
+			height: boardBox.height - 2 * inset
+		};
+	}
+	const rect = {
+		left: box.left - origin.left,
+		top: box.top - origin.top,
+		width: box.width,
+		height: box.height
+	};
+	const sq = rect.width / 8;
+	return { rect, sq, rail: sq * 0.35 };
+}

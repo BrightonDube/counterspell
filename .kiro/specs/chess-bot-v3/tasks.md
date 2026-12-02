@@ -92,7 +92,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/geometry`, then `npm --prefix web run check`.
   - _Requirements: 2.5, 2.7, 13.1, 13.2_
 
-- [ ] 9. **T05 Measure the playable rect from the mounted board**
+- [x] 9. **T05 Measure the playable rect from the mounted board**
   - Files: `web/src/lib/break/chess/sentinel/geometry.js`, `web/src/lib/break/chess/sentinel/geometry.test.js`.
   - Red: stub element objects with a `getBoundingClientRect` returning literals. Test that `measurePlayable(board, container)` uses the `rect.border-inner` child when it exists. Test that it falls back to an inset of `width / 25` when the child is missing. Test that it returns `null` for a `null` board and for width 0. Run them; they fail.
   - Green: `measurePlayable(boardEl, container)` returns `{ rect, sq, rail }` relative to the container, or `null`. Keep all DOM access inside this one function.
