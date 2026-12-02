@@ -5,6 +5,7 @@
 	import '../design/page-type.css';
 	import './dashboard-hero.css';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { loadCatalogue } from '../catalogue/client';
 	import { pickRandomUnsolved } from '../catalogue/random-unsolved';
 	import SceneStage from '../scene/SceneStage.svelte';
@@ -47,7 +48,7 @@
 			if (picked === null) {
 				message = 'Every spell is solved.';
 			} else {
-				await goto(`/problems/${picked.slug}`);
+				await goto(resolve('/problems/[slug]', { slug: picked.slug }));
 			}
 		} catch {
 			message = 'The catalogue could not load.';
@@ -64,14 +65,14 @@
 		</p>
 
 		<h2 id="hero-title" class="type-featured-title">
-			<a href={action.primary.href}>{action.primary.title}</a>
+			<a href={action.primary.slug ? resolve('/problems/[slug]', { slug: action.primary.slug }) : resolve('/problems')}>{action.primary.title}</a>
 		</h2>
 		{#if action.primary.kind === 'browse'}
 			<p class="type-body invitation">Your first spell is waiting.</p>
 		{/if}
 
 		{#if chip}
-			<a class="chip type-supporting" href={`/problems?concept=${chip.slug}`}>{chip.name}</a>
+			<a class="chip type-supporting" href={resolve(`/problems?concept=${chip.slug}`)}>{chip.name}</a>
 		{/if}
 
 		<p class="type-body reason">{action.primary.supportText}</p>
@@ -81,7 +82,7 @@
 		{/if}
 
 		<div class="hero-actions">
-			<a class="cta" href={action.primary.href}>{action.primary.ctaLabel}</a>
+			<a class="cta" href={action.primary.slug ? resolve('/problems/[slug]', { slug: action.primary.slug }) : resolve('/problems')}>{action.primary.ctaLabel}</a>
 			<button
 				type="button"
 				class="random-btn"
