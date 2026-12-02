@@ -311,7 +311,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- WorkspaceShell`, then `npm --prefix web run build`.
   - _Requirements: 6.2, 6.5_
 
-- [ ] 39. **T37 Workspace toolbar with run gate**
+- [x] 39. **T37 Workspace toolbar with run gate**
   - Files: `web/src/lib/workspace/WorkspaceToolbar.svelte` (new), `web/src/lib/workspace/WorkspaceToolbar.test.ts` (new), `web/src/lib/workspace/RunControls.svelte` (restyle), `web/src/lib/workspace/WorkspaceShell.svelte` (wire the gate).
   - Red: breadcrumb "Grimoire › track › title" with the link to `/problems`; only offered languages; `aria-keyshortcuts` on both buttons; each gate reason disables the buttons and shows its text; Ctrl+Enter and Ctrl+Shift+Enter are ignored while disabled. Submit uses `--accent-candle` with `--bg` text.
   - Green: build the toolbar from props and wire it to `runGate`.
@@ -319,14 +319,14 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Rust lesson: not applicable (web only).
   - _Requirements: 12.1, 12.2, 12.4, 12.5, 12.6, 12.7, 12.8, 4.4, 7.5_
 
-- [ ] 40. **T38 Problem pane tabs and Spell tab**
+- [x] 40. **T38 Problem pane tabs and Spell tab**
   - Files: `web/src/lib/workspace/ProblemPane.svelte` (new), `web/src/lib/workspace/SpellTab.svelte` (new), both with tests.
   - Red: Bits UI `Tabs` with Spell, Hints and Submissions. Spell is selected on load. Arrow keys and Home and End move between tabs, with one tab stop per list. The title, difficulty chip (text plus shape), concept chips, statement blocks, samples as `fn(args) → expected`, and a single Constraints heading. A statement containing `<img src=x onerror=…>` renders as text and creates no element.
   - Green: compose the tabs and move the statement rendering from `ProblemPanel.svelte` into `SpellTab`, keeping `statement.ts`.
   - Check: `npm --prefix web run test -- ProblemPane SpellTab`, then `npm --prefix web run build`.
   - _Requirements: 5.3, 8.1, 8.2, 8.3, 8.4, 8.7, 4.8, 27.1, 3.2_
 
-- [ ] 41. **T39 Art band**
+- [x] 41. **T39 Art band**
   - Files: `web/src/lib/workspace/ArtBand.svelte` (new), `web/src/lib/workspace/ArtBand.test.ts` (new).
   - Red: the `foot` SceneStage and the neutral pumpkin image (`width`, `height`, `alt=""`, lazy, `aria-hidden`). The "Reveal a hint" button is disabled with the description "Run or submit once to unlock hints" until a finished run exists. Clicking it selects the Hints tab and requests rung 1. An image error keeps the button usable.
   - Green: implement the band with a top mask into the opaque pane.
