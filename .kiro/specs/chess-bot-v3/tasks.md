@@ -180,7 +180,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/present-mode`, then `npm --prefix web run check`.
   - _Requirements: 1.6, 11.2, 11.3, 11.4, 11.6, 12.6, 16.3_
 
-- [ ] 21. **T17 Motion seam and local adapter**
+- [x] 21. **T17 Motion seam and local adapter**
   - Files: `web/src/lib/break/chess/sentinel/motion.js` (new, one re-export line), `web/src/lib/break/chess/sentinel/motion-adapter.svelte.js` (new), `web/src/lib/break/chess/sentinel/motion-adapter.svelte.test.js` (new).
   - Red: Property 17 (`// Feature: chess-bot-v3, Property 17`): for any combination of `reducedMotion`, `documentHidden` and `onScreen`, `loopsRunning` is true exactly when motion is not reduced, the document is visible and the element is on screen. `reactionAllowed` is false whenever motion is reduced. Test with a fake `matchMedia`, `document.hidden` with `visibilitychange`, and a fake `IntersectionObserver`. Test that a missing observer means on screen. Run them; they fail.
   - Green: the adapter exports `loopsRunning`, `reactionAllowed` and `createMotion(element)` (returning `running` and `reducedMotion`) with the same signatures as spec 1. Its header comment says it is replaced by spec-1 T15 and T16 (task T34). `motion.js` re-exports from the adapter. If H01 says spec 1 is merged, use the spec-1 import here instead and delete nothing.
