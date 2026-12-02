@@ -233,7 +233,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- scene`, then `npm --prefix web run build`.
   - _Requirements: 7.2, 7.4, 7.5, 7.6, 23.2_
 
-- [ ] 25. **T23 Wraith float**
+- [x] 25. **T23 Wraith float**
   - Files: `web/src/lib/scene/Wraith.svelte` (new), `web/src/lib/scene/Wraith.test.ts` (new), `web/src/lib/scene/wraith.css` (new).
   - Red: CSS-text test asserts an 8 s ease-in-out loop with a vertical travel between 6 px and 10 px. Component test asserts the image has an explicit `width` and `height`, `alt=""`, `loading="lazy"`, and that the `name` prop selects `wraith-pale` or `wraith-green` from `web/static/art/creatures/`.
   - Green: add the component with a `data-motion` gate.
