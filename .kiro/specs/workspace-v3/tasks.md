@@ -133,7 +133,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- run-gate`, then `npm --prefix web run check`.
   - _Requirements: 7.5, 12.6, 12.7, 12.8, 17.2_
 
-- [ ] 15. **T13 Offered languages and Property 10**
+- [x] 15. **T13 Offered languages and Property 10**
   - Files: `web/src/lib/workspace/run-gate.ts`, `web/src/lib/workspace/run-gate.test.ts`, `web/src/lib/workspace/run-gate.property.test.ts`.
   - Red: examples and Property 10 for `offeredLanguages`: the result is the API entries whose id is in `enabledLanguages`, in API order, each once.
   - Green: implement `offeredLanguages`.
