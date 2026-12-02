@@ -61,7 +61,7 @@ Brighton's instruction, 2 Dec 2026. Commit 89054cde swapped the landing's transp
 
 ### Wave 1: tokens, type scale and favicon
 
-- [ ] 3. **T01 Add the page type scale and focus classes**
+- [x] 3. **T01 Add the page type scale and focus classes**
   - Files: `web/src/lib/design/page-type.css` (new), `web/src/lib/design/page-type.test.ts` (new).
   - Red: the test reads the CSS file and asserts the classes `.type-page-title` (32/40, Geist 600), `.type-featured-title` (28/36), `.type-section` (18/26, 600), `.type-body` (15/24), `.type-supporting` (13/20), `.type-code` (14/22, JetBrains Mono), and `.focus-candle` (2px solid `var(--focus)`, offset 3px). It also asserts no raw hex colour.
   - Green: write the CSS only. Do not change `web/src/app.css` values.
