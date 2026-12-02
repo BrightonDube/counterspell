@@ -333,14 +333,14 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- ArtBand`, then `npm --prefix web run build`.
   - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 26.3, 26.4_
 
-- [ ] 42. **T40 Hints tab and the shell ladder flow**
+- [x] 42. **T40 Hints tab and the shell ladder flow**
   - Files: `web/src/lib/workspace/HintsTab.svelte` (new), `web/src/lib/workspace/HintsTab.test.ts` (new), `web/src/lib/workspace/WorkspaceShell.svelte` (replace the ladder effect).
   - Red: locked state with no request; a finished run loads its revealed rungs once; pending shows a Skeleton line and disables the next control; a failure shows "This hint could not be loaded. Try again." and keeps earlier rungs; `next_rung` null shows "Every hint for this spell is revealed."; 401 shows a sign-in link to `/login?next=/problems/{slug}`; text renders as plain text.
   - Green: wire the tab to `hint-ladder.ts` and `api/hints.ts`.
   - Check: `npm --prefix web run test -- HintsTab`, then `npm --prefix web run build`.
   - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8_
 
-- [ ] 43. **T41 Submissions tab**
+- [x] 43. **T41 Submissions tab**
   - Files: `web/src/lib/workspace/SubmissionsTab.svelte` (new), `web/src/lib/workspace/SubmissionsTab.test.ts` (new).
   - Red: the request includes `problem=` when `filterSupported` is true, and shows only the link to `/dashboard/submissions` with no request when false. Skeleton rows; the empty state "No submissions for this spell yet. Run your code to start a history." with the sleeping pumpkin; an error with "Try again"; 401 sign-in link; "Load older" uses `before=`; a changed `refreshKey` reloads on the next display.
   - Green: implement the tab. Set `filterSupported` to true only after T26–T27 land.
