@@ -226,7 +226,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/board-geometry`, then `npm --prefix web run check`.
   - _Requirements: 4.1, 4.5, 4.6, 4.7, 16.1_
 
-- [ ] 27. **T23 SentinelHands: idle grip, poses, accessibility, image errors**
+- [x] 27. **T23 SentinelHands: idle grip, poses, accessibility, image errors**
   - Files: `web/src/lib/break/chess/sentinel/SentinelHands.svelte` (new), `web/src/lib/break/chess/sentinel/SentinelHands.test.js` (new). Apply the Impeccable and svelte skills.
   - Red: component tests. Root has `aria-hidden="true"` and computed `pointer-events: none`. No focusable element (`a, button, input, [tabindex]` is empty). Images have `alt=""`, `draggable="false"`, `width` and `height`. With `frame = null` both hands use `grip`. With `geometry = null` nothing renders. An image `error` event hides that hand and calls `onhanderror`. Pose `check` adds the flinch class. Pose `victorious` uses `release`. Pose `defeated` drops the hands 3 px. Run them; they fail.
   - Green: a root `div.sentinel-hands` with `position: absolute; inset: … ; pointer-events: none; overflow-x: clip; z-index: 1`. Two `img` hands with the rest pose. The `check` flinch is a 480 ms keyframe of 10 px along the rail. Only `transform` and `opacity` are animated.

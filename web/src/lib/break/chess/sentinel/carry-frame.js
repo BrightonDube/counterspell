@@ -86,7 +86,7 @@ export function airborneAt(plan, t) {
 /** Phases where the hand is holding or moving a piece. Their hand width is the pinch width. */
 const IN_MOTION = new Set(['reach', 'grasp_lift', 'carry', 'place', 'pluck', 'carry_off']);
 const REACH_EASE = cubicBezier(0.2, 0.9, 0.25, 1.15);
-const GRIP_RAIL = 0.32;
+export const GRIP_RAIL = 0.32;
 
 /** Easing per phase: the reach snaps, the rest is smooth. */
 function easeFor(phase, x) {
