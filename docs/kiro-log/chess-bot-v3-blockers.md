@@ -25,3 +25,15 @@
 - T15 through T34: not started in this run (run cap reached after T14). T19 and T21 need the Svelte component and asset changes.
 - T34 is a no-op: spec-1 modules are already present (H01).
 - Test gate not run (run instruction: no tests or builds during this run). The full gate runs in a later session.
+
+## Run status (2 Dec 2026, t291u run)
+- Done and ticked: H01, H02, H03, H04, T01 to T14 (checkboxes 1 to 18).
+- Not run: no tests, type checks, lint or builds, per the speed rule. Every file is untested. The first gate run should start with `npm --prefix web run test -- sentinel` and then `npm --prefix web run check`.
+- Known follow-ups for the gate:
+  - `carry-plan.test.js` has an unused `E7E5` constant.
+  - `carry-frame.test.js` has imports after the first `describe` blocks. Valid JS, but move them to the top.
+  - `T03` test uses `toBeCloseTo` for `v` (fixed in the T04 commit).
+  - `carry-plan.js` carries an unused `useT` variable in `buildPlan`; remove it in the refactor pass.
+  - Property 4 test nests `fc.assert` inside `forAll`; fine but slow. Reduce `numRuns` if the gate is slow.
+- Skipped on purpose: T15 to T34 (outside the 18-task cap for this run). T34 is a no-op because spec-1 modules are present (H01).
+- Commits in this run: H01 e947e26d, H02 5b3331e1, H03 18921a63, H04 fa7cf627 (H04 commit only ticks the task; the 32 hand files and `hand-art/` remain untracked for T33), T01 f37d2c69, T02 e9285536, T03 9b37ba80, T04 e18763f6, T05 84f60e7f, T06 dcc26fb1, T07 da3ec38c, T08 a559a2bf and 190311d9, T09 3924f1f7, T10 2ea8af63, T11 4777d2e3, T12 ed66d614, T13 003c5c71, T14 3f77bd04 and 566297da.
