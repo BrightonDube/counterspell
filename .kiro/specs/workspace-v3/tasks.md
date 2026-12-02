@@ -91,7 +91,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- duration pipeline`, then `npm --prefix web run check`.
   - _Requirements: 14.10, 2.1_
 
-- [ ] 9. **T07 Result rows model (examples)**
+- [x] 9. **T07 Result rows model (examples)**
   - Files: `web/src/lib/workspace/result-rows.ts` (new), `web/src/lib/workspace/result-rows.test.ts` (new).
   - Red: empty text "No run yet. Run samples or submit to see results here."; Run in progress gives one row per sample in ordinal order; Submit shows only reported rows; finished gives the summary "n of m passed"; a sample row over `OUTPUT_DISPLAY_CHARS` (from `web/src/lib/workspace/test-rows.ts`) carries the truncation note; hidden rows carry no sample detail; a new run keeps the previous rows labelled "Previous run".
   - Green: implement `resultRows` and its input type.
