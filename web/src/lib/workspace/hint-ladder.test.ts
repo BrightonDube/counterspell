@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   failRung,
+  hydrate,
   initialLadder,
+  markComplete,
   markCapReached,
   receiveRung,
   requestNext
@@ -77,7 +79,6 @@ describe('failure and cap states', () => {
   });
 });
 
-import { hydrate, markComplete } from './hint-ladder';
 
 describe('hydrate and markComplete', () => {
   // Requirement 10.2: revealed rungs from the server appear in rung order, once each.
