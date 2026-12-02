@@ -189,7 +189,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- complexity-meter`, then `npm --prefix web run check`.
   - _Requirements: 24.1, 24.2, 24.3, 24.4, 24.5, 24.6, 2.3_
 
-- [ ] 23. **T21 Live announcements and Property 19**
+- [x] 23. **T21 Live announcements and Property 19**
   - Files: `web/src/lib/workspace/announce.ts` (new), `web/src/lib/workspace/announce.test.ts` (new), `web/src/lib/workspace/announce.property.test.ts` (new).
   - Red: each phase gives its sentence ("Run started.", "Queued.", "Preparing.", "Running tests.", "Judging.", "Restarted, attempt n.", "Finished: {outcome}.", "Counterexample found."). Property 19: two snapshots that agree on phase, stage, attempt, terminal, ghost and failure text give the same string.
   - Green: implement `announcement`.
