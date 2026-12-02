@@ -126,7 +126,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- spell-view`, then `npm --prefix web run check`.
   - _Requirements: 8.1, 8.3, 8.6, 8.7, 2.1_
 
-- [ ] 14. **T12 Run gate and Property 9**
+- [x] 14. **T12 Run gate and Property 9**
   - Files: `web/src/lib/workspace/run-gate.ts` (new), `web/src/lib/workspace/run-gate.test.ts` (new), `web/src/lib/workspace/run-gate.property.test.ts` (new).
   - Red: the gate reasons in the documented order: no language, editor loading, run in progress, size over limit (both byte counts shown), rate limit wait. Property 9: `enabled` is true only when every condition passes, and the size limit is allowed exactly at the limit.
   - Green: implement `runGate`.
