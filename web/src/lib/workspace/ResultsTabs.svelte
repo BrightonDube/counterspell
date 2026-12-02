@@ -27,7 +27,7 @@
 
 	// svelte-ignore state_referenced_locally
 	let active = $state<TabId>('tests');
-	let buttons: HTMLButtonElement[] = [];
+	let buttons = $state<HTMLButtonElement[]>([]);
 
 	$effect(() => {
 		if (forceTab) active = forceTab;

@@ -126,3 +126,8 @@ Ticked: T37, T38, T39, T40, T41, T44, T45, T49, T57. Each is component-level: th
 - T55: after the shell no longer imports `layout-mode.svelte.ts` and `reduced-motion.svelte.ts`, delete both and move their tests. Depends on T54 for the mode switch.
 - T56: after the shell no longer imports `ProblemPanel`, `HintPanel`, `TestPanel` and `familiar/Familiar.svelte`, delete them and move their tests (`HintPanel.test.ts`, `ProblemPanel.test.ts`, `TestPanel.test.ts`, `safety-a11y.test.ts`). Depends on T46, T51 and T54.
 - Suggested order for the next shell session: T46, T48, T51, T54, then T55 and T56, each with `npm --prefix web run test -- WorkspaceShell` and the moved test files.
+
+## 2 Dec 2026 chain run (shell wiring; WorkspaceShell tests run, 22 of 22 passed)
+- T46: done and ticked. `WorkspaceShell.svelte` mounts `ResultsTabs` in the results region (tests, Console, Efficiency). The console left the editor column. The console test now selects the Console tab first (`test-change: IDE-5`). `ResultsTabs` uses reactive `buttons` state to clear a Svelte binding warning.
+- Installed `web/node_modules` with `npm ci` in this checkout (gitignored) so the shell tests could run.
+- T48, T51, T54, T55, T56: not ticked in this run. Each still needs its shell mount: GhostEngineCard and reveal-once (T48), RailFamiliar reaction effect in place of `familiar/Familiar.svelte` (T51), the run gate lifted out of `EditorPanel` for MobileRunBar (T54), then the old-module deletions with their tests moved (T55, T56).

@@ -375,7 +375,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- TestResultsTab ResultsTabs`, then `npm --prefix web run build`.
   - _Requirements: 16.1, 16.4, 16.5, 16.7, 16.8, 27.3_
 
-- [ ] 48. **T46 Console and Efficiency tabs**
+- [x] 48. **T46 Console and Efficiency tabs**
   - Files: `web/src/lib/workspace/ConsolePanel.svelte` (kept, restyled), `web/src/lib/workspace/ConsolePanel.test.ts`, `web/src/lib/workspace/EfficiencyTab.svelte` (new), `web/src/lib/workspace/EfficiencyTab.test.ts` (new), `web/src/lib/workspace/ResultsTabs.svelte`.
   - Red: the Console count badge as text; "No console output for this run" when empty; a truncation note at the display cap. Efficiency shows each of the states from `efficiencyModel`, the table as the text alternative for the SVG chart, "Looks O(…)" with confidence and the reference line, and "Matches reference complexity" for the top result. The word "optimal" is never shown.
   - Green: wire both tabs.

@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { createRawSnippet } from 'svelte';
-import { fireEvent, render, waitFor } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
 import ResultsTabs from './ResultsTabs.svelte';
 
 const tests = createRawSnippet(() => ({ render: () => '<p>tests body</p>' }));
@@ -9,6 +9,8 @@ const efficiency = createRawSnippet(() => ({ render: () => '<p>efficiency body</
 
 // Requirements 15.1, 16.2, 18.1, 19.1 (workspace-v3 T44, T46).
 describe('ResultsTabs', () => {
+	afterEach(cleanup);
+
 	it('selects Test results on load', () => {
 		const view = render(ResultsTabs, { props: { tests, consoleBody, efficiency } });
 		expect(view.getByRole('tab', { name: 'Test results' }).getAttribute('aria-selected')).toBe('true');

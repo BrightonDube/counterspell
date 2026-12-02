@@ -887,6 +887,8 @@ describe('WorkspaceShell', () => {
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Run samples' })
     );
+    // test-change: IDE-5 — the console now lives behind the Console tab (T46), so the learner selects it first.
+    await fireEvent.click(await screen.findByRole('tab', { name: /Console/ }));
     const toggle = await screen.findByRole('button', { name: 'Console' });
     await vi.waitFor(() => {
       expect(toggle.getAttribute('aria-expanded')).toBe('true');

@@ -37,6 +37,9 @@
   import { session as authSession } from '../auth/session.svelte.js';
     import ConsolePanel from './ConsolePanel.svelte';
   import { buildConsoleEntries } from './console-view';
+  import EfficiencyTab from './EfficiencyTab.svelte';
+  import { efficiencyModel } from './efficiency-view';
+  import ResultsTabs from './ResultsTabs.svelte';
   import EditorPanel from './EditorPanel.svelte';
   import GhostHuntTab from './GhostHuntTab.svelte';
   import HintPanel from './HintPanel.svelte';
@@ -374,6 +377,30 @@
   <ProblemPanel {problem} />
 {/snippet}
 
+{#snippet testRows()}
+  {#if runs.phase === 'finished' && runs.view}
+    <TestPanel
+      status={runs.view.status}
+      tests={runs.view.tests}
+      terminal={runs.stream?.terminal}
+    />
+  {:else if runs.view && inProgress}
+    <TestPanel status={runs.view.status} tests={runs.view.tests} />
+  {:else if runs.stream}
+    <TestPanel
+      status={runs.stream.status}
+      tests={runs.stream.tests}
+      terminal={runs.stream.terminal}
+    />
+  {:else if runs.view}
+    <TestPanel status={runs.view.status} tests={runs.view.tests} />
+  {:else}
+    <p class="text-sm text-text-muted">
+      No run yet. Run samples or submit to see results here.
+    </p>
+  {/if}
+{/snippet}
+
 {#snippet resultsContent()}
   <StatusAnnouncer message={announcement} label="Run announcements" srOnly />
   {#if runs.error}
@@ -397,27 +424,27 @@
       {statusLabel(runs.stream?.status ?? 'queued')}
     </p>
   {/if}
-  {#if runs.phase === 'finished' && runs.view}
-    <TestPanel
-      status={runs.view.status}
-      tests={runs.view.tests}
-      terminal={runs.stream?.terminal}
-    />
-  {:else if runs.view && inProgress}
-    <TestPanel status={runs.view.status} tests={runs.view.tests} />
-  {:else if runs.stream}
-    <TestPanel
-      status={runs.stream.status}
-      tests={runs.stream.tests}
-      terminal={runs.stream.terminal}
-    />
-  {:else if runs.view}
-    <TestPanel status={runs.view.status} tests={runs.view.tests} />
-  {:else}
-    <p class="text-sm text-text-muted">
-      No run yet. Run samples or submit to see results here.
-    </p>
-  {/if}
+  <ResultsTabs consoleCount={consoleEntries.length}>
+    {#snippet tests()}
+      {@render testRows()}
+    {/snippet}
+    {#snippet consoleBody()}
+      <ConsolePanel
+        entries={consoleEntries}
+        open={consoleOpen}
+        onToggle={toggleConsole}
+      />
+    {/snippet}
+    {#snippet efficiency()}
+      <EfficiencyTab
+        model={efficiencyModel({
+          phase: runs.phase,
+          stream: runs.stream,
+          view: runs.view
+        })}
+      />
+    {/snippet}
+  </ResultsTabs>
   {#if runs.stream}
     <GhostHuntTab
       status={runs.stream.status}
@@ -490,11 +517,6 @@
     {canRerunGhost}
     atmosphere={atmosphereOn}
     onRequest={requestRun}
-  />
-  <ConsolePanel
-    entries={consoleEntries}
-    open={consoleOpen}
-    onToggle={toggleConsole}
   />
 {/snippet}
 
