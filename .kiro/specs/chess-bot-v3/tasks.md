@@ -64,7 +64,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
 
 ### Wave 1: pure geometry and the carry planner
 
-- [ ] 5. **T01 Property helper and legal-move generator**
+- [x] 5. **T01 Property helper and legal-move generator**
   - Files: `web/src/lib/break/chess/sentinel/test-arbitraries.js` (new), `web/src/lib/break/chess/sentinel/test-arbitraries.test.js` (new). Also `web/package.json` and `web/package-lock.json` only if H02(a) approves `fast-check`.
   - Red: test that `forAll(arbitrary, predicate)` runs 100 cases. Test that `legalMove()` returns `{ before, move }` where `new Chess(before).move(move)` succeeds and `move` appears in `game.moves({ verbose: true })`. Test that `move` has `from`, `to`, `piece`, `color` and `flags`. Test that the seeded table is used when `fast-check` is absent. Run them; they fail because the module is missing.
   - Green: `legalMove()` plays 0–60 random legal plies with `chess.js` 1.4.0 from the start position, or from one of three hand-written FENs (castling both sides for both colours, en passant for both colours, promotion with and without capture). It then picks one legal move. `forAll` wraps `fc.assert` with `numRuns: 100`, or runs the seeded table. Also export `orientation()` and `boardWidth()` (200 to 1200 px).
