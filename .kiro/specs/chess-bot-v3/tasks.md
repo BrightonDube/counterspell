@@ -272,7 +272,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- break/bot`, then `npm --prefix web run check`, then `npm --prefix web run build`.
   - _Requirements: 9.1, 9.2, 12.5_
 
-- [ ] 33. **T29 Layout (`--skull-overlap`) and puzzle idle grip**
+- [x] 33. **T29 Layout (`--skull-overlap`) and puzzle idle grip**
   - Files: `web/src/routes/break/bot/+page.svelte`, `web/src/routes/break/puzzle/+page.svelte`, `web/src/routes/break/puzzle/page.test.js` (new, or extend the existing break page test). Apply the impeccable skill (layout) and the svelte skill.
   - Red: the bot route's `.board-shell` has `position: relative`, and `.skull-wrap` has `z-index: 2` with a negative bottom margin from `--skull-overlap`. The `skull-wrap` slot sizes stay 9 rem, 7 rem under 420 px and 13 rem for `large`. The puzzle route renders `SentinelHands` with `frame={null}` only while the status is `playing`, and renders no skull or hands when the daily puzzle fails to load. Run them; they fail.
   - Green: CSS and markup only. Pass `motion` to `SkullSentinel` on both routes. Render `SentinelHands` under the existing `playing || outcome` and `status === 'playing'` conditions, after the board mounts.

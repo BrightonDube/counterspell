@@ -16,6 +16,7 @@
   import { planCarry } from '#lib/break/chess/sentinel/carry-plan.js';
   import { resolvePresentation } from '#lib/break/chess/sentinel/present-mode.js';
   import { handArt, HANDS_MODE } from '#lib/break/chess/sentinel/hand-assets.js';
+  import SentinelHands from '#lib/break/chess/sentinel/SentinelHands.svelte';
   import { createMotion } from '#lib/break/chess/sentinel/motion.js';
   import { lookFromSquare } from '#lib/break/chess/sentinel/eyes.js';
   import MoveHistory from '#lib/break/MoveHistory.svelte';
@@ -102,6 +103,8 @@
     if (carry.active && !motion.running) carry.finishNow();
   });
   const handsAvailable = handArt(HANDS_MODE) != null;
+  /** Hand art for the current mode, or null when hands are off. */
+  const handsArt = handArt(HANDS_MODE);
   /** The hand shown on a snapped move's destination, or null when no hand is showing. */
   let snapHand = $state(/** @type {{hand: 'left' | 'right', square: string} | null} */ (null));
   /** @type {ReturnType<typeof setTimeout> | undefined} */
@@ -630,6 +633,7 @@
               state={skullState}
               gaze={skullGaze}
               look={carry.frame?.look ?? userFocus}
+              motion={motion.running ? 'on' : 'off'}
             />
           </div>
         {/if}
@@ -640,6 +644,18 @@
             role="img"
             aria-label="Chessboard"
           ></div>
+          {#if (playing || outcome) && handsArt && geometry.value}
+            <SentinelHands
+              geometry={geometry.value}
+              art={handsArt}
+              frame={carry.frame}
+              snap={snapHand}
+              orientation={boardOrientation()}
+              pose={skullState}
+              small={smallBoard()}
+              motion={motion.running ? 'on' : 'off'}
+            />
+          {/if}
         </div>
         <div class="status-strip">
           <output class="status-line" aria-live="polite">{statusLine}</output>
@@ -836,15 +852,20 @@
     min-width: 0;
   }
 
+  /* The jaw overlaps the top rail by --skull-overlap, so the hands and the skull read as one. */
   .skull-wrap {
+    --skull-overlap: 1.1rem;
+    position: relative;
+    z-index: 2;
     display: flex;
     justify-content: center;
     height: 9rem;
-    margin-bottom: 0.375rem;
+    margin-bottom: calc(-1 * var(--skull-overlap));
     pointer-events: none;
   }
 
   .board-shell {
+    position: relative;
     min-width: 0;
   }
 

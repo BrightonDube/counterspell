@@ -1,0 +1,63 @@
+// Layout and wiring checks for the chess pages. They read the route sources, so a change to the
+// overlap variable, the slot sizes or the hands' render conditions fails here.
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const bot = readFileSync(new URL('./bot/+page.svelte', import.meta.url), 'utf8');
+const puzzle = readFileSync(new URL('./puzzle/+page.svelte', import.meta.url), 'utf8');
+const skull = readFileSync(new URL('../../lib/break/chess/SkullSentinel.svelte', import.meta.url), 'utf8');
+
+/** The text of the first CSS rule whose selector starts with `selector {`. */
+function ruleBody(source, selector) {
+	const start = source.indexOf(`${selector} {`);
+	if (start < 0) return '';
+	return source.slice(start, source.indexOf('}', start));
+}
+
+describe('bot route layout', () => {
+	it('makes the board shell the positioning context for the hands', () => {
+		expect(ruleBody(bot, '.board-shell')).toContain('position: relative');
+	});
+
+	it('overlaps the skull onto the rail by --skull-overlap, above the board', () => {
+		const wrap = ruleBody(bot, '.skull-wrap');
+		expect(wrap).toContain('z-index: 2');
+		expect(wrap).toContain('margin-bottom: calc(-1 * var(--skull-overlap))');
+	});
+
+	it('keeps the 9 rem slot, 7 rem under 420 px, and 13 rem for the large variant', () => {
+		expect(ruleBody(bot, '.skull-wrap')).toContain('height: 9rem');
+		expect(bot).toContain('height: 7rem');
+		expect(skull).toContain('width: 13rem');
+	});
+
+	it('renders the hands only while playing or after an outcome', () => {
+		const at = bot.indexOf('<SentinelHands');
+		const gate = bot.lastIndexOf('{#if', at);
+		expect(bot.slice(gate, at)).toContain('(playing || outcome)');
+	});
+
+	it('passes the motion state to the skull', () => {
+		expect(bot).toContain("motion={motion.running ? 'on' : 'off'}");
+	});
+});
+
+describe('puzzle route layout and idle grip', () => {
+	it('renders the hands only while the puzzle is playing', () => {
+		const at = puzzle.indexOf('<SentinelHands');
+		expect(at).toBeGreaterThan(-1);
+		const gate = puzzle.lastIndexOf('{#if', at);
+		expect(puzzle.slice(gate, at)).toContain("puzzleState?.status === 'playing'");
+	});
+
+	it('renders nothing when the daily puzzle fails to load', () => {
+		// The skull and the hands both sit behind the playing condition, so with no puzzle state
+		// neither is mounted.
+		expect(puzzle).toContain("{#if puzzleState?.status === 'playing'}");
+		expect(puzzle).not.toMatch(/<SkullSentinel(?![^>]*\n?[^>]*)\s*\/>\s*\n\s*\{:else\}/);
+	});
+
+	it('keeps the board shell as the hands container with position relative', () => {
+		expect(ruleBody(puzzle, '.board-shell')).toContain('position: relative');
+	});
+});
