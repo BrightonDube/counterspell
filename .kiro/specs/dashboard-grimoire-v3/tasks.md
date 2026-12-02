@@ -402,7 +402,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test`, then `npm --prefix web run check`.
   - _Requirements: 12.1, 1.1_
 
-- [ ] 48. **T46 Dashboard screen recomposition**
+- [x] 48. **T46 Dashboard screen recomposition**
   - Files: `web/src/lib/dashboard/DashboardScreen.svelte`, `web/src/lib/dashboard/DashboardScreen.test.ts`, `web/src/lib/dashboard/dashboard-layout.css` (new).
   - Red: tests. The screen renders the hero, the stats strip, then a 62:38 split of the ledger panel (with the lantern prop from T24 placed outside the range controls) and recent submissions, then extra challenges. The `load` prop and the four phases stay. Any old assertion on the replaced layout changes in the same edit with `test-change: DSH-1`.
   - Green: compose the new panels from props only. No panel fetches data.

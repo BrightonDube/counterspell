@@ -1,0 +1,21 @@
+/* Dashboard page layout (dashboard-grimoire-v3 T46, requirements 13.1, 1.1).
+   Below 1024 px the ledger and recent submissions stack. From 1024 px the split is 62:38. */
+
+.dash-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .dash-split {
+    grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+    gap: 2rem;
+  }
+}
+
+.dash-skeleton-stack {
+  display: grid;
+  gap: 1rem;
+}
