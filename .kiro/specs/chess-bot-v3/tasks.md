@@ -120,7 +120,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/carry-plan`, then `npm --prefix web run check`.
   - _Requirements: 6.1, 6.2, 6.3, 6.4, 13.2, 13.3_
 
-- [ ] 13. **T09 Castling plan**
+- [x] 13. **T09 Castling plan**
   - Files: `web/src/lib/break/chess/sentinel/carry-plan.js`, `web/src/lib/break/chess/sentinel/carry-plan.test.js`.
   - Red: Property 8 (`// Feature: chess-bot-v3, Property 8`): for any legal castle from `legalMove()`, the rook squares match `castleRook`, the king's `place` hook is before the rook's `hide`, the rook arc and lift are lower than the king's, and the total is 1.6 to 2.0 times the quiet total. Literal `e1g1` (white, from the start-like FEN with the castle legal): king `place` at 1842, rook `hide h1` at 2500, `reveal` at 3350, total 3800. Test that only one piece is airborne at any time (`airborneAt` is added in T12, so write this test in T12). Run them; they fail.
   - Green: castling plan per the design: king carry as quiet (`place` hook at 1842 sets the king), `hold` 1900–2200, rook `reach` 2200–2500, rook `grasp_lift` 2500–2750 (lift 0.15 × sq), rook `carry` 2750–3150 (arc 0.10 × sq), rook `place` 3150–3400 with `reveal` at 3350, `return` 3400–3800.

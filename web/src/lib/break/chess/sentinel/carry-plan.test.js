@@ -159,3 +159,34 @@ describe('planCarry, captures and en passant', () => {
 		});
 	});
 });
+
+describe('planCarry, castling', () => {
+	it('e1g1 (white): king placed at 1842, rook hidden at 2500, rook revealed at 3350, total 3800', async () => {
+		const { planCarry } = await import('./carry-plan.js');
+		const castle = { from: 'e1', to: 'g1', piece: 'k', color: 'w', flags: 'k', san: 'O-O', lan: 'e1g1' };
+		const plan = planCarry(castle, { orientation: 'white' });
+		expect(plan.hooks.find((h) => h.type === 'set').at).toBe(1842);
+		expect(plan.hooks).toContainEqual({ at: 2500, type: 'hide', square: 'h1' });
+		expect(plan.hooks.find((h) => h.type === 'reveal')).toMatchObject({ at: 3350, square: 'f1' });
+		expect(plan.total).toBe(3800);
+	});
+
+	it('Property 8: castling rook squares, order, lower rook arc and 1.6 to 2.0 times the quiet total', async () => {
+		// Feature: chess-bot-v3, Property 8: castling plan
+		const { planCarry, castleRook } = await import('./carry-plan.js');
+		const quiet = planCarry(E7E5_QUIET, { orientation: 'white' }).total;
+		forAll(legalMoveArbitrary, ({ move }) => {
+			if (!move.flags.includes('k') && !move.flags.includes('q')) return;
+			const plan = planCarry(move, { orientation: 'white' });
+			const rook = castleRook(move);
+			const kingPlace = plan.hooks.find((h) => h.type === 'set');
+			const rookHide = plan.hooks.find((h) => h.type === 'hide' && h.square === rook.from);
+			expect(kingPlace.at).toBeLessThan(rookHide.at);
+			const kingTrack = plan.tracks[0];
+			const rookTrack = plan.tracks[1];
+			expect(rookTrack.lift).toBeLessThan(kingTrack.lift);
+			expect(plan.total / quiet).toBeGreaterThanOrEqual(1.6);
+			expect(plan.total / quiet).toBeLessThanOrEqual(2.0);
+		});
+	});
+});

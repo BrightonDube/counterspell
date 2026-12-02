@@ -218,6 +218,69 @@ function buildPlan(move, orientation, small, kind) {
 }
 
 /**
+ * Castling: the king is carried as a quiet move, then the same hand carries the rook.
+ * Only one piece is in the air at a time. The rook carry is lower than the king's.
+ */
+function buildCastlePlan(move, orientation, small) {
+	const hand = chooseHand(move, orientation);
+	const width = handWidthUnits('pinch', small);
+	const grips = gripAnchors(RAIL);
+	const grip = hand === 'right' ? grips.right : grips.left;
+	const offHand = hand === 'right' ? 'left' : 'right';
+	const offGrip = offHand === 'right' ? grips.right : grips.left;
+	const rook = castleRook(move);
+	const kingFrom = hoverUnits(move.from, orientation, width);
+	const kingTo = hoverUnits(move.to, orientation, width);
+	const rookFrom = hoverUnits(rook.from, orientation, width);
+	const rookTo = hoverUnits(rook.to, orientation, width);
+	const pf = { u: kingFrom.u, v: kingFrom.v };
+	const pt = { u: kingTo.u, v: kingTo.v };
+	const rf = { u: rookFrom.u, v: rookFrom.v };
+	const rt = { u: rookTo.u, v: rookTo.v };
+	const kingLift = 0.3;
+	const rookLift = 0.1;
+	const moving = [
+		seg(hand, 'eyes', 0, 420, grip, grip),
+		seg(hand, 'reach', 420, 780, grip, pf),
+		seg(hand, 'grasp_lift', 780, 1090, pf, pf, kingLift),
+		seg(hand, 'carry', 1090, 1610, pf, pt, kingLift),
+		seg(hand, 'place', 1610, 1900, pt, pt),
+		seg(hand, 'hold', 1900, 2200, pt, pt),
+		seg(hand, 'reach', 2200, 2500, pt, rf),
+		seg(hand, 'grasp_lift', 2500, 2750, rf, rf, 0.15),
+		seg(hand, 'carry', 2750, 3150, rf, rt, rookLift),
+		seg(hand, 'place', 3150, 3400, rt, rt),
+		seg(hand, 'return', 3400, 3800, rt, grip)
+	];
+	const kingRevealAt = 1610 + 0.8 * (1900 - 1610);
+	const rookRevealAt = 3150 + 0.8 * (3400 - 3150);
+	const kingSymbol = pieceSymbol(move.color, 'k');
+	const rookSymbol = pieceSymbol(move.color, 'r');
+	return {
+		move: { from: move.from, to: move.to, color: move.color, kind: 'castle' },
+		orientation,
+		small,
+		hand,
+		total: 3800,
+		tracks: [
+			{ symbol: kingSymbol, start: 780, end: 1900, from: squareUnits(move.from, orientation), to: squareUnits(move.to, orientation), lift: kingLift },
+			{ symbol: rookSymbol, start: 2500, end: 3400, from: squareUnits(rook.from, orientation), to: squareUnits(rook.to, orientation), lift: rookLift }
+		],
+		hooks: [
+			{ at: 780, type: 'hide', square: move.from },
+			{ at: kingRevealAt, type: 'set', square: move.to, symbol: kingSymbol },
+			{ at: 2500, type: 'hide', square: rook.from },
+			{ at: rookRevealAt, type: 'reveal', square: rook.to, symbol: rookSymbol }
+		],
+		offHandFade: null,
+		segments: {
+			[hand]: moving,
+			[offHand]: [seg(offHand, 'grip', 0, 3800, offGrip, offGrip)]
+		}
+	};
+}
+
+/**
  * Build the timed carry plan for one move.
  * @param {object} move chess.js verbose move
  * @param {{orientation?: 'white'|'black', small?: boolean}} [options]
@@ -227,6 +290,9 @@ export function planCarry(move, { orientation = 'white', small = false } = {}) {
 	const kind = moveKind(move);
 	if (kind === 'quiet' || kind === 'capture' || kind === 'en_passant') {
 		return buildPlan(move, orientation, small, kind);
+	}
+	if (kind === 'castle') {
+		return buildCastlePlan(move, orientation, small);
 	}
 	throw new RangeError(`move kind not planned yet: ${kind}`);
 }
