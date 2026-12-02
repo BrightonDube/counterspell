@@ -159,7 +159,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/carry-frame`, then `npm --prefix web run check`.
   - _Requirements: 5.1, 5.3, 13.1, 13.2, 16.7_
 
-- [ ] 18. **T14 Eyes and head: look, head gaze, wrist, due hooks**
+- [x] 18. **T14 Eyes and head: look, head gaze, wrist, due hooks**
   - Files: `web/src/lib/break/chess/sentinel/carry-frame.js`, `web/src/lib/break/chess/sentinel/carry-frame.test.js`.
   - Red: Property 13 second half (`// Feature: chess-bot-v3, Property 13`): during a carry, `lookAt(plan, t)` equals the look of the carried piece at `t + 200`. `lookFromSquare(square).x` equals `7/8` times the route value `(file − 3.5)/3.5`. Literal: `wristAngle` clamps to ±35. `dueHooks(plan, 780, 1842)` returns the `hide` at 780 and the `reveal` at 1842, not an earlier one, in plan order. Run them; they fail.
   - Green: `lookAt(plan, t, orientation)` uses `PUPIL_LEAD_MS = 200`. `headGazeAt(plan, t, orientation)`, `wristAngle(hand, jaw)`, and `dueHooks(plan, fromT, toT)`.

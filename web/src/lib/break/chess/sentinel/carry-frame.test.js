@@ -167,3 +167,36 @@ describe('frameAt', () => {
 });
 
 const IN_MOTION_PHASES = ['reach', 'grasp_lift', 'carry', 'place', 'pluck', 'carry_off'];
+
+import { lookAt, headGazeAt, wristAngle, dueHooks, lookFromSquare } from './carry-frame.js';
+
+describe('eyes, head and wrist', () => {
+	it('wristAngle clamps to ±35 degrees', () => {
+		expect(wristAngle(50)).toBe(35);
+		expect(wristAngle(-50)).toBe(-35);
+		expect(wristAngle(10)).toBe(10);
+	});
+
+	it('dueHooks returns the hide at 780 and the reveal at 1842 for the window [780, 1842], in order', () => {
+		const plan = planCarry(E7E5_QUIET, { orientation: 'white' });
+		const due = dueHooks(plan, 780, 1842);
+		expect(due.map((h) => [h.type, h.at])).toEqual([['hide', 780], ['reveal', 1842]]);
+		expect(dueHooks(plan, 0, 779)).toEqual([]);
+	});
+
+	it('lookFromSquare(h1).x is 7/8 of the route value (7 - 3.5) / 3.5 for the h file', () => {
+		expect(lookFromSquare('h1', 'white').x).toBeCloseTo((7 / 8) * ((7 - 3.5) / 3.5), 12);
+	});
+
+	it('Property 13 (second half): during a carry, the pupils equal the carried piece look at t + 200', () => {
+		// Feature: chess-bot-v3, Property 13: pupils lead the carried piece
+		const plan = planCarry(E7E5_QUIET, { orientation: 'white' });
+		for (const t of [1100, 1300, 1500]) {
+			const piece = frameAt(plan, t + 200).pieces[0];
+			const cell = { x: Math.floor(piece.u), y: Math.floor(piece.v) };
+			const look = lookAt(plan, t);
+			expect(look.x).toBeCloseTo(lookFromSquare(`${'abcdefgh'[cell.x]}${8 - cell.y}`, 'white').x, 9);
+		}
+		expect(headGazeAt(plan, 1300).x).toBeCloseTo(lookAt(plan, 1300).x * 0.5, 12);
+	});
+});

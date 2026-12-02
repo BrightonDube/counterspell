@@ -129,3 +129,77 @@ export function frameAt(plan, t) {
 	}
 	return { t, hands, pieces, phase: phaseAt(plan, t) };
 }
+
+/** Pupils lead the head by this many milliseconds (motion spec: 180 to 250 ms). */
+export const PUPIL_LEAD_MS = 200;
+/** Rest gaze height (pupils low in the sockets). */
+const REST_Y = 0.7;
+
+/**
+ * Pupil look for a cell on screen. x runs -1 (far left) to 1 (far right) with 7/8 of the file range.
+ * y runs 0 (top) to 1 (bottom) and grows with the on-screen row.
+ * @param {number} col 0..7 on screen
+ * @param {number} row 0..7 on screen
+ * @returns {{x: number, y: number}}
+ */
+function lookFromCell(col, row) {
+	return { x: ((col - 3.5) / 3.5) * (7 / 8), y: 0.35 + 0.6 * (row / 7) };
+}
+
+/**
+ * Pupil look for a square, in the given orientation.
+ * @returns {{x: number, y: number}}
+ */
+export function lookFromSquare(square, orientation = 'white') {
+	const { col, row } = squareCell(square, orientation);
+	return lookFromCell(col, row);
+}
+
+/** Clamp a number to the range [lo, hi]. */
+function clampTo(x, lo, hi) {
+	return Math.min(hi, Math.max(lo, x));
+}
+
+/**
+ * Where the pupils point at time t.
+ * During a carry they follow the carried piece as it will be PUPIL_LEAD_MS later.
+ * Before the lift they look at the origin square; afterwards at the destination; then rest.
+ * @returns {{x: number, y: number}}
+ */
+export function lookAt(plan, t) {
+	const lead = t + PUPIL_LEAD_MS;
+	const carried = plan.tracks.find((tr) => lead >= tr.start && lead < tr.end);
+	if (carried) {
+		const p = (lead - carried.start) / (carried.end - carried.start);
+		const pos = arcPoint(carried.from, carried.to, smoothstep(p), carried.lift);
+		return lookFromCell(clampTo(Math.floor(pos.u), 0, 7), clampTo(Math.floor(pos.v), 0, 7));
+	}
+	if (t < plan.tracks[0].start) return lookFromSquare(plan.move.from, plan.orientation);
+	if (t < plan.total) return lookFromSquare(plan.move.to, plan.orientation);
+	return { x: 0, y: REST_Y };
+}
+
+/**
+ * Head tilt and turn that follow the pupils. The turn is half the pupil turn.
+ * @returns {{x: number, tilt: number}}
+ */
+export function headGazeAt(plan, t) {
+	const look = lookAt(plan, t);
+	return { x: look.x * 0.5, tilt: (look.y - REST_Y) * 6 };
+}
+
+/**
+ * Clamp a wrist angle to ±35 degrees.
+ * @param {number} angle
+ */
+export function wristAngle(angle) {
+	return clampTo(angle, -35, 35);
+}
+
+/**
+ * Hooks due in the window [fromT, toT], in plan order.
+ * @returns {Array<object>}
+ */
+export function dueHooks(plan, fromT, toT) {
+	return plan.hooks.filter((h) => h.at >= fromT && h.at <= toT);
+}
