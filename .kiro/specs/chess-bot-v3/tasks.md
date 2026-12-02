@@ -166,7 +166,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- sentinel/carry-frame`, then `npm --prefix web run check`.
   - _Requirements: 3.3, 3.4, 3.5, 9.2_
 
-- [ ] 19. **T15 Pupils, socket geometry and rest look**
+- [x] 19. **T15 Pupils, socket geometry and rest look**
   - Files: `web/src/lib/break/chess/sentinel/eyes.js` (new), `web/src/lib/break/chess/sentinel/eyes.test.js` (new).
   - Red: Property 12 (`// Feature: chess-bot-v3, Property 12`): for any `x ∈ [−1, 1]` and `y ∈ [0, 1]`, the centre and 16 rim points of each pupil lie inside its socket ellipse. Literal: `restLook(0.5)` is `{x: 0.175, y: 0.7}`. Socket constants are `left: {cx:135, cy:252, rx:23, ry:26}` and `right: {cx:306, cy:267, rx:25, ry:30}` on the 512 × 512 raster. Property 13 first half (`// Feature: chess-bot-v3, Property 13`): `lookFromSquare(square).y` increases with the on-screen row, and `gazeYFromMove(move, orientation)` is `null` with no move. Run them; they fail.
   - Green: `restLook(gaze)` returns `{x: gaze × 0.35, y: 0.7}`. `lookFromSquare(square, orientation)` and `gazeYFromMove(move, orientation)` use the mapping from T02. `pupilOffsets(look)` places each pupil with radius `0.42 × min(rx, ry)`.
