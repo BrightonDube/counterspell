@@ -1,15 +1,9 @@
-// Tests for the authored hint adapter and the hint panel (ide-workspace T17). Each test names the break it catches.
+// Tests for the authored hint adapter (ide-workspace T17). HintPanel cases moved to workspace/HintsTab.test.ts (T56). Each test names the break it catches.
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadRevealedHints, requestAuthoredHint } from './hints';
 import { ApiRequestError } from './client';
 import { ContractError } from '../contract';
-import HintPanel from '../workspace/HintPanel.svelte';
-import {
-  initialLadder,
-  receiveRung,
-  requestNext
-} from '../workspace/hint-ladder';
 
 afterEach(() => {
   cleanup();
@@ -59,37 +53,6 @@ describe('requestAuthoredHint', () => {
     await expect(
       requestAuthoredHint('sub-1', 2, { fetchImpl })
     ).rejects.toBeInstanceOf(ApiRequestError);
-  });
-});
-
-describe('HintPanel', () => {
-  // Breaks if hint text is parsed as markup, which would run whatever the hint contains.
-  it('shows hint text as plain text', () => {
-    const ladder = receiveRung(
-      requestNext(initialLadder(2)).state,
-      1,
-      '<img src=x onerror="alert(1)"> nudge'
-    );
-    const { container } = render(HintPanel, {
-      props: { ladder, onNext: () => {} }
-    });
-    expect(container.querySelector('img')).toBeNull();
-    expect(
-      screen.getByText(/<img src=x onerror="alert\(1\)"> nudge/)
-    ).toBeTruthy();
-  });
-
-  // Breaks if a second click is allowed while a hint is loading, which would reveal two rungs from one press.
-  it('disables the next-hint button while a rung is loading', async () => {
-    let clicks = 0;
-    const ladder = requestNext(initialLadder(2)).state;
-    render(HintPanel, { props: { ladder, onNext: () => (clicks += 1) } });
-    const button = screen.getByRole('button', {
-      name: /loading hint/i
-    }) as HTMLButtonElement;
-    expect(button.disabled).toBe(true);
-    await fireEvent.click(button);
-    expect(clicks).toBe(0);
   });
 });
 

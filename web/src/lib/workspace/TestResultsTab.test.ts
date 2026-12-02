@@ -104,4 +104,28 @@ describe('TestResultsTab', () => {
 		});
 		expect(view.getByText('Previous run')).toBeTruthy();
 	});
+	// test-change: IDE-5 (T56). This output-as-text case moved here from TestPanel.test.ts.
+	it('keeps program output as text, never as markup', () => {
+		const { container } = render(TestResultsTab, {
+			props: {
+				model: {
+					kind: 'live',
+					summary: null,
+					previousLabel: null,
+					rows: [
+						{
+							ordinal: 1,
+							state: 'reported',
+							verdict: 'fail',
+							label: 'Sample 1',
+							time: '3 ms',
+							sample: { input: '[1]', expected: '1', got: '<script>alert(1)</script>', stderr: null, truncated: false }
+						}
+					]
+				}
+			}
+		});
+		expect(container.querySelector('script')).toBeNull();
+		expect(container.textContent).toContain('<script>alert(1)</script>');
+	});
 });

@@ -445,7 +445,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test`, then `npm --prefix web run check`.
   - _Requirements: 6.5, 25.3_
 
-- [ ] 58. **T56 Retire the old panels and the old Familiar component**
+- [x] 58. **T56 Retire the old panels and the old Familiar component**
   - Files: `web/src/lib/workspace/ProblemPanel.svelte`, `HintPanel.svelte`, `TestPanel.svelte`, `web/src/lib/familiar/Familiar.svelte` (each deleted only when nothing imports it). Their tests move to the replacement components.
   - Red: the moved tests fail against the replacements, then pass. Any edit to an old test carries a `test-change:` marker with the requirement ID from `docs/requirements.md` and a reason.
   - Green: delete the old files once the imports are gone.

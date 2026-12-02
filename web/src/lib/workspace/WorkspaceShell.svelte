@@ -45,7 +45,7 @@
   import { ghostCardModel } from './ghost-card';
   import MobileRunBar from './MobileRunBar.svelte';
   import { runGate } from './run-gate';
-  import HintPanel from './HintPanel.svelte';
+  import HintsTab from './HintsTab.svelte';
   import {
     failRung,
     initialLadder,
@@ -53,9 +53,12 @@
     requestNext,
     type LadderState
   } from './hint-ladder';
-  import ProblemPanel from './ProblemPanel.svelte';
+  import ProblemPane from './ProblemPane.svelte';
   import StatusAnnouncer from './StatusAnnouncer.svelte';
-  import TestPanel from './TestPanel.svelte';
+  import SubmissionsTab from './SubmissionsTab.svelte';
+  import TestResultsTab from './TestResultsTab.svelte';
+  import { resultRows } from './result-rows';
+  import { outcomeModel } from './outcome';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
   import { createMotion } from '../motion/motion.svelte';
@@ -413,6 +416,42 @@
     ladder = initialLadder(HINT_RUNGS);
   });
 
+  // The Hints tab shows the ladder of the finished run only. Before that it is locked.
+  const hintsStatus = $derived<'locked' | 'loading' | 'error' | 'ready'>(
+    runs.phase !== 'finished' || runs.runId === undefined
+      ? 'locked'
+      : ladder.error !== null
+        ? 'error'
+        : ladder.pending !== null
+          ? 'loading'
+          : 'ready'
+  );
+  const hintsNextRung = $derived<number | null>(
+    ladder.complete === true || ladder.capReached || ladder.revealed.length >= ladder.total
+      ? null
+      : ladder.revealed.length + 1
+  );
+  const signInHref = $derived(
+    resolve(`/login?return_to=${encodeURIComponent(page.url.pathname)}`)
+  );
+
+  // Test rows for the results region: the live stream, or the last finished run until a new one starts.
+  const resultRowsModel = $derived(
+    resultRows({
+      phase: runs.phase,
+      mode: runs.mode,
+      stream: runs.stream,
+      view: runs.view,
+      previous: runs.view,
+      samples: problem.samples
+    })
+  );
+  const outcomeView = $derived(
+    runs.stream?.terminal !== undefined
+      ? outcomeModel(runs.stream.terminal, runs.stream.tests)
+      : null
+  );
+
   async function onNextHint(): Promise<void> {
     // Only ask for the ladder the page is showing. A click before the ladder has switched to a
     // newly finished run does nothing, so no rung is left pending without a request.
@@ -452,31 +491,30 @@
 </script>
 
 {#snippet problemContent()}
-  <ProblemPanel {problem} />
+  <ProblemPane {problem} hints={hintsTab} submissions={submissionsTab} />
 {/snippet}
 
-{#snippet testRows()}
-  {#if runs.phase === 'finished' && runs.view}
-    <TestPanel
-      status={runs.view.status}
-      tests={runs.view.tests}
-      terminal={runs.stream?.terminal}
-    />
-  {:else if runs.view && inProgress}
-    <TestPanel status={runs.view.status} tests={runs.view.tests} />
-  {:else if runs.stream}
-    <TestPanel
-      status={runs.stream.status}
-      tests={runs.stream.tests}
-      terminal={runs.stream.terminal}
-    />
-  {:else if runs.view}
-    <TestPanel status={runs.view.status} tests={runs.view.tests} />
-  {:else}
-    <p class="text-sm text-text-muted">
-      No run yet. Run samples or submit to see results here.
-    </p>
-  {/if}
+{#snippet hintsTab()}
+  <HintsTab
+    status={hintsStatus}
+    revealed={ladder.revealed}
+    nextRung={hintsNextRung}
+    pending={ladder.pending !== null}
+    {signInHref}
+    onNext={onNextHint}
+  />
+{/snippet}
+
+{#snippet submissionsTab()}
+  <SubmissionsTab problem={problem.slug} {languages} {signInHref} />
+{/snippet}
+
+{#snippet testResults()}
+  <TestResultsTab
+    model={resultRowsModel}
+    outcome={outcomeView}
+    onRunAgain={() => editorPanel?.runMode('run')}
+  />
 {/snippet}
 
 {#snippet resultsContent()}
@@ -509,7 +547,7 @@
     onSelect={() => (forcedTab = null)}
   >
     {#snippet tests()}
-      {@render testRows()}
+      {@render testResults()}
     {/snippet}
     {#snippet consoleBody()}
       <ConsolePanel
@@ -546,9 +584,6 @@
       onOpenHunt={openGhostTab}
       onRunInput={runStoredGhostInput}
     />
-  {/if}
-  {#if runs.phase === 'finished' && runs.runId !== undefined}
-    <HintPanel {ladder} onNext={onNextHint} />
   {/if}
 {/snippet}
 

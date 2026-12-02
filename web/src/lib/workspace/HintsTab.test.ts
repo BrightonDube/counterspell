@@ -1,11 +1,42 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render } from '@testing-library/svelte';
+import { fireEvent, render, screen } from '@testing-library/svelte';
 import HintsTab from './HintsTab.svelte';
 
 const SIGN_IN = '/login?next=/problems/two-sum';
 const ladder = [{ rung: 1, text: 'Can an index pair with itself?' }];
 
 // Requirements 10.1 to 10.8 (workspace-v3 T40).
+// test-change: HNT-1 (T56). These HintPanel cases moved here when HintPanel was retired; the rung contract is unchanged.
+describe('HintsTab authored rungs', () => {
+	it('shows hint text as plain text', () => {
+		const { container } = render(HintsTab, {
+			props: {
+				status: 'ready',
+				revealed: [{ rung: 1, text: '<img src=x onerror="alert(1)"> nudge' }],
+				nextRung: 2,
+				signInHref: SIGN_IN,
+				onNext: () => {}
+			}
+		});
+		expect(container.querySelector('img')).toBeNull();
+		expect(screen.getByText(/<img src=x onerror="alert\(1\)"> nudge/)).toBeTruthy();
+	});
+
+	it('shows no request control while a rung is loading', () => {
+		render(HintsTab, {
+			props: {
+				status: 'loading',
+				revealed: [],
+				nextRung: 1,
+				pending: true,
+				signInHref: SIGN_IN,
+				onNext: () => {}
+			}
+		});
+		expect(screen.queryByRole('button')).toBeNull();
+	});
+});
+
 describe('HintsTab', () => {
 	it('shows the locked state and makes no request control', () => {
 		const view = render(HintsTab, {
