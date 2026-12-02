@@ -29,3 +29,8 @@ Ticked: T37, T38, T39, T40, T41, T44, T45, T49, T57. Each is component-level: th
 - T58: the spec-1 source guard (T67) and CSS motion guard (T68) test files are not in this branch. Blocked.
 - T59: needs a local dev stack for Playwright. Not written in this run.
 - T60, T61: skipped per the run instructions (full gate and Opus visual check).
+
+## 2 Dec 2026 run, continued (speed rule: tests written, not run)
+
+- T42: done and ticked. `MonacoEditor.svelte` gains optional `onready`/`onfailed`; when a parent passes `onfailed`, the internal failure box is hidden so there is one alert. Tests in `EditorPanel.failure.test.ts`.
+- T46 (partial, not ticked): console count badge and truncation note done in `ConsolePanel.svelte` (tests in `ConsolePanel.badge.test.ts`). Not done: the empty-state wording "No console output for this run" would change the pinned assertion "No console output yet." in `ConsolePanel.test.ts`. Kept the existing wording and left the change for a `test-change: IDE-6` edit. Not done: the SVG chart in `EfficiencyTab` and wiring both tabs into `ResultsTabs`.
