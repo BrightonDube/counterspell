@@ -311,7 +311,7 @@ Every server change is additive. Existing fields keep their names, types and mea
 
 ### Wave 5: dashboard sections
 
-- [ ] 35. **T33 Stats strip: four statistics and reviews**
+- [x] 35. **T33 Stats strip: four statistics and reviews**
   - Files: `web/src/lib/dashboard/StatsStrip.svelte` (new), `web/src/lib/dashboard/StatsStrip.test.ts` (new).
   - Red: tests. Spells solved shows "`total` / `published_total`" when present, else `total` alone. Streak shows `streak.current_days` with "Practised today" when `active_today`. Active days come from `summariseActivity`. Reviews due is 0 when `review_summary` is null. Numbers use JetBrains Mono 28–32 px. Icons are `objects/grimoire`, `objects/candle-flame-96`, `objects/crystal-ball-128` and `objects/hourglass` with explicit width and height.
   - Green: implement the strip with the design labels.
