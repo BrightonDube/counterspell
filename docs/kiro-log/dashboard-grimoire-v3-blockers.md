@@ -60,3 +60,21 @@ two agents editing one repo. Resume the items below when that run has finished.
 - Tests that read sources with `import.meta.url` now use `process.cwd()`.
   The happy-dom environment gives a non-file URL.
 - `e2e/dashboard.spec.js`: removed an unused variable. The assertions are unchanged.
+
+## Gate run (2 Dec 2026): fixes and open items
+
+Fixed in this pass:
+- `build`: `/problems` read `page.url.searchParams` during prerender. `web/src/routes/problems/+page.js` sets `prerender = false`, the same as `[slug]`. The SPA fallback serves the page.
+- `vitest`: `DashboardScreen.test.ts` still asserted the replaced layout (T46). Its 18 failing queries now match the spec's landmarks, with `test-change: DSH-1` markers. Assertions for the same behaviour are kept.
+- `vitest` (code gap): `ConceptChips` was built (T41) but never rendered. It now sits in the candle ledger panel (Requirement 13.2).
+- `e2e` break-room back link: `.bot-footer a` gets a 24 px minimum target (Requirement 4 and WCAG 2.5.8).
+
+Commits: `e176af71` (build), `7754c615` (dashboard), plus the break-room CSS commit noted in the gate summary.
+
+Not verified in this pass:
+- The e2e step was not rerun. Other agents (chess-bot-v3, workspace-v3) were running in this repository when the fixes were made, so cargo and the test server were not started (disk-and-builds rule). Rerun the e2e step once they finish.
+
+Open items for Brighton (decisions, not fixed):
+1. Landing headline: `landing-steel-night` requires "Learn why your code breaks." (requirements 1.6, tasks line 223). Commit 89054cde changed `HEADLINE` to "Don't Just Fix the Code. Understand the Mistake." `copy.test.ts` and `page.landing.test.js` assert the new text. `e2e/landing.spec.js` asserts the old one. Choose one copy and align the spec, tests and code.
+2. Concept heading: Requirement 13.2 names the group "Concepts to revisit". `ConceptChips` shows "Weak concepts", and its test asserts that heading. Left unchanged.
+3. E2E failures still open (not reproduced in this pass): `landing` ENTER focus ring and first Tab stop; `grimoire` "/" focuses search (handler looks correct; check the test user's catalogue state); `dashboard` keyboard tab order and ledger arrow keys (`button.cell` not found, likely no activity data for that user); `a11y` chessboard back link (CSS fix applied, not re-measured).

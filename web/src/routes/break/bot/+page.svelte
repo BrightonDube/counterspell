@@ -731,6 +731,9 @@
   }
 
   .bot-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
     text-decoration: underline;
     text-underline-offset: 0.18em;
   }
