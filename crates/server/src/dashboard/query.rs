@@ -138,6 +138,7 @@ review_fallback AS (
 SELECT jsonb_build_object(
     'solved', (SELECT jsonb_build_object(
                    'total', count(*),
+                   'published_total', (SELECT count(*) FROM problems WHERE publication_state = 'published'),
                    'easy', count(*) FILTER (WHERE difficulty = 'easy'),
                    'medium', count(*) FILTER (WHERE difficulty = 'medium'),
                    'hard', count(*) FILTER (WHERE difficulty = 'hard'))

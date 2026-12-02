@@ -90,7 +90,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Rust lesson: explain `#[serde(default)]` on a raw field, so an old row without the key deserialises safely.
   - _Requirements: 19.1, 19.6, 19.9_
 
-- [ ] 6. **T04 Server: compute `published_total` in `DASHBOARD_SQL` (ownership-free, public count)**
+- [x] 6. **T04 Server: compute `published_total` in `DASHBOARD_SQL` (ownership-free, public count)**
   - Files: `crates/server/src/dashboard/query.rs`, `crates/server/tests/pg_dashboard_query.rs`.
   - Red: `pg_` test seeds 3 published and 2 draft problems and asserts `solved.published_total = 3`, with the response still `solved.total` correct. Run it and see it fail.
   - Green: add the count as a subquery in the existing single statement (no new round trip).

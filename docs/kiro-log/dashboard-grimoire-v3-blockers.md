@@ -48,3 +48,5 @@
 - The blocker described above is unchanged: a published host port (or a reachable throwaway Postgres 17) is needed before the `pg_` verification can run.
 - T04 stays unticked. The RED test and the `DSH-1` test-change marker remain uncommitted in `crates/server/tests/pg_dashboard_query.rs`, to be committed with T04.
 - No container was started, stopped or reconfigured. Tasks T05 onward depend on the `pg_` gate for their dashboard SQL, so the run stops here.
+
+- Resolved (2 Dec 2026, 10:40 SAST): the dev Postgres port is reachable again. T04 RED gave `published_total` 0 against 3. GREEN adds the scalar subquery to `DASHBOARD_SQL`. `pg_dashboard_query` passes 14/14, and fmt, clippy and the server suite pass.
