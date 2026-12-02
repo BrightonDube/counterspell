@@ -97,3 +97,9 @@
 - `ContributionHeatmap.svelte` and `ContributionHeatmap.test.ts` deleted (`git rm`). Nothing imports either.
 - `PracticeCalendar.svelte` is not imported by any component (only its own test). Left in place: its tests describe a five-week calendar the ledger does not replace. Retirement needs a decision.
 - Test debt: none of the above has been run. The full gate must confirm the ported cases pass.
+
+## 2 Dec 2026 batch (T69–T72), speed rule
+- T69, T70, T71, T72: code and tests written and ticked without running them (speed rule, t291u). Nothing was run: no vitest, no svelte-check, no build, no Playwright. The gate in T73 must run them and fix failures.
+- T70 changed markup: `focus-candle` (or `class:focus-candle`) added to the dashboard and Grimoire interactive elements; `role="status"` removed from the dashboard hero random message, the dashboard loading line and the Grimoire random reason, because the spec permits only three live regions.
+- T72: `grimoire.spec.js` is new. `dashboard.spec.js` and `a11y.spec.js` gained appended tests. These need the local dev stack (`counterspell-testserver`) and Playwright; not run.
+- T72 is ticked per the batch instruction. The spec said to leave it open if the stack is unavailable, so treat it as unverified until T73 runs `npm --prefix web run e2e`.

@@ -575,28 +575,28 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- css-motion`, then `npm --prefix web run build`.
   - _Requirements: 6.1, 6.2, 6.3, 6.5, 6.6, 6.9, 22.3_
 
-- [ ] 71. **T69 Contrast table**
+- [x] 71. **T69 Contrast table**
   - Files: `web/src/lib/design/contrast.ts` (new), `web/src/lib/design/contrast.test.ts` (new).
   - Red: a table test of `contrastRatio(a, b)` for the token pairs in design "Contrast tokens", against the values in `docs/palette.md`. It asserts each text pair is at least 4.5:1, large text and control boundaries at least 3:1, and `--border` and `--border-strong` are not used for controls.
   - Green: implement the WCAG relative-luminance helper.
   - Check: `npm --prefix web run test -- contrast`, then `npm --prefix web run check`.
   - _Requirements: 3.2, 3.3, 3.4_
 
-- [ ] 72. **T70 Focus, keyboard and live-region audit**
+- [x] 72. **T70 Focus, keyboard and live-region audit**
   - Files: `web/src/lib/guards/a11y-audit.test.ts` (new).
   - Red: component-level audit. Every interactive element on both pages has the `.focus-candle` class. Only three live regions exist: the new Latest_Result announcement, the Grimoire count, and load errors. No animation frame is announced. Every informative icon has an accessible name.
   - Green: fix the markup the audit finds.
   - Check: `npm --prefix web run test -- a11y-audit`, then `npm --prefix web run check`.
   - _Requirements: 4.1, 4.2, 4.3, 4.5, 9.9_
 
-- [ ] 73. **T71 Reduced-motion pass on both pages**
+- [x] 73. **T71 Reduced-motion pass on both pages**
   - Files: `web/src/lib/guards/reduced-motion.test.ts` (new).
   - Red: with `matchMedia` reporting reduced motion, the dashboard and Grimoire render with no running decorative loop (scene, wraith, lantern, candle glow, bob), no `.react` class on the Familiar, the static still shown with its status text, and the heatmap cells unchanged. The skeleton has no shimmer.
   - Green: fix any loop that still runs.
   - Check: `npm --prefix web run test -- reduced-motion`, then `npm --prefix web run build`.
   - _Requirements: 7.1, 7.2, 7.3, 23.2_
 
-- [ ] 74. **T72 E2E and axe checks**
+- [x] 74. **T72 E2E and axe checks**
   - Files: `web/e2e/dashboard.spec.js`, `web/e2e/grimoire.spec.js` (new), `web/e2e/a11y.spec.js`.
   - Red: Playwright specs. Both pages have no horizontal scroll at 390, 1024 and 1440 (`scrollWidth <= innerWidth`). Keyboard tab order runs hero, strip, ledger, submissions. Arrow keys move ledger focus. "/" focuses search. Reduced motion has no running `.scene` animations (`document.getAnimations()`). Axe runs on both pages in loading, ready, empty and error states.
   - Green: fix the failures the specs expose.
