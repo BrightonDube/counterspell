@@ -4,6 +4,7 @@
 	// placeholder colour stays behind everything while images load (Requirements 5.1, 5.2, 5.9, 8.1 to 8.4).
 	// The `variant` prop picks the crop and mask: `hero` for the dashboard hero, `band` for the Grimoire header band.
 	import './scene-stage.css';
+	import './scene-motion.css';
 	import { SCENE_LAYERS } from './layers';
 
 	let { variant = 'hero' }: { variant?: 'hero' | 'band' } = $props();
@@ -20,6 +21,7 @@
 	<div class="scene" style:background-color="#0d1214">
 		{#each SCENE_LAYERS as layer (layer.id)}
 			<img
+				class={layer.id}
 				src={`/art/scene/${layer.src}`}
 				srcset={layer.srcset ?? null}
 				alt=""

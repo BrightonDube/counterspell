@@ -212,7 +212,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- scene-stage`, then `npm --prefix web run build`.
   - _Requirements: 5.3, 5.5, 5.6, 5.7_
 
-- [ ] 22. **T20 Scene keyframes and motion budget**
+- [x] 22. **T20 Scene keyframes and motion budget**
   - Files: `web/src/lib/scene/scene-motion.css` (new), `web/src/lib/scene/scene-motion.test.ts` (new), `web/src/lib/scene/SceneStage.svelte`.
   - Red: a CSS-text test asserts that keyframes touch only `transform`, `opacity`, `visibility` and the moon's `filter`. It asserts fog durations are at least 12 s, trees 12 s, smoke 9 s and 18 s, and `will-change: transform` appears only on the animated fog, tree, smoke and bat selectors.
   - Green: copy the keyframes from `ANIMATION-NOTES.md` with the durations from design. Scope them under `.scene`.
