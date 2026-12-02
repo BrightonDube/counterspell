@@ -112,7 +112,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- outcome`, then `npm --prefix web run check`.
   - _Requirements: 16.1, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8_
 
-- [ ] 12. **T10 Statement de-duplication and Property 7**
+- [x] 12. **T10 Statement de-duplication and Property 7**
   - Files: `web/src/lib/workspace/spell-view.ts` (new), `web/src/lib/workspace/spell-view.test.ts` (new), `web/src/lib/workspace/spell-view.property.test.ts` (new).
   - Red: `dedupeStatement` removes the Constraints section only when constraints exist and the Examples section only when samples exist, matching headings case-insensitively. Property 7: other blocks keep their order, and with both flags false the output equals the input.
   - Green: implement `dedupeStatement`.
