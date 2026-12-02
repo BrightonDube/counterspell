@@ -14,3 +14,30 @@
 ## T02 note (dashboard-grimoire-v3)
 
 - Caddyfile CSP already allows `img-src self data: blob:` and `manifest-src self`, so the skull favicon PNGs and manifest need no CSP change.
+
+## Blocker: T04 (server `published_total` in DASHBOARD_SQL), 2 Dec 2026
+
+**Status:** T04 is not ticked. Its RED test is written but not committed.
+
+**Verification that failed (twice):**
+- `cargo test -p counterspell-server --all-features --locked --test pg_dashboard_query -- --ignored pg_` fails all 14 `pg_` tests with the same error, including tests this task did not touch:
+  `failed to connect to setup test database: PoolTimedOut`
+  (sqlx-core-0.8.6 `src/testing/mod.rs:226:14`).
+- Second attempt: `-- --ignored pg_published_total` gives the same error.
+
+**Cause, from read-only checks:**
+- `DATABASE_URL` points at `127.0.0.1` port `55432`. Nothing listens there (connection refused).
+- `docker inspect cs-dev-pg` shows `state=running` with `ports={}`, so no host port is published. Standing decision: do not start, stop or reconfigure `cs-dev-pg` or `cs-dev-valkey`. No container was changed.
+
+**Assumed next step (needs Brighton or the runner):** restore a published port for the throwaway Postgres 17 on the URL's port, or point `DATABASE_URL` at a reachable throwaway Postgres 17. Then:
+1. Run the `pg_dashboard_query` command above. The new test `pg_published_total_counts_only_published_problems_and_keeps_solved_total` should fail with `published_total` = 0 (RED).
+2. Add to the `solved` object in `DASHBOARD_SQL` (`crates/server/src/dashboard/query.rs`): `'published_total', (SELECT count(*) FROM problems WHERE publication_state = 'published')`. This is a scalar subquery, so it stays one statement and does not depend on the owner.
+3. Run `cargo fmt --all` (the new test's `json!` line is long), then the pg tests and the Rust gate.
+
+**Work left in the tree (not committed):** `crates/server/tests/pg_dashboard_query.rs` holds the RED test, the `DSH-1` test-change marker and the updated `published_total: 1` expectation in the empty-dashboard test. Commit these with T04 once it passes.
+
+**Committed so far in this run:** T01 `c4cbacbd`, T02 `825e4bd1`, T03 `eee873cd`.
+
+**Other notes from this run:**
+- `target/` was 61 GB, so `cargo clean` ran (no `cargo-sweep`). The clippy gate then rebuilt cleanly (`--all-features --locked -- -D warnings`, exit 0). The `counterspell-server` lib suite passed (256 tests, 12 ignored `pg_`/`sbx_`).
+- `pgrep` showed two `kiro-cli` processes. They are this run's own wrapper and agent, not other work, so the run continued.
