@@ -88,3 +88,15 @@ Ticked: T37, T38, T39, T40, T41, T44, T45, T49, T57. Each is component-level: th
 - T55: blocked. `WorkspaceShell.svelte` still imports `layout-mode.svelte.ts` and `reduced-motion.svelte.ts`, and `WorkspaceShell.test.ts` references them. Delete after the shell rewrite (T35).
 - T56: blocked. `WorkspaceShell.svelte` still imports `ProblemPanel`, `HintPanel`, `TestPanel` and `familiar/Familiar.svelte`. `HintPanel.test.ts`, `ProblemPanel.test.ts`, `TestPanel.test.ts` and `safety-a11y.test.ts` also import them. Delete after the shell rewrite, moving those tests to the replacements.
 - T58: blocked. The spec-1 T67 and T68 guard test files are not on this branch. Picked up after the next merge.
+
+## 2 Dec 2026 batch 6 (speed rule: no test, lint or build runs; no task ticked)
+
+- T46: partly done, not ticked. The empty console now reads "No console output for this run" (`ConsolePanel.svelte`). The pinned assertion in `ConsolePanel.test.ts` carries `// test-change: IDE-5`. `EfficiencyTab` is not mounted: `ResultsTabs` is not used by `WorkspaceShell.svelte`, so "wire both tabs" waits for the shell rewrite.
+- T29: blocked. `web/src/lib/design/contrast.test.ts` (spec-1 T69) is not on this branch. Picked up after the next merge.
+- T35: blocked. The 300 px editor-to-rail column needs `FamiliarRail` mounted in the shell, and `workspace-css.test.ts` does not exist yet. Shell rewrite session.
+- T48: blocked. `GhostEngineCard` and `GhostHuntTab` exist but are not mounted in `WorkspaceShell.svelte`. Mount with the shell rewrite.
+- T51: blocked. The reaction `$effect` and marker wiring go into the shell, which still mounts `familiar/Familiar.svelte`. Shell rewrite session.
+- T54: blocked. `MobileRunBar` is not mounted. Its gate needs the run gate lifted out of `EditorPanel`, and the media queries belong in the shell CSS.
+- T55: blocked. `WorkspaceShell.svelte` still imports `layout-mode.svelte.ts` and `reduced-motion.svelte.ts`. Delete after the shell rewrite (T35).
+- T56: blocked. The shell still imports `ProblemPanel`, `HintPanel`, `TestPanel` and `familiar/Familiar.svelte`. Delete after the shell rewrite, moving their tests to the replacements.
+- T58: blocked. The spec-1 T67 and T68 guard files (`page-source`, `css-motion`) are not on this branch. Picked up after the next merge.

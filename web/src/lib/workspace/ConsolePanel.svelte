@@ -15,7 +15,7 @@
 
   const statusText = $derived(
     entries.length === 0
-      ? 'No console output yet.'
+      ? 'No console output for this run'
       : `${entries.length} console ${entries.length === 1 ? 'block' : 'blocks'} available.`
   );
   // Shown when any block was cut at the display cap (the view model adds the mark).
