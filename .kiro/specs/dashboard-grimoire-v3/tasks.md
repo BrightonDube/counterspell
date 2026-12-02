@@ -346,21 +346,21 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- ledger-nav`, then `npm --prefix web run check`.
   - _Requirements: 12.8, 4.2_
 
-- [ ] 40. **T38 CandleLedger: grid, legend, today ring and range control**
+- [x] 40. **T38 CandleLedger: grid, legend, today ring and range control**
   - Files: `web/src/lib/dashboard/CandleLedger.svelte` (new), `web/src/lib/dashboard/CandleLedger.test.ts` (new).
   - Red: tests. A `role="grid"` with Mon–Sun rows and a named label. Cells 21 px at 6 and 3 months, 11 px at 1 year. The intensity legend reads "Unlit" to "Blazing" as text. Today has a dashed inner ring. The summary line comes from the model. The range toggle is a Bits UI `ToggleGroup` (3, 6, 1 year). The default is 6 when `matchMedia('(min-width: 768px)')` matches, else 3. Unlit cells have a border and a text label.
   - Green: render the grid from `buildContributionHeatmap`. Use the Steel Night intensity tokens from the design.
   - Check: `npm --prefix web run test -- CandleLedger`, then `npm --prefix web run build`.
   - _Requirements: 12.1, 12.2, 12.5, 12.6, 12.10, 3.7, 3.2_
 
-- [ ] 41. **T39 CandleLedger: keyboard focus, tooltip and text alternative**
+- [x] 41. **T39 CandleLedger: keyboard focus, tooltip and text alternative**
   - Files: `web/src/lib/dashboard/CandleLedger.svelte`, `web/src/lib/dashboard/CandleLedger.test.ts`.
   - Red: tests. Exactly one cell has `tabindex="0"`. Arrow keys and Home and End move focus with `nextCell`. Focus, pointer enter, and tap show one shared `role="tooltip"` with `aria-describedby`. Escape hides it. A `<details>` "List active days" holds the same lines as an `<ol>`.
   - Green: add the roving tabindex, the shared tooltip, and the `<details>` list.
   - Check: `npm --prefix web run test -- CandleLedger`, then `npm --prefix web run check`.
   - _Requirements: 12.7, 12.8, 12.9, 4.1, 4.2, 4.3_
 
-- [ ] 42. **T40 CandleLedger: empty state and month-label placement**
+- [x] 42. **T40 CandleLedger: empty state and month-label placement**
   - Files: `web/src/lib/dashboard/CandleLedger.svelte`, `web/src/lib/dashboard/CandleLedger.test.ts`.
   - Red: with empty `activity_stats`, the component shows the unlit candle (the `unattempted` icon from T53 when it exists; until then use an inline SVG) and "Light your first candle: practise a spell." with a link to `/problems`, and no grid summary. Month labels render at their `column` in a header row.
   - Green: implement the empty state and the month header.
