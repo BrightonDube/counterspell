@@ -279,7 +279,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Check: `npm --prefix web run test -- break`, then `npm --prefix web run check`, then `npm --prefix web run build`.
   - _Requirements: 2.2, 13.5, 13.6, 16.1, 16.5, 19.1_
 
-- [ ] 34. **T30 Source and CSS guards for the chess files**
+- [x] 34. **T30 Source and CSS guards for the chess files**
   - Files: `web/src/lib/break/chess/sentinel/source-check.test.js` (extend the file from T20).
   - Red: the chess files import no `gsap`, contain no `.mp4`, `.webm`, `.gif` or `<video`, and contain no `Creepster`. The only hex values in the chess folder are `#39ff14` and `#7CFC00`. Keyframes in `SkullSentinel.svelte` and `SentinelHands.svelte` touch only `transform` and `opacity`. The twitch period is at least 3 s. The reduced-motion block covers `.sentinel-hands`. Run it; it fails if any rule is broken.
   - Green: fix any breach the test finds in the chess files. Do not weaken a check.

@@ -235,11 +235,9 @@
     0%,
     100% {
       transform: rotateX(-17deg) translateZ(0) scale(1.04);
-      filter: brightness(0.94) saturate(1.15);
     }
     50% {
       transform: rotateX(-19deg) translateZ(0) scale(1.08);
-      filter: brightness(1.12) saturate(1.4);
     }
   }
 
