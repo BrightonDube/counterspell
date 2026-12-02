@@ -286,7 +286,7 @@ Every server change is additive. Existing fields keep their names, types and mea
   - Check: `npm --prefix web run test -- DashboardFamiliar`, then `npm --prefix web run build`.
   - _Requirements: 6.7, 7.3, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.8, 9.9_
 
-- [ ] 32. **T30 Hero text zone**
+- [x] 32. **T30 Hero text zone**
   - Files: `web/src/lib/dashboard/DashboardHero.svelte` (new), `web/src/lib/dashboard/DashboardHero.test.ts` (new).
   - Red: tests. With `review_summary`, the hero features the review challenge and labels it "Spaced review". Otherwise it features the first suggested challenge. At most one concept chip. The reason sentence comes from `selectPrimaryAction`. The due line shows only when `dueCount > 0`. With no featured problem, the first-spell invitation links to `/problems`.
   - Green: implement the text zone with the Type_Scale classes from T01. Use buttons 44 px high. Use `--accent-candle` for "Start practice" with `--bg` text.
