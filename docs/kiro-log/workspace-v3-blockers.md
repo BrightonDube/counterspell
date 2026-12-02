@@ -76,3 +76,15 @@ Ticked: T37, T38, T39, T40, T41, T44, T45, T49, T57. Each is component-level: th
 - T54: not done. `MobileRunBar` mount and media queries belong in the shell CSS.
 - T55 and T56: not done. The shell still imports `layout-mode.svelte.ts`, `reduced-motion.svelte.ts`, `ProblemPanel`, `HintPanel`, `TestPanel` and `familiar/Familiar.svelte`. Delete only after the shell rewrite.
 - T58: blocked. The spec-1 T67 and T68 guard test files are not on this branch.
+
+## 2 Dec 2026 batch 5 (speed rule: no test, lint or build runs; no task ticked)
+
+- T29: blocked. `web/src/lib/design/contrast.test.ts` (spec-1 T69) is not on this branch. Picked up after the next merge.
+- T35: blocked. `WorkspaceShell.svelte` has the 420 px desktop column and the stacked tablet and narrow layouts, but no 300 px editor-to-rail column and no `workspace-css.test.ts`. The grid rewrite needs the shell session, not an unrun edit.
+- T46: blocked. The efficiency chart and the console empty-state wording change a pinned assertion in `ConsolePanel.test.ts`. That edit needs the `test-change:` marker and a run, so it waits for its own session.
+- T48: blocked. `GhostHuntTab` is not mounted in `WorkspaceShell.svelte`. Mounting it needs the shell's ghost and run wiring, and the reveal-once rule needs a run.
+- T51: blocked. The reaction `$effect` and marker wiring belong in `WorkspaceShell.svelte`, which still uses `Familiar.svelte` and the old `RailFamiliar` mount.
+- T54: blocked. `MobileRunBar` is not mounted. Its `gate` must come from the same run gate that `EditorPanel` owns, so the shell needs that lifted first. The media queries go in with that change.
+- T55: blocked. `WorkspaceShell.svelte` still imports `layout-mode.svelte.ts` and `reduced-motion.svelte.ts`, and `WorkspaceShell.test.ts` references them. Delete after the shell rewrite (T35).
+- T56: blocked. `WorkspaceShell.svelte` still imports `ProblemPanel`, `HintPanel`, `TestPanel` and `familiar/Familiar.svelte`. `HintPanel.test.ts`, `ProblemPanel.test.ts`, `TestPanel.test.ts` and `safety-a11y.test.ts` also import them. Delete after the shell rewrite, moving those tests to the replacements.
+- T58: blocked. The spec-1 T67 and T68 guard test files are not on this branch. Picked up after the next merge.
