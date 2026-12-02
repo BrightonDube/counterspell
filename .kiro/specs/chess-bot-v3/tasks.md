@@ -198,7 +198,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
 
 ### Wave 3: components
 
-- [ ] 23. **T19 SkullSentinel pupils (`test-change: BRK-2`)**
+- [x] 23. **T19 SkullSentinel pupils (`test-change: BRK-2`)**
   - Files: `web/src/lib/break/chess/SkullSentinel.svelte`, `web/src/lib/break/chess/SkullSentinel.test.js`.
   - Red: first confirm `BRK-2` exists in `docs/requirements.md`. Then change the existing "no svg" assertion to: the only `svg` is `.skull-pupils`, and the raster `img` is still present. Add the marker `// test-change: BRK-2` in the same edit. Add a test that the pupils move with a `look` prop (`{x: 1, y: 0.7}` moves the right pupil right). Add a test that `data-motion="off"` is set from `motion="off"`. Run it; it fails.
   - Green: add props `look = null` and `motion = 'on'`. Add a sibling `<svg class="skull-pupils" viewBox="0 0 512 512" aria-hidden="true" focusable="false">` with a `clipPath` of the two socket ellipses and two `circle`s filled `#39ff14`, plus a smaller catchlight in `#7CFC00`. Use `mix-blend-mode: screen`. The pupils follow `pupilOffsets(look ?? restLook(clamped))`. Keep every other existing assertion passing unchanged.

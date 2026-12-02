@@ -13,7 +13,11 @@ describe('SkullSentinel', () => {
     const root = container.querySelector('.skull-sentinel');
     const img = root?.querySelector('img');
     expect(root).toBeTruthy();
-    expect(container.querySelector('svg')).toBeNull();
+    // test-change: BRK-2 (the pupils are an SVG overlay; the raster skull stays)
+    const svgs = container.querySelectorAll('svg');
+    expect(svgs).toHaveLength(1);
+    expect(svgs[0].classList.contains('skull-pupils')).toBe(true);
+    expect(img).toBeTruthy();
     expect(img?.getAttribute('src')).toBe(
       '/art/creatures/skull-green-eyes.webp'
     );
@@ -102,5 +106,20 @@ describe('SkullSentinel', () => {
     const img = container.querySelector('img');
     expect(root?.getAttribute('aria-hidden')).toBe('true');
     expect(img?.getAttribute('alt')).toBe('');
+  });
+
+  it('moves the right pupil right when the look points far right', () => {
+    const { container } = render(SkullSentinel, {
+      props: { state: 'watching', look: { x: 1, y: 0.7 } }
+    });
+    const rest = render(SkullSentinel, { props: { state: 'watching' } });
+    const movedCx = Number(container.querySelector('circle.pupil-right')?.getAttribute('cx'));
+    const restCx = Number(rest.container.querySelector('circle.pupil-right')?.getAttribute('cx'));
+    expect(movedCx).toBeGreaterThan(restCx);
+  });
+
+  it('sets data-motion from the motion prop', () => {
+    const { container } = render(SkullSentinel, { props: { motion: 'off' } });
+    expect(container.querySelector('.skull-sentinel')?.getAttribute('data-motion')).toBe('off');
   });
 });

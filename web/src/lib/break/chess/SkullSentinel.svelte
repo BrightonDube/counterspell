@@ -1,4 +1,6 @@
 <script>
+  import { pupilOffsets, restLook, SOCKETS } from './sentinel/eyes.js';
+
   /**
    * The skull opponent (CH06): the approved raster sentinel leaning over the
    * board. It watches the last move's file, patrols side to side while a game
@@ -10,12 +12,17 @@
    *     | 'idle' | 'watching' | 'thinking' | 'move' | 'capture' | 'check'
    *     | 'victorious' | 'defeated' | 'draw',
    *   gaze?: number,
-   *   large?: boolean
+   *   large?: boolean,
+   *   look?: {x: number, y: number} | null,
+   *   motion?: 'on' | 'off'
    * }}
    */
-  let { state = 'idle', gaze = 0, large = false } = $props();
+  let { state = 'idle', gaze = 0, large = false, look = null, motion = 'on' } = $props();
 
   const clamped = $derived(Math.max(-1, Math.min(1, Number(gaze) || 0)));
+  const pupils = $derived(pupilOffsets(look ?? restLook(clamped)));
+  // One clip path per skull, so two skulls on a page never share an id.
+  const clipId = `skull-sockets-${Math.random().toString(36).slice(2, 9)}`;
   const src = $derived(
     state === 'victorious'
       ? '/art/creatures/skull-blood-eyes.webp'
@@ -27,6 +34,7 @@
   class="skull-sentinel skull-{state}"
   class:skull-large={large}
   data-state={state}
+  data-motion={motion}
   aria-hidden="true"
 >
   <div class="skull-track" style={`--gaze:${clamped}`}>
@@ -40,8 +48,23 @@
       decoding="async"
       fetchpriority="low"
     />
+    <svg class="skull-pupils" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id={clipId}>
+          <ellipse cx={SOCKETS.left.cx} cy={SOCKETS.left.cy} rx={SOCKETS.left.rx} ry={SOCKETS.left.ry} />
+          <ellipse cx={SOCKETS.right.cx} cy={SOCKETS.right.cy} rx={SOCKETS.right.rx} ry={SOCKETS.right.ry} />
+        </clipPath>
+      </defs>
+      <g clip-path={`url(#${clipId})`}>
+        <circle class="pupil pupil-left" cx={pupils.left.cx} cy={pupils.left.cy} r={pupils.r} />
+        <circle class="pupil pupil-right" cx={pupils.right.cx} cy={pupils.right.cy} r={pupils.r} />
+        <circle class="catchlight" cx={pupils.left.cx - pupils.r * 0.3} cy={pupils.left.cy - pupils.r * 0.35} r={pupils.r * 0.28} />
+        <circle class="catchlight" cx={pupils.right.cx - pupils.r * 0.3} cy={pupils.right.cy - pupils.r * 0.35} r={pupils.r * 0.28} />
+      </g>
+    </svg>
   </div>
 </div>
+
 
 <style>
   .skull-sentinel {
@@ -63,11 +86,36 @@
      the most recent move. Autonomous loops live on the image so the two
      transforms compose instead of fighting. */
   .skull-track {
+    position: relative;
     width: 100%;
     height: 100%;
     transform-style: preserve-3d;
     transform: translateX(calc(var(--gaze, 0) * 1.9rem));
     transition: transform 640ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Pupils: the two approved ectoplasm greens, layered over the raster sockets only. */
+  .skull-sentinel {
+    --ecto-bright: #39ff14;
+    --ecto-soft: #7cfc00;
+  }
+
+  .skull-pupils {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    overflow: visible;
+  }
+
+  .skull-pupils .pupil {
+    fill: var(--ecto-bright);
+  }
+
+  .skull-pupils .catchlight {
+    fill: var(--ecto-soft);
   }
 
   /* The head itself leans forward over the squares — a constant downward
