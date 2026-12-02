@@ -103,3 +103,18 @@ Open, not fixed (decisions or deeper work):
 7. **svelte-check warnings (not failures)**: `CandleLedger.svelte` grid needs a tabindex (a11y_interactive_supports_focus), and `CandleStatusIcon.svelte` span has pointer handlers without a role. Left in place.
 
 Note on running e2e: the runner needs `PATH` to include `~/.cargo/bin` (the test server is started by `cargo run`), and `~/.config/counterspell/dev-test.env` is sourced without printing it. Port 5198 is shared, so only one e2e run at a time.
+
+## Full gate run (summary of 00:27 SAST)
+
+| Step | Result | Notes |
+|---|---|---|
+| check, lint, vitest, build, fmt, clippy, cargo-test | pass (rc 0) | No failures in this run. |
+| e2e | fail (rc 1), environment | Playwright stopped before any test ran: `http://127.0.0.1:5198/api/health is already used`. |
+
+Cause: port 5198 is held by `counterspell-testserver` (pid 290264, started about 48 minutes earlier). Its working directory is `counterspell-wt-chess-bot-v3`, a different worktree. That worktree was running another workflow at the same time (a Vite build and a kiro-cli agent). This is not a code failure in `dashboard-grimoire-v3`.
+
+Not fixed in this pass, on purpose:
+- The process belongs to another workflow. Killing it could break that run, and the disk-and-builds rule says to stop and tell Brighton when another workflow is active.
+- The Playwright config hard-codes port 5198. Moving to another port would mean editing the config and starting a second cargo build beside the running one, which the one-workflow rule also forbids.
+
+Next step (for Brighton or the next run): when no other workflow is active, stop pid 290264 or wait for it to exit, then rerun `npm --prefix web run e2e` for this spec. Also re-run `e2e/a11y.spec.js -g "Grimoire in the"` (open item 3 above).
