@@ -138,6 +138,7 @@
 			shown={problems.length}
 		/>
 	{:else}
+		<h1 id="grimoire-title" class="mb-4 text-3xl font-semibold text-text">Grimoire</h1>
 		<Skeleton height="10rem" />
 	{/if}
 
