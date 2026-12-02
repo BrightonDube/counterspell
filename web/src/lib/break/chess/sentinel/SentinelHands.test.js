@@ -5,9 +5,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { frameAt } from './carry-frame.js';
 import { planCarry } from './carry-plan.js';
 import SentinelHands from './SentinelHands.svelte';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
 
 const E7E5 = { from: 'e7', to: 'e5', color: 'b', flags: 'b', piece: 'p', san: 'e5', lan: 'e7e5' };
-const svgSource = readFileSync(new URL('./SentinelHands.svelte', import.meta.url), 'utf8');
+const svgSource = readFileSync(resolve(here, './SentinelHands.svelte'), 'utf8');
 
 afterEach(cleanup);
 
@@ -89,7 +93,7 @@ describe('SentinelHands rest poses', () => {
 		expect(container.querySelector('.sentinel-hands')).toBeNull();
 	});
 
-	it('hides a hand whose image fails and reports it', () => {
+	it('hides a hand whose image fails and reports it', async () => {
 		const onhanderror = vi.fn();
 		const { container } = render(SentinelHands, {
 			props: { geometry: GEOMETRY, art: makeArt(), onhanderror }

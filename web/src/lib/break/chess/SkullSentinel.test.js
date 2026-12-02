@@ -3,8 +3,12 @@ import { cleanup, render } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import SkullSentinel from './SkullSentinel.svelte';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const skullSource = readFileSync(new URL('./SkullSentinel.svelte', import.meta.url), 'utf8');
+const here = dirname(fileURLToPath(import.meta.url));
+
+const skullSource = readFileSync(resolve(here, './SkullSentinel.svelte'), 'utf8');
 
 afterEach(cleanup);
 

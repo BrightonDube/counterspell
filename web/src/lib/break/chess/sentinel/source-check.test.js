@@ -2,8 +2,12 @@
 // so a motion rule that is written in the CSS cannot drift without a test failing.
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const skullSource = readFileSync(new URL('../SkullSentinel.svelte', import.meta.url), 'utf8');
+const here = dirname(fileURLToPath(import.meta.url));
+
+const skullSource = readFileSync(resolve(here, '../SkullSentinel.svelte'), 'utf8');
 
 /** The body of a named @keyframes block, or '' when it is missing. */
 function keyframesBody(source, name) {
@@ -42,7 +46,7 @@ describe('Skull Sentinel motion budget (source check)', () => {
 
 // The chess folder keeps to the motion,
 // colour and media rules in requirements 17.1 to 17.6.
-const CHESS_DIR = new URL('../', import.meta.url);
+const CHESS_DIR = resolve(here, '../');
 
 /** Every non-test source file in the chess folder, read as text. */
 function chessSources() {
@@ -50,7 +54,7 @@ function chessSources() {
 	for (const name of readdirSync(CHESS_DIR, { recursive: true })) {
 		const path = String(name);
 		if (!/\.(svelte|js|ts|css)$/.test(path) || /\.test\./.test(path)) continue;
-		out.push({ path, text: readFileSync(new URL(path, CHESS_DIR), 'utf8') });
+		out.push({ path, text: readFileSync(resolve(CHESS_DIR, path), 'utf8') });
 	}
 	return out;
 }
@@ -89,7 +93,7 @@ describe('chess folder source guards', () => {
 	it('animates only transform-family properties and opacity in the chess components', () => {
 		const allowed = new Set(['transform', 'opacity', 'translate', 'rotate', 'scale']);
 		for (const file of ['../SkullSentinel.svelte', 'SentinelHands.svelte']) {
-			const text = readFileSync(new URL(file, import.meta.url), 'utf8');
+			const text = readFileSync(resolve(here, file), 'utf8');
 			let index = text.indexOf('@keyframes');
 			while (index >= 0) {
 				const body = keyframesBody(text, text.slice(index + 10, text.indexOf('{', index)).trim());
@@ -102,13 +106,13 @@ describe('chess folder source guards', () => {
 	});
 
 	it('repeats the hand twitch no faster than every 3 seconds', () => {
-		const text = readFileSync(new URL('SentinelHands.svelte', import.meta.url), 'utf8');
+		const text = readFileSync(resolve(here, 'SentinelHands.svelte'), 'utf8');
 		const match = text.match(/animation:\s*hand-twitch\s+([\d.]+)s/);
 		expect(Number(match?.[1])).toBeGreaterThanOrEqual(3);
 	});
 
 	it('covers .sentinel-hands with the reduced-motion block', () => {
-		const text = readFileSync(new URL('SentinelHands.svelte', import.meta.url), 'utf8');
+		const text = readFileSync(resolve(here, 'SentinelHands.svelte'), 'utf8');
 		const block = text.slice(text.indexOf('@media (prefers-reduced-motion: reduce)'));
 		expect(block).toContain('.sentinel-hands');
 		expect(block).toContain('animation: none !important');

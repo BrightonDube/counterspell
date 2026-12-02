@@ -1,11 +1,15 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HAND_POSES, handArt, poseForPhase } from './hand-assets.js';
 
-const PLACEHOLDER_ROOT = new URL('../../../../../static/art/chess/hands/placeholder/', import.meta.url);
-const PRODUCTION_ROOT = new URL('../../../../../static/art/chess/hands/', import.meta.url);
-const ANCHORS_FILE = new URL('../../../../../../docs/design-refs/chess-bot-v3/hand-art/anchors.json', import.meta.url);
+// Plain paths, not `new URL(...)`: under happy-dom the global URL is not Node's, and fs rejects it.
+const here = dirname(fileURLToPath(import.meta.url));
+const PLACEHOLDER_ROOT = resolve(here, '../../../../../static/art/chess/hands/placeholder');
+const PRODUCTION_ROOT = resolve(here, '../../../../../static/art/chess/hands');
+const ANCHORS_FILE = resolve(here, '../../../../../../docs/design-refs/chess-bot-v3/hand-art/anchors.json');
 
 afterEach(() => {
 	vi.unstubAllEnvs();
@@ -105,7 +109,7 @@ describe('production hand files', () => {
 		for (const name of names) {
 			for (const suffix of ['', '@2x']) {
 				for (const ext of ['webp', 'png']) {
-					expect(existsSync(new URL(`${name}${suffix}.${ext}`, PRODUCTION_ROOT))).toBe(true);
+					expect(existsSync(join(PRODUCTION_ROOT, `${name}${suffix}.${ext}`))).toBe(true);
 					count += 1;
 				}
 			}
@@ -115,8 +119,8 @@ describe('production hand files', () => {
 
 	it('has PNG fallbacks of 160 x 256 at 1x and 320 x 512 at 2x', () => {
 		for (const name of names) {
-			expect(pngSize(new URL(`${name}.png`, PRODUCTION_ROOT))).toEqual({ width: 160, height: 256 });
-			expect(pngSize(new URL(`${name}@2x.png`, PRODUCTION_ROOT))).toEqual({ width: 320, height: 512 });
+			expect(pngSize(join(PRODUCTION_ROOT, `${name}.png`))).toEqual({ width: 160, height: 256 });
+			expect(pngSize(join(PRODUCTION_ROOT, `${name}@2x.png`))).toEqual({ width: 320, height: 512 });
 		}
 	});
 });
@@ -131,12 +135,12 @@ describe('placeholder folder', () => {
 			'hand-tap-left.png',
 			'hand-tap-right.png'
 		]) {
-			expect(existsSync(new URL(file, PLACEHOLDER_ROOT))).toBe(true);
+			expect(existsSync(join(PLACEHOLDER_ROOT, file))).toBe(true);
 		}
 	});
 
 	it('says in its README that it is concept only', () => {
-		const readme = readFileSync(new URL('README.md', PLACEHOLDER_ROOT), 'utf8');
+		const readme = readFileSync(join(PLACEHOLDER_ROOT, 'README.md'), 'utf8');
 		expect(readme).toContain('concept only, not for production');
 	});
 });

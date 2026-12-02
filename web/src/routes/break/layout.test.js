@@ -1,11 +1,15 @@
 // Layout and wiring checks for the chess pages. They read the route sources, so a change to the
 // overlap variable, the slot sizes or the hands' render conditions fails here.
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const bot = readFileSync(new URL('./bot/+page.svelte', import.meta.url), 'utf8');
-const puzzle = readFileSync(new URL('./puzzle/+page.svelte', import.meta.url), 'utf8');
-const skull = readFileSync(new URL('../../lib/break/chess/SkullSentinel.svelte', import.meta.url), 'utf8');
+const here = dirname(fileURLToPath(import.meta.url));
+
+const bot = readFileSync(resolve(here, './bot/+page.svelte'), 'utf8');
+const puzzle = readFileSync(resolve(here, './puzzle/+page.svelte'), 'utf8');
+const skull = readFileSync(resolve(here, '../../lib/break/chess/SkullSentinel.svelte'), 'utf8');
 
 /** The text of the first CSS rule whose selector starts with `selector {`. */
 function ruleBody(source, selector) {
