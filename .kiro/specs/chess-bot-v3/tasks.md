@@ -49,7 +49,7 @@ The spec has 39 tasks: 4 `HUMAN:` tasks for Brighton (T-numbers 1–4) and 35 ag
   - Record the answers in `docs/kiro-log/chess-bot-v3-blockers.md`.
   - _Requirements: 11.3, 9.4, 10.7, 15.1, 5.6_
 
-- [ ] 4. **H04 HUMAN: paint the production hand art (Hand_Asset_Set)**
+- [x] 4. **H04 HUMAN: paint the production hand art (Hand_Asset_Set)**
   - Paint eight poses: `left` and `right` hands, each in `grip`, `reach`, `pinch` and `release`. Brighton can paint while the run works on code. Production hands ship only after T33.
   - **Files** in `web/static/art/chess/hands/`, named `hand-{left,right}-{grip,reach,pinch,release}`, in four formats each: `.webp`, `.png` (the fallback, same pixels), `@2x.webp` and `@2x.png`. That is 32 files.
   - **Canvas:** transparent. 160 × 256 px at 1x, 320 × 512 px at 2x. The knuckle span is 133 px at 1x (266 px at 2x), centred horizontally. The wrist and smoke fill the top of the canvas.
