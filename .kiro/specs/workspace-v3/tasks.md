@@ -347,7 +347,7 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN` need Br
   - Check: `npm --prefix web run test -- SubmissionsTab`, then `npm --prefix web run build`.
   - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9_
 
-- [ ] 44. **T42 Editor column, editor skeleton and editor failure**
+- [x] 44. **T42 Editor column, editor skeleton and editor failure**
   - Files: `web/src/lib/workspace/EditorColumn.svelte` (new), `web/src/lib/workspace/EditorSkeleton.svelte` (new), `web/src/lib/workspace/EditorPanel.svelte` (add `onready`, `onfailed` and `retryKey`), with tests for each.
   - Red: the skeleton shows until `onready` and does not move the layout. A failure shows "The editor could not load." in a `role="alert"` box with "Try again", which bumps `retryKey`. The draft in storage is unchanged after a failure (spy on the store). The save status text. The Ctrl+M description on the host.
   - Green: add the wrapper and the callbacks. Keep `draft-store.ts` and `editor-session.ts` outside the Monaco wrapper.

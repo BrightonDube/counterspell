@@ -13,6 +13,7 @@
     type SessionStatus
   } from './editor-session';
   import RunControls from './RunControls.svelte';
+  import EditorSkeleton from './EditorSkeleton.svelte';
 
   let {
     problem,
@@ -20,6 +21,9 @@
     busy = false,
     canRerunGhost = false,
     atmosphere = true,
+    retryKey = 0,
+    onready,
+    onfailed,
     onRequest
   }: {
     problem: ProblemDetail;
@@ -30,8 +34,25 @@
     canRerunGhost?: boolean;
     /** Stage-4 atmosphere gate: the guess bubble mounts only after the editor is usable. */
     atmosphere?: boolean;
+    /** Parent-driven remount of the Monaco editor. Bumping it retries the load. */
+    retryKey?: number;
+    /** Reports that Monaco is ready. */
+    onready?: () => void;
+    /** Reports that Monaco failed to load. */
+    onfailed?: () => void;
     onRequest?: (request: RunRequest) => void;
   } = $props();
+
+  // Monaco load state. The skeleton holds the editor's shape until `ready`; a failure shows a box with
+  // Try again. Neither path touches the draft in the editor session.
+  let editorState = $state<'loading' | 'ready' | 'failed'>('loading');
+  let localRetry = $state(0);
+  const attemptKey = $derived(retryKey + localRetry);
+
+  function retryEditor(): void {
+    editorState = 'loading';
+    localRetry += 1;
+  }
 
   // The catalogue only ever lists enabled languages, so the list is used as is.
   const offered = $derived(languages);
@@ -134,15 +155,41 @@
   </div>
 
   {#if current && session}
-    <MonacoEditor
-      value={source}
-      language={current}
-      label={`${currentName} solution editor`}
-      onChange={(next) => {
-        session?.setSource(current, next);
-        liveSource = next;
-      }}
-    />
+    {#if editorState === 'loading'}
+      <EditorSkeleton />
+    {:else if editorState === 'failed'}
+      <div class="flex flex-col items-start gap-2 rounded border border-danger bg-danger-bg p-4" role="alert">
+        <p class="text-sm text-text">The editor could not load.</p>
+        <p class="text-sm text-text-muted">Your code is still saved in this browser.</p>
+        <button
+          type="button"
+          class="min-h-11 rounded border border-border-strong px-4 text-text"
+          onclick={retryEditor}>Try again</button
+        >
+      </div>
+    {/if}
+    <div style:display={editorState === 'ready' ? 'block' : 'none'}>
+      {#key attemptKey}
+        <MonacoEditor
+          value={source}
+          language={current}
+          label={`${currentName} solution editor`}
+          onready={() => {
+            editorState = 'ready';
+            onready?.();
+          }}
+          onfailed={() => {
+            editorState = 'failed';
+            onfailed?.();
+          }}
+          onChange={(next) => {
+            session?.setSource(current, next);
+            liveSource = next;
+          }}
+        />
+      {/key}
+    </div>
+    <p class="sr-only">Press Ctrl+M to move focus out of the editor.</p>
     <RunControls
       {busy}
       {sourceBytes}
