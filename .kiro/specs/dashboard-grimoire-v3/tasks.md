@@ -82,7 +82,7 @@ Brighton's instruction, 2 Dec 2026. Commit 89054cde swapped the landing's transp
 
 Every server change is additive. Existing fields keep their names, types and meanings.
 
-- [ ] 5. **T03 Server: add `solved.published_total` to the dashboard types and mapper**
+- [x] 5. **T03 Server: add `solved.published_total` to the dashboard types and mapper**
   - Files: `crates/server/src/dashboard/types.rs`, `crates/server/src/dashboard/query.rs` (unit test module only).
   - Red: unit tests in `query.rs` assert the serialised response has `solved.published_total`, that it maps from the raw row, and that all existing `solved` keys are unchanged.
   - Green: add the field to `SolvedSummary` and to `RawDashboard`, and copy it in `build_response`. Do not change the SQL yet.

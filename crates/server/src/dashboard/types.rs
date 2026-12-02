@@ -64,6 +64,9 @@ pub struct ReviewSummary {
 pub struct SolvedSummary {
     /// Every solved problem, across all difficulties.
     pub total: u32,
+    /// Published problems in the catalogue, however many the learner has solved. Public and
+    /// ownership-free, so it is the same for every learner. Additive (dashboard-grimoire-v3 T03).
+    pub published_total: u32,
     /// Solved problems per difficulty. Each level is present, even when its count is zero.
     pub by_difficulty: DifficultyCounts,
 }
@@ -225,12 +228,14 @@ mod tests {
 
     #[test]
     fn default_dashboard_is_the_empty_shape_with_zero_counts() {
+        // test-change: DSH-1 (additive `solved.published_total`, T03)
         let value = serde_json::to_value(DashboardResponse::default()).expect("serialise");
         assert_eq!(
             value,
             json!({
                 "solved": {
                     "total": 0,
+                    "published_total": 0,
                     "by_difficulty": {"easy": 0, "medium": 0, "hard": 0}
                 },
                 "streak": {

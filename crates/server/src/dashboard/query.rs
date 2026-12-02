@@ -278,6 +278,9 @@ struct RawDashboard {
 #[derive(Deserialize)]
 struct RawSolved {
     total: u32,
+    /// Defaults to zero so a statement row without the key still decodes.
+    #[serde(default)]
+    published_total: u32,
     easy: u32,
     medium: u32,
     hard: u32,
@@ -411,6 +414,7 @@ fn build_response(
     Ok(DashboardResponse {
         solved: SolvedSummary {
             total: raw.solved.total,
+            published_total: raw.solved.published_total,
             by_difficulty: DifficultyCounts {
                 easy: raw.solved.easy,
                 medium: raw.solved.medium,
@@ -559,13 +563,14 @@ mod tests {
 
     #[test]
     fn an_empty_read_maps_to_the_stable_empty_shape() {
+        // test-change: DSH-1 (additive `solved.published_total`, T03)
         let response = build_response(empty_read(), &[], date(2026, Month::November, 15))
             .expect("an empty read maps");
 
         assert_eq!(
             serde_json::to_value(&response).expect("serialise"),
             json!({
-                "solved": {"total": 0, "by_difficulty": {"easy": 0, "medium": 0, "hard": 0}},
+                "solved": {"total": 0, "published_total": 0, "by_difficulty": {"easy": 0, "medium": 0, "hard": 0}},
                 "streak": {"current_days": 0, "active_today": false, "last_activity_date": null},
                 "weak_concepts": [],
                 "recent_submissions": [],
@@ -612,6 +617,31 @@ mod tests {
             response.activity_days,
             ["2026-11-15", "2026-11-14", "2026-11-13"]
         );
+    }
+
+    #[test]
+    fn published_total_maps_from_the_read_and_defaults_to_zero_when_absent() {
+        let mut read = empty_read();
+        read["solved"] =
+            json!({"total": 2, "published_total": 5, "easy": 1, "medium": 1, "hard": 0});
+
+        let response = build_response(read, &[], date(2026, Month::November, 15)).expect("maps");
+
+        assert_eq!(response.solved.published_total, 5);
+        assert_eq!(response.solved.total, 2);
+        assert_eq!(
+            serde_json::to_value(&response.solved).expect("serialise"),
+            json!({
+                "total": 2,
+                "published_total": 5,
+                "by_difficulty": {"easy": 1, "medium": 1, "hard": 0}
+            })
+        );
+
+        // A statement row from before this field existed still decodes, with zero published problems.
+        let older =
+            build_response(empty_read(), &[], date(2026, Month::November, 15)).expect("maps");
+        assert_eq!(older.solved.published_total, 0);
     }
 
     #[test]
