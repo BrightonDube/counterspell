@@ -25,6 +25,25 @@ Task status in this file is `[ ]` for every task. Tasks prefixed `HUMAN:` need B
 
 ## Tasks
 
+### Landing restore (done first)
+
+Brighton's instruction, 2 Dec 2026. Commit 89054cde swapped the landing's transparent WebP overlays for AVIFs without alpha, so they render as black blocks. These three tasks restore the WebP layers and guard them with tests. They run before every other task.
+
+- [ ] **L01 Restore transparent WebP overlay layers in the landing Hero**
+  - Files: `web/src/lib/landing/Hero.svelte`. Do not delete the AVIF files.
+  - Far fog uses `/art/fx/fog-layer-cold.webp` with no AVIF `<source>`. Near layer uses `/art/fx/embers.webp` (400 x 300). Bats use `/art/fx/bat-swarm.webp` (1600 x 500). Compare with `git show 89054cde^:web/src/lib/landing/Hero.svelte` and keep every later change. The opaque poster may keep its AVIF source.
+  - Check: `npm --prefix web run test -- landing/Hero`, then `npm --prefix web run check`.
+
+- [ ] **L02 Hero test asserts the transparent WebP layers**
+  - Files: `web/src/lib/landing/Hero.test.ts`.
+  - Assert the three WebP layers and their dimensions. Assert that no overlay layer (anything other than the opaque poster) uses an AVIF source.
+  - Check: `npm --prefix web run test -- landing/Hero`.
+
+- [ ] **L03 Alpha regression test for overlay images**
+  - Files: `web/src/lib/landing/overlay-alpha.test.ts` (new).
+  - Read every overlay image referenced by `Hero.svelte` from `web/static`. Assert each is a WebP whose header declares alpha (VP8X alpha flag, or VP8L alpha bit).
+  - Check: `npm --prefix web run test -- overlay-alpha`.
+
 ### Wave 0: decisions for Brighton (before implementation)
 
 - [ ] 1. **H01 HUMAN: answer the twelve open questions in `requirements.md`**
