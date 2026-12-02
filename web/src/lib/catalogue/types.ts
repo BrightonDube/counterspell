@@ -5,7 +5,6 @@ import {
   asRecord,
   readArray,
   readEnum,
-  readInt,
   readOptionalInt,
   readString,
   type RawRecord

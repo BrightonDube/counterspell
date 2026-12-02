@@ -50,3 +50,12 @@
 - No container was started, stopped or reconfigured. Tasks T05 onward depend on the `pg_` gate for their dashboard SQL, so the run stops here.
 
 - Resolved (2 Dec 2026, 10:40 SAST): the dev Postgres port is reachable again. T04 RED gave `published_total` 0 against 3. GREEN adds the scalar subquery to `DASHBOARD_SQL`. `pg_dashboard_query` passes 14/14, and fmt, clippy and the server suite pass.
+
+## Run notes (2 Dec 2026, this run: T09 to T16)
+
+- Ticked and committed: T09 (`788cb712`), T10 (`b7bcda11`), T11 (`357d287f`, plus formatting `6a948bbb`), T12 (`1f398495`), T13 (`ff3860ec`), T14 (`3ea83d52`), T15 (`232c3cc4`), T16 (`f8d7d354`). Lint fix for T12 is committed separately.
+- Stop point: T17 onward are not started in this run. T74 (Opus visual check) is not started.
+- Flake, not a regression: `src/lib/workspace/WorkspaceShell.test.ts` "asks for the Familiar speech once, after the run finishes" failed once under load (a 1 s wait) while cargo was building. It passes alone and in the full suite rerun (932 passed). The file is outside this spec.
+- Environment note: `counterspell-mcp` unit test `tools::tests::explain_verdict_uses_the_authored_known_ghost_for_a_matching_wrong_answer` fails when `COUNTERSPELL_PACKS_PRIVATE_ROOT` is exported (the dev env file sets it). It passes with that variable unset. The full workspace suite passes with the variable unset. This is outside the spec's scope and was not changed.
+- Test-change markers added: `DSH-1` on the two legacy whole-object expectations in `dashboard/types.test.ts`; `PRB-1` on the catalogue key-set test in `tests/catalogue_api.rs`.
+- Rust RED for T09 was a compile error (the new field did not exist), not a value mismatch. The `pg_` test passed after GREEN (`pg_total_published_counts_past_the_cap_and_ignores_filters`).
