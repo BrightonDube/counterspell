@@ -33,6 +33,7 @@ describe('app head icons', () => {
         t.includes(`href="${SCENE}08-skull-favicon-${size}.png"`)
       );
       expect(tag).toMatch(/rel="icon"/);
+      // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- size is a fixed numeric icon size in this test
       expect(tag).toMatch(new RegExp(`sizes="${size}x${size}"`));
       expect(tag).toMatch(/type="image\/png"/);
     }

@@ -9,6 +9,7 @@ const css = readFileSync(resolve(import.meta.dirname, 'page-type.css'), 'utf8');
 // Returns the declarations of the first rule whose selector is exactly `selector`.
 function ruleBody(selector: string): string {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- selector is regex-escaped inline; test-only CSS read
   const match = new RegExp(`${escaped}\\s*\\{([^}]*)\\}`).exec(css);
   if (!match) throw new Error(`missing rule for ${selector}`);
   return match[1];

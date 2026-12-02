@@ -15,6 +15,7 @@ const css = readFileSync(
 
 /** The body of a keyframes block, for example `lantern-sway`. */
 function keyframesOf(name: string): string {
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- name is a fixed keyframe name in this test
   const match = new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\}\\s*\\}`).exec(
     css
   );
