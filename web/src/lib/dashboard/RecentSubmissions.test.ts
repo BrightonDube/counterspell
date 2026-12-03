@@ -121,4 +121,20 @@ describe('RecentSubmissions active rows, footer and empty state (T43)', () => {
         .getAttribute('href')
     ).toBe('/problems');
   });
+
+  // Breaks if the empty-state mascot floods its slot again: a 192 px picture inside the 72 px wrapper overlapped
+  // the invitation copy, and its caption spilled outside the card (owner report 2026-12-03). The empty state
+  // renders the compact Familiar — image only, no transcript, sized to its slot.
+  it('renders the empty-state mascot compact, without a visible transcript', () => {
+    const { container } = render(RecentSubmissions, {
+      props: { judged: [], active: [], userKey: null }
+    });
+    const empty = container.querySelector('.empty');
+    expect(empty?.querySelector('.familiar.compact')).not.toBeNull();
+    expect(empty?.querySelector('.caption')).toBeNull();
+    expect(empty?.querySelector('.bubble')).toBeNull();
+    expect(empty?.textContent).not.toContain(
+      'The Familiar is asleep until your first run.'
+    );
+  });
 });

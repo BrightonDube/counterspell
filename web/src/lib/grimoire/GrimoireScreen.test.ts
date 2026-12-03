@@ -161,6 +161,30 @@ describe('GrimoireScreen dashboard isolation', () => {
     ).toBe(true);
   });
 
+  it('filters rows when a sidebar topic is pressed, and restores them when pressed again', async () => {
+    const mixed: CatalogueList = {
+      problems: [
+        problem('two-sum', 'solved'),
+        {
+          ...problem('plain-loop', 'unattempted'),
+          concepts: [{ slug: 'loops', name: 'Loops' }]
+        }
+      ],
+      totalPublished: 2
+    };
+    render(GrimoireScreen, {
+      props: { loadList: async () => mixed, loadDash: async () => dashboard(0) }
+    });
+    await waitFor(() => expect(screen.getAllByRole('link').length).toBe(2));
+    const topicToggle = screen.getByRole('button', { name: /Hash maps/ });
+    await fireEvent.click(topicToggle);
+    await waitFor(() => expect(screen.getAllByRole('link').length).toBe(1));
+    expect(screen.getByText('Title two-sum')).toBeTruthy();
+    expect(topicToggle.getAttribute('aria-pressed')).toBe('true');
+    await fireEvent.click(topicToggle);
+    await waitFor(() => expect(screen.getAllByRole('link').length).toBe(2));
+  });
+
   it('applies a known ?concept= slug once and ignores an unknown one', async () => {
     const { unmount } = render(GrimoireScreen, {
       props: {

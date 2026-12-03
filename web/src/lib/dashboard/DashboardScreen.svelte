@@ -144,7 +144,6 @@
   {:else}
     {@const view = phase.view}
     {@const today = new Date().toISOString().slice(0, 10)}
-    {@const latest = view.recentJudgedSubmissions[0] ?? null}
     {@const action = selectPrimaryAction(view)}
 
     <div class="grid gap-7">
@@ -166,8 +165,6 @@
       <DashboardHero
         suggestedChallenges={view.suggestedChallenges}
         reviewSummary={view.reviewSummary}
-        {latest}
-        userKey={session.user?.id ?? null}
       />
     </div>
 

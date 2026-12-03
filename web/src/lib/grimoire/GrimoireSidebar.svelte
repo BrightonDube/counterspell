@@ -9,15 +9,20 @@
     schools,
     topics,
     selectedSchool,
+    selectedTopics,
     streakDays,
-    onSelectSchool
+    onSelectSchool,
+    onToggleTopic
   }: {
     schools: SchoolSummary[];
     topics: TopicCount[];
     selectedSchool: string | null;
+    /** Topic slugs in the active filter. Topics combine with AND, so each entry toggles membership. */
+    selectedTopics: readonly string[];
     /** Signed-in streak in days, or null for an anonymous caller or a failed dashboard. */
     streakDays: number | null;
     onSelectSchool: (slug: string | null) => void;
+    onToggleTopic: (slug: string) => void;
   } = $props();
 
   const TOPIC_PREVIEW = 3;
@@ -72,9 +77,17 @@
       <h2 class="sidebar-heading">Topics</h2>
       <ul class="topics">
         {#each visibleTopics as topic (topic.slug)}
-          <li class="topic">
-            <span>{topic.name}</span>
-            <span class="count">{topic.count}</span>
+          <li>
+            <button
+              type="button"
+              class="entry topic"
+              aria-pressed={selectedTopics.includes(topic.slug)}
+              onclick={() => onToggleTopic(topic.slug)}
+              class:focus-candle={true}
+            >
+              <span>{topic.name}</span>
+              <span class="count">{topic.count}</span>
+            </button>
           </li>
         {/each}
       </ul>

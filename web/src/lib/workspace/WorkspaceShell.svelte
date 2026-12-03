@@ -129,13 +129,14 @@
       runs.phase === 'streaming' ||
       runs.phase === 'loading'
   );
-  const statusStrip = $derived(
-    inProgress
-      ? statusLabel(runs.stream?.status ?? 'queued')
-      : runs.phase === 'finished' && runs.view
-        ? statusLabel(runs.view.status)
-        : 'No run yet'
-  );
+  const statusStrip = $derived.by(() => {
+    if (runs.phase === 'starting') return 'Starting the run…';
+    if (runs.phase === 'failed') return 'Run could not start';
+    if (inProgress) return statusLabel(runs.stream?.status ?? 'queued');
+    if (runs.phase === 'finished' && runs.view)
+      return statusLabel(runs.view.status);
+    return 'No run yet';
+  });
 
   $effect(() => {
     if (runs.runId !== consoleRunId) {
@@ -268,7 +269,11 @@
     forcedTab = 'ghost';
   }
   const ghostCard = $derived(
-    ghostCardModel({ stream: runs.stream, phase: runs.phase })
+    ghostCardModel({
+      stream: runs.stream,
+      phase: runs.phase,
+      entryPoint: problem.signature.functionName
+    })
   );
 
   // The measured-only Familiar state. Only stream facts reach it; the mood can
@@ -541,7 +546,7 @@
   {/if}
   {#if inProgress}
     <p role="status" class="text-sm text-text-muted">
-      {statusLabel(runs.stream?.status ?? 'queued')}
+      {statusStrip}
     </p>
   {/if}
   <ResultsTabs

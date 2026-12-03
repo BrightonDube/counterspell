@@ -16,11 +16,14 @@
     userKey,
     store = localStorageMarkerStore(
       typeof localStorage === 'undefined' ? undefined : localStorage
-    )
+    ),
+    compact = false
   }: {
     latest: DashboardSubmission | null;
     userKey: string | null;
     store?: MarkerStore;
+    /** Compact slots (the empty state) show only the still, sized to the slot: no transcript, no fixed 192 px box. */
+    compact?: boolean;
   } = $props();
 
   let root = $state<HTMLElement | undefined>();
@@ -51,6 +54,7 @@
 
 <section
   class="familiar"
+  class:compact
   bind:this={root}
   data-motion={motion.running ? 'on' : 'off'}
 >
@@ -64,10 +68,12 @@
       decoding="async"
     />
   </div>
-  {#if model.kind === 'result'}
-    <p class="bubble" aria-live="polite">{model.speech}</p>
-  {:else}
-    <p class="caption">{model.caption}</p>
+  {#if !compact}
+    {#if model.kind === 'result'}
+      <p class="bubble" aria-live="polite">{model.speech}</p>
+    {:else}
+      <p class="caption">{model.caption}</p>
+    {/if}
   {/if}
 </section>
 
@@ -123,6 +129,18 @@
     width: 192px;
     height: 192px;
     object-fit: contain;
+  }
+
+  /* Compact slots decide their own size; the still fills it instead of forcing the 192 px box. */
+  .familiar.compact {
+    width: 100%;
+    height: 100%;
+  }
+
+  .familiar.compact .still,
+  .familiar.compact img {
+    width: 100%;
+    height: auto;
   }
 
   .bubble,

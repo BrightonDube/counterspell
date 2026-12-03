@@ -1,6 +1,6 @@
 // Keeps the measured playable rect of a mounted board up to date. Runes module: `value` is
 // reactive. It measures after mount, when the board resizes (one ResizeObserver, or the window
-// resize event when there is no ResizeObserver), on orientation change, and on demand.
+// resize event when there is no ResizeObserver), after an SVG redraw, on orientation change, and on demand.
 
 import { measurePlayable } from './geometry.js';
 
@@ -31,11 +31,31 @@ export function createBoardGeometry(getBoardEl, getContainer) {
       observer = new ResizeObserver(measure);
       observer.observe(board);
     }
+    // The library defers resize and replaces the playable rect in its SVG.
+    // Measure that redraw too, even when the host already reported its new size.
+    const redraw =
+      board instanceof Element
+        ? new MutationObserver((changes) => {
+            if (
+              changes.some(
+                ({ target }) =>
+                  target === board ||
+                  (target instanceof SVGElement &&
+                    target.classList.contains('board'))
+              )
+            ) {
+              measure();
+            }
+          })
+        : null;
+    if (redraw && board)
+      redraw.observe(board, { childList: true, subtree: true });
     if (!hasObserver) window.addEventListener('resize', measure);
     window.addEventListener('orientationchange', measure);
 
     return () => {
       observer?.disconnect();
+      redraw?.disconnect();
       if (!hasObserver) window.removeEventListener('resize', measure);
       window.removeEventListener('orientationchange', measure);
     };
