@@ -14,6 +14,7 @@ const sceneStageCss = readFileSync(join(process.cwd(), 'src/lib/scene/scene-stag
 /** Returns the declarations inside the first rule whose selector text matches exactly, with whitespace collapsed. */
 function declarationsOf(css: string, selector: string): string {
 	const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	// nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- selector is regex-escaped inline; test-only CSS read
 	const match = new RegExp(`${escaped}\\s*\\{([^}]*)\\}`).exec(css);
 	if (!match) throw new Error(`no rule for ${selector}`);
 	return match[1].replace(/\s+/g, ' ').trim();

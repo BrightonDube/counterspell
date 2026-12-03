@@ -5,7 +5,10 @@ import { describe, expect, it } from 'vitest';
 // Regression guard (L03): every landing overlay must be a WebP that declares an alpha channel.
 // Commit 89054cde swapped the overlays for AVIF files without alpha, which rendered as black blocks.
 
-const HERO_SOURCE = readFileSync(resolve(import.meta.dirname, 'Hero.svelte'), 'utf8');
+const HERO_SOURCE = readFileSync(
+  resolve(import.meta.dirname, 'Hero.svelte'),
+  'utf8'
+);
 const STATIC_ROOT = resolve(import.meta.dirname, '../../../static');
 
 /**
@@ -49,7 +52,9 @@ describe('declaresAlpha header check', () => {
   });
 
   it('rejects a VP8X file without the alpha flag', () => {
-    expect(declaresAlpha(webpHeader('VP8X', (b) => (b[20] = 0x00)))).toBe(false);
+    expect(declaresAlpha(webpHeader('VP8X', (b) => (b[20] = 0x00)))).toBe(
+      false
+    );
   });
 
   it('accepts a VP8L file whose alpha_is_used bit is set', () => {

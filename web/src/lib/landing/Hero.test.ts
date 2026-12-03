@@ -221,7 +221,9 @@ describe('Hero', () => {
     );
     expect(avifSources.length).toBeGreaterThan(0);
     for (const source of avifSources) {
-      expect(source.getAttribute('srcset')).toContain('hero-moon-living-poster');
+      expect(source.getAttribute('srcset')).toContain(
+        'hero-moon-living-poster'
+      );
     }
     for (const layer of container.querySelectorAll(
       'img.layer-far, img.layer-near, img.layer-smoke, img.layer-bats'

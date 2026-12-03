@@ -617,6 +617,24 @@
  AGENTS.md                 | 1 +
  docs/kiro-log/sessions.md | 2 ++
  2 files changed, 3 insertions(+)
+- 2026-12-02T03:27:59Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
+ | diff stat:
+ docs/kiro-log/sessions.md                | 2 ++
+ scripts/kiro-hooks/guard-secrets.sh      | 5 +++++
+ scripts/kiro-hooks/test-guard-secrets.sh | 2 ++
+ 3 files changed, 9 insertions(+)
+- 2026-12-02T03:44:40Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
+ | diff stat:
+ docs/kiro-log/sessions.md                | 8 ++++++++
+ scripts/kiro-hooks/guard-secrets.sh      | 5 +++++
+ scripts/kiro-hooks/test-guard-secrets.sh | 2 ++
+ 3 files changed, 15 insertions(+)
+- 2026-12-02T03:48:54Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
+ | diff stat:
+ docs/kiro-log/sessions.md                | 14 ++++++++++++++
+ scripts/kiro-hooks/guard-secrets.sh      |  5 +++++
+ scripts/kiro-hooks/test-guard-secrets.sh |  2 ++
+ 3 files changed, 21 insertions(+)
 - 2026-12-01T22:15:36Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
  | diff stat:
  docs/kiro-log/sessions.md                          |  2 +
@@ -799,3 +817,13 @@
  docs/kiro-log/sessions.md                          | 142 +++++++++++++++++++++
  .../inventory/group_vars/counterspell/vault.yml    |  80 ++++++------
  4 files changed, 219 insertions(+), 36 deletions(-)
+- 2026-12-02T20:57:05Z | model: not reported | last commit: 109fdc85 chess-bot-v3: record gate fix blockers and decisions for Brighton
+ | diff stat:
+ .../baseline-latest.json                           | 262 +++++++++++----------
+ docs/kiro-log/sessions.md                          |   2 +
+ 2 files changed, 142 insertions(+), 122 deletions(-)
+- 2026-12-02T21:11:54Z | model: not reported | last commit: ac396e0d chess-bot-v3: record cargo-test gate failure root cause (shared CARGO_TARGET_DIR, no code change)
+ | diff stat:
+ .../baseline-latest.json                           | 262 +++++++++++----------
+ docs/kiro-log/sessions.md                          |   7 +
+ 2 files changed, 147 insertions(+), 122 deletions(-)

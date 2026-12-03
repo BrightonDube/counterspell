@@ -3,8 +3,13 @@
 import type { CatalogueProblem } from './types';
 
 /** The problems the learner has not solved: attempted or never tried. Solved and anonymous entries are left out. */
-export function unsolvedPool(problems: readonly CatalogueProblem[]): CatalogueProblem[] {
-	return problems.filter((problem) => problem.status === 'attempted' || problem.status === 'unattempted');
+export function unsolvedPool(
+  problems: readonly CatalogueProblem[]
+): CatalogueProblem[] {
+  return problems.filter(
+    (problem) =>
+      problem.status === 'attempted' || problem.status === 'unattempted'
+  );
 }
 
 /**
@@ -12,11 +17,11 @@ export function unsolvedPool(problems: readonly CatalogueProblem[]): CataloguePr
  * selects the i-th element of a pool of k problems.
  */
 export function pickRandomUnsolved(
-	problems: readonly CatalogueProblem[],
-	rng: () => number
+  problems: readonly CatalogueProblem[],
+  rng: () => number
 ): CatalogueProblem | null {
-	const pool = unsolvedPool(problems);
-	if (pool.length === 0) return null;
-	const index = Math.min(Math.floor(rng() * pool.length), pool.length - 1);
-	return pool[index] ?? null;
+  const pool = unsolvedPool(problems);
+  if (pool.length === 0) return null;
+  const index = Math.min(Math.floor(rng() * pool.length), pool.length - 1);
+  return pool[index] ?? null;
 }
