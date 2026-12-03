@@ -15,8 +15,8 @@
 </script>
 
 <div class="mobile-run-bar" role="group" aria-label="Run">
-	<button type="button" class="run" disabled={!gate.enabled} onclick={onRun}>Run</button>
-	<button type="button" class="submit" disabled={!gate.enabled} onclick={onSubmit}>Submit</button>
+	<button type="button" class="run min-h-11 min-w-11" disabled={!gate.enabled} onclick={onRun}>Run</button>
+	<button type="button" class="submit min-h-11 min-w-11" disabled={!gate.enabled} onclick={onSubmit}>Submit</button>
 	{#if gate.reason}
 		<p class="reason" role="status">{gate.reason}</p>
 	{/if}
