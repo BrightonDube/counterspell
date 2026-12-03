@@ -276,6 +276,27 @@
       system-ui,
       sans-serif;
   }
+  .ledger-head :global(.range) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .ledger-head :global(.range-item) {
+    padding: 5px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .ledger-head :global(.range-item[data-state='on']) {
+    border-color: var(--accent-moss-muted);
+    background: var(--raised);
+    color: var(--text);
+  }
+  .ledger-head :global(.range-item:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
   .summary {
     margin: 0;
     font:
@@ -286,6 +307,7 @@
   }
   .scroller {
     overflow-x: auto;
+    padding: 5px;
   }
   .month-row {
     position: relative;
@@ -301,6 +323,7 @@
   }
   .grid {
     display: grid;
+    width: max-content;
     grid-template-rows: repeat(7, var(--cell));
     grid-auto-columns: var(--cell);
     gap: 4px;
@@ -309,30 +332,34 @@
   .row-label {
     display: none;
   }
-  .cell-wrap {
-    display: contents;
+  .grid .cell-wrap {
+    min-width: 0;
+    min-height: 0;
   }
-  .cell {
+  .grid .cell {
+    display: block;
     width: var(--cell);
     height: var(--cell);
+    min-width: 0;
+    min-height: 0;
     border-radius: 4px;
     border: 1px solid var(--border);
-    background: var(--raised);
+    background: var(--intensity-fill, var(--raised));
     padding: 0;
   }
-  .cell[data-intensity='1'] {
-    background: var(--accent-moss-deep);
+  [data-intensity='1'] {
+    --intensity-fill: var(--accent-moss-deep);
   }
-  .cell[data-intensity='2'] {
-    background: var(--accent-moss-muted);
+  [data-intensity='2'] {
+    --intensity-fill: var(--accent-moss-muted);
   }
-  .cell[data-intensity='3'] {
-    background: var(--accent-candle);
+  [data-intensity='3'] {
+    --intensity-fill: var(--accent-candle);
   }
-  .cell[data-intensity='4'] {
-    background: var(--accent-candle-glow);
+  [data-intensity='4'] {
+    --intensity-fill: var(--accent-candle-glow);
   }
-  .cell.outside-range {
+  .grid .cell.outside-range {
     border-style: dashed;
     opacity: 0.5;
     background: transparent;
@@ -377,6 +404,20 @@
       500 12px/20px 'Geist',
       system-ui,
       sans-serif;
+  }
+  .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .legend li::before {
+    content: '';
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: var(--intensity-fill, var(--raised));
   }
   .list-days ol {
     margin: 8px 0 0;

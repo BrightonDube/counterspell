@@ -180,6 +180,51 @@ test('an in-progress run is visible without inventing a judged outcome', async (
   await context.close();
 });
 
+for (const width of [390, 1680]) {
+  test(`a populated ledger lays out seven rows at ${width}px`, async ({
+    browser
+  }) => {
+    const context = await asUser(browser, 4090);
+    const page = await context.newPage();
+    await page.setViewportSize({ width, height: 950 });
+    await page.goto('/dashboard');
+    const grid = page.getByRole('grid', { name: /Practice by day/ });
+    await expect(grid).toBeVisible();
+
+    for (const [range, size] of [
+      ['3 months', 21],
+      ['6 months', 21],
+      ['1 year', 11]
+    ]) {
+      await page.getByRole('radio', { name: range }).click();
+      const layout = await grid.evaluate((element) => {
+        const cells = [...element.querySelectorAll('button.cell')].map((cell) =>
+          cell.getBoundingClientRect()
+        );
+        return {
+          rows: new Set(cells.map((cell) => cell.top)).size,
+          first: cells[0].toJSON(),
+          nextDay: cells[1].toJSON(),
+          nextWeek: cells[7].toJSON()
+        };
+      });
+      expect(layout.rows).toBe(7);
+      expect(layout.first.width).toBe(size);
+      expect(layout.first.height).toBe(size);
+      expect(layout.first.x).toBe(layout.nextDay.x);
+      expect(layout.first.y).toBe(layout.nextWeek.y);
+      expect(layout.nextWeek.x).toBeGreaterThan(layout.first.x);
+    }
+    const art = await page.locator('.hero-art').boundingBox();
+    const familiar = await page.locator('.hero-art .familiar').boundingBox();
+    expect(familiar.y).toBeGreaterThanOrEqual(art.y);
+    expect(familiar.y + familiar.height).toBeLessThanOrEqual(
+      art.y + art.height
+    );
+    await context.close();
+  });
+}
+
 test('the one-year heatmap and extensive history remain usable on mobile', async ({
   browser
 }) => {
