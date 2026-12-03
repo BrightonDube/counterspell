@@ -48,6 +48,29 @@ test('the slash key focuses the search box', async ({ browser }) => {
   await context.close();
 });
 
+test('spell rows use the main column and are reachable above the mobile fold', async ({
+  browser
+}) => {
+  const context = await asUser(browser, firstUser);
+  const page = await context.newPage();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/problems');
+  const row = page.locator('[data-row]').first();
+  await expect(row).toBeVisible();
+  const desktop = await row.boundingBox();
+  expect(desktop?.width).toBeGreaterThan(600);
+  expect(desktop?.y).toBeLessThan(900);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const sidebar = page.locator('.sidebar-disclosure');
+  await expect(sidebar).not.toHaveAttribute('open', '');
+  const mobile = await row.boundingBox();
+  expect(mobile?.y).toBeLessThan(844);
+  await sidebar.getByText('Schools and topics', { exact: true }).click();
+  await expect(sidebar).toHaveAttribute('open', '');
+  await context.close();
+});
+
 test('reduced motion stops every running .scene animation on the Grimoire', async ({
   browser
 }) => {

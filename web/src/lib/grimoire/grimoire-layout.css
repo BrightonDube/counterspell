@@ -4,12 +4,13 @@
    Selectors are prefixed with .grimoire so they beat the scoped component styles they refine. */
 
 .grimoire .layout {
-  grid-template-columns: 208px 24px minmax(0, 1fr);
+  grid-template-columns: 208px minmax(0, 1fr);
+  gap: 24px;
 }
 
 @media (min-width: 1280px) {
   .grimoire .layout {
-    grid-template-columns: 228px 24px minmax(0, 1fr);
+    grid-template-columns: 228px minmax(0, 1fr);
   }
 }
 
@@ -19,7 +20,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .grimoire .sidebar-summary {
+  .grimoire .sidebar-disclosure > .sidebar-summary {
     display: flex;
     cursor: pointer;
   }
@@ -32,9 +33,35 @@
 }
 
 @media (max-width: 767px) {
-  .grimoire .toolbar,
-  .grimoire .controls {
-    flex-wrap: wrap;
+  .grimoire .layout {
+    margin-top: 0.5rem;
+    gap: 0.5rem;
+  }
+
+  .grimoire .layout .main {
+    gap: 0.5rem;
+  }
+
+  .grimoire .main .toolbar {
+    gap: 0.5rem;
+  }
+
+  .grimoire .toolbar .controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .grimoire .controls .field {
+    min-width: 0;
+  }
+
+  .grimoire .controls .search {
+    grid-column: 1 / -1;
+  }
+
+  .grimoire .controls .control {
+    width: 100%;
   }
 
   .grimoire .list .row {

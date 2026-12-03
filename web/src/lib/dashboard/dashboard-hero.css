@@ -4,7 +4,7 @@
 
 .dashboard-hero {
   width: min(1200px, 100%);
-  height: 270px;
+  min-height: 270px;
   margin: 0 auto;
   padding: 32px;
   box-sizing: border-box;
@@ -68,4 +68,41 @@
   position: absolute;
   left: 8%;
   bottom: 6%;
+}
+
+@media (max-width: 767px) {
+  .dashboard-hero {
+    min-height: 0;
+    padding: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'art' 'text';
+    gap: 16px;
+  }
+
+  .dashboard-hero .hero-art {
+    grid-area: art;
+    min-height: 128px;
+    display: grid;
+    align-items: end;
+  }
+
+  .dashboard-hero .familiar-slot {
+    position: relative;
+    inset: auto;
+    justify-self: start;
+    margin: 8px 12px;
+  }
+
+  .dashboard-hero .familiar-slot img {
+    width: 80px;
+    height: 80px;
+  }
+
+  .dashboard-hero .hero-text {
+    grid-area: text;
+  }
+
+  .dashboard-hero .hero-actions {
+    margin-bottom: 0;
+  }
 }

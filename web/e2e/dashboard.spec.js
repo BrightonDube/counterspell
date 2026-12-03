@@ -104,6 +104,33 @@ test('a failed dashboard request shows the retry state and recovers', async ({
   await context.close();
 });
 
+test('both practice actions fit above the stats on an empty mobile dashboard', async ({
+  browser
+}) => {
+  const context = await asUser(browser, OTHER);
+  const page = await context.newPage();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/dashboard');
+  await expect(
+    page.getByRole('heading', { name: 'No practice yet' })
+  ).toBeVisible();
+  const hero = page.locator('.dashboard-hero');
+  const stats = await page
+    .getByRole('region', { name: 'Dashboard statistics' })
+    .boundingBox();
+  expect(stats).not.toBeNull();
+  for (const action of [
+    hero.locator('.hero-actions a'),
+    hero.getByRole('button', { name: 'Random unsolved' })
+  ]) {
+    await expect(action).toBeVisible();
+    const box = await action.boundingBox();
+    expect(box.y + box.height).toBeLessThanOrEqual(stats.y);
+    expect(box.y + box.height).toBeLessThanOrEqual(844);
+  }
+  await context.close();
+});
+
 test('without a session the dashboard asks the visitor to sign in', async ({
   page
 }) => {

@@ -44,7 +44,11 @@ describe('GrimoireHeaderBand', () => {
         shown: 200
       }
     });
-    expect(screen.getByText('Showing the first 200 spells.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Showing the first 200 spells. Search and filters apply to these spells.'
+      )
+    ).toBeTruthy();
   });
 
   it('does not show the truncation notice when every published spell is listed', () => {

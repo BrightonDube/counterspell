@@ -30,28 +30,30 @@ function mediaBlock(query: string): string {
 }
 
 describe('Grimoire sidebar width (T65)', () => {
-  it('uses a 228 px sidebar at 1280 px and wider', () => {
+  it('uses a 228 px sidebar and a flexible list at 1280 px and wider', () => {
     expect(mediaBlock('(min-width: 1280px)')).toMatch(
-      /\.grimoire \.layout\s*\{\s*grid-template-columns:\s*228px/
+      /\.grimoire \.layout\s*\{\s*grid-template-columns:\s*228px minmax\(0, 1fr\);/
     );
   });
 
-  it('uses a 208 px sidebar from 1024 to 1279 px', () => {
+  it('uses a 208 px sidebar, a flexible list and a gap from 1024 to 1279 px', () => {
     expect(css).toMatch(
-      /\.grimoire \.layout\s*\{\s*grid-template-columns:\s*208px/
+      /\.grimoire \.layout\s*\{\s*grid-template-columns:\s*208px minmax\(0, 1fr\);\s*gap:\s*24px;/
     );
   });
 });
 
 describe('Grimoire sidebar disclosure (T65)', () => {
-  it('wraps the schools and topics in a details element that is open by default', () => {
-    expect(sidebarSource).toMatch(/<details class="sidebar-disclosure" open>/);
+  it('wraps the schools and topics in a breakpoint-aware native disclosure', () => {
+    expect(sidebarSource).toMatch(
+      /<details class="sidebar-disclosure" bind:open>/
+    );
     expect(sidebarSource).toMatch(/<\/details>\s*<\/aside>/);
   });
 
   it('shows the disclosure summary only below 1024 px', () => {
     expect(mediaBlock('(max-width: 1023px)')).toMatch(
-      /\.grimoire \.sidebar-summary\s*\{\s*display:\s*flex/
+      /\.grimoire \.sidebar-disclosure > \.sidebar-summary\s*\{\s*display:\s*flex/
     );
     expect(mediaBlock('(min-width: 1024px)')).toMatch(
       /\.sidebar-disclosure > \.sidebar-summary\s*\{\s*display:\s*none/
@@ -66,9 +68,12 @@ describe('Grimoire sidebar disclosure (T65)', () => {
 });
 
 describe('Grimoire phone layout (T65)', () => {
-  it('wraps the toolbar and chips below 768 px', () => {
+  it('gives phone filters two columns and search a full row', () => {
     expect(mediaBlock('(max-width: 767px)')).toMatch(
-      /\.grimoire \.toolbar,\s*\.grimoire \.controls\s*\{\s*flex-wrap:\s*wrap/
+      /\.grimoire \.toolbar \.controls\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/
+    );
+    expect(mediaBlock('(max-width: 767px)')).toMatch(
+      /\.grimoire \.controls \.search\s*\{\s*grid-column:\s*1 \/ -1/
     );
   });
 
