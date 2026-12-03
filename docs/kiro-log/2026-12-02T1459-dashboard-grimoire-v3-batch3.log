@@ -1,0 +1,64 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by checking the branch, the working tree, and the spec-driver prompt.
+[tool] Check branch, status, spec-driver prompt and blockers
+[tool] Read the dashboard-grimoire-v3 task list
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+The branch is correct. Next I'll list the open tasks and the blocker status.
+[tool] List open tasks and blocker markers
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Tasks T33 to T44 are the next twelve. I'll read their full text.
+[tool] Read tasks T33 to T44
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+These are twelve UI tasks. Before writing anything I'll look at the existing dashboard code and the design sections these tasks cite.
+[tool] List dashboard lib and read heatmap code
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The heatmap model is clear. Next I need the design sections for the stats strip, ledger, chips and submissions, plus the dashboard types.
+[tool] Index design.md headings
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read design sections for strip, ledger, chips, data
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The data-model and ledger sections are clear. I'll read the properties for these tasks, then the current dashboard types, summary and screen.
+[tool] Read properties, test strategy, types and summary
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Most of the data layer from earlier tasks already exists in `types.ts` and `summary.ts`. Next I'll check test conventions, the art assets the strip needs, and the current screen.
+[tool] Check test conventions, art assets, screen imports and deps
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The grimoire folder does not exist yet, so the ledger's empty-state icon uses an inline SVG until T53 as the task says. Next I'll check what the existing heatmap tests assert, so the label changes do not break them.
+[tool] Inspect heatmap tests and conventions
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Two existing heatmap tests assert the current aria wording ("accepted submission"), and the spec asks for "accepted solutions" in the tooltip. I'll keep the aria wording so those tests still pass and note the difference. Next I'll check how the hero references art and styles, so the new components match.
+[tool] Check image, style and token conventions
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The tokens and layout conventions are clear. I'll confirm how art URLs are written, then start T33 with its RED test.
+[tool] Check art URL and style conventions
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I'll write the RED test for the stats strip. It covers the four statistics, the icon attributes, and the null review case.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
