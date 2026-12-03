@@ -17,6 +17,12 @@ declare module 'cm-chessboard' {
   }
   export class Chessboard {
     constructor(context: HTMLElement, props?: Record<string, unknown>);
+    /** Resize state from the pinned cm-chessboard 8.x view. */
+    view?: {
+      container: HTMLElement;
+      width: number;
+      handleResize(): void;
+    };
     setPosition(fen: string, animated?: boolean): Promise<void>;
     getPosition(): string;
     /** `null` removes the piece from the square. */
