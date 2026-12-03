@@ -246,12 +246,17 @@ describe('DashboardHero art zone (T32)', () => {
     expect(wraith?.getAttribute('alt')).toBe('');
   });
 
-  // Breaks if the Familiar is missing from the art zone, so the mascot never appears on the dashboard.
-  it('places the Familiar inside the art zone', () => {
+  // Owner decision 2026-12-03: the pumpkin leaves the hero. The art zone already carries the painted scene, the
+  // bats and the wraith, and the Familiar's caption was unreadable over the fog. Breaks if the mascot or its
+  // transcript creep back into the hero.
+  it('keeps the Familiar and its caption out of the crowded art zone', () => {
     const { container } = render(DashboardHero, {
       props: { suggestedChallenges: [], reviewSummary: null }
     });
-    expect(container.querySelector('.hero-art .familiar')).not.toBeNull();
+    expect(container.querySelector('.hero-art .familiar')).toBeNull();
+    expect(container.querySelector('.hero-art .familiar-slot')).toBeNull();
+    expect(container.querySelector('.hero-art .caption')).toBeNull();
+    expect(container.querySelector('.hero-art .bubble')).toBeNull();
   });
 
   // Breaks if the hero size drifts from the approved 1200 by 260 to 280 pixel box at 1440 wide.
