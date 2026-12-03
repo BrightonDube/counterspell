@@ -19,9 +19,12 @@
         <li>
           <a
             class="chip"
-            href={resolve(`/problems?concept=${encodeURIComponent(concept.slug)}`)}
+            href={resolve(
+              `/problems?concept=${encodeURIComponent(concept.slug)}`
+            )}
             aria-label="{concept.name}, {concept.failureCount} failed attempts, open in Grimoire"
-           class:focus-candle={true}>
+            class:focus-candle={true}
+          >
             <span class="name">{concept.name}</span>
             <span class="count">{concept.failureCount}</span>
           </a>
@@ -32,9 +35,26 @@
 {/if}
 
 <style>
-  .concepts { display: grid; gap: 8px; }
-  .title { margin: 0; font: 600 18px/26px 'Geist', system-ui, sans-serif; color: var(--text); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  .concepts {
+    display: grid;
+    gap: 8px;
+  }
+  .title {
+    margin: 0;
+    font:
+      600 18px/26px 'Geist',
+      system-ui,
+      sans-serif;
+    color: var(--text);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
   .chip {
     display: inline-flex;
     align-items: center;
@@ -46,8 +66,20 @@
     background: var(--raised);
     color: var(--text);
     text-decoration: none;
-    font: 500 14px/22px 'Geist', system-ui, sans-serif;
+    font:
+      500 14px/22px 'Geist',
+      system-ui,
+      sans-serif;
   }
-  .chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-  .count { font: 500 13px/20px 'JetBrains Mono', ui-monospace, monospace; color: var(--accent-candle); }
+  .chip:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .count {
+    font:
+      500 13px/20px 'JetBrains Mono',
+      ui-monospace,
+      monospace;
+    color: var(--accent-candle);
+  }
 </style>

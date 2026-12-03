@@ -49,7 +49,9 @@ function toActivity(
   }));
 }
 
-function allDays(weeks: ReturnType<typeof buildContributionHeatmap>['weeks']): HeatmapDay[] {
+function allDays(
+  weeks: ReturnType<typeof buildContributionHeatmap>['weeks']
+): HeatmapDay[] {
   return weeks.flatMap((week) => week.days);
 }
 
@@ -58,7 +60,11 @@ describe('candle ledger tooltips and labels', () => {
   it('states each day counts in its tooltip and label, and adds an attempts line only when attempts is set', () => {
     fc.assert(
       fc.property(historyArb, todayArb, rangeArb, (history, today, range) => {
-        const view = buildContributionHeatmap(toActivity(history), today, range);
+        const view = buildContributionHeatmap(
+          toActivity(history),
+          today,
+          range
+        );
         for (const day of allDays(view.weeks)) {
           const lines = tooltipLines(day);
           expect(lines[0]).toBe(day.date);
@@ -84,12 +90,18 @@ describe('candle ledger month label placement', () => {
   it('places every month label over the week containing the first of the month, or at column 0 for a partial start', () => {
     fc.assert(
       fc.property(historyArb, todayArb, rangeArb, (history, today, range) => {
-        const view = buildContributionHeatmap(toActivity(history), today, range);
+        const view = buildContributionHeatmap(
+          toActivity(history),
+          today,
+          range
+        );
         for (const label of view.monthLabels) {
           const week = view.weeks[label.column];
           expect(week).toBeDefined();
           if (!week) continue;
-          const hasFirst = week.days.some((day) => day.dayOfMonth === 1 && !day.future);
+          const hasFirst = week.days.some(
+            (day) => day.dayOfMonth === 1 && !day.future
+          );
           if (label.column === 0) continue;
           expect(hasFirst).toBe(true);
         }

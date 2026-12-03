@@ -54,11 +54,15 @@ test('an owner sees real counts and no other user sees them or the code', async 
 
   const ownerPage = await owner.newPage();
   await ownerPage.goto('/dashboard');
-  const summary = ownerPage.locator('section[aria-label="Dashboard statistics"]');
+  const summary = ownerPage.locator(
+    'section[aria-label="Dashboard statistics"]'
+  );
   await expect(summary).toBeVisible();
   // test-change: DSH-1 (v3 layout: the stats strip replaced the practice summary; labels follow it)
   await expect(summary).toContainText('Spells solved');
-  await expect(summary.locator('p.stat-value').first()).toHaveText(/^1 \/ \d+$/);
+  await expect(summary.locator('p.stat-value').first()).toHaveText(
+    /^1 \/ \d+$/
+  );
   await expect(ownerPage.getByText('Accepted').first()).toBeVisible();
   await expect(ownerPage.getByText('No practice yet')).toHaveCount(0);
   // DR-5: recent submissions list outcomes, never source code.
@@ -163,7 +167,9 @@ test('the one-year heatmap and extensive history remain usable on mobile', async
     'on'
   );
   await expect(
-    page.getByText(/active days in the selected 12-month range\. Dates use UTC\./)
+    page.getByText(
+      /active days in the selected 12-month range\. Dates use UTC\./
+    )
   ).toBeVisible();
   const intensityCounts = await page.evaluate(() => ({
     one: document.querySelectorAll('button.cell[data-intensity="1"]').length,
@@ -243,10 +249,10 @@ test('the heatmap never widens the page on a mobile viewport', async ({
     const section = document.querySelector(
       'section[aria-labelledby="ledger-title"]'
     );
-    const firstVisibleLabel = [
-      ...section.querySelectorAll('.month')
-    ].find((label) => label.getClientRects().length > 0);
-    const firstCell = section.querySelector("button.cell");
+    const firstVisibleLabel = [...section.querySelectorAll('.month')].find(
+      (label) => label.getClientRects().length > 0
+    );
+    const firstCell = section.querySelector('button.cell');
     return {
       labelX: firstVisibleLabel.getBoundingClientRect().x,
       cellX: firstCell.getBoundingClientRect().x
@@ -296,7 +302,9 @@ test('the default heatmap initializes at the latest end when a narrow mobile vie
 // dashboard-grimoire-v3 T72: no horizontal page scroll, keyboard order, arrow keys and reduced motion
 // (requirements 20.7, 4.2, 23.3).
 for (const width of [390, 1024, 1440]) {
-  test(`dashboard has no horizontal page scroll at ${width} px`, async ({ browser }) => {
+  test(`dashboard has no horizontal page scroll at ${width} px`, async ({
+    browser
+  }) => {
     const context = await asUser(browser, OWNER);
     const page = await context.newPage();
     await page.setViewportSize({ width, height: 900 });
@@ -334,10 +342,15 @@ test('keyboard tab order moves down the page', async ({ browser }) => {
   await context.close();
 });
 
-test('arrow keys move focus across the candle ledger cells', async ({ browser }) => {
+test('arrow keys move focus across the candle ledger cells', async ({
+  browser
+}) => {
   const context = await asUser(browser, OWNER);
   // The ledger only renders cells once the user has activity, so this test submits first.
-  await submitAccepted(context, 'def two_sum(nums, target):\n    return [0, 1]\n');
+  await submitAccepted(
+    context,
+    'def two_sum(nums, target):\n    return [0, 1]\n'
+  );
   const page = await context.newPage();
   await page.goto('/dashboard');
   await page.waitForLoadState('networkidle');
@@ -346,11 +359,17 @@ test('arrow keys move focus across the candle ledger cells', async ({ browser })
   await page.keyboard.press('ArrowRight');
   const after = await page.evaluate(() => document.activeElement?.className);
   expect(after).toContain('cell');
-  expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).not.toBeNull();
+  expect(
+    await page.evaluate(() =>
+      document.activeElement?.getAttribute('aria-label')
+    )
+  ).not.toBeNull();
   await context.close();
 });
 
-test('reduced motion stops every running .scene animation on the dashboard', async ({ browser }) => {
+test('reduced motion stops every running .scene animation on the dashboard', async ({
+  browser
+}) => {
   const context = await browser.newContext({
     baseURL: BASE_URL,
     reducedMotion: 'reduce',

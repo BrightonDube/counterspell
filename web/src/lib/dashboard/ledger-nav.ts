@@ -2,13 +2,18 @@
 // The grid is column-major: each column is one week of seven days, Monday first. The index of a cell is
 // `week * 7 + weekday`, so ArrowUp and ArrowDown move one day and ArrowLeft and ArrowRight move one week.
 
-export type LedgerKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End';
+export type LedgerKey =
+  'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End';
 
 /**
  * Returns the index of the cell that receives focus after `key`. A move that leaves the grid or lands on an
  * unselectable cell keeps the current index. Home and End jump to the first and last selectable cell.
  */
-export function nextCell(index: number, key: LedgerKey | string, selectable: readonly boolean[]): number {
+export function nextCell(
+  index: number,
+  key: LedgerKey | string,
+  selectable: readonly boolean[]
+): number {
   if (key === 'Home') return firstSelectable(selectable) ?? index;
   if (key === 'End') return lastSelectable(selectable) ?? index;
   const delta = deltaFor(key);

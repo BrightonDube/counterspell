@@ -254,7 +254,9 @@ describe('DashboardScreen', () => {
     expect(hero.textContent).toContain('Pairs Four');
     expect(hero.textContent).toContain('Practice a weak concept');
     const stats = screen.getByRole('region', { name: 'Dashboard statistics' });
-    expect(hero.compareDocumentPosition(stats) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      hero.compareDocumentPosition(stats) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
   // Breaks if dashboard history silently mixes Run rows into final judged submissions or loses the complete-history link (DR-5/DR-6).
@@ -385,7 +387,9 @@ describe('DashboardScreen', () => {
     expect(hrefs).toContain('/break');
     expect(hrefs).toContain('/problems');
     // test-change: DSH-1 (Requirement 14.4: the ledger invites the first spell)
-    expect(screen.getByText('Light your first candle: practise a spell.')).toBeTruthy();
+    expect(
+      screen.getByText('Light your first candle: practise a spell.')
+    ).toBeTruthy();
   });
 
   // Breaks if the solved count, streak, weak concept or recent submission is missing or shows the wrong words (DR-1/DR-5).

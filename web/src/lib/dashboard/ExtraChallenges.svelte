@@ -20,7 +20,11 @@
     <ol class="rows">
       {#each challenges as challenge (challenge.slug)}
         <li>
-          <a class="row" href={resolve('/problems/[slug]', { slug: challenge.slug })} class:focus-candle={true}>
+          <a
+            class="row"
+            href={resolve('/problems/[slug]', { slug: challenge.slug })}
+            class:focus-candle={true}
+          >
             <span class="name">{challenge.title}</span>
             <span class="difficulty" data-difficulty={challenge.difficulty}>
               <span aria-hidden="true">{SHAPES[challenge.difficulty]}</span>
@@ -35,9 +39,25 @@
 {/if}
 
 <style>
-  .extra { display: grid; gap: 8px; }
-  .title { margin: 0; font: 600 18px/26px 'Geist', system-ui, sans-serif; color: var(--text); }
-  .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .extra {
+    display: grid;
+    gap: 8px;
+  }
+  .title {
+    margin: 0;
+    font:
+      600 18px/26px 'Geist',
+      system-ui,
+      sans-serif;
+    color: var(--text);
+  }
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+  }
   .row {
     display: grid;
     grid-template-columns: 1fr auto auto;
@@ -50,7 +70,22 @@
     color: var(--text);
     text-decoration: none;
   }
-  .row:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-  .name { font: 500 15px/24px 'Geist', system-ui, sans-serif; }
-  .difficulty, .concept { font: 500 13px/20px 'Geist', system-ui, sans-serif; color: var(--text-muted); }
+  .row:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .name {
+    font:
+      500 15px/24px 'Geist',
+      system-ui,
+      sans-serif;
+  }
+  .difficulty,
+  .concept {
+    font:
+      500 13px/20px 'Geist',
+      system-ui,
+      sans-serif;
+    color: var(--text-muted);
+  }
 </style>
