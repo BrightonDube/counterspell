@@ -147,3 +147,15 @@ Open: the script ceiling in `web/e2e/workspace-perf.spec.js`.
 - I did not raise the 3.0 MB ceiling, because that would weaken a performance guard. Options for Brighton: (a) raise the ceiling to about 3.1 MB and update the comment, or (b) trim shared code loaded by the workspace route (for example lazy-load `AutopsyCard` and `HintPanel`, which render only after a finished run).
 - Next step: after the decision, rerun `npm --prefix web run e2e -- e2e/workspace-perf.spec.js`.
 - `.kiro/specs/workspace-performance-costume/baseline-latest.json` is rewritten by that test on every run. It is still modified and not committed, on purpose.
+
+## Gate fix pass 2 (3 Dec 2026, gate run 23c7a5ed)
+
+| Step | Failure | Fix | Commit |
+|---|---|---|---|
+| check | svelte-check, 2 a11y warnings: `CandleLedger` grid had a `role="grid"` interactive role with no tabindex; `CandleStatusIcon` span had pointer handlers and no role. | Grid gets `tabindex="-1"` (cells keep the roving tabindex, so the tab order is unchanged). Icon span gets `role="presentation"`. svelte-check: 0 errors, 0 warnings. Both component test files pass (38 tests). | 05c595e5 |
+| clippy | `unused dependency axum-extra` in `counterspell-server`. Nothing in the workspace imports it. | Removed the dependency from `crates/server/Cargo.toml` and `Cargo.lock` (only `axum-extra` and `cookie` leave the lock). `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` passes. | 98489811 |
+| e2e | Still failing: `workspace-perf` "script before monaco-ready" (see the open item above). | Not fixed. Measured on this run: 3,018,072 bytes of script before the editor mark; the committed baseline totals 3,010,771. The workspace route does not import any dashboard or Grimoire module, so this spec's own changes do not explain the total. The Monaco core chunks total about 2.71 MB, and the TypeScript basic-language pack sits inside the core chunk. Trimming that needs a Monaco import restructure, which is a workspace-performance change. The 3.0 MB ceiling was not changed. | — |
+
+Notes:
+- `.kiro/specs/workspace-performance-costume/baseline-latest.json` was restored to HEAD with `git checkout` during this pass, because the gate run had rewritten it. The next run of that test rewrites it again.
+- The clippy step needs `cargo` on `PATH` (`/home/brighton/.cargo/bin`). The shell in this run did not have it.
