@@ -310,11 +310,13 @@ describe('GhostPanel ghost card', () => {
 describe('GhostPanel replay motion and honesty', () => {
   // Breaks if the replay claims to animate but every step appears at once: with three steps the
   // 3 s budget gives each step the 250 ms cap, so step n starts n * 250 ms after the first.
+  // test-change: T48. Motion tests use their own ghost content; the reveal is recorded once per content for the page. Assertions are unchanged.
+  // The reveal cache is per ghost content  // The reveal cache is per ghost content for the whole page, so each motion test uses its own content.
   it('staggers each recorded step by the planned delay when motion is allowed', () => {
     render(GhostPanel, {
       props: {
         status: 'completed',
-        ghost: wrongGhost(),
+        ghost: wrongGhost({ expected: 21 }),
         shrinkSteps: [],
         reducedMotion: false
       }
@@ -337,7 +339,7 @@ describe('GhostPanel replay motion and honesty', () => {
     const { container } = render(GhostPanel, {
       props: {
         status: 'completed',
-        ghost: wrongGhost(),
+        ghost: wrongGhost({ expected: 22 }),
         shrinkSteps: [],
         reducedMotion: false
       }

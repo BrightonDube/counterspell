@@ -2,11 +2,12 @@
   import { SvelteSet } from 'svelte/reactivity';
   // Ghosts whose reveal has already played in this page. A remount (a tab switch, a new stream event)
   // shows the static list instead of replaying the reveal. Keyed by ghost content, like the marks below.
+  // Read without tracking (see revealPlayed): recording the reveal must not re-derive the plan that is already playing.
   const revealedGhosts = new SvelteSet<string>();
 </script>
 
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { onDestroy, untrack } from 'svelte';
   import { planPlayback } from '../ghost/shrink-playback';
   import { playbackDurationMs, scheduleGhostMarks } from '../performance';
   import type { GhostView, ShrinkStepView } from '../ghost/types';
@@ -40,7 +41,9 @@
     ghost ? JSON.stringify([ghost.input, ghost.expected ?? null, ghost.got ?? null]) : ''
   );
   // The reveal plays once per ghost, and never under reduced motion (the list is shown static).
-  const revealPlayed = $derived(revealKey !== '' && revealedGhosts.has(revealKey));
+  const revealPlayed = $derived(
+    revealKey !== '' && untrack(() => revealedGhosts.has(revealKey))
+  );
   const plan = $derived(
     ghost
       ? planPlayback(ghost.shrink, ghost.input, reducedMotion || revealPlayed)
