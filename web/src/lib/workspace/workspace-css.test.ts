@@ -42,6 +42,7 @@ describe('workspace costume CSS (WP06)', () => {
 // the DOM order of its columns instead of the retired per-mode markup and Tailwind grid class.
 function columnsAt(query: string): string | null {
   const block = shell.match(
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- test-only pattern built from fixed strings in this file
     new RegExp(`${query}\\s*\\{[\\s\\S]*?grid-template-columns:\\s*([^;]+);`)
   );
   return block ? block[1].replace(/\s+/g, ' ').trim() : null;
