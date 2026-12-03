@@ -62,13 +62,19 @@ impl ProblemFilter {
     }
 }
 
-fn check_slug(value: &str, name: &str) -> Result<(), ApiError> {
-    let valid = !value.is_empty()
+/// The catalogue slug rule: 1 to 40 bytes, starting with a lower-case ASCII letter, then only lower-case
+/// letters, digits or hyphens. Shared with the submission-history filter so both use one rule.
+pub(crate) fn is_catalogue_slug(value: &str) -> bool {
+    !value.is_empty()
         && value.len() <= 40
         && value.starts_with(|c: char| c.is_ascii_lowercase())
         && value
             .chars()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+}
+
+fn check_slug(value: &str, name: &str) -> Result<(), ApiError> {
+    let valid = is_catalogue_slug(value);
     if valid {
         Ok(())
     } else {

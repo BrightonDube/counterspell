@@ -7,10 +7,9 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { PublicTest, TestVerdict } from '../runs/types';
 import type { GhostView } from '../ghost/types';
-import Familiar from '../familiar/Familiar.svelte';
-import { initialFamiliarState } from '../familiar/familiar-state';
+import RailFamiliar from '../familiar/RailFamiliar.svelte';
 import GhostPanel from './GhostPanel.svelte';
-import TestPanel from './TestPanel.svelte';
+import TestResultsTab from './TestResultsTab.svelte';
 import WorkspaceShell from './WorkspaceShell.svelte';
 import { rowView } from './test-rows';
 import type { LanguageSummary, ProblemDetail } from '../api/types';
@@ -173,11 +172,27 @@ describe('status and hidden rows', () => {
     expect(text).not.toContain('input');
     expect(text).not.toContain('expected');
     expect(text).not.toContain('got');
-    render(TestPanel, {
-      props: { status: 'completed', tests: [hidden] }
+    // test-change: IDE-3 (T56). TestPanel was replaced by TestResultsTab; the hidden-row check is unchanged.
+    const { container } = render(TestResultsTab, {
+      props: {
+        model: {
+          kind: 'live',
+          summary: null,
+          previousLabel: null,
+          rows: [
+            {
+              ordinal: 7,
+              state: 'reported',
+              verdict: 'fail',
+              label: 'Hidden test 7',
+              time: '12 ms',
+              sample: null
+            }
+          ]
+        }
+      }
     });
-    const region = screen.getByRole('region', { name: 'Tests' });
-    expect(region.textContent).not.toContain('input');
+    expect(container.textContent).not.toContain('input');
   });
 });
 
@@ -217,10 +232,9 @@ describe('accessibility', () => {
   });
 
   // Breaks if the Familiar loses its polite live text.
+  // test-change: FAM-1 (T56). The live text now comes from RailFamiliar; the polite region and waiting text are unchanged.
   it('keeps a polite live region for the Familiar state', () => {
-    render(Familiar, {
-      props: { measured: initialFamiliarState() }
-    });
+    render(RailFamiliar, { props: { stream: undefined } });
     const live = document.querySelector('[aria-live="polite"]');
     expect(live).not.toBeNull();
     expect(live?.textContent).toContain('waiting');
@@ -229,7 +243,7 @@ describe('accessibility', () => {
   // Breaks if any interactive element lacks a name or a 44px target.
   it('gives every shell control an accessible name and a 44px target', () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'desktop' }
+      props: { problem, languages }
     });
     for (const button of screen.getAllByRole('button')) {
       const name =

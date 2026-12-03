@@ -1,10 +1,9 @@
 <script lang="ts">
-  // The workspace layout. Desktop (1200px+) shows the problem beside the editor. Tablet
-  // (768-1199px) keeps the editor visible and moves the problem and results behind
-  // drawers with a persistent status strip. Narrow (<768px) stacks the regions in
-  // reading order with the problem first and collapsible. The results region shows the
-  // live run, or the last finished run until its replacement finishes. The shell never
-  // invents a result.
+  // The workspace layout. Desktop shows the problem beside the editor in a 420 px left column.
+  // Tablet (768-1199px) and narrow layouts stack the problem, the editor and the results in
+  // reading order with no drawers; every panel stays visible. A persistent status strip
+  // shows the run phase. The results region shows the live run, or the last finished run
+  // until its replacement finishes. The shell never invents a result.
   import { onDestroy, onMount, untrack } from 'svelte';
   import { createRunMarks, markWorkspace } from '../performance';
   import type { LanguageSummary, ProblemDetail } from '../api/types';
@@ -25,23 +24,28 @@
   } from '../familiar/familiar-state';
   import { requestAuthoredHint, type AuthoredHint } from '../api/hints';
   import { requestSpeechOnce } from '../familiar/bubble/request';
-  // Familiar loads as a stage-4 atmosphere chunk: it mounts only after the
-  // editor is usable, so its code and media never sit on the critical path.
-  let familiarChunk: ReturnType<typeof importFamiliar> | undefined;
-  function importFamiliar() {
-    return import('../familiar/Familiar.svelte');
-  }
-  function loadFamiliar() {
-    return (familiarChunk ??= importFamiliar());
-  }
+  import FamiliarRail from '../familiar/FamiliarRail.svelte';
+  import RailFamiliar from '../familiar/RailFamiliar.svelte';
+  import {
+    decideLiveReaction,
+    localStorageMarkerStore,
+    reactionKind,
+    type ReactionKind
+  } from '../familiar/seen-result';
   import { runOutcomeLabel, statusLabel } from './test-rows';
   import { session as authSession } from '../auth/session.svelte.js';
-  import AutopsyCard from './AutopsyCard.svelte';
   import ConsolePanel from './ConsolePanel.svelte';
   import { buildConsoleEntries } from './console-view';
+  import EfficiencyTab from './EfficiencyTab.svelte';
+  import { efficiencyModel } from './efficiency-view';
+  import ResultsTabs from './ResultsTabs.svelte';
   import EditorPanel from './EditorPanel.svelte';
-  import GhostPanel from './GhostPanel.svelte';
-  import HintPanel from './HintPanel.svelte';
+  import GhostHuntTab from './GhostHuntTab.svelte';
+  import GhostEngineCard from './GhostEngineCard.svelte';
+  import { ghostCardModel } from './ghost-card';
+  import MobileRunBar from './MobileRunBar.svelte';
+  import { runGate } from './run-gate';
+  import HintsTab from './HintsTab.svelte';
   import {
     failRung,
     initialLadder,
@@ -49,13 +53,15 @@
     requestNext,
     type LadderState
   } from './hint-ladder';
-  import ProblemPanel from './ProblemPanel.svelte';
+  import ProblemPane from './ProblemPane.svelte';
   import StatusAnnouncer from './StatusAnnouncer.svelte';
-  import TestPanel from './TestPanel.svelte';
+  import SubmissionsTab from './SubmissionsTab.svelte';
+  import TestResultsTab from './TestResultsTab.svelte';
+  import { resultRows } from './result-rows';
+  import { outcomeModel } from './outcome';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
-  import { createLayoutMode, type LayoutMode } from './layout-mode.svelte.js';
-  import { createReducedMotion } from './reduced-motion.svelte.js';
+  import { createMotion } from '../motion/motion.svelte';
   import {
     browserRunSessionDeps,
     createRunSession,
@@ -67,7 +73,6 @@
   let {
     problem,
     languages,
-    layout,
     reducedMotion,
     atmosphere,
     sessionDeps = browserRunSessionDeps,
@@ -80,7 +85,7 @@
   }: {
     problem: ProblemDetail;
     languages: LanguageSummary[];
-    layout?: LayoutMode;
+    /** Pins reduced motion for tests. Production reads the spec-1 motion helper. */
     reducedMotion?: boolean;
     /** Force the stage-4 atmosphere (Familiar, guess bubble) on. Tests inject
      * this; production derives it from the `monaco-ready` mark. */
@@ -91,17 +96,12 @@
     requestHint?: (submissionId: string, rung: number) => Promise<AuthoredHint>;
   } = $props();
 
-  const detected = createLayoutMode();
-  const mode = $derived(layout ?? detected.mode);
-  // The injected pins only seed the detectors; live values come from the media query.
-  const motion = createReducedMotion(untrack(() => reducedMotion));
+  // One markup tree for every width. CSS breakpoints on `.workspace-shell` set the columns (T55).
+  let shellRoot = $state<HTMLElement | undefined>();
+  const motion = createMotion(() => shellRoot);
+  const motionValue = $derived(reducedMotion ?? motion.reducedMotion);
 
   let problemOpen = $state(true);
-  let drawer = $state<'problem' | 'results' | null>(null);
-  let problemTrigger = $state<HTMLButtonElement>();
-  let resultsTrigger = $state<HTMLButtonElement>();
-  let problemDrawerEl = $state<HTMLElement>();
-  let resultsDrawerEl = $state<HTMLElement>();
 
   let runs = $state<RunSessionSnapshot>({ phase: 'idle' });
   let consoleOpen = $state(false);
@@ -237,6 +237,39 @@
   });
 
   const canRerunGhost = $derived(runs.stream?.ghost !== undefined);
+  // The editor owns the source, so "Run with this input" asks it to post the stored ghost.
+  let editorPanel = $state<{
+    runStoredGhost(): void;
+    runMode(mode: 'run' | 'submit'): void;
+  }>();
+  // The run gate lives in the shell (T54). The editor reports its load state and source size.
+  let editorReport = $state({
+    editorState: 'loading' as 'loading' | 'ready' | 'failed',
+    sourceBytes: 0,
+    limitBytes: 0
+  });
+  const gate = $derived(
+    runGate({
+      languagesOffered: languages.length,
+      editorState: editorReport.editorState,
+      inProgress,
+      sourceBytes: editorReport.sourceBytes,
+      maxSourceBytes: editorReport.limitBytes,
+      retryAt: null,
+      now: Date.now()
+    })
+  );
+  function runStoredGhostInput(): void {
+    editorPanel?.runStoredGhost();
+  }
+  // The Ghost Engine card opens the Ghost hunt tab. A forced tab is cleared when the learner picks a tab.
+  let forcedTab = $state<'ghost' | null>(null);
+  function openGhostTab(): void {
+    forcedTab = 'ghost';
+  }
+  const ghostCard = $derived(
+    ghostCardModel({ stream: runs.stream, phase: runs.phase })
+  );
 
   // The measured-only Familiar state. Only stream facts reach it; the mood can
   // never be guessed from edits or speech.
@@ -304,9 +337,52 @@
     familiarDeps.savePreferences(changed).catch(() => {});
   }
 
+  // One reaction per live result (T51). The stored marker is the last run id that reacted, read and written
+  // through the spec-1 marker store. A replayed or reloaded result has no live stream and never reacts.
+  // Signed-out visits use the `anon` key. Muted and reduced-motion visitors still get the marker, without
+  // the animation (RailFamiliar decides that).
+  const markers = localStorageMarkerStore(
+    typeof localStorage === 'undefined' ? undefined : localStorage
+  );
+  let reaction = $state<ReactionKind | null>(null);
+  let reactionSeq = $state(0);
+  $effect(() => {
+    if (runs.phase !== 'finished' || runs.runId === undefined) return;
+    if (runs.stream?.terminal === undefined) return;
+    const runId = runs.runId;
+    const terminal = runs.stream.terminal;
+    const userKey =
+      authSession.status === 'signed_in' && authSession.user
+        ? authSession.user.id
+        : 'anon';
+    const decision = untrack(() => {
+      const marker = markers.read(userKey);
+      return decideLiveReaction(marker, { runId, live: true });
+    });
+    if (!decision.react) return;
+    untrack(() => {
+      markers.write(userKey, decision.nextMarker ?? runId);
+      reaction = reactionKind({
+        verdict: terminal.kind === 'done' ? terminal.verdict : null,
+        mood: familiar.mood,
+        errored: terminal.kind !== 'done'
+      });
+      reactionSeq += 1;
+    });
+  });
+
+  function toggleMute(): void {
+    onPrefsChange({ muted: !prefs.muted, hidden: prefs.hidden });
+  }
+
+  function toggleHide(): void {
+    onPrefsChange({ muted: prefs.muted, hidden: !prefs.hidden });
+  }
+
   // One speech request per finished run. The guard covers remounts and reconnects.
   const speechGuard = createSpeechGuard();
   let speech = $state<SpeechResult | null>(null);
+  let speechPending = $state(false);
   let speechRunId = '';
   $effect(() => {
     if (runs.phase !== 'finished' || runs.runId === undefined) return;
@@ -319,12 +395,16 @@
     if (!speechGuard.claim(runId)) return;
     speech = null;
     speechRunId = runId;
+    speechPending = true;
     untrack(() => familiarDeps)
       .requestSpeech(runId)
       .then((result) => {
         if (speechRunId === runId) speech = result;
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (speechRunId === runId) speechPending = false;
+      });
   });
 
   // The authored ladder belongs to one finished run. A new run starts a new ladder; the server
@@ -338,6 +418,44 @@
     ladderRunId = runId;
     ladder = initialLadder(HINT_RUNGS);
   });
+
+  // The Hints tab shows the ladder of the finished run only. Before that it is locked.
+  const hintsStatus = $derived<'locked' | 'loading' | 'error' | 'ready'>(
+    runs.phase !== 'finished' || runs.runId === undefined
+      ? 'locked'
+      : ladder.error !== null
+        ? 'error'
+        : ladder.pending !== null
+          ? 'loading'
+          : 'ready'
+  );
+  const hintsNextRung = $derived<number | null>(
+    ladder.complete === true ||
+      ladder.capReached ||
+      ladder.revealed.length >= ladder.total
+      ? null
+      : ladder.revealed.length + 1
+  );
+  const signInHref = $derived(
+    resolve(`/login?return_to=${encodeURIComponent(page.url.pathname)}`)
+  );
+
+  // Test rows for the results region: the live stream, or the last finished run until a new one starts.
+  const resultRowsModel = $derived(
+    resultRows({
+      phase: runs.phase,
+      mode: runs.mode,
+      stream: runs.stream,
+      view: runs.view,
+      previous: runs.view,
+      samples: problem.samples
+    })
+  );
+  const outcomeView = $derived(
+    runs.stream?.terminal !== undefined
+      ? outcomeModel(runs.stream.terminal, runs.stream.tests)
+      : null
+  );
 
   async function onNextHint(): Promise<void> {
     // Only ask for the ladder the page is showing. A click before the ladder has switched to a
@@ -374,54 +492,33 @@
       ghostSourceId: ghost === undefined ? undefined : runs.stream?.runId
     });
   }
-
-  function focusFirst(el: HTMLElement): void {
-    const target = el.querySelector<HTMLElement>(
-      'button, [href], input, select, [tabindex]:not([tabindex="-1"])'
-    );
-    (target ?? el).focus();
-  }
-
-  const drawerEls = {
-    problem: () => problemDrawerEl,
-    results: () => resultsDrawerEl
-  } as const;
-  const triggers = {
-    problem: () => problemTrigger,
-    results: () => resultsTrigger
-  } as const;
-
-  function toggleDrawer(which: 'problem' | 'results'): void {
-    const closing = drawer === which;
-    drawer = closing ? null : which;
-    if (closing) triggers[which]()?.focus();
-  }
-
-  function closeDrawer(which: 'problem' | 'results'): void {
-    drawer = null;
-    triggers[which]()?.focus();
-  }
-
-  function drawerKeydown(
-    which: 'problem' | 'results',
-    event: KeyboardEvent
-  ): void {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      closeDrawer(which);
-    }
-  }
-
-  $effect(() => {
-    if (drawer !== null) {
-      const el = drawerEls[drawer]();
-      if (el) focusFirst(el);
-    }
-  });
 </script>
 
 {#snippet problemContent()}
-  <ProblemPanel {problem} />
+  <ProblemPane {problem} hints={hintsTab} submissions={submissionsTab} />
+{/snippet}
+
+{#snippet hintsTab()}
+  <HintsTab
+    status={hintsStatus}
+    revealed={ladder.revealed}
+    nextRung={hintsNextRung}
+    pending={ladder.pending !== null}
+    {signInHref}
+    onNext={onNextHint}
+  />
+{/snippet}
+
+{#snippet submissionsTab()}
+  <SubmissionsTab problem={problem.slug} {languages} {signInHref} />
+{/snippet}
+
+{#snippet testResults()}
+  <TestResultsTab
+    model={resultRowsModel}
+    outcome={outcomeView}
+    onRunAgain={() => editorPanel?.runMode('run')}
+  />
 {/snippet}
 
 {#snippet resultsContent()}
@@ -447,50 +544,89 @@
       {statusLabel(runs.stream?.status ?? 'queued')}
     </p>
   {/if}
-  {#if runs.phase === 'finished' && runs.view}
-    <TestPanel
-      status={runs.view.status}
-      tests={runs.view.tests}
-      terminal={runs.stream?.terminal}
-    />
-  {:else if runs.view && inProgress}
-    <TestPanel status={runs.view.status} tests={runs.view.tests} />
-  {:else if runs.stream}
-    <TestPanel
-      status={runs.stream.status}
-      tests={runs.stream.tests}
-      terminal={runs.stream.terminal}
-    />
-  {:else if runs.view}
-    <TestPanel status={runs.view.status} tests={runs.view.tests} />
-  {:else}
-    <p class="text-sm text-text-muted">
-      No run yet. Run samples or submit to see results here.
-    </p>
-  {/if}
-  {#if runs.stream}
-    <GhostPanel
-      status={runs.stream.status}
-      ghost={runs.stream.ghost ?? null}
-      shrinkSteps={runs.stream.shrinkSteps}
-      reducedMotion={motion.value}
-    />
-    <AutopsyCard ghost={runs.stream.ghost ?? null} />
-  {/if}
-  {#if runs.phase === 'finished' && runs.runId !== undefined}
-    <HintPanel {ladder} onNext={onNextHint} />
-  {/if}
-  {#if atmosphereOn}
-    {#await loadFamiliar() then { default: Familiar }}
-      <Familiar
-        measured={familiar}
-        {prefs}
-        {speech}
-        reducedMotion={motion.value}
-        {onPrefsChange}
+  <ResultsTabs
+    consoleCount={consoleEntries.length}
+    hasGhost={runs.stream !== undefined}
+    forceTab={forcedTab}
+    onSelect={() => (forcedTab = null)}
+  >
+    {#snippet tests()}
+      {@render testResults()}
+    {/snippet}
+    {#snippet consoleBody()}
+      <ConsolePanel
+        entries={consoleEntries}
+        open={consoleOpen}
+        onToggle={toggleConsole}
       />
-    {/await}
+    {/snippet}
+    {#snippet efficiency()}
+      <EfficiencyTab
+        model={efficiencyModel({
+          phase: runs.phase,
+          stream: runs.stream,
+          view: runs.view
+        })}
+      />
+    {/snippet}
+    {#snippet ghost()}
+      {#if runs.stream}
+        <GhostHuntTab
+          status={runs.stream.status}
+          ghost={runs.stream.ghost ?? null}
+          shrinkSteps={runs.stream.shrinkSteps}
+          reducedMotion={motionValue}
+          onRunInput={runStoredGhostInput}
+        />
+      {/if}
+    {/snippet}
+  </ResultsTabs>
+  {#if runs.stream}
+    <GhostEngineCard
+      model={ghostCard}
+      reducedMotion={motionValue}
+      onOpenHunt={openGhostTab}
+      onRunInput={runStoredGhostInput}
+    />
   {/if}
+{/snippet}
+
+{#snippet railColumn()}
+  <section
+    aria-label="Familiar rail"
+    class="flex min-w-0 flex-col gap-3 rounded border border-border bg-surface p-4"
+  >
+    {#if atmosphereOn}
+      <FamiliarRail
+        muted={prefs.muted}
+        hidden={prefs.hidden}
+        onMute={toggleMute}
+        onHide={toggleHide}
+        runFinished={runs.phase === 'finished'}
+        {speechPending}
+        {speech}
+      >
+        <RailFamiliar
+          stream={runs.stream}
+          hidden={prefs.hidden}
+          muted={prefs.muted}
+          {reaction}
+          {reactionSeq}
+          onShow={toggleHide}
+        />
+      </FamiliarRail>
+    {/if}
+  </section>
+{/snippet}
+
+{#snippet editorColumn()}
+  {@render editor()}
+  <section
+    aria-label="Results"
+    class="flex flex-col gap-3 rounded border border-border bg-surface p-4"
+  >
+    {@render resultsContent()}
+  </section>
 {/snippet}
 
 {#snippet problemAside()}
@@ -517,123 +653,69 @@
 
 {#snippet editor()}
   <EditorPanel
+    bind:this={editorPanel}
     {problem}
     {languages}
     busy={inProgress}
     {canRerunGhost}
     atmosphere={atmosphereOn}
     onRequest={requestRun}
-  />
-  <ConsolePanel
-    entries={consoleEntries}
-    open={consoleOpen}
-    onToggle={toggleConsole}
+    onGateReport={(report) => (editorReport = report)}
   />
 {/snippet}
 
-<!-- Costume layer: one candle-glow hairline along the frame's top edge. Pure
-     decoration — aria-hidden, pointer-events none, and no script ever queries
-     it, so its absence can never produce a console warning. -->
-<div class="workspace-ember" aria-hidden="true"></div>
+<div class="workspace-shell" bind:this={shellRoot}>
+  <!-- Costume layer: one candle-glow hairline along the frame's top edge. Pure
+       decoration: aria-hidden, pointer-events none, and no script ever queries
+       it, so its absence can never produce a console warning. -->
+  <div class="workspace-ember" aria-hidden="true"></div>
+  <p
+    role="status"
+    aria-label="Run status"
+    class="run-status rounded border border-border bg-surface px-4 py-3 text-sm text-text"
+  >
+    {statusStrip}
+  </p>
+  <div class="shell-problem">
+    {@render problemAside()}
+  </div>
+  <div class="shell-editor flex min-w-0 flex-col gap-4">
+    {@render editorColumn()}
+  </div>
+  <div class="shell-rail flex min-w-0 flex-col gap-4">
+    {@render railColumn()}
+  </div>
+</div>
 
-{#if mode === 'tablet'}
-  <div class="flex flex-col gap-4">
-    <p
-      role="status"
-      aria-label="Run status"
-      class="rounded border border-border bg-surface px-4 py-3 text-sm text-text"
-    >
-      {statusStrip}
-    </p>
-    <div class="flex gap-3">
-      <button
-        type="button"
-        bind:this={problemTrigger}
-        class="min-h-11 rounded border border-border-strong px-4 text-text"
-        aria-expanded={drawer === 'problem'}
-        aria-controls="problem-drawer"
-        onclick={() => toggleDrawer('problem')}
-      >
-        Problem
-      </button>
-      <button
-        type="button"
-        bind:this={resultsTrigger}
-        class="min-h-11 rounded border border-border-strong px-4 text-text"
-        aria-expanded={drawer === 'results'}
-        aria-controls="results-drawer"
-        onclick={() => toggleDrawer('results')}
-      >
-        Results
-      </button>
-    </div>
-    {@render editor()}
-    {#if drawer === 'problem'}
-      <div
-        id="problem-drawer"
-        role="dialog"
-        aria-label="Problem"
-        tabindex="-1"
-        bind:this={problemDrawerEl}
-        onkeydown={(event) => drawerKeydown('problem', event)}
-        class="rounded border border-border bg-surface p-4"
-      >
-        <div class="mb-3 flex justify-end">
-          <button
-            type="button"
-            class="min-h-11 rounded border border-border-strong px-4 text-text"
-            onclick={() => closeDrawer('problem')}
-          >
-            Close
-          </button>
-        </div>
-        {@render problemContent()}
-      </div>
-    {:else if drawer === 'results'}
-      <div
-        id="results-drawer"
-        role="dialog"
-        aria-label="Results"
-        tabindex="-1"
-        bind:this={resultsDrawerEl}
-        onkeydown={(event) => drawerKeydown('results', event)}
-        class="rounded border border-border bg-surface p-4"
-      >
-        <div class="mb-3 flex justify-end">
-          <button
-            type="button"
-            class="min-h-11 rounded border border-border-strong px-4 text-text"
-            onclick={() => closeDrawer('results')}
-          >
-            Close
-          </button>
-        </div>
-        {@render resultsContent()}
-      </div>
-    {/if}
-  </div>
-{:else if mode === 'narrow'}
-  <div class="flex min-w-0 flex-col gap-4">
-    {@render problemAside()}
-    {@render editor()}
-    <section
-      aria-label="Results"
-      class="flex flex-col gap-3 rounded border border-border bg-surface p-4"
-    >
-      {@render resultsContent()}
-    </section>
-  </div>
-{:else}
-  <div class="grid gap-4 grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]">
-    {@render problemAside()}
-    <div class="flex min-w-0 flex-col gap-4">
-      {@render editor()}
-      <section
-        aria-label="Results"
-        class="flex flex-col gap-3 rounded border border-border bg-surface p-4"
-      >
-        {@render resultsContent()}
-      </section>
-    </div>
-  </div>
-{/if}
+<!-- Below 768 px this bar is the run control (workspace-v3 T54). CSS hides it on wider layouts. -->
+<MobileRunBar
+  {gate}
+  onRun={() => editorPanel?.runMode('run')}
+  onSubmit={() => editorPanel?.runMode('submit')}
+/>
+
+<style>
+  /* Breakpoints (viewport.ts): 1280 px and up is three columns, 1024 to 1279 px a compact rail,
+     768 to 1023 px and narrower stacks the problem, editor and rail in reading order. */
+  .workspace-shell {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .run-status {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  @media (min-width: 1280px) {
+    .workspace-shell {
+      grid-template-columns: 420px minmax(0, 1fr) 300px;
+    }
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .workspace-shell {
+      grid-template-columns: 360px minmax(0, 1fr) 240px;
+    }
+  }
+</style>

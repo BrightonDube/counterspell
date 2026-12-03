@@ -2,7 +2,7 @@
 
 `Mascot.svelte` draws the Efficiency Familiar for one measured result. It owns no mood logic: the
 caller passes the measured mood and the text. The menu (mute and hide buttons) belongs to
-`ide-workspace` (`Familiar.svelte`).
+`ide-workspace` (`FamiliarRail.svelte`).
 
 ## Props
 

@@ -7,6 +7,13 @@ import { describe, expect, it } from 'vitest';
 
 const WEB_ROOT = process.cwd();
 const CSS_DIRS = ['src/lib/dashboard', 'src/lib/grimoire', 'src/lib/scene'];
+// workspace-v3 T58: the problem workspace keeps its keyframes in Svelte style blocks, so those files are read too.
+const SVELTE_STYLE_DIRS = [
+  'src/lib/workspace',
+  'src/lib/familiar',
+  'src/lib/motion',
+  'src/lib/editor'
+];
 const ALLOWED_ANIMATED = new Set([
   'transform',
   'opacity',
@@ -15,12 +22,19 @@ const ALLOWED_ANIMATED = new Set([
 ]);
 
 function cssFiles(): string[] {
-  return CSS_DIRS.flatMap((dir) => {
+  const css = CSS_DIRS.flatMap((dir) => {
     const full = join(WEB_ROOT, dir);
     return readdirSync(full, { recursive: true })
       .map((entry) => join(full, String(entry)))
       .filter((path) => statSync(path).isFile() && path.endsWith('.css'));
   });
+  const svelte = SVELTE_STYLE_DIRS.flatMap((dir) => {
+    const full = join(WEB_ROOT, dir);
+    return readdirSync(full, { recursive: true })
+      .map((entry) => join(full, String(entry)))
+      .filter((path) => statSync(path).isFile() && path.endsWith('.svelte'));
+  });
+  return [...css, ...svelte];
 }
 
 const sources = cssFiles().map((path) => ({
@@ -114,6 +128,26 @@ describe('CSS motion guard (T68)', () => {
     expect(props?.text).toMatch(
       /animation: candle-glow 4s ease-in-out infinite/
     );
+  });
+
+  it('bobs the workspace Familiar on a 5 s loop by at most 4 px', () => {
+    const bob = sources.find((source) =>
+      source.name.endsWith('familiar/RailFamiliar.svelte')
+    );
+    expect(bob?.text).toMatch(
+      /animation: familiar-bob 5s ease-in-out infinite/
+    );
+    // test-change: FAM-4 (the guard read the first translateY in the file, which is the one-off react-laugh bounce, not the idle bob)
+    const bobStart = bob?.text.indexOf('@keyframes familiar-bob') ?? -1;
+    const bobBody =
+      bobStart >= 0
+        ? (keyframeBodies((bob?.text ?? '').slice(bobStart))[0] ?? '')
+        : '';
+    const amounts = [...bobBody.matchAll(/translateY\(-(\d+)px\)/g)].map((m) =>
+      Number(m[1])
+    );
+    expect(amounts.length).toBeGreaterThan(0);
+    for (const px of amounts) expect(px).toBeLessThanOrEqual(4);
   });
 
   it('sets will-change only on selectors that animate', () => {

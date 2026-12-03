@@ -16,12 +16,18 @@
     value,
     language,
     label,
-    onChange
+    onChange,
+    onready,
+    onfailed
   }: {
     value: string;
     language: string;
     label: string;
     onChange: (source: string) => void;
+    /** Called once Monaco has created the editor. */
+    onready?: () => void;
+    /** Called when Monaco fails to load. A parent that passes this shows its own failure box. */
+    onfailed?: () => void;
   } = $props();
 
   let host: HTMLDivElement | undefined = $state();
@@ -56,9 +62,13 @@
         });
         status = 'ready';
         markWorkspace('monaco-ready');
+        onready?.();
       })
       .catch(() => {
-        if (!cancelled) status = 'failed';
+        if (!cancelled) {
+          status = 'failed';
+          onfailed?.();
+        }
       });
 
     return () => {
@@ -93,7 +103,7 @@
 <div class="flex flex-col gap-2">
   {#if status === 'loading'}
     <p role="status" class="text-sm text-text-muted">Loading editor</p>
-  {:else if status === 'failed'}
+  {:else if status === 'failed' && !onfailed}
     <div class="flex flex-col items-start gap-2">
       <p role="alert" class="text-sm text-danger">
         The editor could not load. Your source is still in the page.

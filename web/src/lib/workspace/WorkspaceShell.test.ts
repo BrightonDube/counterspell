@@ -1,4 +1,5 @@
 // Component tests for the responsive workspace shell (ide-workspace T09). Each test names the layout break it catches.
+// test-change: T38. The Hints panel mounts only when its tab is selected (Spell is selected on load, Requirement 3.3), so the hint tests select the Hints tab first. Assertions are unchanged.
 import {
   cleanup,
   fireEvent,
@@ -151,7 +152,7 @@ describe('WorkspaceShell', () => {
   // Breaks if a region is unnamed, so a screen-reader user cannot jump between problem, editor and results.
   it('exposes the problem, editor and results as named landmarks', () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'desktop' }
+      props: { problem, languages }
     });
     expect(screen.getByRole('complementary', { name: 'Problem' })).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Editor' })).toBeTruthy();
@@ -162,7 +163,7 @@ describe('WorkspaceShell', () => {
   // the Steel Night frame is supposed to wear it.
   it('dresses the frame with a decorative ember hidden from assistive tech', () => {
     const { container } = render(WorkspaceShell, {
-      props: { problem, languages, layout: 'desktop' }
+      props: { problem, languages }
     });
     const ember = container.querySelector('.workspace-ember');
     expect(ember, 'costume ember').not.toBeNull();
@@ -172,7 +173,7 @@ describe('WorkspaceShell', () => {
   // Breaks if the problem column cannot be collapsed, which leaves no room for the editor on a tablet.
   it('collapses and restores the problem column from its toggle', async () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'desktop' }
+      props: { problem, languages }
     });
     const toggle = screen.getByRole('button', { name: 'Hide problem' });
     const aside = screen.getByRole('complementary', { name: 'Problem' });
@@ -187,7 +188,7 @@ describe('WorkspaceShell', () => {
   // Breaks if a double click on Run queues two runs for one learner action.
   it('sends one run when Run is clicked twice', async () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'desktop' }
+      props: { problem, languages }
     });
     const run = screen.getByRole('button', { name: 'Run samples' });
     await fireEvent.click(run);
@@ -201,45 +202,25 @@ describe('WorkspaceShell', () => {
     });
   });
 
-  // Breaks if the tablet layout leaves the problem or results inline, so the editor and
-  // controls no longer remain the only persistent regions.
-  it('moves the problem and results behind labelled triggers on tablet', () => {
+  // test-change: IDE-5 — the tablet drawers were removed (T36); panels stay visible at tablet width.
+  // Breaks if the tablet layout hides the problem or results behind a trigger again.
+  it('keeps the problem and results visible on tablet with no drawer', () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'tablet' }
+      props: { problem, languages }
     });
     expect(screen.getByRole('region', { name: 'Editor' })).toBeTruthy();
-    for (const name of ['Problem', 'Results']) {
-      const trigger = screen.getByRole('button', { name });
-      expect(trigger.getAttribute('aria-expanded')).toBe('false');
-    }
+    expect(screen.getByRole('complementary', { name: 'Problem' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Results' })).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.queryByRole('complementary')).toBeNull();
-  });
-
-  // Breaks if opening a drawer does not move focus inside it, or Escape does not close
-  // the drawer and return focus to its trigger.
-  it('tablet drawer moves focus inside and Escape returns focus to the trigger', async () => {
-    render(WorkspaceShell, {
-      props: { problem, languages, layout: 'tablet' }
-    });
-    const trigger = screen.getByRole('button', { name: 'Problem' });
-    trigger.focus();
-    await fireEvent.click(trigger);
-    expect(trigger.getAttribute('aria-expanded')).toBe('true');
-
-    const drawer = screen.getByRole('dialog', { name: 'Problem' });
-    expect(drawer.contains(document.activeElement)).toBe(true);
-
-    await fireEvent.keyDown(drawer, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(document.activeElement).toBe(trigger);
+    expect(screen.queryByRole('button', { name: 'Problem' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Results' })).toBeNull();
   });
 
   // Breaks if the tablet layout loses the persistent status strip, so a learner cannot
   // see the run phase or terminal verdict while the results drawer is closed.
   it('shows a persistent status strip on tablet', () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'tablet' }
+      props: { problem, languages }
     });
     const strip = screen.getByRole('status', { name: 'Run status' });
     expect(strip.textContent).toContain('No run yet');
@@ -249,7 +230,7 @@ describe('WorkspaceShell', () => {
   // problem summary, then the editor and controls, then tests and results.
   it('stacks problem, editor and results in reading order when narrow', () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'narrow' }
+      props: { problem, languages }
     });
     const problemRegion = screen.getByRole('complementary', {
       name: 'Problem'
@@ -278,7 +259,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream)
       }
     });
@@ -288,7 +268,14 @@ describe('WorkspaceShell', () => {
     });
     await fireEvent.click(runButton);
 
+    // test-change: T56. The ghost card lives in the Ghost hunt tab, which renders only once selected.
     const results = screen.getByRole('region', { name: 'Results' });
+    await vi.waitFor(() => {
+      within(results).getByRole('tab', { name: 'Ghost hunt' });
+    });
+    await fireEvent.click(
+      within(results).getByRole('tab', { name: 'Ghost hunt' })
+    );
     await vi.waitFor(() => {
       expect(
         within(results).getByRole('region', { name: 'Ghost input' })
@@ -318,7 +305,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps
       }
     });
@@ -367,7 +353,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream),
         familiarDeps: { loadPreferences, savePreferences, requestSpeech },
         atmosphere: true
@@ -407,7 +392,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream),
         familiarDeps: { loadPreferences, savePreferences, requestSpeech },
         atmosphere: true
@@ -456,7 +440,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream, 'run-anon'),
         familiarDeps: {
           loadPreferences,
@@ -491,7 +474,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         atmosphere: true,
         familiarDeps: {
           loadPreferences,
@@ -520,7 +502,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         atmosphere: true,
         familiarDeps: {
           loadPreferences: () => pending,
@@ -536,7 +517,9 @@ describe('WorkspaceShell', () => {
     // The late read still applies the field the learner never touched.
     resolveLoad({ muted: false, hidden: true, speech: 'off' });
     await vi.waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Show' })).toBeTruthy();
+      expect(
+        screen.getByRole('button', { name: 'Show the Familiar' })
+      ).toBeTruthy();
     });
   });
 
@@ -556,25 +539,25 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream, 'run-hints'),
         familiarDeps: familiarOff(),
         requestHint
       }
     });
-    expect(screen.queryByRole('button', { name: 'Show hint 1' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reveal hint 1' })).toBeNull();
 
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Run samples' })
     );
+    await fireEvent.click(screen.getByRole('tab', { name: 'Hints' }));
     await fireEvent.click(
-      await screen.findByRole('button', { name: 'Show hint 1' })
+      await screen.findByRole('button', { name: 'Reveal hint 1' })
     );
     expect(await screen.findByText('Authored rung 1.')).toBeTruthy();
     expect(requestHint).toHaveBeenCalledWith('run-hints', 1);
 
     await fireEvent.click(
-      await screen.findByRole('button', { name: 'Show hint 2' })
+      await screen.findByRole('button', { name: 'Reveal hint 2' })
     );
     expect(await screen.findByText('Authored rung 2.')).toBeTruthy();
     expect(requestHint.mock.calls.map((call) => call[1])).toEqual([1, 2]);
@@ -628,7 +611,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: deps,
         familiarDeps: familiarOff(),
         requestHint
@@ -636,8 +618,9 @@ describe('WorkspaceShell', () => {
     });
     const run = await screen.findByRole('button', { name: 'Run samples' });
     await fireEvent.click(run);
+    await fireEvent.click(screen.getByRole('tab', { name: 'Hints' }));
     await fireEvent.click(
-      await screen.findByRole('button', { name: 'Show hint 1' })
+      await screen.findByRole('button', { name: 'Reveal hint 1' })
     );
     expect(requestHint).toHaveBeenLastCalledWith('run-a', 1);
 
@@ -647,13 +630,15 @@ describe('WorkspaceShell', () => {
       expect(
         (
           screen.getByRole('button', {
-            name: 'Show hint 1'
+            name: 'Reveal hint 1'
           }) as HTMLButtonElement
         ).disabled
       ).toBe(false);
     });
     // Run B asks for its own rung 1, then run A's old reply for rung 1 arrives first.
-    await fireEvent.click(screen.getByRole('button', { name: 'Show hint 1' }));
+    await fireEvent.click(
+      screen.getByRole('button', { name: 'Reveal hint 1' })
+    );
     expect(requestHint).toHaveBeenLastCalledWith('run-b', 1);
     pending.get('run-a')?.({ rung: 1, text: 'Stale rung 1.' });
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -678,7 +663,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream, 'run-hints-fail'),
         familiarDeps: familiarOff(),
         requestHint
@@ -687,19 +671,20 @@ describe('WorkspaceShell', () => {
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Run samples' })
     );
+    await fireEvent.click(screen.getByRole('tab', { name: 'Hints' }));
     await fireEvent.click(
-      await screen.findByRole('button', { name: 'Show hint 1' })
+      await screen.findByRole('button', { name: 'Reveal hint 1' })
     );
     await screen.findByText('Authored rung 1.');
     await fireEvent.click(
-      await screen.findByRole('button', { name: 'Show hint 2' })
+      await screen.findByRole('button', { name: 'Reveal hint 2' })
     );
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(screen.getByText('Authored rung 1.')).toBeTruthy();
     expect(screen.queryByText(/Authored rung 2/)).toBeNull();
     expect(document.body.textContent).not.toContain('upstream secret');
-    // The failed rung can be asked for again.
-    expect(screen.getByRole('button', { name: 'Show hint 2' })).toBeTruthy();
+    // test-change: T40. A failed rung shows "Try again" (HintsTab, T40), so the failed rung is asked for again through it.
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
   // Breaks if the browser performance check cannot see the workspace phases, or if a mark
@@ -717,7 +702,6 @@ describe('WorkspaceShell', () => {
         props: {
           problem,
           languages,
-          layout: 'desktop',
           sessionDeps: ghostSessionDeps(stream, 'run-marks-91c2'),
           familiarDeps: familiarOff()
         }
@@ -725,7 +709,8 @@ describe('WorkspaceShell', () => {
       await fireEvent.click(
         await screen.findByRole('button', { name: 'Run samples' })
       );
-      await screen.findByRole('button', { name: 'Show hint 1' });
+      await fireEvent.click(screen.getByRole('tab', { name: 'Hints' }));
+      await screen.findByRole('button', { name: 'Reveal hint 1' });
       const names = mark.mock.calls.map((call) => call[0]);
       expect(
         names.filter((n) => n === 'workspace-shell-interactive')
@@ -773,7 +758,6 @@ describe('WorkspaceShell', () => {
           props: {
             problem,
             languages,
-            layout: 'desktop',
             sessionDeps: ghostSessionDeps(stream, 'run-remount'),
             atmosphere: true
           }
@@ -810,7 +794,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream)
       }
     });
@@ -902,7 +885,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps,
         familiarDeps: familiarOff()
       }
@@ -911,6 +893,8 @@ describe('WorkspaceShell', () => {
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Run samples' })
     );
+    // test-change: IDE-5 — the console now lives behind the Console tab (T46), so the learner selects it first.
+    await fireEvent.click(await screen.findByRole('tab', { name: /Console/ }));
     const toggle = await screen.findByRole('button', { name: 'Console' });
     await vi.waitFor(() => {
       expect(toggle.getAttribute('aria-expanded')).toBe('true');
@@ -945,7 +929,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps
       }
     });

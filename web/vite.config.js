@@ -28,6 +28,7 @@ export default defineConfig({
     : undefined,
   test: {
     environment: 'happy-dom',
+    setupFiles: ['src/test-setup.ts'],
     include: ['src/**/*.{test,spec}.{js,ts}']
   }
 });

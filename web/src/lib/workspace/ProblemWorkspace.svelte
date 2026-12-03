@@ -7,6 +7,8 @@
   import { loadProblem } from '../api/problems';
   import type { LanguageSummary, ProblemDetail } from '../api/types';
   import WorkspaceShell from './WorkspaceShell.svelte';
+  import WorkspaceSkeleton from './WorkspaceSkeleton.svelte';
+  import WorkspaceError from './WorkspaceError.svelte';
 
   let {
     slug,
@@ -24,16 +26,20 @@
   type LoadState =
     | { kind: 'loading' }
     | { kind: 'ready'; problem: ProblemDetail; languages: LanguageSummary[] }
-    | { kind: 'error'; message: string };
+    | { kind: 'error'; message: string }
+    | { kind: 'not_found' };
 
-  let state = $state<LoadState>({ kind: 'loading' });
+  let loadState = $state<LoadState>({ kind: 'loading' });
+  /** Bumped by "Try again". A non-zero value means both loaders run again, not the route's first request. */
+  let attempt = $state(0);
 
   $effect(() => {
     const requested = slug;
-    const request = pending;
+    const retryKey = attempt;
+    const request = retryKey === 0 ? pending : undefined;
     const controller = new AbortController();
     const options = { signal: controller.signal };
-    state = { kind: 'loading' };
+    loadState = { kind: 'loading' };
 
     // The route hands over a fetch it started during load(); direct renders
     // (tests, story mounts) start their own here instead.
@@ -46,7 +52,7 @@
           // The picker may only offer languages this problem actually supports — a starter row
           // plus an enabled driver — or selecting one shows a blank editor (LC01/LC04).
           const enabled = new Set(problem.enabledLanguages);
-          state = {
+          loadState = {
             kind: 'ready',
             problem,
             languages: languages.filter((language) => enabled.has(language.id))
@@ -57,8 +63,12 @@
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
+        if (error instanceof ApiRequestError && error.status === 404) {
+          loadState = { kind: 'not_found' };
+          return;
+        }
         // Only the server's own safe messages are shown. Anything else gets a fixed line.
-        state = {
+        loadState = {
           kind: 'error',
           message:
             error instanceof ApiRequestError
@@ -71,10 +81,12 @@
   });
 </script>
 
-{#if state.kind === 'loading'}
-  <p role="status" class="text-sm text-text-muted">Loading problem…</p>
-{:else if state.kind === 'error'}
-  <p role="alert" class="text-sm text-danger">{state.message}</p>
+{#if loadState.kind === 'loading'}
+  <WorkspaceSkeleton />
+{:else if loadState.kind === 'not_found'}
+  <WorkspaceError notFound />
+{:else if loadState.kind === 'error'}
+  <WorkspaceError message={loadState.message} onretry={() => (attempt += 1)} />
 {:else}
-  <WorkspaceShell problem={state.problem} languages={state.languages} />
+  <WorkspaceShell problem={loadState.problem} languages={loadState.languages} />
 {/if}

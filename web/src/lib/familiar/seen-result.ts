@@ -1,5 +1,8 @@
 // dashboard-grimoire-v3 T26: decides whether the dashboard Familiar reacts to a new result (Requirements 9.4 to
 // 9.7). `decideReaction` is pure. `localStorageMarkerStore` is the thin browser adapter, and it never throws.
+// workspace-v3 T30 adds `decideLiveReaction` and `reactionKind` for the workspace Familiar.
+
+import type { Mood } from './types';
 
 export interface SeenDecision {
   /** True when the Familiar should play its one reaction for a genuinely new result. */
@@ -58,4 +61,46 @@ export function localStorageMarkerStore(
       }
     }
   };
+}
+
+/** A run result as this page saw it. `live` is true only when this page watched the run reach its end. */
+export interface LiveResult {
+  runId: string;
+  live: boolean;
+}
+
+/**
+ * Pure. Reacts only when the result arrived live on this page and its run id differs from the stored marker.
+ * A replayed or history result never reacts, and the marker moves to the new run id only when a reaction is due.
+ */
+export function decideLiveReaction(
+  marker: string | null,
+  result: LiveResult | null
+): SeenDecision {
+  if (result === null || !result.live)
+    return { react: false, nextMarker: marker };
+  if (result.runId === marker) return { react: false, nextMarker: marker };
+  return { react: true, nextMarker: result.runId };
+}
+
+/** The one reaction the Familiar plays for a live result. */
+export type ReactionKind = 'crack_burst' | 'laugh_burst' | 'pulse' | 'glower';
+
+/**
+ * Pure. A failed run with a measured mood 1 cracks. A failed run with no measured mood glowers, because the
+ * neutral body has no mood to crack. An accepted run with mood 5 laughs. Every other result pulses.
+ */
+export function reactionKind(i: {
+  verdict: string | null;
+  mood: Mood | null;
+  errored: boolean;
+}): ReactionKind {
+  const failed = i.errored || (i.verdict !== null && i.verdict !== 'accepted');
+  if (failed) {
+    if (i.mood === 1) return 'crack_burst';
+    if (i.mood === null) return 'glower';
+    return 'pulse';
+  }
+  if (i.mood === 5) return 'laugh_burst';
+  return 'pulse';
 }

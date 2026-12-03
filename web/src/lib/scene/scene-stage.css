@@ -48,3 +48,48 @@
 		-webkit-mask-image: linear-gradient(to bottom, transparent 0, black 22%);
 	}
 }
+
+/* workspace-v3 T32: the foot variant sits on the bottom edge of the art band and covers the width. */
+.scene-crop[data-variant="foot"] {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+}
+
+.scene-crop[data-variant="foot"] .scene {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	top: auto;
+}
+
+/* workspace-v3 T32: the reduced-motion composition. Every layer and bat is static. */
+.scene[data-still="true"] img,
+.scene[data-still="true"] .bat {
+	animation: none !important;
+	transition: none !important;
+}
+
+/* workspace-v3 T32: fogDrift. Only the two fog banks keep their drift, and everything else is still. */
+.scene[data-fog-only="true"] img:not(.fog-mid):not(.fog-near),
+.scene[data-fog-only="true"] .bat {
+	animation: none !important;
+}
+
+/* workspace-v3 T33: the rail variant fills the rail height at a 16:9 ratio, shifted by anchorX, and fades its
+   bottom edge into the Familiar panel surface. */
+.scene-crop[data-variant="rail"] {
+	position: relative;
+	height: 100%;
+	aspect-ratio: 16/9;
+	mask-image: linear-gradient(to top, transparent 0, black 22%);
+	-webkit-mask-image: linear-gradient(to top, transparent 0, black 22%);
+}
+
+.scene-crop[data-variant="rail"] .scene {
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 100%;
+}
