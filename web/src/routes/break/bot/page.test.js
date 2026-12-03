@@ -185,7 +185,9 @@ describe('steel-night board presentation (CH02–CH06)', () => {
     await screen.findByRole('img', { name: 'Chessboard' });
     await waitFor(() => expect(boardMock.props).toBeTruthy());
     expect(boardMock.props?.style?.cssClass).toBe('steel-night');
-    expect(boardMock.props?.style?.pieces?.file).toMatch(/steel-night.*\.svg$/);
+    expect(boardMock.props?.style?.pieces?.file).toBe(
+      '/break/pieces-obsidian-ivory.svg'
+    );
     expect(boardMock.props?.extensions?.length).toBeGreaterThan(0);
   });
 
