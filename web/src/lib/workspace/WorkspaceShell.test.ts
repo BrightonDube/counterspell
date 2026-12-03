@@ -1,4 +1,5 @@
 // Component tests for the responsive workspace shell (ide-workspace T09). Each test names the layout break it catches.
+// test-change: T38. The Hints panel mounts only when its tab is selected (Spell is selected on load, Requirement 3.3), so the hint tests select the Hints tab first. Assertions are unchanged.
 import {
   cleanup,
   fireEvent,
@@ -544,6 +545,7 @@ describe('WorkspaceShell', () => {
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Run samples' })
     );
+    await fireEvent.click(screen.getByRole('tab', { name: 'Hints' }));
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Reveal hint 1' })
     );
@@ -612,6 +614,7 @@ describe('WorkspaceShell', () => {
     });
     const run = await screen.findByRole('button', { name: 'Run samples' });
     await fireEvent.click(run);
+    await fireEvent.click(screen.getByRole('tab', { name: 'Hints' }));
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Reveal hint 1' })
     );
@@ -662,6 +665,7 @@ describe('WorkspaceShell', () => {
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Run samples' })
     );
+    await fireEvent.click(screen.getByRole('tab', { name: 'Hints' }));
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Reveal hint 1' })
     );
@@ -673,8 +677,8 @@ describe('WorkspaceShell', () => {
     expect(screen.getByText('Authored rung 1.')).toBeTruthy();
     expect(screen.queryByText(/Authored rung 2/)).toBeNull();
     expect(document.body.textContent).not.toContain('upstream secret');
-    // The failed rung can be asked for again.
-    expect(screen.getByRole('button', { name: 'Reveal hint 2' })).toBeTruthy();
+    // test-change: T40. A failed rung shows "Try again" (HintsTab, T40), so the failed rung is asked for again through it.
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
   // Breaks if the browser performance check cannot see the workspace phases, or if a mark
@@ -699,6 +703,7 @@ describe('WorkspaceShell', () => {
       await fireEvent.click(
         await screen.findByRole('button', { name: 'Run samples' })
       );
+      await fireEvent.click(screen.getByRole('tab', { name: 'Hints' }));
       await screen.findByRole('button', { name: 'Reveal hint 1' });
       const names = mark.mock.calls.map((call) => call[0]);
       expect(
