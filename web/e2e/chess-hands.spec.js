@@ -58,7 +58,7 @@ test.describe('chess hands overlay', () => {
     }
   });
 
-  test('both hands stay on the board rail after an active game resizes', async ({
+  test('the active board and both hands fit after resizing back to desktop', async ({
     page
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -70,7 +70,8 @@ test.describe('chess hands overlay', () => {
     for (const size of [
       { width: 1440, height: 900 },
       { width: 390, height: 844 },
-      { width: 844, height: 390 }
+      { width: 844, height: 390 },
+      { width: 1440, height: 900 }
     ]) {
       await page.setViewportSize(size);
       await expect
@@ -82,7 +83,17 @@ test.describe('chess hands overlay', () => {
             const hands = [
               ...document.querySelectorAll('.sentinel-hands .hand')
             ];
-            if (!border || hands.length !== 2) return [];
+            const host = document.querySelector('.break-board');
+            const frame = host
+              ?.querySelector('rect.border')
+              ?.getBoundingClientRect();
+            if (
+              !border ||
+              !frame ||
+              Math.abs(frame.width - host.clientWidth) > 1 ||
+              hands.length !== 2
+            )
+              return [];
             const square = border.width / 8;
             return hands.map((hand) => {
               const rect = hand.getBoundingClientRect();

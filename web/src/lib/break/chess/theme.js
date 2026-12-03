@@ -89,6 +89,30 @@ export function setBoardOrientation(board, color) {
   );
 }
 
+/** @param {import('cm-chessboard').Chessboard} board */
+function syncSettledBoardSize(board) {
+  const view = board.view;
+  if (!view || typeof ResizeObserver !== 'function') return;
+
+  // cm-chessboard can measure an intermediate width while its own resize
+  // changes the inner container. Recheck once that container has laid out.
+  let frame = 0;
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (view.container.clientWidth !== view.width) view.handleResize();
+    });
+  });
+  observer.observe(view.container);
+
+  const destroy = board.destroy.bind(board);
+  board.destroy = () => {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    destroy();
+  };
+}
+
 /**
  * Mounts a themed board in `container`. cm-chessboard ships `main: null`, so
  * both imports stay lazy — the routes remain server-renderable. The Markers
@@ -129,5 +153,6 @@ export async function mountThemedBoard(container, position, orientation = 'w') {
   // The container carries the accessible name; the injected svg is decorative
   // chrome and must not surface as a second, unnamed img.
   container.querySelector('svg')?.setAttribute('aria-hidden', 'true');
+  syncSettledBoardSize(board);
   return { board, INPUT_EVENT_TYPE };
 }
