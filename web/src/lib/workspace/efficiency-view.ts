@@ -65,11 +65,12 @@ export function efficiencyModel(i: EfficiencyInput): EfficiencyModel {
       fact: null
     };
   }
-  if (!accepted) {
+  // A bench only starts after every test has passed, so an announced bench size is evidence of
+  // acceptance while the run is still streaming (Requirement 19.1).
+  const sizes = i.stream?.benchSizes ?? [];
+  if (!accepted && sizes.length === 0) {
     return idle();
   }
-
-  const sizes = i.stream?.benchSizes ?? [];
   if (sizes.length === 0) {
     return {
       kind: 'no_bench',
