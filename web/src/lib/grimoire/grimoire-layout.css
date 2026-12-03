@@ -15,7 +15,7 @@
 }
 
 /* Below 1024 px the layout is one column. The sidebar disclosure sits above the list. */
-@media (max-width: 1023px) {
+@media (width < 1024px) {
   .grimoire .layout {
     grid-template-columns: minmax(0, 1fr);
   }

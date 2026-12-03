@@ -52,7 +52,7 @@ describe('Grimoire sidebar disclosure (T65)', () => {
   });
 
   it('shows the disclosure summary only below 1024 px', () => {
-    expect(mediaBlock('(max-width: 1023px)')).toMatch(
+    expect(mediaBlock('(width < 1024px)')).toMatch(
       /\.grimoire \.sidebar-disclosure > \.sidebar-summary\s*\{\s*display:\s*flex/
     );
     expect(mediaBlock('(min-width: 1024px)')).toMatch(
@@ -61,7 +61,7 @@ describe('Grimoire sidebar disclosure (T65)', () => {
   });
 
   it('stacks the sidebar above the list in one column below 1024 px', () => {
-    expect(mediaBlock('(max-width: 1023px)')).toMatch(
+    expect(mediaBlock('(width < 1024px)')).toMatch(
       /\.grimoire \.layout\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/
     );
   });
