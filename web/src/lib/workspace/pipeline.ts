@@ -114,6 +114,14 @@ export function pipelineModel(i: PipelineInput): PipelineModel {
       : null;
   const terminal: TerminalPayload | undefined = i.stream?.terminal;
 
+  if (i.phase === 'starting') {
+    return {
+      steps: stepsFor(null, null, 0),
+      line: 'Starting the run…',
+      duration: null
+    };
+  }
+
   if (terminal?.kind === 'done') {
     return { steps: stepsFor(null, null, 4), line: null, duration };
   }

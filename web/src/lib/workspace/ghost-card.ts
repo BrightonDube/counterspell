@@ -31,6 +31,7 @@ export function ghostCardModel(i: {
   mode?: RunMode;
   stream?: RunStreamState;
   phase: SessionPhase;
+  entryPoint?: string;
 }): GhostCardModel {
   const stream = i.stream;
   if (stream?.ghost !== undefined) {
@@ -43,10 +44,16 @@ export function ghostCardModel(i: {
     };
   }
   if (stream?.ghostHuntSeen === true && stream.terminal !== undefined) {
+    const runtimeError =
+      stream.terminal.kind === 'done' &&
+      stream.terminal.verdict === 'runtime_error';
     return {
       state: 'not_found',
       title: 'Ghost Engine',
-      text: 'No counterexample was found within the time budget.',
+      text:
+        runtimeError && i.entryPoint
+          ? `No counterexample was found. Check that your code defines ${i.entryPoint}, then run the samples and try edge cases.`
+          : 'No counterexample was found within the time budget.',
       input: null,
       wraith: 'pale'
     };

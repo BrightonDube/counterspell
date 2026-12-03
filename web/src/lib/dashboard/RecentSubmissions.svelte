@@ -65,8 +65,8 @@
 
   {#if empty}
     <div class="empty">
-      <div class="familiar" style="width: 72px; height: 72px;">
-        <DashboardFamiliar latest={null} {userKey} />
+      <div class="familiar-slot">
+        <DashboardFamiliar latest={null} {userKey} compact />
       </div>
       <p>No runs yet. Open a spell and press Run.</p>
       <a href={resolve('/problems')} class:focus-candle={true}>
@@ -207,6 +207,11 @@
       system-ui,
       sans-serif;
     color: var(--text-muted);
+  }
+  .familiar-slot {
+    width: 72px;
+    height: 72px;
+    overflow: hidden;
   }
   .footer {
     font:

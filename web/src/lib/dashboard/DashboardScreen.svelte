@@ -144,29 +144,29 @@
   {:else}
     {@const view = phase.view}
     {@const today = new Date().toISOString().slice(0, 10)}
-    {@const latest = view.recentJudgedSubmissions[0] ?? null}
     {@const action = selectPrimaryAction(view)}
 
-    {#if hasNoActivity(view)}
-      <div
-        class="{QUIET_PANEL} flex flex-col items-center gap-4 p-5 text-center sm:flex-row sm:items-start sm:text-left"
-      >
-        <AnimatedJacko mood="orange" size={96} centre={false} />
-        <div class="space-y-2">
-          <h2 class="text-lg font-semibold">No practice yet</h2>
-          <p class="text-text-muted">
-            Run a problem to see truthful counts, streaks and submissions here.
-          </p>
+    <div class="grid gap-7">
+      {#if hasNoActivity(view)}
+        <div
+          class="{QUIET_PANEL} order-1 flex flex-col items-center gap-4 p-5 text-center sm:flex-row sm:items-start sm:text-left md:order-none"
+        >
+          <AnimatedJacko mood="orange" size={96} centre={false} />
+          <div class="space-y-2">
+            <h2 class="text-lg font-semibold">No practice yet</h2>
+            <p class="text-text-muted">
+              Run a problem to see truthful counts, streaks and submissions
+              here.
+            </p>
+          </div>
         </div>
-      </div>
-    {/if}
+      {/if}
 
-    <DashboardHero
-      suggestedChallenges={view.suggestedChallenges}
-      reviewSummary={view.reviewSummary}
-      {latest}
-      userKey={session.user?.id ?? null}
-    />
+      <DashboardHero
+        suggestedChallenges={view.suggestedChallenges}
+        reviewSummary={view.reviewSummary}
+      />
+    </div>
 
     <StatsStrip
       solved={view.solved}

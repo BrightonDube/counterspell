@@ -26,6 +26,17 @@ const ORDER = [
 const fileName = (src: string | null) => (src ?? '').split('/').pop();
 
 describe('SceneStage static render', () => {
+  it('loads every responsive image candidate from the scene asset directory', () => {
+    const { container } = render(SceneStage);
+    const images = [...container.querySelectorAll('img[srcset]')];
+    expect(images.length).toBeGreaterThan(0);
+    for (const image of images) {
+      for (const candidate of image.getAttribute('srcset')?.split(',') ?? []) {
+        expect(candidate.trim()).toMatch(/^\/art\/scene\/\S+\.webp \d+w$/);
+      }
+    }
+  });
+
   it('renders the eleven layers in z-order', () => {
     const { container } = render(SceneStage);
     // test-change: DSH-1. Bats are now wrappers inside the stage (T21), so the layer test reads only the direct layer images.

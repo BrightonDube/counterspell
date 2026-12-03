@@ -1,7 +1,8 @@
 <script lang="ts">
   // dashboard-grimoire-v3 T30 and T32: the dashboard hero. The text zone features one problem chosen by the shared
-  // selector, shows at most one concept chip and a random-unsolved button. The art zone holds the scene, the pale
-  // wraith and the Familiar. Requirements 10.1 to 10.8, 1.4, 2.2, 3.5, 5.5, 5.7.
+  // selector, shows at most one concept chip and a random-unsolved button. The art zone holds the scene and the
+  // pale wraith; the Familiar left the hero by owner decision (2026-12-03) because its caption was unreadable over
+  // the fog and the zone was overcrowded. Requirements 10.1 to 10.8, 1.4, 2.2, 3.5, 5.5, 5.7.
   import '../design/page-type.css';
   import './dashboard-hero.css';
   import { goto } from '$app/navigation';
@@ -10,24 +11,15 @@
   import { pickRandomUnsolved } from '../catalogue/random-unsolved';
   import SceneStage from '../scene/SceneStage.svelte';
   import Wraith from '../scene/Wraith.svelte';
-  import DashboardFamiliar from './DashboardFamiliar.svelte';
   import { selectPrimaryAction } from './summary';
-  import type {
-    DashboardSubmission,
-    ReviewSummary,
-    SuggestedChallenge
-  } from './types';
+  import type { ReviewSummary, SuggestedChallenge } from './types';
 
   let {
     suggestedChallenges,
-    reviewSummary,
-    latest = null,
-    userKey = null
+    reviewSummary
   }: {
     suggestedChallenges: SuggestedChallenge[];
     reviewSummary: ReviewSummary | null;
-    latest?: DashboardSubmission | null;
-    userKey?: string | null;
   } = $props();
 
   const action = $derived(
@@ -130,9 +122,6 @@
     <SceneStage variant="hero" />
     <div class="wraith-slot">
       <Wraith name="wraith-pale" />
-    </div>
-    <div class="familiar-slot">
-      <DashboardFamiliar {latest} {userKey} />
     </div>
   </div>
 </section>

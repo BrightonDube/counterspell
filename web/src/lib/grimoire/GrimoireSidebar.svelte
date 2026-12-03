@@ -1,6 +1,7 @@
 <script lang="ts">
   // dashboard-grimoire-v3 T57: the Grimoire sidebar (Requirements 15.8, 15.9). Schools and topics come from the
   // loaded catalogue. The streak nudge sits below them. Nothing here is invented: counts are the loaded totals.
+  import { onMount } from 'svelte';
   import type { SchoolSummary, TopicCount } from './catalogue-view';
   import CandleStreakNudge from './CandleStreakNudge.svelte';
 
@@ -8,26 +9,40 @@
     schools,
     topics,
     selectedSchool,
+    selectedTopics,
     streakDays,
-    onSelectSchool
+    onSelectSchool,
+    onToggleTopic
   }: {
     schools: SchoolSummary[];
     topics: TopicCount[];
     selectedSchool: string | null;
+    /** Topic slugs in the active filter. Topics combine with AND, so each entry toggles membership. */
+    selectedTopics: readonly string[];
     /** Signed-in streak in days, or null for an anonymous caller or a failed dashboard. */
     streakDays: number | null;
     onSelectSchool: (slug: string | null) => void;
+    onToggleTopic: (slug: string) => void;
   } = $props();
 
   const TOPIC_PREVIEW = 3;
+  let open = $state(true);
   let showAllTopics = $state(false);
   const visibleTopics = $derived(
     showAllTopics ? topics : topics.slice(0, TOPIC_PREVIEW)
   );
+
+  onMount(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const update = () => (open = desktop.matches);
+    update();
+    desktop.addEventListener('change', update);
+    return () => desktop.removeEventListener('change', update);
+  });
 </script>
 
 <aside class="sidebar" aria-label="Schools and topics">
-  <details class="sidebar-disclosure" open>
+  <details class="sidebar-disclosure" bind:open>
     <summary class="sidebar-summary">Schools and topics</summary>
     <h2 class="sidebar-heading">Schools</h2>
     <ul class="entries">
@@ -62,9 +77,17 @@
       <h2 class="sidebar-heading">Topics</h2>
       <ul class="topics">
         {#each visibleTopics as topic (topic.slug)}
-          <li class="topic">
-            <span>{topic.name}</span>
-            <span class="count">{topic.count}</span>
+          <li>
+            <button
+              type="button"
+              class="entry topic"
+              aria-pressed={selectedTopics.includes(topic.slug)}
+              onclick={() => onToggleTopic(topic.slug)}
+              class:focus-candle={true}
+            >
+              <span>{topic.name}</span>
+              <span class="count">{topic.count}</span>
+            </button>
           </li>
         {/each}
       </ul>

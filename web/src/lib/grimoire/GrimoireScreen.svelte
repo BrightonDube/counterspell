@@ -148,6 +148,15 @@
   function selectSchool(slug: string | null) {
     filters = { ...filters, school: slug };
   }
+
+  function toggleTopic(slug: string) {
+    filters = {
+      ...filters,
+      topics: filters.topics.includes(slug)
+        ? filters.topics.filter((topic) => topic !== slug)
+        : [...filters.topics, slug]
+    };
+  }
 </script>
 
 <section class="grimoire" aria-labelledby="grimoire-title">
@@ -171,8 +180,10 @@
         schools={view.schools}
         topics={view.topics}
         selectedSchool={filters.school}
+        selectedTopics={filters.topics}
         {streakDays}
         onSelectSchool={selectSchool}
+        onToggleTopic={toggleTopic}
       />
     </div>
 
@@ -228,11 +239,5 @@
     flex-direction: column;
     gap: 1rem;
     min-width: 0;
-  }
-
-  @media (max-width: 1023px) {
-    .layout {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 </style>

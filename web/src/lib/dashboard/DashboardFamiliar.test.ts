@@ -1,5 +1,7 @@
 // dashboard-grimoire-v3 T29: the dashboard Familiar component (Requirements 6.7, 7.3, 9.1 to 9.6, 9.8, 9.9). Each test
 // names the break it catches. The marker store and the reduced-motion query are fakes, so no test touches the browser.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { cleanup, fireEvent, render } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -184,6 +186,49 @@ describe('DashboardFamiliar', () => {
     );
     expect(container.textContent).toContain(
       'The Familiar is asleep until your first run.'
+    );
+  });
+
+  // Owner decision 2026-12-03: transcripts under the mascot are dropped in compact slots. Breaks if the compact
+  // Familiar shows a caption or bubble, or if it keeps the fixed 192 px box that flooded the 72 px empty state.
+  it('compact mode shows only the still, sized to its slot instead of 192 px', () => {
+    stubReducedMotion(false);
+    const { container } = render(DashboardFamiliar, {
+      props: {
+        latest: null,
+        userKey: 'user-a',
+        store: fakeStore().store,
+        compact: true
+      }
+    });
+    expect(container.querySelector('.caption')).toBeNull();
+    expect(container.querySelector('.bubble')).toBeNull();
+    expect(container.querySelector('.familiar.compact')).not.toBeNull();
+  });
+
+  it('compact mode keeps the reaction logic but never the transcript', () => {
+    stubReducedMotion(false);
+    const { container } = render(DashboardFamiliar, {
+      props: {
+        latest: run('run-1'),
+        userKey: 'user-a',
+        store: fakeStore().store,
+        compact: true
+      }
+    });
+    expect(container.querySelector('.caption')).toBeNull();
+    expect(container.querySelector('.bubble')).toBeNull();
+    expect(container.querySelector('img')).not.toBeNull();
+  });
+
+  // Breaks if the compact picture keeps the fixed 192 px box, which is what flooded the 72 px empty-state slot.
+  it('scales the compact picture to its slot instead of the fixed 192 px box', () => {
+    const source = readFileSync(
+      join(process.cwd(), 'src/lib/dashboard/DashboardFamiliar.svelte'),
+      'utf8'
+    );
+    expect(source).toMatch(
+      /\.familiar\.compact\s+img\s*\{[^}]*width:\s*100%[^}]*height:\s*auto/
     );
   });
 });

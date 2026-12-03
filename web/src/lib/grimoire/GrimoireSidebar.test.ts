@@ -18,16 +18,20 @@ const topics = [
   { slug: 'recursion', name: 'Recursion', count: 1 }
 ];
 
+const sidebarProps = {
+  schools,
+  topics,
+  selectedSchool: null,
+  selectedTopics: [] as string[],
+  streakDays: null,
+  onSelectSchool: () => {},
+  onToggleTopic: () => {}
+};
+
 describe('GrimoireSidebar', () => {
   it('lists All spells and each school with solved over total, marking the selection', () => {
     render(GrimoireSidebar, {
-      props: {
-        schools,
-        topics,
-        selectedSchool: 'arrays',
-        streakDays: null,
-        onSelectSchool: () => {}
-      }
+      props: { ...sidebarProps, selectedSchool: 'arrays' }
     });
     expect(
       screen
@@ -40,15 +44,7 @@ describe('GrimoireSidebar', () => {
   });
 
   it('shows three topics and expands the full list on request', async () => {
-    render(GrimoireSidebar, {
-      props: {
-        schools,
-        topics,
-        selectedSchool: null,
-        streakDays: null,
-        onSelectSchool: () => {}
-      }
-    });
+    render(GrimoireSidebar, { props: sidebarProps });
     expect(screen.queryByText('Recursion')).toBeNull();
     const toggle = screen.getByRole('button', { name: 'Show all topics (5)' });
     await fireEvent.click(toggle);
@@ -58,16 +54,33 @@ describe('GrimoireSidebar', () => {
   it('reports the school that was pressed', async () => {
     const onSelectSchool = vi.fn();
     render(GrimoireSidebar, {
-      props: {
-        schools,
-        topics,
-        selectedSchool: null,
-        streakDays: null,
-        onSelectSchool
-      }
+      props: { ...sidebarProps, onSelectSchool }
     });
-    await fireEvent.click(screen.getByRole('button', { name: /Stacks/ }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Stacks 0/2' }));
     expect(onSelectSchool).toHaveBeenCalledWith('stacks');
+  });
+
+  it('renders topics as toggle buttons that report the pressed topic', async () => {
+    const onToggleTopic = vi.fn();
+    render(GrimoireSidebar, {
+      props: { ...sidebarProps, onToggleTopic }
+    });
+    const hashMaps = screen.getByRole('button', { name: /Hash maps/ });
+    expect(hashMaps.getAttribute('aria-pressed')).toBe('false');
+    expect(hashMaps.textContent).toContain('5');
+    await fireEvent.click(hashMaps);
+    expect(onToggleTopic).toHaveBeenCalledWith('hash-maps');
+  });
+
+  it('marks selected topics as pressed and still reports them for removal', async () => {
+    const onToggleTopic = vi.fn();
+    render(GrimoireSidebar, {
+      props: { ...sidebarProps, selectedTopics: ['hash-maps'], onToggleTopic }
+    });
+    const hashMaps = screen.getByRole('button', { name: /Hash maps/ });
+    expect(hashMaps.getAttribute('aria-pressed')).toBe('true');
+    await fireEvent.click(hashMaps);
+    expect(onToggleTopic).toHaveBeenCalledWith('hash-maps');
   });
 });
 

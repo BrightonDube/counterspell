@@ -53,15 +53,20 @@ describe('pipelineModel', () => {
     ]);
   });
 
-  // Requirement 14.2: Queued stays active until a real event arrives.
-  it('marks Queued active while starting', () => {
+  it('leaves Queued inactive before the server acknowledges the request', () => {
     const model = pipelineModel({ ...base, phase: 'starting' });
+    expect(model.line).toBe('Starting the run…');
     expect(states(model)).toEqual([
-      'active',
+      'inactive',
       'inactive',
       'inactive',
       'inactive'
     ]);
+  });
+
+  it('marks Queued active once the stream has a server run id', () => {
+    const model = pipelineModel({ ...base, stream: initialRunState('run-1') });
+    expect(states(model)[0]).toBe('active');
   });
 
   // Requirement 14.3: a compiling event completes Queued.

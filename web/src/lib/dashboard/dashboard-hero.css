@@ -4,7 +4,7 @@
 
 .dashboard-hero {
   width: min(1200px, 100%);
-  height: 270px;
+  min-height: 270px;
   margin: 0 auto;
   padding: 32px;
   box-sizing: border-box;
@@ -19,6 +19,8 @@
   min-height: 0;
   overflow: hidden;
   border-radius: 0.75rem;
+  display: grid;
+  align-items: end;
 }
 
 .dashboard-hero .hero-actions {
@@ -63,9 +65,25 @@
   height: 128px;
 }
 
-/* The Familiar sits at the lower left of the art zone, inside it, and its speech bubble stays inside too. */
-.dashboard-hero .familiar-slot {
-  position: absolute;
-  left: 8%;
-  bottom: 6%;
+@media (max-width: 767px) {
+  .dashboard-hero {
+    min-height: 0;
+    padding: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'art' 'text';
+    gap: 16px;
+  }
+
+  .dashboard-hero .hero-art {
+    grid-area: art;
+    min-height: 128px;
+  }
+
+  .dashboard-hero .hero-text {
+    grid-area: text;
+  }
+
+  .dashboard-hero .hero-actions {
+    margin-bottom: 0;
+  }
 }

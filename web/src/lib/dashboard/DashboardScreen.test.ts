@@ -578,9 +578,10 @@ describe('DashboardScreen', () => {
     expect(container.querySelector('.art')?.className).not.toContain('centred');
   });
 
-  // Breaks if the poison lantern (reserved for success) appears on a run that was not accepted.
-  // test-change: DSH-1 (Requirement 9.2: the Familiar shows the still for the latest familiar_mood)
-  it('shows the mood still that matches the newest run familiar_mood', async () => {
+  // Owner decision 2026-12-03: the pumpkin leaves the hero, so the dashboard no longer renders mood stills even
+  // for an accepted newest run. The mascot's home is the workspace rail. Breaks if the hero grows the pumpkin
+  // back, or if a mood still appears anywhere on the dashboard.
+  it('keeps mood stills off the dashboard even when the newest run was accepted', async () => {
     const accepted = parseDashboard({
       ...structuredClone(populatedRaw),
       recent_judged_submissions: [
@@ -598,7 +599,13 @@ describe('DashboardScreen', () => {
     const sources = Array.from(container.querySelectorAll('img')).map((image) =>
       image.getAttribute('src')
     );
-    expect(sources).toContain('/art/familiar/moods/familiar-5-laughing.webp');
+    expect(sources).not.toContain(
+      '/art/familiar/moods/familiar-5-laughing.webp'
+    );
+    expect(
+      sources.filter((src) => src?.includes('/art/familiar/moods/'))
+    ).toEqual([]);
+    expect(container.querySelector('.dashboard-hero .familiar')).toBeNull();
   });
 
   // Breaks if a failed newest run still shows the celebration lantern.

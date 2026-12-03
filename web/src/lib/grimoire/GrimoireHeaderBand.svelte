@@ -33,7 +33,9 @@
   <div class="band-text">
     <h1 class="band-title">Grimoire</h1>
     <p class="band-support">
-      Every published spell, grouped by school of magic.
+      {truncated
+        ? 'Explore spells by school of magic.'
+        : 'Every published spell, grouped by school of magic.'}
     </p>
 
     {#if signedIn}
@@ -46,7 +48,9 @@
     {/if}
 
     {#if truncated}
-      <p class="band-notice">Showing the first {shown} spells.</p>
+      <p class="band-notice">
+        Showing the first {shown} spells. Search and filters apply to these spells.
+      </p>
     {/if}
   </div>
 
@@ -129,5 +133,27 @@
     border-radius: 0.5rem;
     overflow: hidden;
     background: #0d1214;
+  }
+
+  @media (max-width: 767px) {
+    .band {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+      padding: 0.75rem;
+    }
+
+    .band-text {
+      padding-right: 0;
+    }
+
+    .band-progress,
+    .band-notice {
+      margin-top: 0.5rem;
+    }
+
+    .band-art {
+      min-height: 5rem;
+      aspect-ratio: 4 / 1;
+    }
   }
 </style>

@@ -66,7 +66,9 @@
 		failed = { ...failed, [id]: true };
 	}
 
-	const batArt = (name: string) => `/art/scene/${name}`;
+	const sceneArt = (name: string) => `/art/scene/${name}`;
+	const sceneSrcset = (srcset: string | undefined) =>
+		srcset?.split(', ').map(sceneArt).join(', ') ?? null;
 
 	/** The stage element, watched for viewport position. */
 	let stageEl = $state<HTMLElement | undefined>();
@@ -86,8 +88,8 @@
 		{#each visibleLayers as layer (layer.id)}
 			<img
 				class={layer.id}
-				src={`/art/scene/${layer.src}`}
-				srcset={layer.srcset ?? null}
+				src={sceneArt(layer.src)}
+				srcset={sceneSrcset(layer.srcset)}
 				alt=""
 				aria-hidden="true"
 				draggable="false"
@@ -122,7 +124,7 @@
 				style:z-index="4"
 			>
 				<div class="bat-bob">
-					<img src={batArt('06d-bat-distant.svg')} alt="" aria-hidden="true" width="1248" height="1248" decoding="async" loading="lazy" />
+					<img src={sceneArt('06d-bat-distant.svg')} alt="" aria-hidden="true" width="1248" height="1248" decoding="async" loading="lazy" />
 				</div>
 			</div>
 		{/each}
@@ -143,10 +145,10 @@
 				style:z-index={bat.z}
 			>
 				<div class="bat-bob">
-					<img class="f1" src={batArt('06a-bat-wings-up.svg')} alt="" aria-hidden="true" width="1248" height="1248" decoding="async" loading="lazy" />
-					<img class="f2" src={batArt('06b-bat-wings-mid.svg')} alt="" aria-hidden="true" width="1248" height="1248" decoding="async" loading="lazy" />
-					<img class="f3" src={batArt('06c-bat-wings-down.svg')} alt="" aria-hidden="true" width="1248" height="1248" decoding="async" loading="lazy" />
-					<img class="f4" src={batArt('06b-bat-wings-mid.svg')} alt="" aria-hidden="true" width="1248" height="1248" decoding="async" loading="lazy" />
+					<img class="f1" src={sceneArt('06a-bat-wings-up.svg')} alt="" aria-hidden="true" width="1248" height="1248" decoding="async" loading="lazy" />
+					<img class="f2" src={sceneArt('06b-bat-wings-mid.svg')} alt="" aria-hidden="true" width="1248" height="1248" decoding="async" loading="lazy" />
+					<img class="f3" src={sceneArt('06c-bat-wings-down.svg')} alt="" aria-hidden="true" width="1248" height="1248" decoding="async" loading="lazy" />
+					<img class="f4" src={sceneArt('06b-bat-wings-mid.svg')} alt="" aria-hidden="true" width="1248" height="1248" decoding="async" loading="lazy" />
 				</div>
 			</div>
 		{/each}

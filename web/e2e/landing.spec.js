@@ -44,6 +44,16 @@ test('the title screen has the wordmark, a focusable ENTER link and the headline
   expect(html).toContain("Don't Just Fix the Code. Understand the Mistake.");
 });
 
+test('the landing stylesheet preloads use the same credentials as Vite', async ({
+  request
+}) => {
+  const html = await (await request.get('/')).text();
+  const preloads = html.match(/<link\b[^>]*\bas="style"[^>]*>/g) ?? [];
+  expect(preloads.length).toBeGreaterThan(0);
+  for (const link of preloads)
+    expect(link).toContain('crossorigin="anonymous"');
+});
+
 test('the first Tab stop is ENTER and it shows a visible focus ring', async ({
   page
 }) => {
