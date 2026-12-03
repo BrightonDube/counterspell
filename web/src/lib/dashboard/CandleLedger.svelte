@@ -131,6 +131,7 @@
       <div
         class="grid"
         role="grid"
+        tabindex="-1"
         aria-label="Practice by day, Monday to Sunday, from the earliest day in the range to today"
         style="--cell: {cellSize}px;"
         onmouseleave={hideTooltip}

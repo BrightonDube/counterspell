@@ -32,6 +32,7 @@
 <span
 	bind:this={host}
 	class="candle-icon"
+	role="presentation"
 	data-kind={icon.kind}
 	onpointerenter={() => (hovered = true)}
 	onpointerleave={() => (hovered = false)}
