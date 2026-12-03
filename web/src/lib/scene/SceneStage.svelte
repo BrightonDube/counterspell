@@ -35,7 +35,11 @@
 	/** The layers the foot variant paints: sky, graves and the two fog banks. */
 	const FOOT_LAYERS: readonly string[] = ['sky', 'graves', 'fog-mid', 'fog-near'];
 	const visibleLayers = $derived(
-		variant === 'foot' ? SCENE_LAYERS.filter((layer) => FOOT_LAYERS.includes(layer.id)) : SCENE_LAYERS
+		variant === 'foot'
+			? FOOT_LAYERS.map((id) => SCENE_LAYERS.find((layer) => layer.id === id)).filter(
+					(layer): layer is (typeof SCENE_LAYERS)[number] => layer !== undefined
+				)
+			: SCENE_LAYERS
 	);
 
 	/** Near bat timings from ANIMATION-NOTES. Bat a crosses in 11 s (design.md), so one crossing runs about every 11 s. */

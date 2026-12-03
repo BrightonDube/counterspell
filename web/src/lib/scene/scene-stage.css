@@ -83,8 +83,8 @@
 	position: relative;
 	height: 100%;
 	aspect-ratio: 16/9;
-	mask-image: linear-gradient(to top, transparent 0, #000 22%);
-	-webkit-mask-image: linear-gradient(to top, transparent 0, #000 22%);
+	mask-image: linear-gradient(to top, transparent 0, black 22%);
+	-webkit-mask-image: linear-gradient(to top, transparent 0, black 22%);
 }
 
 .scene-crop[data-variant="rail"] .scene {

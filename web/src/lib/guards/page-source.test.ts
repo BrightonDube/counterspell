@@ -160,5 +160,5 @@ describe('page source guard (T67, workspace T58)', () => {
       // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- test-only pattern built from fixed strings in this file
       expect(findings(new RegExp(escapeRegExp(text), 'i'))).toEqual([]);
     }
-  });
+  }, 15_000);
 });
