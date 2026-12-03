@@ -97,10 +97,9 @@ describe('page source guard (T67)', () => {
   it('contains none of the mockup strings outside test files', () => {
     const mockups = ['18 / 200', 'The Calm Gaps', '6 days', '41 nights'];
     for (const text of mockups) {
+      const escaped = text.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
       // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- test-only pattern built from fixed strings in this file
-      expect(findings(new RegExp(text.replace(/[/]/g, '\\/'), 'i'))).toEqual(
-        []
-      );
+      expect(findings(new RegExp(escaped, 'i'))).toEqual([]);
     }
   });
 });
