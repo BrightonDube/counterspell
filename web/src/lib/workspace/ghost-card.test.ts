@@ -70,6 +70,27 @@ describe('ghostCardModel states', () => {
     expect(model.input).toBeNull();
   });
 
+  it('gives crash guidance without promising private test diagnostics', () => {
+    const model = ghostCardModel({
+      mode: 'submit',
+      phase: 'finished',
+      entryPoint: 'solve',
+      stream: stream({
+        ghostHuntSeen: true,
+        terminal: {
+          kind: 'done',
+          verdict: 'runtime_error',
+          passed: 1,
+          total: 2,
+          score: 50
+        }
+      })
+    });
+    expect(model.state).toBe('not_found');
+    expect(model.text).toContain('defines solve');
+    expect(model.text).toContain('try edge cases');
+  });
+
   it('never claims the input is the smallest possible', () => {
     const states = [
       ghostCardModel({ phase: 'idle' }),

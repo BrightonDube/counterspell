@@ -52,7 +52,7 @@ export function ghostCardModel(i: {
       title: 'Ghost Engine',
       text:
         runtimeError && i.entryPoint
-          ? `No counterexample was found. Check that your code defines ${i.entryPoint} and look in the Console for the runtime error.`
+          ? `No counterexample was found. Check that your code defines ${i.entryPoint}, then run the samples and try edge cases.`
           : 'No counterexample was found within the time budget.',
       input: null,
       wraith: 'pale'
