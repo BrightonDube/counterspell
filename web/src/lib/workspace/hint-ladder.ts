@@ -39,6 +39,10 @@ export function receiveRung(
   text: string
 ): LadderState {
   if (state.pending !== rung) return state;
+  // A rung hydrated while its request was in flight is already shown. Keep the shown text once.
+  if (state.revealed.some((hint) => hint.rung === rung)) {
+    return { ...state, pending: null };
+  }
   return {
     ...state,
     pending: null,
