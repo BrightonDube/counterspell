@@ -273,7 +273,9 @@ describe('WorkspaceShell', () => {
     await vi.waitFor(() => {
       within(results).getByRole('tab', { name: 'Ghost hunt' });
     });
-    await fireEvent.click(within(results).getByRole('tab', { name: 'Ghost hunt' }));
+    await fireEvent.click(
+      within(results).getByRole('tab', { name: 'Ghost hunt' })
+    );
     await vi.waitFor(() => {
       expect(
         within(results).getByRole('region', { name: 'Ghost input' })
@@ -515,7 +517,9 @@ describe('WorkspaceShell', () => {
     // The late read still applies the field the learner never touched.
     resolveLoad({ muted: false, hidden: true, speech: 'off' });
     await vi.waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Show the Familiar' })).toBeTruthy();
+      expect(
+        screen.getByRole('button', { name: 'Show the Familiar' })
+      ).toBeTruthy();
     });
   });
 
@@ -632,7 +636,9 @@ describe('WorkspaceShell', () => {
       ).toBe(false);
     });
     // Run B asks for its own rung 1, then run A's old reply for rung 1 arrives first.
-    await fireEvent.click(screen.getByRole('button', { name: 'Reveal hint 1' }));
+    await fireEvent.click(
+      screen.getByRole('button', { name: 'Reveal hint 1' })
+    );
     expect(requestHint).toHaveBeenLastCalledWith('run-b', 1);
     pending.get('run-a')?.({ rung: 1, text: 'Stale rung 1.' });
     await new Promise((resolve) => setTimeout(resolve, 0));

@@ -7,7 +7,11 @@ import { offeredLanguages, runGate, type RunGateInput } from './run-gate';
 
 const gateArb: fc.Arbitrary<RunGateInput> = fc.record({
   languagesOffered: fc.nat({ max: 3 }),
-  editorState: fc.constantFrom('loading' as const, 'ready' as const, 'failed' as const),
+  editorState: fc.constantFrom(
+    'loading' as const,
+    'ready' as const,
+    'failed' as const
+  ),
   inProgress: fc.boolean(),
   sourceBytes: fc.nat({ max: 100 }),
   maxSourceBytes: fc.nat({ max: 100 }),
@@ -42,14 +46,25 @@ describe('Property 10: offeredLanguages', () => {
   it('returns exactly the API entries whose id is enabled, in API order, each once', () => {
     const ids = ['python', 'javascript', 'java', 'cpp'];
     const apiArb = fc.subarray(ids).map((list) =>
-      list.map((id): LanguageSummary => ({ id, displayName: id, maxSourceBytes: 65536 }))
+      list.map((id): LanguageSummary => ({
+        id,
+        displayName: id,
+        maxSourceBytes: 65536
+      }))
     );
     fc.assert(
-      fc.property(apiArb, fc.subarray(ids), fc.subarray(ids), (api, enabled, extra) => {
-        const result = offeredLanguages(api, [...enabled, ...extra]);
-        const expected = api.filter((l) => [...enabled, ...extra].includes(l.id));
-        expect(result.map((l) => l.id)).toEqual(expected.map((l) => l.id));
-      }),
+      fc.property(
+        apiArb,
+        fc.subarray(ids),
+        fc.subarray(ids),
+        (api, enabled, extra) => {
+          const result = offeredLanguages(api, [...enabled, ...extra]);
+          const expected = api.filter((l) =>
+            [...enabled, ...extra].includes(l.id)
+          );
+          expect(result.map((l) => l.id)).toEqual(expected.map((l) => l.id));
+        }
+      ),
       { numRuns: 100 }
     );
   });

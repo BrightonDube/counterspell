@@ -23,7 +23,11 @@ const problem: ProblemDetail = {
   difficulty: 'easy',
   statementMarkdown: 'Return indices.',
   constraints: [],
-  signature: { functionName: 'two_sum', parameters: [], returnType: 'list<int>' },
+  signature: {
+    functionName: 'two_sum',
+    parameters: [],
+    returnType: 'list<int>'
+  },
   samples: [],
   starters: { python: 'def two_sum():\n    pass\n' },
   enabledLanguages: ['python']

@@ -49,7 +49,8 @@ export interface RowsInput {
   samples: readonly SampleInput[];
 }
 
-export const EMPTY_TEXT = 'No run yet. Run samples or submit to see results here.';
+export const EMPTY_TEXT =
+  'No run yet. Run samples or submit to see results here.';
 
 /** A row for a test the server reported. Hidden rows carry no sample detail. */
 export function reportedRow(test: PublicTest): ResultRow {
@@ -89,26 +90,44 @@ function placeholder(ordinal: number, state: 'running' | 'queued'): ResultRow {
   };
 }
 
-function summaryOf(view: RunView | undefined, stream: RunStreamState | undefined): string | null {
+function summaryOf(
+  view: RunView | undefined,
+  stream: RunStreamState | undefined
+): string | null {
   const terminal = stream?.terminal;
-  if (terminal?.kind === 'done') return `${terminal.passed} of ${terminal.total} passed`;
-  if (view?.passed !== undefined && view.total !== undefined) return `${view.passed} of ${view.total} passed`;
+  if (terminal?.kind === 'done')
+    return `${terminal.passed} of ${terminal.total} passed`;
+  if (view?.passed !== undefined && view.total !== undefined)
+    return `${view.passed} of ${view.total} passed`;
   return null;
 }
 
 /** Builds the rows the Test results tab shows. */
 export function resultRows(i: RowsInput): ResultRowsModel {
-  const finished = i.stream?.terminal !== undefined || (i.phase === 'finished' && i.view !== undefined);
+  const finished =
+    i.stream?.terminal !== undefined ||
+    (i.phase === 'finished' && i.view !== undefined);
   if (finished) {
     const source = i.view?.tests ?? i.stream?.tests ?? [];
-    return { kind: 'final', rows: source.map(reportedRow), summary: summaryOf(i.view, i.stream), previousLabel: null };
+    return {
+      kind: 'final',
+      rows: source.map(reportedRow),
+      summary: summaryOf(i.view, i.stream),
+      previousLabel: null
+    };
   }
 
   const started = i.stream !== undefined && i.stream.tests.length > 0;
   // Before the new run's first test or terminal event, the last finished rows stay on screen (Requirement 15.9).
-  const waiting = i.stream === undefined || (!started && i.stream.status === 'queued');
+  const waiting =
+    i.stream === undefined || (!started && i.stream.status === 'queued');
   if (waiting && i.previous !== undefined) {
-    return { kind: 'previous', rows: i.previous.tests.map(reportedRow), summary: null, previousLabel: 'Previous run' };
+    return {
+      kind: 'previous',
+      rows: i.previous.tests.map(reportedRow),
+      summary: null,
+      previousLabel: 'Previous run'
+    };
   }
   if (i.stream === undefined) {
     return { kind: 'empty', rows: [], summary: null, previousLabel: null };
@@ -119,11 +138,13 @@ export function resultRows(i: RowsInput): ResultRowsModel {
     return { kind: 'live', rows: reported, summary: null, previousLabel: null };
   }
   const reportedOrdinals = new Set(reported.map((row) => row.ordinal));
-  const active = i.stream.status === 'compiling' || i.stream.status === 'running';
+  const active =
+    i.stream.status === 'compiling' || i.stream.status === 'running';
   let runningAssigned = false;
   const rows: ResultRow[] = i.samples.map((_, index) => {
     const ordinal = index + 1;
-    if (reportedOrdinals.has(ordinal)) return reported.find((row) => row.ordinal === ordinal) as ResultRow;
+    if (reportedOrdinals.has(ordinal))
+      return reported.find((row) => row.ordinal === ordinal) as ResultRow;
     if (active && !runningAssigned) {
       runningAssigned = true;
       return placeholder(ordinal, 'running');
@@ -132,4 +153,3 @@ export function resultRows(i: RowsInput): ResultRowsModel {
   });
   return { kind: 'live', rows, summary: null, previousLabel: null };
 }
-

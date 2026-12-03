@@ -38,7 +38,9 @@
   // The replay plan orders and times only the steps the server recorded. Steps that do not end at the
   // ghost input are not shown at all.
   const revealKey = $derived(
-    ghost ? JSON.stringify([ghost.input, ghost.expected ?? null, ghost.got ?? null]) : ''
+    ghost
+      ? JSON.stringify([ghost.input, ghost.expected ?? null, ghost.got ?? null])
+      : ''
   );
   // The reveal plays once per ghost, and never under reduced motion (the list is shown static).
   const revealPlayed = $derived(
@@ -50,7 +52,8 @@
       : null
   );
   $effect(() => {
-    if (plan?.mode === 'animated' && revealKey !== '') revealedGhosts.add(revealKey);
+    if (plan?.mode === 'animated' && revealKey !== '')
+      revealedGhosts.add(revealKey);
   });
 
   // Timing marks for the replay, once per distinct ghost. The stream hands the panel a fresh copy

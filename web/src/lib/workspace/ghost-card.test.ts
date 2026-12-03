@@ -20,7 +20,9 @@ describe('ghostCardModel states', () => {
   it('sleeps before any Submit has hunted', () => {
     const model = ghostCardModel({ phase: 'idle' });
     expect(model.state).toBe('sleeping');
-    expect(model.text).toBe('Sleeping. If a submit fails, it rises with the input that broke you.');
+    expect(model.text).toBe(
+      'Sleeping. If a submit fails, it rises with the input that broke you.'
+    );
     expect(model.wraith).toBe('pale');
   });
 
@@ -52,18 +54,29 @@ describe('ghostCardModel states', () => {
       phase: 'finished',
       stream: stream({
         ghostHuntSeen: true,
-        terminal: { kind: 'done', verdict: 'wrong_answer', passed: 0, total: 2, score: 0 }
+        terminal: {
+          kind: 'done',
+          verdict: 'wrong_answer',
+          passed: 0,
+          total: 2,
+          score: 0
+        }
       })
     });
     expect(model.state).toBe('not_found');
-    expect(model.text).toBe('No counterexample was found within the time budget.');
+    expect(model.text).toBe(
+      'No counterexample was found within the time budget.'
+    );
     expect(model.input).toBeNull();
   });
 
   it('never claims the input is the smallest possible', () => {
     const states = [
       ghostCardModel({ phase: 'idle' }),
-      ghostCardModel({ phase: 'streaming', stream: stream({ ghostHuntSeen: true }) }),
+      ghostCardModel({
+        phase: 'streaming',
+        stream: stream({ ghostHuntSeen: true })
+      }),
       ghostCardModel({ phase: 'finished', stream: stream({ ghost }) })
     ];
     for (const model of states) {

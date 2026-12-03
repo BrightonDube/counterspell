@@ -25,7 +25,12 @@ export function requestNext(state: LadderState): {
   rung: number | null;
 } {
   const done = state.revealed.length >= state.total;
-  if (state.pending !== null || done || state.capReached || state.complete === true) {
+  if (
+    state.pending !== null ||
+    done ||
+    state.capReached ||
+    state.complete === true
+  ) {
     return { state, rung: null };
   }
   const rung = state.revealed.length + 1;
@@ -69,7 +74,10 @@ export function markCapReached(state: LadderState): LadderState {
  * Adds rungs the server already revealed (for example after a reload), in rung order, once each.
  * Rungs already shown are kept. A pending request is left as it is.
  */
-export function hydrate(state: LadderState, revealed: readonly RevealedHint[]): LadderState {
+export function hydrate(
+  state: LadderState,
+  revealed: readonly RevealedHint[]
+): LadderState {
   const byRung = new Map<number, RevealedHint>();
   for (const hint of [...state.revealed, ...revealed]) {
     if (!byRung.has(hint.rung)) byRung.set(hint.rung, hint);

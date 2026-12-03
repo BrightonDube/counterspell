@@ -241,10 +241,15 @@ import source from './RunControls.svelte?raw';
 describe('RunControls toolbar below the mobile breakpoint', () => {
   it('marks Run and Submit with the run-toolbar class that CSS hides under 768 px', () => {
     const { container } = render(RunControls, {
-      props: { busy: false, sourceBytes: 0, limitBytes: 64, onRun: () => {}, onSubmit: () => {} }
+      props: {
+        busy: false,
+        sourceBytes: 0,
+        limitBytes: 64,
+        onRun: () => {},
+        onSubmit: () => {}
+      }
     });
     expect(container.querySelectorAll('.run-toolbar')).toHaveLength(2);
     expect(source).toContain('@media (max-width: 767px)');
   });
 });
-

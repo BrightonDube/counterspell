@@ -11,11 +11,23 @@ describe('Property 13: efficiency view states only measured facts', () => {
     fc.assert(
       fc.property(
         fc.uniqueArray(sizeArb, { minLength: 0, maxLength: 6 }),
-        fc.array(fc.record({ n: sizeArb, medianNs: fc.integer({ min: 1, max: 10 ** 9 }) }), { maxLength: 6 }),
+        fc.array(
+          fc.record({
+            n: sizeArb,
+            medianNs: fc.integer({ min: 1, max: 10 ** 9 })
+          }),
+          { maxLength: 6 }
+        ),
         (sizes, points) => {
           const stream: RunStreamState = {
             ...initialRunState('run-p'),
-            terminal: { kind: 'done', verdict: 'accepted', passed: 1, total: 1, score: 100 },
+            terminal: {
+              kind: 'done',
+              verdict: 'accepted',
+              passed: 1,
+              total: 1,
+              score: 100
+            },
             benchSizes: sizes,
             benchPoints: points
           };
@@ -36,17 +48,34 @@ describe('Property 13: efficiency view states only measured facts', () => {
       fc.property(
         fc.option(
           fc.record({
-            measuredClass: fc.constantFrom('1', 'log n', 'n', 'n log n', 'n^2', 'n^3', '2^n'),
+            measuredClass: fc.constantFrom(
+              '1',
+              'log n',
+              'n',
+              'n log n',
+              'n^2',
+              'n^3',
+              '2^n'
+            ),
             confidence: fc.constantFrom('low', 'medium', 'high'),
             reference: fc.constantFrom('1', 'log n', 'n', 'n log n', 'n^2'),
-            ratioVsBaseline: fc.option(fc.double({ min: 0.1, max: 10, noNaN: true }), { nil: null })
+            ratioVsBaseline: fc.option(
+              fc.double({ min: 0.1, max: 10, noNaN: true }),
+              { nil: null }
+            )
           }),
           { nil: undefined }
         ),
         (complexity) => {
           const stream: RunStreamState = {
             ...initialRunState('run-q'),
-            terminal: { kind: 'done', verdict: 'accepted', passed: 1, total: 1, score: 100 },
+            terminal: {
+              kind: 'done',
+              verdict: 'accepted',
+              passed: 1,
+              total: 1,
+              score: 100
+            },
             benchSizes: [256],
             complexity
           };

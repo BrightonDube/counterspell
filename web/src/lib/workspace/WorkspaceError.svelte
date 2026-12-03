@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+  import { resolve } from '$app/paths';
   // The error state for the problem workspace (workspace-v3 T34, Requirements 7.2 to 7.4). A missing problem gets
   // a fixed line and a way back to the list. Any other failure shows plain text and a retry button. The message is
   // rendered as text, never as HTML.
@@ -17,10 +17,14 @@
 <div role="alert" class="workspace-error">
   {#if notFound}
     <p class="text-base text-text">This spell is not in the Grimoire.</p>
-    <a class="text-sm text-accent-moss underline" href={resolve('/problems')}>Back to the problem list</a>
+    <a class="text-sm text-accent-moss underline" href={resolve('/problems')}>
+      Back to the problem list
+    </a>
   {:else}
     <p class="text-base text-text">{message}</p>
-    <button type="button" class="retry" onclick={() => onretry?.()}>Try again</button>
+    <button type="button" class="retry" onclick={() => onretry?.()}>
+      Try again
+    </button>
   {/if}
 </div>
 

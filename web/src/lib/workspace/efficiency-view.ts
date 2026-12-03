@@ -95,7 +95,8 @@ export function efficiencyModel(i: EfficiencyInput): EfficiencyModel {
   }
   const fact: EfficiencyFact = {
     looks: `Looks O(${complexity.measuredClass})`,
-    confidence: CONFIDENCE_WORDS[complexity.confidence] ?? complexity.confidence,
+    confidence:
+      CONFIDENCE_WORDS[complexity.confidence] ?? complexity.confidence,
     reference: `Reference O(${complexity.reference})`,
     ratio:
       complexity.ratioVsBaseline === null
@@ -105,7 +106,9 @@ export function efficiencyModel(i: EfficiencyInput): EfficiencyModel {
   };
   return {
     kind: 'measured',
-    text: fact.matches ? 'Matches reference complexity' : 'Measured against the reference.',
+    text: fact.matches
+      ? 'Matches reference complexity'
+      : 'Measured against the reference.',
     points,
     fact
   };

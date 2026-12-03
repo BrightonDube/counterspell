@@ -18,10 +18,21 @@ describe('Property 20: malformed run data never reaches the view', () => {
   it('refuses an event envelope with an out-of-range sequence number', () => {
     fc.assert(
       fc.property(
-        fc.oneof(fc.integer({ min: -1000, max: 0 }), fc.double({ min: 1.5, max: 1e6, noNaN: true }).filter((n) => !Number.isInteger(n))),
+        fc.oneof(
+          fc.integer({ min: -1000, max: 0 }),
+          fc
+            .double({ min: 1.5, max: 1e6, noNaN: true })
+            .filter((n) => !Number.isInteger(n))
+        ),
         (seq) => {
-          const raw = JSON.stringify({ seq, attempt: 1, payload: { kind: 'compiling' } });
-          expect(() => parseEventEnvelope('compiling', raw)).toThrow(ContractError);
+          const raw = JSON.stringify({
+            seq,
+            attempt: 1,
+            payload: { kind: 'compiling' }
+          });
+          expect(() => parseEventEnvelope('compiling', raw)).toThrow(
+            ContractError
+          );
         }
       ),
       { numRuns: 100 }
@@ -30,16 +41,21 @@ describe('Property 20: malformed run data never reaches the view', () => {
 
   it('refuses an event whose data is not JSON', () => {
     fc.assert(
-      fc.property(fc.string().filter((s) => {
-        try {
-          JSON.parse(s);
-          return false;
-        } catch {
-          return true;
+      fc.property(
+        fc.string().filter((s) => {
+          try {
+            JSON.parse(s);
+            return false;
+          } catch {
+            return true;
+          }
+        }),
+        (raw) => {
+          expect(() => parseEventEnvelope('compiling', raw)).toThrow(
+            ContractError
+          );
         }
-      }), (raw) => {
-        expect(() => parseEventEnvelope('compiling', raw)).toThrow(ContractError);
-      }),
+      ),
       { numRuns: 100 }
     );
   });

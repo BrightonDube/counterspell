@@ -34,7 +34,7 @@
   } from '../familiar/seen-result';
   import { runOutcomeLabel, statusLabel } from './test-rows';
   import { session as authSession } from '../auth/session.svelte.js';
-    import ConsolePanel from './ConsolePanel.svelte';
+  import ConsolePanel from './ConsolePanel.svelte';
   import { buildConsoleEntries } from './console-view';
   import EfficiencyTab from './EfficiencyTab.svelte';
   import { efficiencyModel } from './efficiency-view';
@@ -238,7 +238,10 @@
 
   const canRerunGhost = $derived(runs.stream?.ghost !== undefined);
   // The editor owns the source, so "Run with this input" asks it to post the stored ghost.
-  let editorPanel = $state<{ runStoredGhost(): void; runMode(mode: 'run' | 'submit'): void }>();
+  let editorPanel = $state<{
+    runStoredGhost(): void;
+    runMode(mode: 'run' | 'submit'): void;
+  }>();
   // The run gate lives in the shell (T54). The editor reports its load state and source size.
   let editorReport = $state({
     editorState: 'loading' as 'loading' | 'ready' | 'failed',
@@ -427,7 +430,9 @@
           : 'ready'
   );
   const hintsNextRung = $derived<number | null>(
-    ladder.complete === true || ladder.capReached || ladder.revealed.length >= ladder.total
+    ladder.complete === true ||
+      ladder.capReached ||
+      ladder.revealed.length >= ladder.total
       ? null
       : ladder.revealed.length + 1
   );
@@ -487,7 +492,6 @@
       ghostSourceId: ghost === undefined ? undefined : runs.stream?.runId
     });
   }
-
 </script>
 
 {#snippet problemContent()}

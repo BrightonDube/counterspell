@@ -3,7 +3,15 @@
 import type { ComplexityFact } from './types';
 
 /** The class order from crates/common/src/familiar/class.rs. */
-export const CLASS_ORDER = ['1', 'log n', 'n', 'n log n', 'n^2', 'n^3', '2^n'] as const;
+export const CLASS_ORDER = [
+  '1',
+  'log n',
+  'n',
+  'n log n',
+  'n^2',
+  'n^3',
+  '2^n'
+] as const;
 
 const O_LABELS: Record<(typeof CLASS_ORDER)[number], string> = {
   '1': 'O(1)',
@@ -61,7 +69,11 @@ export function meterModel(fact: ComplexityFact | undefined): MeterModel {
   const reference =
     refIndex < 0
       ? null
-      : { index: refIndex, position: refIndex / top, label: oNotation(fact.reference) };
+      : {
+          index: refIndex,
+          position: refIndex / top,
+          label: oNotation(fact.reference)
+        };
 
   const lowNote = fact.confidence === 'low' ? ' (low confidence)' : '';
   const caption =

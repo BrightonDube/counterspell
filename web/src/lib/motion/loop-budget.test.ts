@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { activeLoops, LOOP_BUDGET, type LoopInputs } from './loop-budget';
 
-const running: LoopInputs['motion'] = { reducedMotion: false, documentHidden: false, onScreen: true };
+const running: LoopInputs['motion'] = {
+  reducedMotion: false,
+  documentHidden: false,
+  onScreen: true
+};
 
 function inputs(patch: Partial<LoopInputs> = {}): LoopInputs {
   return {
@@ -16,7 +20,11 @@ function inputs(patch: Partial<LoopInputs> = {}): LoopInputs {
 
 describe('activeLoops', () => {
   it('runs the rail, the bob and the band when everything is visible and allowed', () => {
-    expect(activeLoops(inputs())).toEqual(['rail-scene', 'familiar-bob', 'band-fog']);
+    expect(activeLoops(inputs())).toEqual([
+      'rail-scene',
+      'familiar-bob',
+      'band-fog'
+    ]);
   });
 
   it('adds the wraith only while the ghost search is active', () => {
@@ -29,12 +37,18 @@ describe('activeLoops', () => {
   });
 
   it('returns an empty list under reduced motion', () => {
-    expect(activeLoops(inputs({ motion: { ...running, reducedMotion: true } }))).toEqual([]);
+    expect(
+      activeLoops(inputs({ motion: { ...running, reducedMotion: true } }))
+    ).toEqual([]);
   });
 
   it('returns an empty list when the tab is hidden or the element is off screen', () => {
-    expect(activeLoops(inputs({ motion: { ...running, documentHidden: true } }))).toEqual([]);
-    expect(activeLoops(inputs({ motion: { ...running, onScreen: false } }))).toEqual([]);
+    expect(
+      activeLoops(inputs({ motion: { ...running, documentHidden: true } }))
+    ).toEqual([]);
+    expect(
+      activeLoops(inputs({ motion: { ...running, onScreen: false } }))
+    ).toEqual([]);
   });
 
   it('declares one scene and three other loops', () => {

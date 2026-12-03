@@ -2,7 +2,11 @@
 // real run state: it never invents progress. Every step changes only after a real run event was applied,
 // or after the session reports a failed start or a reconnect.
 import type { RunMode } from '../runs/api';
-import { type RunStage, type RunStreamState, type TerminalPayload } from '../runs/reducer';
+import {
+  type RunStage,
+  type RunStreamState,
+  type TerminalPayload
+} from '../runs/reducer';
 import { runOutcomeLabel } from './test-rows';
 import type { RunView } from '../runs/types';
 import type { SessionPhase } from './run-session';
@@ -34,7 +38,12 @@ export interface PipelineInput {
   reconnecting: boolean;
 }
 
-const STEP_ORDER: readonly StepId[] = ['queued', 'preparing', 'running', 'judging'];
+const STEP_ORDER: readonly StepId[] = [
+  'queued',
+  'preparing',
+  'running',
+  'judging'
+];
 const STEP_LABEL: Record<StepId, string> = {
   queued: 'Queued',
   preparing: 'Preparing',
@@ -64,19 +73,31 @@ export function formatDuration(
 }
 
 /** The running-tests label. Run shows the sample total; Submit shows only the count of reported rows. */
-export function runningLabel(testCount: number, mode: RunMode | undefined, sampleCount: number): string {
+export function runningLabel(
+  testCount: number,
+  mode: RunMode | undefined,
+  sampleCount: number
+): string {
   if (testCount === 0) return 'Running tests';
   if (mode === 'run') return `Running tests (${testCount} of ${sampleCount})`;
   return `Running tests (${testCount} done)`;
 }
 
-function stepsFor(activeIndex: number | null, stoppedIndex: number | null, completeUpTo: number, labelOverride?: string): [PipelineStep, PipelineStep, PipelineStep, PipelineStep] {
+function stepsFor(
+  activeIndex: number | null,
+  stoppedIndex: number | null,
+  completeUpTo: number,
+  labelOverride?: string
+): [PipelineStep, PipelineStep, PipelineStep, PipelineStep] {
   return STEP_ORDER.map((id, index): PipelineStep => {
     let state: StepState = 'inactive';
     if (stoppedIndex === index) state = 'stopped';
     else if (activeIndex === index) state = 'active';
     else if (index < completeUpTo) state = 'complete';
-    const label = id === 'running' && labelOverride !== undefined && state === 'active' ? labelOverride : STEP_LABEL[id];
+    const label =
+      id === 'running' && labelOverride !== undefined && state === 'active'
+        ? labelOverride
+        : STEP_LABEL[id];
     return { id, label, state, srLabel: STEP_SR[id] };
   }) as [PipelineStep, PipelineStep, PipelineStep, PipelineStep];
 }
@@ -98,13 +119,25 @@ export function pipelineModel(i: PipelineInput): PipelineModel {
   }
   if (terminal?.kind === 'error') {
     const stop = stageIndex(i.stream?.stage);
-    return { steps: stepsFor(null, stop, stop), line: runOutcomeLabel(terminal), duration };
+    return {
+      steps: stepsFor(null, stop, stop),
+      line: runOutcomeLabel(terminal),
+      duration
+    };
   }
   if (i.phase === 'failed' && i.stream === undefined) {
-    return { steps: stepsFor(null, 0, 0), line: 'The run could not be started.', duration: null };
+    return {
+      steps: stepsFor(null, 0, 0),
+      line: 'The run could not be started.',
+      duration: null
+    };
   }
   if (i.phase === 'idle' && i.stream === undefined) {
-    return { steps: stepsFor(null, null, 0), line: 'No run yet', duration: null };
+    return {
+      steps: stepsFor(null, null, 0),
+      line: 'No run yet',
+      duration: null
+    };
   }
 
   const stream = i.stream;
@@ -113,10 +146,14 @@ export function pipelineModel(i: PipelineInput): PipelineModel {
   const reconnect = i.reconnecting ? 'Reconnecting to live results…' : null;
   // A stream that has not yet reached Preparing is still waiting in Queued. A restart returns here too.
   if (stream === undefined || stage === 0) {
-    const line = reconnect ?? (attempt > 1 ? `Restarted (attempt ${attempt})` : null);
+    const line =
+      reconnect ?? (attempt > 1 ? `Restarted (attempt ${attempt})` : null);
     return { steps: stepsFor(0, null, 0), line, duration };
   }
-  const labelOverride = stage === 2 && stream ? runningLabel(stream.tests.length, i.mode, i.sampleCount) : undefined;
+  const labelOverride =
+    stage === 2 && stream
+      ? runningLabel(stream.tests.length, i.mode, i.sampleCount)
+      : undefined;
   return {
     steps: stepsFor(stage, null, stage, labelOverride),
     line: reconnect,

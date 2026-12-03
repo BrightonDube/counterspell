@@ -21,10 +21,11 @@ import shellSource from './WorkspaceShell.svelte?raw';
 describe('workspace shell layout', () => {
   it('uses CSS breakpoints on one markup tree and the spec-1 motion helper', () => {
     expect(shellSource).toContain('@media (min-width: 1280px)');
-    expect(shellSource).toContain('@media (min-width: 1024px) and (max-width: 1279px)');
+    expect(shellSource).toContain(
+      '@media (min-width: 1024px) and (max-width: 1279px)'
+    );
     expect(shellSource).not.toContain('createLayoutMode');
     expect(shellSource).not.toContain('reduced-motion.svelte');
     expect(shellSource).toContain("from '../motion/motion.svelte'");
   });
 });
-

@@ -1,5 +1,11 @@
 // Tests for the workspace loader: it fetches the problem and languages, then shows the shell or an honest error.
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor
+} from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiRequestError } from '../api/client';
 import type { LanguageSummary, ProblemDetail } from '../api/types';
@@ -163,7 +169,9 @@ describe('ProblemWorkspace', () => {
     render(ProblemWorkspace, { props: { slug: 'two-sum' } });
 
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('The workspace could not load.')
+      expect(screen.getByRole('alert').textContent).toContain(
+        'The workspace could not load.'
+      )
     );
     api.loadProblem.mockResolvedValueOnce(problem);
     await fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -176,7 +184,11 @@ describe('ProblemWorkspace', () => {
     api.loadProblem.mockReturnValue(new Promise(() => {}));
     api.loadLanguages.mockReturnValue(new Promise(() => {}));
     render(ProblemWorkspace, { props: { slug: 'two-sum' } });
-    expect(screen.getByRole('status', { name: 'Loading problem' })).toBeTruthy();
-    expect(document.querySelectorAll('.skeleton-box').length).toBeGreaterThanOrEqual(4);
+    expect(
+      screen.getByRole('status', { name: 'Loading problem' })
+    ).toBeTruthy();
+    expect(
+      document.querySelectorAll('.skeleton-box').length
+    ).toBeGreaterThanOrEqual(4);
   });
 });

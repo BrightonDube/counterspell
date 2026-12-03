@@ -79,7 +79,6 @@ describe('failure and cap states', () => {
   });
 });
 
-
 describe('hydrate and markComplete', () => {
   // Requirement 10.2: revealed rungs from the server appear in rung order, once each.
   it('adds server rungs in rung order without duplicates', () => {

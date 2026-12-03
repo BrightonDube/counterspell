@@ -10,7 +10,9 @@ describe('familiarStill', () => {
       src: '/art/familiar/jack-o-lantern-orange-192.webp',
       alt: ''
     });
-    expect(familiarStill(initialRunState('r'))).toMatchObject({ kind: 'neutral' });
+    expect(familiarStill(initialRunState('r'))).toMatchObject({
+      kind: 'neutral'
+    });
   });
 
   it('shows the mood still with its srcset after a familiar event', () => {
@@ -18,7 +20,10 @@ describe('familiarStill', () => {
       runId: 'r',
       seq: 1,
       attempt: 1,
-      payload: { kind: 'familiar', familiar: { mood: 5, reason: 'x', layer: 'measured' } }
+      payload: {
+        kind: 'familiar',
+        familiar: { mood: 5, reason: 'x', layer: 'measured' }
+      }
     } as unknown as RunEventEnvelope);
     expect(familiarStill(state)).toEqual({
       kind: 'mood',
@@ -34,7 +39,10 @@ describe('familiarStill', () => {
       runId: 'r',
       seq: 1,
       attempt: 1,
-      payload: { kind: 'familiar', familiar: { mood: 2, reason: 'x', layer: 'measured' } }
+      payload: {
+        kind: 'familiar',
+        familiar: { mood: 2, reason: 'x', layer: 'measured' }
+      }
     } as unknown as RunEventEnvelope);
     const restarted = applyEvent(withMood, {
       runId: 'r',

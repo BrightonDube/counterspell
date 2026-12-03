@@ -271,7 +271,10 @@ describe('pipeline stage and ghost hunt flag', () => {
   it('restarted resets the stage to queued and clears the ghost hunt flag', () => {
     let state = initialRunState('run-1');
     state = applyEvent(state, envelope(1, { kind: 'ghost_hunting' }));
-    state = applyEvent(state, envelope(2, { kind: 'restarted', attempt: 2 }, 2));
+    state = applyEvent(
+      state,
+      envelope(2, { kind: 'restarted', attempt: 2 }, 2)
+    );
     expect(state.stage).toBe('queued');
     expect(state.ghostHuntSeen).toBe(false);
   });

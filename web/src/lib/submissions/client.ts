@@ -16,5 +16,9 @@ export function loadSubmissionHistory(
   if (cursor) params.push(`before=${encodeURIComponent(cursor)}`);
   if (problem) params.push(`problem=${encodeURIComponent(problem)}`);
   const query = params.length > 0 ? `?${params.join('&')}` : '';
-  return getJson(`/api/submissions${query}`, parseSubmissionHistory, requestOptions);
+  return getJson(
+    `/api/submissions${query}`,
+    parseSubmissionHistory,
+    requestOptions
+  );
 }

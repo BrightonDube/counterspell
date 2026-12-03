@@ -180,7 +180,14 @@ describe('status and hidden rows', () => {
           summary: null,
           previousLabel: null,
           rows: [
-            { ordinal: 7, state: 'reported', verdict: 'fail', label: 'Hidden test 7', time: '12 ms', sample: null }
+            {
+              ordinal: 7,
+              state: 'reported',
+              verdict: 'fail',
+              label: 'Hidden test 7',
+              time: '12 ms',
+              sample: null
+            }
           ]
         }
       }

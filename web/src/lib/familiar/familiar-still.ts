@@ -10,7 +10,9 @@ export type FamiliarStill =
 const NEUTRAL_SRC = '/art/familiar/jack-o-lantern-orange-192.webp';
 
 /** Returns the neutral body until a measured mood arrives on the stream, then that mood's still. */
-export function familiarStill(stream: RunStreamState | undefined): FamiliarStill {
+export function familiarStill(
+  stream: RunStreamState | undefined
+): FamiliarStill {
   const familiar = stream?.familiar;
   if (familiar === undefined) {
     return { kind: 'neutral', src: NEUTRAL_SRC, alt: '' };

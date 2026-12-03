@@ -135,50 +135,69 @@ describe('localStorageMarkerStore', () => {
 import { decideLiveReaction, reactionKind } from './seen-result';
 
 describe('decideLiveReaction', () => {
-	it('reacts to a live result with a new run id and moves the marker to it', () => {
-		expect(decideLiveReaction('run-1', { runId: 'run-2', live: true })).toEqual({
-			react: true,
-			nextMarker: 'run-2'
-		});
-	});
+  it('reacts to a live result with a new run id and moves the marker to it', () => {
+    expect(decideLiveReaction('run-1', { runId: 'run-2', live: true })).toEqual(
+      {
+        react: true,
+        nextMarker: 'run-2'
+      }
+    );
+  });
 
-	it('does not react to a replayed or history result, and keeps the marker', () => {
-		expect(decideLiveReaction('run-1', { runId: 'run-2', live: false })).toEqual({
-			react: false,
-			nextMarker: 'run-1'
-		});
-	});
+  it('does not react to a replayed or history result, and keeps the marker', () => {
+    expect(
+      decideLiveReaction('run-1', { runId: 'run-2', live: false })
+    ).toEqual({
+      react: false,
+      nextMarker: 'run-1'
+    });
+  });
 
-	it('does not react when the result is the one already marked as seen', () => {
-		expect(decideLiveReaction('run-2', { runId: 'run-2', live: true })).toEqual({
-			react: false,
-			nextMarker: 'run-2'
-		});
-	});
+  it('does not react when the result is the one already marked as seen', () => {
+    expect(decideLiveReaction('run-2', { runId: 'run-2', live: true })).toEqual(
+      {
+        react: false,
+        nextMarker: 'run-2'
+      }
+    );
+  });
 
-	it('does not react when there is no result yet', () => {
-		expect(decideLiveReaction('run-1', null)).toEqual({ react: false, nextMarker: 'run-1' });
-	});
+  it('does not react when there is no result yet', () => {
+    expect(decideLiveReaction('run-1', null)).toEqual({
+      react: false,
+      nextMarker: 'run-1'
+    });
+  });
 });
 
 describe('reactionKind', () => {
-	it('cracks for a failed run with mood 1', () => {
-		expect(reactionKind({ verdict: 'wrong_answer', mood: 1, errored: false })).toBe('crack_burst');
-	});
+  it('cracks for a failed run with mood 1', () => {
+    expect(
+      reactionKind({ verdict: 'wrong_answer', mood: 1, errored: false })
+    ).toBe('crack_burst');
+  });
 
-	it('glowers for a failed run with no measured mood', () => {
-		expect(reactionKind({ verdict: 'runtime_error', mood: null, errored: false })).toBe('glower');
-	});
+  it('glowers for a failed run with no measured mood', () => {
+    expect(
+      reactionKind({ verdict: 'runtime_error', mood: null, errored: false })
+    ).toBe('glower');
+  });
 
-	it('treats an errored result as failed', () => {
-		expect(reactionKind({ verdict: null, mood: null, errored: true })).toBe('glower');
-	});
+  it('treats an errored result as failed', () => {
+    expect(reactionKind({ verdict: null, mood: null, errored: true })).toBe(
+      'glower'
+    );
+  });
 
-	it('laughs for an accepted run with mood 5', () => {
-		expect(reactionKind({ verdict: 'accepted', mood: 5, errored: false })).toBe('laugh_burst');
-	});
+  it('laughs for an accepted run with mood 5', () => {
+    expect(reactionKind({ verdict: 'accepted', mood: 5, errored: false })).toBe(
+      'laugh_burst'
+    );
+  });
 
-	it('pulses for an accepted run with a lower mood', () => {
-		expect(reactionKind({ verdict: 'accepted', mood: 2, errored: false })).toBe('pulse');
-	});
+  it('pulses for an accepted run with a lower mood', () => {
+    expect(reactionKind({ verdict: 'accepted', mood: 2, errored: false })).toBe(
+      'pulse'
+    );
+  });
 });

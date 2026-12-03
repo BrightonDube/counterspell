@@ -8,7 +8,9 @@ afterEach(() => cleanup());
 describe('WorkspaceSkeleton', () => {
   it('announces the loading state in one status region', () => {
     render(WorkspaceSkeleton);
-    expect(screen.getByRole('status', { name: 'Loading problem' })).toBeTruthy();
+    expect(
+      screen.getByRole('status', { name: 'Loading problem' })
+    ).toBeTruthy();
   });
 
   it('draws placeholder boxes for the toolbar, pane, editor and rail', () => {
@@ -16,7 +18,10 @@ describe('WorkspaceSkeleton', () => {
     for (const region of ['toolbar', 'pane', 'editor', 'rail']) {
       const area = container.querySelector(`.${region}`);
       expect(area, region).not.toBeNull();
-      expect(area?.querySelectorAll('.skeleton-box').length, region).toBeGreaterThanOrEqual(1);
+      expect(
+        area?.querySelectorAll('.skeleton-box').length,
+        region
+      ).toBeGreaterThanOrEqual(1);
     }
   });
 });

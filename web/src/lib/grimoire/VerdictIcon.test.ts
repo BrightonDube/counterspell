@@ -14,25 +14,34 @@ describe('verdictIcon', () => {
     stopped: { shape: 'square', name: 'Stopped' }
   };
 
-  it.each(Object.keys(expected) as VerdictKind[])('gives the documented shape and name for %s', (kind) => {
-    expect(verdictIcon(kind)).toEqual(expected[kind]);
-  });
+  it.each(Object.keys(expected) as VerdictKind[])(
+    'gives the documented shape and name for %s',
+    (kind) => {
+      expect(verdictIcon(kind)).toEqual(expected[kind]);
+    }
+  );
 
   it('gives every state a different shape', () => {
-    const shapes = (Object.keys(expected) as VerdictKind[]).map((k) => verdictIcon(k).shape);
+    const shapes = (Object.keys(expected) as VerdictKind[]).map(
+      (k) => verdictIcon(k).shape
+    );
     expect(new Set(shapes).size).toBe(shapes.length);
   });
 });
 
 describe('VerdictIcon component', () => {
   it('hides the icon from assistive technology when the label is visible text', () => {
-    const { container } = render(VerdictIcon, { props: { kind: 'pass', labelVisible: true } });
+    const { container } = render(VerdictIcon, {
+      props: { kind: 'pass', labelVisible: true }
+    });
     const svg = container.querySelector('svg');
     expect(svg?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('names the icon when no visible label is shown', () => {
-    const { container } = render(VerdictIcon, { props: { kind: 'fail', labelVisible: false } });
+    const { container } = render(VerdictIcon, {
+      props: { kind: 'fail', labelVisible: false }
+    });
     const svg = container.querySelector('svg');
     expect(svg?.getAttribute('role')).toBe('img');
     expect(svg?.getAttribute('aria-label')).toBe('Failed');

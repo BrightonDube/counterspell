@@ -3,9 +3,13 @@ import type { LanguageSummary } from '../api/types';
 import type { SubmissionHistoryItem } from '../submissions/types';
 import { submissionRow } from './submission-rows';
 
-const languages: LanguageSummary[] = [{ id: 'python', displayName: 'Python', maxSourceBytes: 65536 }];
+const languages: LanguageSummary[] = [
+  { id: 'python', displayName: 'Python', maxSourceBytes: 65536 }
+];
 
-const item = (overrides: Partial<SubmissionHistoryItem>): SubmissionHistoryItem =>
+const item = (
+  overrides: Partial<SubmissionHistoryItem>
+): SubmissionHistoryItem =>
   ({
     id: 'sub-1',
     problemSlug: 'two-sum',
@@ -41,10 +45,19 @@ describe('submissionRow', () => {
   });
   // Requirement 11.2: the lifecycle status is shown while no verdict exists.
   it('shows the status instead of a verdict while the run has none', () => {
-    const row = submissionRow(item({ verdict: null, status: 'queued', finishedAt: null }), languages);
-    expect(row).toMatchObject({ verdictLabel: 'Queued', verdictKind: 'queued', whenIso: '2026-12-02T10:00:00.000Z' });
+    const row = submissionRow(
+      item({ verdict: null, status: 'queued', finishedAt: null }),
+      languages
+    );
+    expect(row).toMatchObject({
+      verdictLabel: 'Queued',
+      verdictKind: 'queued',
+      whenIso: '2026-12-02T10:00:00.000Z'
+    });
   });
   it('labels a Run row Run', () => {
-    expect(submissionRow(item({ mode: 'run' }), languages).modeLabel).toBe('Run');
+    expect(submissionRow(item({ mode: 'run' }), languages).modeLabel).toBe(
+      'Run'
+    );
   });
 });

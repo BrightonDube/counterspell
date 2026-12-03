@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { applyEvent, initialRunState, type RunStreamState } from '../runs/reducer';
+import {
+  applyEvent,
+  initialRunState,
+  type RunStreamState
+} from '../runs/reducer';
 import type { PublicTest, RunView } from '../runs/types';
 import { OUTPUT_DISPLAY_CHARS } from './test-rows';
-import { EMPTY_TEXT, resultRows, type RowsInput, type SampleInput } from './result-rows';
+import {
+  EMPTY_TEXT,
+  resultRows,
+  type RowsInput,
+  type SampleInput
+} from './result-rows';
 
 const samples: SampleInput[] = [
   { input: [1, 2], expected: 3 },
@@ -10,7 +19,11 @@ const samples: SampleInput[] = [
   { input: [0, 0], expected: 0 }
 ];
 
-const sampleTest = (ordinal: number, verdict: PublicTest['verdict'], got = '3'): PublicTest => ({
+const sampleTest = (
+  ordinal: number,
+  verdict: PublicTest['verdict'],
+  got = '3'
+): PublicTest => ({
   sample: true,
   ordinal,
   verdict,
@@ -20,17 +33,28 @@ const sampleTest = (ordinal: number, verdict: PublicTest['verdict'], got = '3'):
   got
 });
 
-const hiddenTest = (ordinal: number, verdict: PublicTest['verdict']): PublicTest => ({
+const hiddenTest = (
+  ordinal: number,
+  verdict: PublicTest['verdict']
+): PublicTest => ({
   sample: false,
   ordinal,
   verdict,
   timeMs: 9
 });
 
-function streamWith(tests: PublicTest[], status: RunStreamState['status']): RunStreamState {
+function streamWith(
+  tests: PublicTest[],
+  status: RunStreamState['status']
+): RunStreamState {
   let state = initialRunState('run-1');
   tests.forEach((test, index) => {
-    state = applyEvent(state, { seq: index + 1, attempt: 1, event: 'test', payload: { kind: 'test', test } });
+    state = applyEvent(state, {
+      seq: index + 1,
+      attempt: 1,
+      event: 'test',
+      payload: { kind: 'test', test }
+    });
   });
   return { ...state, status };
 }
@@ -49,12 +73,17 @@ describe('resultRows', () => {
   it('shows the empty state before any run', () => {
     const model = resultRows({ ...base, phase: 'idle' });
     expect(model.kind).toBe('empty');
-    expect(EMPTY_TEXT).toBe('No run yet. Run samples or submit to see results here.');
+    expect(EMPTY_TEXT).toBe(
+      'No run yet. Run samples or submit to see results here.'
+    );
   });
 
   // Requirement 15.3: a Run shows one row per sample, the lowest unreported is Running, the rest Queued.
   it('shows one row per sample for a Run, with the next one Running and the rest Queued', () => {
-    const model = resultRows({ ...base, stream: streamWith([sampleTest(1, 'pass')], 'running') });
+    const model = resultRows({
+      ...base,
+      stream: streamWith([sampleTest(1, 'pass')], 'running')
+    });
     expect(model.rows.map((row) => [row.ordinal, row.state])).toEqual([
       [1, 'reported'],
       [2, 'running'],
@@ -76,7 +105,15 @@ describe('resultRows', () => {
 
   // Requirement 15.8: finished shows the summary.
   it('shows "n of m passed" once the run is finished', () => {
-    const view = { passed: 2, total: 3, tests: [sampleTest(1, 'pass'), sampleTest(2, 'pass'), hiddenTest(3, 'wrong_answer')] } as unknown as RunView;
+    const view = {
+      passed: 2,
+      total: 3,
+      tests: [
+        sampleTest(1, 'pass'),
+        sampleTest(2, 'pass'),
+        hiddenTest(3, 'wrong_answer')
+      ]
+    } as unknown as RunView;
     const model = resultRows({ ...base, phase: 'finished', view });
     expect(model.kind).toBe('final');
     expect(model.summary).toBe('2 of 3 passed');
@@ -89,14 +126,26 @@ describe('resultRows', () => {
     const model = resultRows({
       ...base,
       mode: 'submit',
-      stream: streamWith([{ ...(sampleTest(1, 'pass') as Extract<PublicTest, { sample: true }>), got: long }], 'running')
+      stream: streamWith(
+        [
+          {
+            ...(sampleTest(1, 'pass') as Extract<PublicTest, { sample: true }>),
+            got: long
+          }
+        ],
+        'running'
+      )
     });
     expect(model.rows[0].sample?.truncated).toBe(true);
   });
 
   // Requirement 15.6: hidden rows carry no sample detail.
   it('gives hidden rows no sample detail', () => {
-    const model = resultRows({ ...base, mode: 'submit', stream: streamWith([hiddenTest(1, 'pass')], 'running') });
+    const model = resultRows({
+      ...base,
+      mode: 'submit',
+      stream: streamWith([hiddenTest(1, 'pass')], 'running')
+    });
     expect(model.rows[0].sample).toBeNull();
   });
 

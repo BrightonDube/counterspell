@@ -41,13 +41,17 @@ describe('workspace costume CSS (WP06)', () => {
 // test-change: T55. One shell markup tree now uses CSS breakpoints, so these checks read the shell's CSS and
 // the DOM order of its columns instead of the retired per-mode markup and Tailwind grid class.
 function columnsAt(query: string): string | null {
-  const block = shell.match(new RegExp(`${query}\\s*\\{[\\s\\S]*?grid-template-columns:\\s*([^;]+);`));
+  const block = shell.match(
+    new RegExp(`${query}\\s*\\{[\\s\\S]*?grid-template-columns:\\s*([^;]+);`)
+  );
   return block ? block[1].replace(/\s+/g, ' ').trim() : null;
 }
 
 describe('workspace shell grid (T35)', () => {
   it('uses the wide three-column grid: 420 px pane, editor, 300 px rail', () => {
-    expect(columnsAt('@media \\(min-width: 1280px\\)')).toBe('420px minmax(0, 1fr) 300px');
+    expect(columnsAt('@media \\(min-width: 1280px\\)')).toBe(
+      '420px minmax(0, 1fr) 300px'
+    );
   });
 
   it('keeps the Familiar rail as its own column, not inside the results', () => {
@@ -67,6 +71,8 @@ describe('workspace shell grid (T35)', () => {
   it('stacks the rail under the editor below 1024 px', () => {
     expect(columnsAt('\\.workspace-shell')).toBe('minmax(0, 1fr)');
     const markup = shell.slice(shell.indexOf('<div class="workspace-shell"'));
-    expect(markup.indexOf('class="shell-editor')).toBeLessThan(markup.indexOf('class="shell-rail'));
+    expect(markup.indexOf('class="shell-editor')).toBeLessThan(
+      markup.indexOf('class="shell-rail')
+    );
   });
 });

@@ -12,9 +12,12 @@ function reduce(name: FixtureName) {
 
 describe('run event fixtures', () => {
   // Breaks if a recorded sequence stops parsing or reducing, which would hide a real contract change.
-  it.each(Object.keys(RUN_FIXTURES) as FixtureName[])('%s parses and reduces without error', (name) => {
-    expect(() => reduce(name)).not.toThrow();
-  });
+  it.each(Object.keys(RUN_FIXTURES) as FixtureName[])(
+    '%s parses and reduces without error',
+    (name) => {
+      expect(() => reduce(name)).not.toThrow();
+    }
+  );
 
   it('accepted ends with an accepted verdict', () => {
     const state = reduce('accepted');
@@ -24,7 +27,10 @@ describe('run event fixtures', () => {
   it('internal_error is reported as an error, not as a wrong answer', () => {
     const state = reduce('internal_error');
     expect(state.status).toBe('internal_error');
-    expect(state.terminal).toMatchObject({ kind: 'error', code: 'retries_exhausted' });
+    expect(state.terminal).toMatchObject({
+      kind: 'error',
+      code: 'retries_exhausted'
+    });
   });
 
   it('restarted clears the rows from the first attempt', () => {

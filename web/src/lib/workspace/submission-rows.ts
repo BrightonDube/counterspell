@@ -38,7 +38,10 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 /** Builds one row. `when` is the finish time when present, otherwise the creation time. */
-export function submissionRow(item: SubmissionHistoryItem, languages: readonly LanguageSummary[]): SubmissionRow {
+export function submissionRow(
+  item: SubmissionHistoryItem,
+  languages: readonly LanguageSummary[]
+): SubmissionRow {
   const language = languages.find((entry) => entry.id === item.lang);
   const verdictKnown = item.verdict !== null && item.verdict !== undefined;
   const verdictLabel = verdictKnown
@@ -50,7 +53,10 @@ export function submissionRow(item: SubmissionHistoryItem, languages: readonly L
       ? 'pass'
       : 'fail';
   const counts =
-    item.passed !== null && item.passed !== undefined && item.total !== null && item.total !== undefined
+    item.passed !== null &&
+    item.passed !== undefined &&
+    item.total !== null &&
+    item.total !== undefined
       ? `${item.passed}/${item.total}`
       : null;
   const whenIso = item.finishedAt ?? item.createdAt;

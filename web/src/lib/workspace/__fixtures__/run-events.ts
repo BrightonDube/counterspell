@@ -8,7 +8,12 @@ export interface WireMessage {
   data: { seq: number; attempt: number; payload: Record<string, unknown> };
 }
 
-const sample = (ordinal: number, verdict: string, got: string, expected = '3') => ({
+const sample = (
+  ordinal: number,
+  verdict: string,
+  got: string,
+  expected = '3'
+) => ({
   ordinal,
   verdict,
   time_ms: 4,
@@ -55,7 +60,9 @@ const GHOST = {
 };
 
 /** Builds a message list with sequence numbers 1, 2, 3 ... for the given attempt. */
-function seq(messages: Array<[RunEventName, Record<string, unknown>, number?]>): WireMessage[] {
+function seq(
+  messages: Array<[RunEventName, Record<string, unknown>, number?]>
+): WireMessage[] {
   return messages.map(([event, payload, attempt = 1], index) => ({
     event,
     data: { seq: index + 1, attempt, payload }
@@ -82,7 +89,16 @@ export const RUN_FIXTURES = {
   ]),
   compile_error: seq([
     ['compiling', {}],
-    ['done', { verdict: 'compile_error', passed: 0, total: 2, score: 0, compile_output: 'SyntaxError: line 3' }]
+    [
+      'done',
+      {
+        verdict: 'compile_error',
+        passed: 0,
+        total: 2,
+        score: 0,
+        compile_output: 'SyntaxError: line 3'
+      }
+    ]
   ]),
   time_limit: seq([
     ['compiling', {}],
@@ -91,7 +107,13 @@ export const RUN_FIXTURES = {
   ]),
   internal_error: seq([
     ['compiling', {}],
-    ['error', { code: 'retries_exhausted', message: 'The sandbox failed after retries.' }]
+    [
+      'error',
+      {
+        code: 'retries_exhausted',
+        message: 'The sandbox failed after retries.'
+      }
+    ]
   ]),
   restarted: seq([
     ['compiling', {}],
@@ -133,7 +155,9 @@ export const RUN_FIXTURES = {
 export type FixtureName = keyof typeof RUN_FIXTURES;
 
 /** The SSE `event:` name and JSON `data:` string for each message in a sequence. */
-export function fixtureMessages(name: FixtureName): Array<{ eventName: string; rawData: string }> {
+export function fixtureMessages(
+  name: FixtureName
+): Array<{ eventName: string; rawData: string }> {
   return RUN_FIXTURES[name].map((message) => ({
     eventName: message.event,
     rawData: JSON.stringify(message.data)

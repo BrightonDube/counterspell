@@ -10,3 +10,6 @@ static/break/stockfish
 src/lib/scene/*.css
 # Inline text spacing in this component is asserted by DashboardScreen and StatsStrip tests.
 src/lib/dashboard/StatsStrip.svelte
+
+# SceneStage keeps the workspace tab style; source and foot-variant tests are sensitive to formatting.
+src/lib/scene/SceneStage.svelte

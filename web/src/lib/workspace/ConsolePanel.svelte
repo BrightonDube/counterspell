@@ -33,8 +33,10 @@
       Console
       <span
         class="rounded bg-raised px-2 font-mono text-xs text-text-muted"
-        data-testid="console-count">{entries.length}</span
+        data-testid="console-count"
       >
+        {entries.length}
+      </span>
     </h2>
     <button
       type="button"

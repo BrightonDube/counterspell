@@ -1,13 +1,19 @@
 // Feature: workspace-v3, Property 14: the Ghost Engine card moves only on ghost events
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { applyEvent, initialRunState, type RunStreamState } from '../runs/reducer';
+import {
+  applyEvent,
+  initialRunState,
+  type RunStreamState
+} from '../runs/reducer';
 import type { RunEventEnvelope } from '../runs/types';
 import { ghostCardModel } from './ghost-card';
 
 const envelopeArb = fc.oneof(
   fc.constant<RunEventEnvelope['payload']>({ kind: 'compiling' }),
-  fc.constant<RunEventEnvelope['payload']>({ kind: 'ghost_hunting' } as RunEventEnvelope['payload']),
+  fc.constant<RunEventEnvelope['payload']>({
+    kind: 'ghost_hunting'
+  } as RunEventEnvelope['payload']),
   fc.constant<RunEventEnvelope['payload']>({
     kind: 'done',
     verdict: 'wrong_answer',
@@ -25,9 +31,18 @@ describe('Property 14: the Ghost Engine card moves only on ghost events', () => 
         let huntSeen = false;
         for (const [index, payload] of payloads.entries()) {
           const before = state;
-          state = applyEvent(state, { runId: 'run-p14', seq: index + 1, attempt: 1, payload } as unknown as RunEventEnvelope);
+          state = applyEvent(state, {
+            runId: 'run-p14',
+            seq: index + 1,
+            attempt: 1,
+            payload
+          } as unknown as RunEventEnvelope);
           if (payload.kind === 'ghost_hunting') huntSeen = true;
-          const model = ghostCardModel({ mode: 'submit', phase: 'streaming', stream: state });
+          const model = ghostCardModel({
+            mode: 'submit',
+            phase: 'streaming',
+            stream: state
+          });
           if (model.state === 'found') expect(state.ghost).toBeDefined();
           if (model.state === 'not_found') {
             expect(state.terminal).toBeDefined();

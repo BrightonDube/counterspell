@@ -34,8 +34,16 @@ const MAX_LADDER = 10;
 export function nextRung(source: RawRecord, path = 'hint'): number | null {
   const value = source.next_rung;
   if (value === undefined || value === null) return null;
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > MAX_RUNG) {
-    throw new ContractError(`${path}.next_rung`, 'must be a rung from 1 to 10, or null');
+  if (
+    typeof value !== 'number' ||
+    !Number.isInteger(value) ||
+    value < 1 ||
+    value > MAX_RUNG
+  ) {
+    throw new ContractError(
+      `${path}.next_rung`,
+      'must be a rung from 1 to 10, or null'
+    );
   }
   return value;
 }
@@ -62,7 +70,8 @@ export function requestAuthoredHint(
         rung: replied,
         text: readString(record, 'body', 'hint', MAX_HINT_BYTES)
       };
-      if (record.next_rung !== undefined) hint.nextRung = nextRung(record, 'hint');
+      if (record.next_rung !== undefined)
+        hint.nextRung = nextRung(record, 'hint');
       return hint;
     },
     { ...options, body: { submission_id: submissionId, rung } }
@@ -82,13 +91,19 @@ export function loadRevealedHints(
     `/api/hints?submission_id=${encodeURIComponent(submissionId)}`,
     (raw) => {
       const record = asRecord(raw, 'hints');
-      const ladder = readArray(record, 'ladder', 'hints', MAX_LADDER, (item, path) => {
-        const entry = asRecord(item, path);
-        return {
-          rung: readInt(entry, 'rung', path, 1, MAX_RUNG),
-          text: readString(entry, 'body', path, MAX_HINT_BYTES)
-        };
-      });
+      const ladder = readArray(
+        record,
+        'ladder',
+        'hints',
+        MAX_LADDER,
+        (item, path) => {
+          const entry = asRecord(item, path);
+          return {
+            rung: readInt(entry, 'rung', path, 1, MAX_RUNG),
+            text: readString(entry, 'body', path, MAX_HINT_BYTES)
+          };
+        }
+      );
       return { ladder, nextRung: nextRung(record, 'hints') };
     },
     options

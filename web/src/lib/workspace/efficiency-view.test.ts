@@ -6,7 +6,13 @@ function streamWith(patch: Partial<RunStreamState>): RunStreamState {
   return { ...initialRunState('run-1'), ...patch };
 }
 
-const passed = { kind: 'done' as const, verdict: 'accepted' as const, passed: 3, total: 3, score: 100 };
+const passed = {
+  kind: 'done' as const,
+  verdict: 'accepted' as const,
+  passed: 3,
+  total: 3,
+  score: 100
+};
 
 describe('formatNs boundaries', () => {
   it('keeps nanoseconds below one microsecond', () => {
@@ -30,22 +36,37 @@ describe('efficiencyModel states', () => {
   it('asks for a passing Submit before any run', () => {
     const model = efficiencyModel({ phase: 'idle' });
     expect(model.kind).toBe('idle');
-    expect(model.text).toBe('Submit a passing solution to measure how it scales.');
+    expect(model.text).toBe(
+      'Submit a passing solution to measure how it scales.'
+    );
   });
 
   it('says timing runs only after every test passes', () => {
     const model = efficiencyModel({
       phase: 'finished',
-      stream: streamWith({ terminal: { kind: 'done', verdict: 'wrong_answer', passed: 1, total: 3, score: 0 } })
+      stream: streamWith({
+        terminal: {
+          kind: 'done',
+          verdict: 'wrong_answer',
+          passed: 1,
+          total: 3,
+          score: 0
+        }
+      })
     });
     expect(model.kind).toBe('not_accepted');
     expect(model.text).toBe('Timing runs only after every test passes.');
   });
 
   it('says correctness only when an accepted run has no bench', () => {
-    const model = efficiencyModel({ phase: 'finished', stream: streamWith({ terminal: passed }) });
+    const model = efficiencyModel({
+      phase: 'finished',
+      stream: streamWith({ terminal: passed })
+    });
     expect(model.kind).toBe('no_bench');
-    expect(model.text).toBe('Correctness only. This problem has no timing check.');
+    expect(model.text).toBe(
+      'Correctness only. This problem has no timing check.'
+    );
   });
 
   it('has no fact until a complexity event arrives', () => {
@@ -62,7 +83,12 @@ describe('efficiencyModel states', () => {
       stream: streamWith({
         terminal: passed,
         benchSizes: [256],
-        complexity: { measuredClass: 'n', confidence: 'high', reference: 'n', ratioVsBaseline: null }
+        complexity: {
+          measuredClass: 'n',
+          confidence: 'high',
+          reference: 'n',
+          ratioVsBaseline: null
+        }
       })
     });
     expect(model.kind).toBe('measured');
@@ -76,7 +102,12 @@ describe('efficiencyModel states', () => {
       stream: streamWith({
         terminal: passed,
         benchSizes: [256],
-        complexity: { measuredClass: 'n^2', confidence: 'medium', reference: 'n', ratioVsBaseline: 1.3 }
+        complexity: {
+          measuredClass: 'n^2',
+          confidence: 'medium',
+          reference: 'n',
+          ratioVsBaseline: 1.3
+        }
       })
     });
     expect(model.fact?.matches).toBe(false);

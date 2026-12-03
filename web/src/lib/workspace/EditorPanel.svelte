@@ -43,7 +43,11 @@
     onfailed?: () => void;
     onRequest?: (request: RunRequest) => void;
     /** Reports the editor load state and source size, so the shell can build the run gate. */
-    onGateReport?: (report: { editorState: 'loading' | 'ready' | 'failed'; sourceBytes: number; limitBytes: number }) => void;
+    onGateReport?: (report: {
+      editorState: 'loading' | 'ready' | 'failed';
+      sourceBytes: number;
+      limitBytes: number;
+    }) => void;
   } = $props();
 
   $effect(() => {
@@ -175,14 +179,21 @@
     {#if editorState === 'loading'}
       <EditorSkeleton />
     {:else if editorState === 'failed'}
-      <div class="flex flex-col items-start gap-2 rounded border border-danger bg-danger-bg p-4" role="alert">
+      <div
+        class="flex flex-col items-start gap-2 rounded border border-danger bg-danger-bg p-4"
+        role="alert"
+      >
         <p class="text-sm text-text">The editor could not load.</p>
-        <p class="text-sm text-text-muted">Your code is still saved in this browser.</p>
+        <p class="text-sm text-text-muted">
+          Your code is still saved in this browser.
+        </p>
         <button
           type="button"
           class="min-h-11 rounded border border-border-strong px-4 text-text"
-          onclick={retryEditor}>Try again</button
+          onclick={retryEditor}
         >
+          Try again
+        </button>
       </div>
     {/if}
     <div style:display={editorState === 'ready' ? 'block' : 'none'}>

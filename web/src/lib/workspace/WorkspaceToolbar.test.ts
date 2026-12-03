@@ -40,7 +40,9 @@ describe('WorkspaceToolbar', () => {
 
   it('offers only the languages it is given, in order', () => {
     const { view } = setup({ enabled: true, reason: null });
-    const options = [...view.container.querySelectorAll('option')].map((o) => o.textContent);
+    const options = [...view.container.querySelectorAll('option')].map(
+      (o) => o.textContent
+    );
     expect(options).toEqual(['Python', 'JavaScript']);
   });
 
@@ -49,20 +51,39 @@ describe('WorkspaceToolbar', () => {
     const run = view.getByRole('button', { name: 'Run' });
     const submit = view.getByRole('button', { name: 'Submit' });
     expect(run.getAttribute('aria-keyshortcuts')).toBe('Control+Enter');
-    expect(submit.getAttribute('aria-keyshortcuts')).toBe('Control+Shift+Enter');
+    expect(submit.getAttribute('aria-keyshortcuts')).toBe(
+      'Control+Shift+Enter'
+    );
   });
 
   it('disables both buttons and shows the gate reason', () => {
-    const { view } = setup({ enabled: false, reason: 'The editor is still loading' });
-    expect((view.getByRole('button', { name: 'Run' }) as HTMLButtonElement).disabled).toBe(true);
-    expect((view.getByRole('button', { name: 'Submit' }) as HTMLButtonElement).disabled).toBe(true);
-    expect(view.getByRole('status').textContent).toContain('The editor is still loading');
+    const { view } = setup({
+      enabled: false,
+      reason: 'The editor is still loading'
+    });
+    expect(
+      (view.getByRole('button', { name: 'Run' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(
+      (view.getByRole('button', { name: 'Submit' }) as HTMLButtonElement)
+        .disabled
+    ).toBe(true);
+    expect(view.getByRole('status').textContent).toContain(
+      'The editor is still loading'
+    );
   });
 
   it('ignores Ctrl+Enter and Ctrl+Shift+Enter while the gate is closed', async () => {
-    const { onRun, onSubmit } = setup({ enabled: false, reason: 'Run in progress' });
+    const { onRun, onSubmit } = setup({
+      enabled: false,
+      reason: 'Run in progress'
+    });
     await fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true });
-    await fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true, shiftKey: true });
+    await fireEvent.keyDown(window, {
+      key: 'Enter',
+      ctrlKey: true,
+      shiftKey: true
+    });
     expect(onRun).not.toHaveBeenCalled();
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -70,7 +91,11 @@ describe('WorkspaceToolbar', () => {
   it('runs on Ctrl+Enter and submits on Ctrl+Shift+Enter when the gate is open', async () => {
     const { onRun, onSubmit } = setup({ enabled: true, reason: null });
     await fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true });
-    await fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true, shiftKey: true });
+    await fireEvent.keyDown(window, {
+      key: 'Enter',
+      ctrlKey: true,
+      shiftKey: true
+    });
     expect(onRun).toHaveBeenCalledTimes(1);
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });

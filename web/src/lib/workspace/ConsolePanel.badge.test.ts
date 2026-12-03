@@ -13,7 +13,9 @@ describe('ConsolePanel count and truncation', () => {
       { id: 'a', heading: 'Sample 1 output', text: 'x' },
       { id: 'b', heading: 'Sample 2 output', text: 'y' }
     ];
-    render(ConsolePanel, { props: { entries, open: false, onToggle: () => {} } });
+    render(ConsolePanel, {
+      props: { entries, open: false, onToggle: () => {} }
+    });
     expect(screen.getByTestId('console-count').textContent).toBe('2');
   });
 
@@ -22,16 +24,24 @@ describe('ConsolePanel count and truncation', () => {
     const entries: ConsoleEntry[] = [
       { id: 'a', heading: 'Sample 1 output', text: 'abc… (truncated)' }
     ];
-    render(ConsolePanel, { props: { entries, open: true, onToggle: () => {} } });
+    render(ConsolePanel, {
+      props: { entries, open: true, onToggle: () => {} }
+    });
     expect(
-      screen.getByText('Output is shortened at the display limit. The full text is not shown.')
+      screen.getByText(
+        'Output is shortened at the display limit. The full text is not shown.'
+      )
     ).toBeTruthy();
   });
 
   // Breaks if the note shows for ordinary output, which would make every run look cut off.
   it('shows no truncation note for short output', () => {
-    const entries: ConsoleEntry[] = [{ id: 'a', heading: 'Sample 1 output', text: 'ok' }];
-    render(ConsolePanel, { props: { entries, open: true, onToggle: () => {} } });
+    const entries: ConsoleEntry[] = [
+      { id: 'a', heading: 'Sample 1 output', text: 'ok' }
+    ];
+    render(ConsolePanel, {
+      props: { entries, open: true, onToggle: () => {} }
+    });
     expect(screen.queryByText(/shortened at the display limit/)).toBeNull();
   });
 });

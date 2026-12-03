@@ -1,8 +1,10 @@
 // Verdict icon model: the accessible name and the shape for each run state. Shapes differ, so no state
 // relies on colour alone (Requirement 4.6, 27.5). The icon never decides the state; the caller passes it in.
 
-export type VerdictKind = 'pass' | 'fail' | 'running' | 'queued' | 'ghost' | 'stopped';
-export type VerdictShape = 'check' | 'cross' | 'dot-ring' | 'ring' | 'wraith' | 'square';
+export type VerdictKind =
+  'pass' | 'fail' | 'running' | 'queued' | 'ghost' | 'stopped';
+export type VerdictShape =
+  'check' | 'cross' | 'dot-ring' | 'ring' | 'wraith' | 'square';
 
 export interface VerdictIconModel {
   shape: VerdictShape;

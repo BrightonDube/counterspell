@@ -23,7 +23,10 @@ function headingText(block: StatementBlock & { kind: 'heading' }): string {
  * Removes the Constraints section when `hasConstraints` and the Examples section when `hasSamples`.
  * A section is its heading plus every block up to the next heading of the same or a higher level.
  */
-export function dedupeStatement(blocks: readonly StatementBlock[], flags: DedupeFlags): StatementBlock[] {
+export function dedupeStatement(
+  blocks: readonly StatementBlock[],
+  flags: DedupeFlags
+): StatementBlock[] {
   const out: StatementBlock[] = [];
   let skipLevel: number | null = null;
   for (const block of blocks) {
@@ -75,7 +78,9 @@ export function formatSampleRow(
 
 /** The language-neutral signature line: name, typed parameters and return type. */
 export function signatureLine(signature: ProblemSignature): string {
-  const params = signature.parameters.map((param) => `${param.name}: ${param.type}`).join(', ');
+  const params = signature.parameters
+    .map((param) => `${param.name}: ${param.type}`)
+    .join(', ');
   return `${signature.functionName}(${params}) -> ${signature.returnType}`;
 }
 
@@ -94,7 +99,13 @@ function statementHasExamples(blocks: readonly StatementBlock[]): boolean {
   return blocks.some(
     (block) =>
       block.kind === 'heading' &&
-      EXAMPLE_HEADINGS.includes(block.segments.map((segment) => segment.text).join('').trim().toLowerCase())
+      EXAMPLE_HEADINGS.includes(
+        block.segments
+          .map((segment) => segment.text)
+          .join('')
+          .trim()
+          .toLowerCase()
+      )
   );
 }
 
@@ -103,9 +114,12 @@ export function spellView(problem: ProblemDetail): SpellView {
   const parsed = parseStatement(problem.statementMarkdown);
   const hasConstraints = problem.constraints.length > 0;
   const hasSamples = problem.samples.length > 0;
-  const samples = problem.samples.map((sample) => formatSampleRow(problem.signature, sample));
+  const samples = problem.samples.map((sample) =>
+    formatSampleRow(problem.signature, sample)
+  );
   let examplesFallback: SpellView['examplesFallback'] = null;
-  if (!hasSamples) examplesFallback = statementHasExamples(parsed) ? 'statement' : 'none';
+  if (!hasSamples)
+    examplesFallback = statementHasExamples(parsed) ? 'statement' : 'none';
   return {
     blocks: dedupeStatement(parsed, { hasConstraints, hasSamples }),
     samples,

@@ -21,7 +21,12 @@ export type ErrorPayload = Extract<RunEventPayload, { kind: 'error' }>;
 export type TerminalPayload = DonePayload | ErrorPayload;
 
 /** The pipeline stage a run is in. It only moves forward, except that `restarted` returns it to queued. */
-export const RUN_STAGES = ['queued', 'preparing', 'running', 'judging'] as const;
+export const RUN_STAGES = [
+  'queued',
+  'preparing',
+  'running',
+  'judging'
+] as const;
 export type RunStage = (typeof RUN_STAGES)[number];
 
 export interface RunStreamState {
@@ -97,7 +102,11 @@ function applyPayload(
 ): RunStreamState {
   switch (payload.kind) {
     case 'compiling':
-      return { ...state, status: 'compiling', stage: advanceStage(state.stage, 'preparing') };
+      return {
+        ...state,
+        status: 'compiling',
+        stage: advanceStage(state.stage, 'preparing')
+      };
     case 'ghost_hunting':
       return {
         ...state,
@@ -153,10 +162,18 @@ function applyPayload(
   }
 }
 
-const STAGE_RANK: Record<RunStage, number> = { queued: 0, preparing: 1, running: 2, judging: 3 };
+const STAGE_RANK: Record<RunStage, number> = {
+  queued: 0,
+  preparing: 1,
+  running: 2,
+  judging: 3
+};
 
 /** Returns the later of the two stages. A stage never moves backward here; `restarted` resets it directly. */
-export function advanceStage(current: RunStage | undefined, next: RunStage): RunStage {
+export function advanceStage(
+  current: RunStage | undefined,
+  next: RunStage
+): RunStage {
   const from = current ?? 'queued';
   return STAGE_RANK[next] > STAGE_RANK[from] ? next : from;
 }
