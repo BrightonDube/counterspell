@@ -5,38 +5,47 @@ import { describe, expect, it } from 'vitest';
 import type { CatalogueProblem, SolveStatus } from './types';
 import { pickRandomUnsolved } from './random-unsolved';
 
-const statusArb = fc.constantFrom<SolveStatus | null>('solved', 'attempted', 'unattempted', null);
+const statusArb = fc.constantFrom<SolveStatus | null>(
+  'solved',
+  'attempted',
+  'unattempted',
+  null
+);
 
 const problemArb = fc
-	.record({
-		slug: fc.stringMatching(/^[a-z]{1,6}$/),
-		status: statusArb
-	})
-	.map(
-		({ slug, status }): CatalogueProblem => ({
-			slug,
-			title: slug,
-			difficulty: 'easy',
-			track: { slug: 'arrays', name: 'Arrays' },
-			concepts: [],
-			status
-		})
-	);
+  .record({
+    slug: fc.stringMatching(/^[a-z]{1,6}$/),
+    status: statusArb
+  })
+  .map(({ slug, status }): CatalogueProblem => ({
+    slug,
+    title: slug,
+    difficulty: 'easy',
+    track: { slug: 'arrays', name: 'Arrays' },
+    concepts: [],
+    status
+  }));
 
 describe('pickRandomUnsolved (Property 6)', () => {
-	// Breaks if a pick ever falls outside the unsolved pool, for any random value in [0, 1).
-	it('always returns a problem from the unsolved pool, or null when the pool is empty', () => {
-		fc.assert(
-			fc.property(fc.array(problemArb, { maxLength: 20 }), fc.double({ min: 0, max: 0.999999, noNaN: true }), (problems, roll) => {
-				const pool = problems.filter((p) => p.status === 'attempted' || p.status === 'unattempted');
-				const picked = pickRandomUnsolved(problems, () => roll);
-				if (pool.length === 0) {
-					expect(picked).toBeNull();
-				} else {
-					expect(pool).toContain(picked);
-				}
-			}),
-			{ numRuns: 200 }
-		);
-	});
+  // Breaks if a pick ever falls outside the unsolved pool, for any random value in [0, 1).
+  it('always returns a problem from the unsolved pool, or null when the pool is empty', () => {
+    fc.assert(
+      fc.property(
+        fc.array(problemArb, { maxLength: 20 }),
+        fc.double({ min: 0, max: 0.999999, noNaN: true }),
+        (problems, roll) => {
+          const pool = problems.filter(
+            (p) => p.status === 'attempted' || p.status === 'unattempted'
+          );
+          const picked = pickRandomUnsolved(problems, () => roll);
+          if (pool.length === 0) {
+            expect(picked).toBeNull();
+          } else {
+            expect(pool).toContain(picked);
+          }
+        }
+      ),
+      { numRuns: 200 }
+    );
+  });
 });

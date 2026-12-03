@@ -74,22 +74,26 @@ describe('steel-night board theme (CH04)', () => {
 });
 
 describe('skull opponent motion (CH06)', () => {
-  it('patrols side to side on the compositor instead of bouncing', () => {
+  // test-change: chess-bot-v3 R2.4. The v3 spec replaces the 12 s skull-patrol with the
+  // slower skull-sway weight shift (translateX ±3%, rotateY ±4deg, 8 to 10 s). This test
+  // checked the replaced loop, so it now checks the sway the spec requires.
+  it('sways side to side on the compositor instead of bouncing', () => {
+    expect(skullCss).not.toMatch(/@keyframes skull-patrol/);
     const keyframes = skullCss.match(
-      /@keyframes skull-patrol\s*\{([\s\S]*?)\n {2}\}/
+      /@keyframes skull-sway\s*\{([\s\S]*?)\n {2}\}/
     );
-    expect(keyframes, 'skull-patrol keyframes').not.toBeNull();
+    expect(keyframes, 'skull-sway keyframes').not.toBeNull();
     const props = [
       ...(keyframes?.[1].matchAll(/^\s+([a-z-]+)\s*:/gm) ?? [])
     ].map((m) => m[1]);
     expect(new Set(props)).toEqual(new Set(['transform']));
-    // The loop sweeps laterally across the board — a downward lean may be
-    // present, but it must never become a vertical bounce.
+    // The sway moves laterally with a small turn. It must never become a vertical bounce.
     expect(keyframes?.[1]).toMatch(/translateX/);
+    expect(keyframes?.[1]).toMatch(/rotateY/);
     expect(keyframes?.[1]).not.toMatch(/translateY/);
     const rule = skullCss.match(/\.skull-img\s*\{([^}]*)\}/);
     expect(rule, '.skull-img').not.toBeNull();
-    expect(rule?.[1]).toMatch(/animation:\s*skull-patrol\s+([6-9]|\d\d)s/);
+    expect(rule?.[1]).toMatch(/animation:\s*skull-sway\s+(8|9|10)s/);
   });
 
   it('leans the skull down toward the board and keeps it untouchable', () => {

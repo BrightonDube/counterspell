@@ -4,7 +4,7 @@ import type { CatalogueProblem } from '../catalogue/types';
 
 /** The minimal recent-submission shape this picker reads. */
 export interface RecentSlug {
-	problemSlug: string;
+  problemSlug: string;
 }
 
 /**
@@ -12,13 +12,17 @@ export interface RecentSlug {
  * the first `unattempted` problem in catalogue order. Anonymous callers (`recent` null) and an empty result return null.
  */
 export function continueTarget(
-	recent: readonly RecentSlug[] | null,
-	problems: readonly CatalogueProblem[]
+  recent: readonly RecentSlug[] | null,
+  problems: readonly CatalogueProblem[]
 ): string | null {
-	if (recent === null) return null;
-	const attempted = new Set(problems.filter((p) => p.status === 'attempted').map((p) => p.slug));
-	const newest = recent.find((submission) => attempted.has(submission.problemSlug));
-	if (newest) return newest.problemSlug;
-	const firstUnattempted = problems.find((p) => p.status === 'unattempted');
-	return firstUnattempted?.slug ?? null;
+  if (recent === null) return null;
+  const attempted = new Set(
+    problems.filter((p) => p.status === 'attempted').map((p) => p.slug)
+  );
+  const newest = recent.find((submission) =>
+    attempted.has(submission.problemSlug)
+  );
+  if (newest) return newest.problemSlug;
+  const firstUnattempted = problems.find((p) => p.status === 'unattempted');
+  return firstUnattempted?.slug ?? null;
 }

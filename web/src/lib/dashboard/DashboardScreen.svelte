@@ -14,6 +14,7 @@
   import DashboardHero from './DashboardHero.svelte';
   import StatsStrip from './StatsStrip.svelte';
   import CandleLedger from './CandleLedger.svelte';
+  import ConceptChips from './ConceptChips.svelte';
   import RecentSubmissions from './RecentSubmissions.svelte';
   import ExtraChallenges from './ExtraChallenges.svelte';
   import { selectPrimaryAction } from './summary';
@@ -73,7 +74,10 @@
     'rounded-xl border border-border/70 bg-surface/72 backdrop-blur-sm';
 </script>
 
-<section class="dash-page space-y-7 text-text" aria-labelledby="dashboard-title">
+<section
+  class="dash-page space-y-7 text-text"
+  aria-labelledby="dashboard-title"
+>
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
       <h1 id="dashboard-title" class="text-2xl font-semibold tracking-tight">
@@ -120,7 +124,8 @@
       <a
         href={resolve('/login?return_to=/dashboard')}
         class="inline-block rounded-md bg-accent-candle px-4 py-2 font-medium text-bg hover:bg-accent-candle-glow focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:outline-none"
-       class:focus-candle={true}>
+        class:focus-candle={true}
+      >
         Sign in
       </a>
     </div>
@@ -131,7 +136,8 @@
         type="button"
         onclick={refresh}
         class="rounded-md border border-border-strong bg-raised px-4 py-2 hover:bg-surface {LINK_FOCUS}"
-       class:focus-candle={true}>
+        class:focus-candle={true}
+      >
         Try again
       </button>
     </div>
@@ -173,6 +179,7 @@
     <div class="dash-split">
       <div class="{QUIET_PANEL} p-4 sm:p-5">
         <CandleLedger activityStats={view.activityStats} {today} />
+        <ConceptChips weakConcepts={view.weakConcepts} />
       </div>
       <div class="{QUIET_PANEL} p-4 sm:p-5">
         <RecentSubmissions
@@ -190,7 +197,8 @@
           <a
             href={resolve('/problems')}
             class="text-sm text-accent-moss {LINK_FOCUS}"
-           class:focus-candle={true}>
+            class:focus-candle={true}
+          >
             Browse catalogue
           </a>
         </div>

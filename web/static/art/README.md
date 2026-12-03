@@ -40,3 +40,7 @@ Resized copies of approved art, made with Lanczos resampling and alpha kept, so 
 
 - `objects/crypt-key-128.webp`, `objects/crystal-ball-128.webp`, `objects/brain-jar-128.webp` (from the 512 px files; landing beat icons)
 - `objects/candle-flame-192.webp`, `familiar/jack-o-lantern-orange-192.webp` (landing call to action)
+
+## Chess hands (2 Dec 2026)
+
+- `chess/hands/hand-{left,right}-{grip,reach,pinch,release}{,@2x}.{webp,png}`: the production Skull Sentinel hands for the break-room chess. Approved by Brighton on 2 Dec 2026. Project-owned art, transparent, 160 x 256 px at 1x and 320 x 512 px at 2x. Anchors per file are in `docs/design-refs/chess-bot-v3/hand-art/anchors.json`. The `placeholder/` concept sprites are not used in production.

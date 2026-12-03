@@ -1,0 +1,446 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by checking the branch, the working tree, and the spec files.
+[tool] Check branch, status, spec-driver prompt and blockers
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Read the spec task list
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+The branch is correct. Next I'll list the unticked tasks and check the git log.
+[tool] List unticked tasks and recent commits
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T17 to T24 are the next eight open tasks. Before I start, I'll read their text and the earlier task notes.
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+The rules repeat the earlier context. I'm continuing with the spec run. The first open task is T17 (scene layer table). Before any Rust or build work I'll check for running processes, and I'll check whether the scene files already exist.
+[tool] Check running processes and scene asset files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+No Cargo or rustc process is running. The only matches are this run's own wrapper. T17 needs the intrinsic pixel size of each scene file, so I'll read those from the image headers.
+[tool] Read intrinsic dimensions of scene assets
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The `file` command does not report WebP sizes. I'll parse the RIFF headers directly.
+[tool] Parse WebP header dimensions with python
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Next I'll check the design's scene section so the data shape matches what the later tasks expect.
+[tool] Find scene layer shape in design doc
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The design file gives the `SCENE_LAYERS` shape. I'll write the RED test first. It holds the ANIMATION-NOTES literals and the intrinsic sizes I just read from the headers.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+The rule text repeated again. I'm continuing the spec work. Next I'll run the T17 test to confirm it fails before the module exists.
+[tool] Run T17 layers test expecting RED failure
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+RED is confirmed: the import fails because `layers.ts` does not exist. Next is the GREEN step, which adds the layer table with the same values.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+The table is written. I'll run the T17 test and the Svelte/TypeScript check.
+[tool] Run T17 test and type check
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T17 is GREEN: 4 tests pass and svelte-check reports 0 errors. I'll tick the task and commit only its three files.
+[tool] Replace in File
+[tool] status: Pending
+[tool] Commit T17 with only its files
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T17 is committed as `28d51064`. Next is T18, the SceneStage component. First I'll look at an existing component test to follow its conventions.
+[tool] Inspect existing component test conventions
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I'll write the T18 RED test. It covers 11 layers in z-order, image attributes, the sky-only eager load, no video, error-hiding of one layer, and the placeholder colour.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+The test is written. I'll run it now to confirm it fails, because the component does not exist yet.
+[tool] Run T18 SceneStage test expecting RED
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+RED is confirmed, since the component file is missing. Next is the GREEN step, which renders the layers from `SCENE_LAYERS` with the placeholder colour and error hiding.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run T18 test and type check
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Two tests fail. Both are test-side problems. jsdom returns the colour in hex, not `rgb(...)`, and the error handler updates the DOM on the next tick, so the assertion must wait for it. I'll fix the test.
+[tool] status: Failed: Invalid input for str_replace — path: expected string, received undefined
+The edit call was missing its `path` argument. I'll retry with the path.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Rerun T18 SceneStage test
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 8 tests pass. I'll tick T18 and commit its files.
+[tool] Replace in File
+[tool] status: Pending
+[tool] Commit T18 files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+T18 is committed as `9c149ac8`. Next is T19, the crop, mask and container CSS. I'll write the CSS-text RED test first. It reads the stylesheet as raw text and checks the literal rules.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+The RED test is written. I'll run it to confirm it fails, since the CSS file and the variant prop do not exist yet.
+[tool] Run T19 test expecting RED
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+RED is confirmed. For GREEN I'll add the stylesheet and the `variant` prop, and move the stage's box rules out of inline style into the CSS so the sheet is the single source.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Next I'll update the component: add the `variant` prop, the crop wrapper, and the CSS import.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run T19 and scene tests plus type check
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The CSS rules are in the file, but the lookup finds nothing. I suspect `?raw` returns empty or processed text under Vitest. I'll check what the import returns.
+[tool] Probe what the ?raw CSS import returns in vitest
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Vitest returns an empty string for `?raw` on CSS. I'll read the stylesheet from disk with `node:fs` instead, which is what the existing overlay test does.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Rerun scene tests with disk-read CSS
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Show error for scene-stage test file load
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`import.meta.url` is not a `file:` URL in the jsdom environment. I'll resolve the path from `process.cwd()`, which is the `web` directory when the test runs.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Rerun scene tests after path fix
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 29 scene tests pass across 4 files. I'll run the Svelte check for the changed component, then tick and commit T19.
+[tool] Run Svelte type check after T19
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Commit T19 files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T19 is committed as `191fa3b1`. Before T20 I need the design's duration table for the keyframes.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The design gives the durations: fog 18/14/12 s, trees 12 s, smoke 9 s and 18 s, and moon 9 s. I'll write the RED test for T20. It parses the stylesheet with one rule per line, checks scoping, the allowed animated properties, the durations, and `will-change`.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+One fix before running: the keyframe body splits poorly on `;`, so I'll pull property names from keyframes with a regex that matches `name:`.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run T20 test expecting RED
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+RED is confirmed: the stylesheet does not exist yet. For GREEN I'll write the keyframes and per-layer rules, one rule per line. I'll also give each layer image a class equal to its id, so the selectors apply.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Next the component needs the `class={layer.id}` attribute and the stylesheet import. I'll make both edits.
+[tool] Replace in File
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run scene tests for T20 GREEN
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 36 scene tests pass. T20 names `npm run build` as a check, so I'll run the build in the background and wait for it.
+[tool] Run web build for T20 and report result
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The build exits 0. I'll tick T20, remove the temp log, and commit the four files for this task.
+[tool] Replace in File
+[tool] status: Pending
+[tool] Commit T20 and check status
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+T20 is committed as `32105397`. Four of the eight tasks are done. The pre-existing modified files stay untouched and unstaged.
+
+Next is T21, the bats. Adding bat wrappers changes the DOM, so the T18 test that counts `img` elements across the whole stage would pick up the bats. I'll scope that query to the layer images only, and mark the change with the dashboard marker. Then I'll write the T21 RED tests.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Next I'll append the T21 bat tests to the same file. They cover one near bat and one distant bat by default, the 11 s crossing and 0.6 s flap, the four-frame flap order, and the bat props.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+I'll run the SceneStage tests to confirm the new bat tests fail for the expected reason.
+[tool] Run T21 SceneStage tests expecting RED
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The five bat tests fail as expected. The `b`/`c` guard passes trivially because nothing renders yet, and that is fine. For GREEN I'll write `bats.css` with the keyframes, and drive each bat through custom properties set from a config table.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+The CSS is written. Next I'll rewrite the component with the bat config tables, the new props, and the bat markup placed after the layers in the DOM.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+I'll run the scene tests and the Svelte check.
+[tool] Run scene tests and Svelte check for T21
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 42 scene tests pass and the Svelte check is clean. I'll tick T21 and commit.
+[tool] Replace in File
+[tool] status: Pending
+[tool] Commit T21 files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+T21 is committed as `fc19610b`. Five of eight are done. T22 binds `data-motion` from `createMotion` (T16), so I'll read that API before writing the test.
+[tool] Read the motion controller API
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`createMotion` already handles a missing `matchMedia` and `IntersectionObserver`, so the component can use it directly in jsdom. I'll add the T22 RED tests now. The reduced-motion block and the pause rule go into the CSS test, and a `data-motion` test goes into the component test.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Next I'll append the pause and reduced-motion assertions to the end of the describe block.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Next I'll add the component-level `data-motion` test. It checks that the stage reads `on` by default and switches to `off` when the tab is hidden.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+The new test uses `tick`, so I'll add that import and then run the RED pass.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run T22 tests expecting RED
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+RED is confirmed: 10 new assertions fail because the pause rule, the reduced-motion block, and `data-motion` do not exist yet. For GREEN I'll append the pause rule and the reduced-motion block from the notes, scoped under `.scene`, one rule per line.
+[tool] Append pause and reduced-motion rules to scene-motion.css
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Next I'll wire the controller into the component by binding the stage element and setting `data-motion` from `motion.running`.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run T22 tests and Svelte check
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Two failures, both in my test helpers. `bodyOf` picks the last match, so the reduced override shadows the base rule for the moon. The fog and tree rules are combined selectors in the reduced block, so the single-selector lookup misses them. I'll make `bodyOf` return the first match and look up the combined selectors.
+[tool] Replace in File
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Rerun scene tests after helper fixes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 52 scene tests pass and the Svelte check is clean. T22 also names `npm run build`, so I'll run it before ticking.
+[tool] Run web build for T22
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Commit T22 files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The tick landed after the commit, so `tasks.md` is still modified. The commit is local and not pushed, so I'll amend it to include the tick, keeping one commit per task.
+[tool] Amend T22 commit to include the tick
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The amend worked: the commit now holds the code and the tick, and the stat shows the single tick line. Six tasks are done (T17 to T22). Two remain in this run, T23 (wraith) and T24 (lantern and candle). I'll check the wraith art files and their sizes first.
+[tool] List wraith art files and sizes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The wraith files are 432 by 576 WebP, with pale and green variants. I'll write the RED test for the wraith. It covers the CSS loop (8 s, travel of 6 to 10 px), the image attributes, the `name` prop, and the motion gate.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run T23 Wraith test expecting RED
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+RED is confirmed, since `Wraith.svelte` and `wraith.css` do not exist yet. For GREEN I'll write the 8 s float with a 8 px travel, the motion gate, and the component.
+[tool] Write wraith files, run tests and check
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 8 wraith tests pass and the Svelte check is clean. I'll run the build named in T23, then tick and commit.
+[tool] Run web build for T23
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Commit T23 files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T23 is committed as `d71d4f34`. Seven tasks are done. The last one in this run is T24, the lantern and candle glow. I'll check which lantern or candle art exists in `web/static/art`.
+[tool] Find lantern and candle art assets
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The lantern and candle files exist, but the listing mixes two folders. I'll confirm which folder holds each file and read the sizes.
+[tool] Locate lantern and candle assets and sizes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The lantern art is `objects/lantern-corpse-light.webp`. I need its pixel size for the test, so I'll read it.
+[tool] Read lantern art dimensions
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The lantern is 512 by 512. I'll write the T24 RED test. It covers the 6 s sway with at most ±2°, the 4 s candle glow, the motion gate, and the component's art and attributes.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+The test is in place. I'll run it to confirm it fails before the component and stylesheet exist.
+[tool] Run T24 props test expecting RED
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+RED is confirmed, since `Lantern.svelte` does not exist. For GREEN I'll write the stylesheet with the sway, the glow and the motion gate, plus the component.
+[tool] Write T24 props files and run tests and check
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 8 T24 tests pass and the check is clean. I'll run the build named in T24, then tick and commit.
+[tool] Run web build for T24
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Commit T24 files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The tick again landed after the commit. I'll amend the local commit once more so the tick is in it, and from here on tick before committing.
+[tool] Amend T24 commit to include the tick
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Eight tasks are done (T17 to T24) and the tree holds only the pre-existing changes. Next is the batch gate: check, lint and the full web test suite. No Rust changed in this run, so I won't run the Cargo suite.
+[tool] Run batch gate check and lint
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run full web test suite for batch gate
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The batch gate is green: svelte-check has 0 errors, lint exits 0, and the web suite passes 992 tests (4 skipped, already in the repo). I'll list this run's commits and confirm the working tree is clean apart from the pre-existing changes.
+[tool] Summarise this run's commits and task progress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Before the summary I need to close one gap. T19 names `npm run build` as a check, and I only ran the test and the type check for it. The current tree includes T19's changes, so I'll run the build now.
+[tool] Run web build to cover T19's named check
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Eight tasks are done (T17 to T24), each ticked and committed on `dashboard-grimoire-v3`. I stopped before T74 as instructed. The next open task is T25 (Skeleton), which was outside this run's limit of eight.
+
+| Task | Status | Tests added | Properties | Verification | Commit |
+|---|---|---|---|---|---|
+| T17 Scene layer table | done | 4 | 0 | layers test 4/4; check 0 errors | `28d51064` |
+| T18 SceneStage static render, lazy load, error hiding | done | 8 | 0 | SceneStage 8/8; check | `9c149ac8` |
+| T19 Crop, mask and container | done | 9 | 0 | scene-stage tests; check; build exit 0 | `191fa3b1` |
+| T20 Keyframes and motion budget | done | 7 | 0 | scene-motion tests; build exit 0 | `32105397` |
+| T21 Near bat and distant bat | done | 6 | 0 | SceneStage tests; check | `fc19610b` |
+| T22 Pause and reduced-motion still | done | 10 | 0 | scene-motion and SceneStage tests; build exit 0 | `13761680` |
+| T23 Wraith float | done | 8 | 0 | Wraith 8/8; check; build exit 0 | `d71d4f34` |
+| T24 Lantern and candle glow | done | 8 | 0 | props 8/8; check; build exit 0 | `fafc5cbf` |
+
+**Batch gate (run once at the end):** `npm --prefix web run check` reports 0 errors and 0 warnings. `npm --prefix web run lint` exits 0. `npm --prefix web run test` passes 992 tests, with 4 skipped as before. No Rust changed, so I did not run `cargo test --workspace`. The final `npm --prefix web run build` exits 0.
+
+**Notes:**
+- Two commits initially missed their tick. I amended both so each commit holds its code and its `[x]`. Both amends are local and unpushed.
+- In T18's test, the layer-order check now reads only the direct layer images (`.scene > img`), because the bats added in T21 also render `img` elements. This is marked `test-change: DSH-1` and the same marker appears in the file.
+- Vitest returns CSS imports as an empty string, so the CSS-text tests read the stylesheets from disk with `process.cwd()`.
+- The work tree still has four modified files that were already there before this run: `.kiro/steering/branch-policy.md`, `docs/KIRO_USAGE.md`, `docs/kiro-log/sessions.md` and `infra/ansible/inventory/group_vars/counterspell/vault.yml`. I did not stage or change them.
+- No blockers were recorded in `docs/kiro-log/dashboard-grimoire-v3-blockers.md`, and no task failed twice.
+
+**Rust lesson:** none, because this run changed no Rust.
+
+**Brighton to do (HUMAN, still open):**
+- H02(b): create `.kiro/specs/dashboard-grimoire-v3/.config.kiro`. The agent does not create it.
+- T74: the final visual check (Opus model, screenshots at 1440x900, 1024 and 390 wide, plus reduced motion). It runs in its own session.
+- H03: review `final-evidence.md` and decide.

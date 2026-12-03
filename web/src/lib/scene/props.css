@@ -8,8 +8,13 @@
 .lantern .lantern-body {
 	position: relative;
 	transform-origin: 50% 0%;
-	animation: lantern-sway 6s ease-in-out infinite;
-	will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.lantern .lantern-body {
+		animation: lantern-sway 6s ease-in-out infinite;
+		will-change: transform;
+	}
 }
 
 @keyframes lantern-sway { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(1.5deg); } 75% { transform: rotate(-1.5deg); } }
@@ -19,8 +24,14 @@
 	inset: 30% 30% 20%;
 	border-radius: 50%;
 	background: radial-gradient(circle, rgb(217 162 91 / 0.55), transparent 70%);
-	animation: candle-glow 4s ease-in-out infinite;
+	opacity: 0.55;
 	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.candle-glow {
+		animation: candle-glow 4s ease-in-out infinite;
+	}
 }
 
 @keyframes candle-glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.9; } }

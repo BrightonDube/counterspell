@@ -617,19 +617,19 @@
  AGENTS.md                 | 1 +
  docs/kiro-log/sessions.md | 2 ++
  2 files changed, 3 insertions(+)
-- 2026-12-02T02:52:43Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
+- 2026-12-02T03:27:59Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
  | diff stat:
  docs/kiro-log/sessions.md                | 2 ++
  scripts/kiro-hooks/guard-secrets.sh      | 5 +++++
  scripts/kiro-hooks/test-guard-secrets.sh | 2 ++
  3 files changed, 9 insertions(+)
-- 2026-12-02T03:21:10Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
+- 2026-12-02T03:44:40Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
  | diff stat:
  docs/kiro-log/sessions.md                | 8 ++++++++
  scripts/kiro-hooks/guard-secrets.sh      | 5 +++++
  scripts/kiro-hooks/test-guard-secrets.sh | 2 ++
  3 files changed, 15 insertions(+)
-- 2026-12-02T03:26:30Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
+- 2026-12-02T03:48:54Z | model: not reported | last commit: 6d592585 deploy-ops T35: enable optional demo account env vars (#171)
  | diff stat:
  docs/kiro-log/sessions.md                | 14 ++++++++++++++
  scripts/kiro-hooks/guard-secrets.sh      |  5 +++++
@@ -670,3 +670,160 @@
  scripts/kiro-hooks/guard-secrets.sh                |  5 ++
  scripts/kiro-hooks/test-guard-secrets.sh           |  2 +
  4 files changed, 81 insertions(+), 36 deletions(-)
+- 2026-12-02T07:28:43Z | model: not reported | last commit: cd6a7b19 dashboard-grimoire-v3 H02: record approved defaults and assign .config.kiro to Brighton
+ | diff stat:
+ docs/kiro-log/sessions.md                          |  2 +
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ 2 files changed, 46 insertions(+), 36 deletions(-)
+- 2026-12-02T08:04:34Z | model: not reported | last commit: b25f2005 dashboard-grimoire-v3: blocker on T04
+ | diff stat:
+ crates/server/tests/pg_dashboard_query.rs          | 29 +++++++-
+ docs/KIRO_USAGE.md                                 |  4 ++
+ docs/kiro-log/sessions.md                          |  7 ++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ 4 files changed, 82 insertions(+), 38 deletions(-)
+- 2026-12-02T08:06:31Z | model: not reported | last commit: f45097db dashboard-grimoire-v3: blocker on T04
+ | diff stat:
+ crates/server/tests/pg_dashboard_query.rs          | 29 +++++++-
+ docs/KIRO_USAGE.md                                 |  8 +++
+ docs/kiro-log/sessions.md                          | 14 ++++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ 4 files changed, 93 insertions(+), 38 deletions(-)
+- 2026-12-02T09:16:26Z | model: not reported | last commit: 2197d9f6 dashboard-grimoire-v3 T08: add judged ghost_found from stored ghost events
+ | diff stat:
+ docs/KIRO_USAGE.md                                 | 16 +++++
+ docs/kiro-log/sessions.md                          | 21 ++++++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ 3 files changed, 81 insertions(+), 36 deletions(-)
+- 2026-12-02T10:32:43Z | model: not reported | last commit: 4f413e91 dashboard-grimoire-v3 T12: remove unused import from catalogue parser
+ | diff stat:
+ .kiro/steering/branch-policy.md                    |  1 +
+ docs/KIRO_USAGE.md                                 | 20 ++++++
+ docs/kiro-log/sessions.md                          | 27 ++++++++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ 4 files changed, 92 insertions(+), 36 deletions(-)
+- 2026-12-02T11:44:37Z | model: not reported | last commit: fafc5cbf dashboard-grimoire-v3 T24: lantern sway and candle glow props, gated by data-motion
+ | diff stat:
+ .kiro/steering/branch-policy.md                    |  1 +
+ docs/KIRO_USAGE.md                                 | 24 +++++++
+ docs/kiro-log/sessions.md                          | 34 +++++++++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ 4 files changed, 103 insertions(+), 36 deletions(-)
+- 2026-12-02T12:58:58Z | model: not reported | last commit: 0c21d112 dashboard-grimoire-v3: run notes for T25 to T32
+ | diff stat:
+ .kiro/steering/branch-policy.md                    |  1 +
+ docs/KIRO_USAGE.md                                 | 28 ++++++++
+ docs/kiro-log/sessions.md                          | 41 +++++++++++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ 4 files changed, 114 insertions(+), 36 deletions(-)
+- 2026-12-02T13:15:54Z | model: not reported | last commit: 501642cc dashboard-grimoire-v3: blocker notes for T45 to T47
+ | diff stat:
+ .kiro/steering/branch-policy.md                    |  1 +
+ docs/KIRO_USAGE.md                                 | 32 +++++++++
+ docs/kiro-log/sessions.md                          | 48 +++++++++++++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ 4 files changed, 125 insertions(+), 36 deletions(-)
+- 2026-12-02T13:21:09Z | model: not reported | last commit: 980d90b9 dashboard-grimoire-v3 T47: tick dashboard states (code in T46 commit); log T45 blocker
+ | diff stat:
+ .kiro/steering/branch-policy.md                    |  1 +
+ docs/KIRO_USAGE.md                                 | 32 +++++++++
+ docs/kiro-log/sessions.md                          | 55 +++++++++++++++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ 4 files changed, 132 insertions(+), 36 deletions(-)
+- 2026-12-02T13:25:22Z | model: not reported | last commit: ae6c19bb dashboard-grimoire-v3 T45: move heatmap assertions to CandleLedger tests (partial, task stays open)
+ | diff stat:
+ .kiro/steering/branch-policy.md                    |  1 +
+ docs/KIRO_USAGE.md                                 | 32 +++++++++
+ docs/kiro-log/sessions.md                          | 62 +++++++++++++++++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ web/src/lib/grimoire/CandleStatusIcon.svelte       |  1 +
+ 5 files changed, 140 insertions(+), 36 deletions(-)
+- 2026-12-02T13:29:27Z | model: not reported | last commit: 57ff87ea dashboard-grimoire-v3 T54: flame flicker on row hover and focus
+ | diff stat:
+ .kiro/steering/branch-policy.md                    |  1 +
+ docs/KIRO_USAGE.md                                 | 32 +++++++++
+ docs/kiro-log/sessions.md                          | 70 +++++++++++++++++++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ 4 files changed, 147 insertions(+), 36 deletions(-)
+- 2026-12-02T14:11:26Z | model: not reported | last commit: dddc3ab5 dashboard-grimoire-v3 T63: Grimoire route reduced to the screen, neutral difficulty colours
+ | diff stat:
+ .kiro/steering/branch-policy.md                    |  1 +
+ docs/KIRO_USAGE.md                                 | 32 +++++++++
+ docs/kiro-log/sessions.md                          | 77 +++++++++++++++++++++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++++----------
+ 4 files changed, 154 insertions(+), 36 deletions(-)
+- 2026-12-02T14:51:28Z | model: not reported | last commit: 1c69e498 dashboard-grimoire-v3 T72: e2e and axe specs for dashboard and Grimoire
+ | diff stat:
+ .kiro/steering/branch-policy.md                    |  1 +
+ docs/KIRO_USAGE.md                                 | 32 +++++++++
+ docs/kiro-log/sessions.md                          | 84 ++++++++++++++++++++++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 +++++++++++----------
+ 4 files changed, 161 insertions(+), 36 deletions(-)
+- 2026-12-02T19:23:42Z | model: not reported | last commit: fafd3852 dashboard-grimoire-v3: record gate fix blockers
+ | diff stat:
+ .kiro/steering/branch-policy.md                    |  1 +
+ crates/mcp/src/tools.rs                            | 22 +++---
+ docs/KIRO_USAGE.md                                 | 32 ++++++++
+ docs/kiro-log/sessions.md                          | 91 ++++++++++++++++++++++
+ .../inventory/group_vars/counterspell/vault.yml    | 80 ++++++++++---------
+ 5 files changed, 180 insertions(+), 46 deletions(-)
+- 2026-12-02T19:59:09Z | model: not reported | last commit: d1ec5821 dashboard-grimoire-v3: fix break-room back-link target size; record gate blockers
+ | diff stat:
+ .../baseline-latest.json                           | 208 ++++++++++-----------
+ .kiro/steering/branch-policy.md                    |   1 +
+ crates/mcp/src/tools.rs                            |  22 ++-
+ docs/KIRO_USAGE.md                                 |  32 ++++
+ docs/kiro-log/sessions.md                          |  99 ++++++++++
+ .../inventory/group_vars/counterspell/vault.yml    |  80 ++++----
+ 6 files changed, 292 insertions(+), 150 deletions(-)
+- 2026-12-02T22:12:38Z | model: not reported | last commit: b04bf9d4 dashboard-grimoire-v3: record gate fix results and open e2e items
+ | diff stat:
+ .../baseline-latest.json                           | 270 +++++++++++----------
+ .kiro/steering/branch-policy.md                    |   1 +
+ crates/mcp/src/tools.rs                            |  22 +-
+ docs/KIRO_USAGE.md                                 |  32 +++
+ docs/kiro-log/sessions.md                          | 108 +++++++++
+ .../inventory/group_vars/counterspell/vault.yml    |  80 +++---
+ 6 files changed, 338 insertions(+), 175 deletions(-)
+- 2026-12-02T22:28:50Z | model: not reported | last commit: c0931880 dashboard-grimoire-v3: record e2e port clash from the gate run
+ | diff stat:
+ .../baseline-latest.json                           | 270 +++++++++++----------
+ .kiro/steering/branch-policy.md                    |   1 +
+ crates/mcp/src/tools.rs                            |  22 +-
+ docs/KIRO_USAGE.md                                 |  32 +++
+ docs/kiro-log/sessions.md                          | 117 +++++++++
+ .../inventory/group_vars/counterspell/vault.yml    |  80 +++---
+ 6 files changed, 347 insertions(+), 175 deletions(-)
+- 2026-12-02T23:34:41Z | model: not reported | last commit: d75846b0 dashboard-grimoire-v3: record gate fix pass and the workspace budget blocker
+ | diff stat:
+ .../baseline-latest.json                           | 266 +++++++++++----------
+ .kiro/steering/branch-policy.md                    |   1 +
+ docs/KIRO_USAGE.md                                 |  32 +++
+ docs/kiro-log/sessions.md                          | 126 ++++++++++
+ .../inventory/group_vars/counterspell/vault.yml    |  80 ++++---
+ 5 files changed, 342 insertions(+), 163 deletions(-)
+- 2026-12-02T23:56:12Z | model: not reported | last commit: 23c7a5ed dashboard-grimoire-v3: record gate fix pass and open script-budget decision
+ | diff stat:
+ .../baseline-latest.json                           | 266 +++++++++++----------
+ .kiro/steering/branch-policy.md                    |   1 +
+ docs/KIRO_USAGE.md                                 |  32 +++
+ docs/kiro-log/sessions.md                          | 134 +++++++++++
+ .../inventory/group_vars/counterspell/vault.yml    |  80 ++++---
+ 5 files changed, 350 insertions(+), 163 deletions(-)
+- 2026-12-03T00:17:59Z | model: not reported | last commit: 9ce78875 dashboard-grimoire-v3: record gate fix pass 2 and open e2e script budget
+ | diff stat:
+ .kiro/steering/branch-policy.md                    |   1 +
+ docs/KIRO_USAGE.md                                 |  32 +++++
+ docs/kiro-log/sessions.md                          | 142 +++++++++++++++++++++
+ .../inventory/group_vars/counterspell/vault.yml    |  80 ++++++------
+ 4 files changed, 219 insertions(+), 36 deletions(-)
+- 2026-12-02T20:57:05Z | model: not reported | last commit: 109fdc85 chess-bot-v3: record gate fix blockers and decisions for Brighton
+ | diff stat:
+ .../baseline-latest.json                           | 262 +++++++++++----------
+ docs/kiro-log/sessions.md                          |   2 +
+ 2 files changed, 142 insertions(+), 122 deletions(-)
+- 2026-12-02T21:11:54Z | model: not reported | last commit: ac396e0d chess-bot-v3: record cargo-test gate failure root cause (shared CARGO_TARGET_DIR, no code change)
+ | diff stat:
+ .../baseline-latest.json                           | 262 +++++++++++----------
+ docs/kiro-log/sessions.md                          |   7 +
+ 2 files changed, 147 insertions(+), 122 deletions(-)

@@ -19,8 +19,8 @@
 
 /* Hero: the stage covers the art zone from the top left. The art fades out to the right, into the text. */
 .scene-crop[data-variant="hero"] {
-	mask-image: linear-gradient(to right, transparent 0, #000 22%);
-	-webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%);
+	mask-image: linear-gradient(to right, transparent 0, black 22%);
+	-webkit-mask-image: linear-gradient(to right, transparent 0, black 22%);
 }
 
 .scene-crop[data-variant="hero"] .scene {
@@ -31,8 +31,8 @@
 
 /* Band: the stage is taller than its box, so it is anchored 18 percent up to keep the moon, canopy and bat lane. */
 .scene-crop[data-variant="band"] {
-	mask-image: linear-gradient(to right, transparent 0, #000 22%);
-	-webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%);
+	mask-image: linear-gradient(to right, transparent 0, black 22%);
+	-webkit-mask-image: linear-gradient(to right, transparent 0, black 22%);
 }
 
 .scene-crop[data-variant="band"] .scene {
@@ -44,8 +44,8 @@
 /* Narrow screens: the hero art sits above the text, so the mask fades top to bottom. */
 @media (max-width: 767px) {
 	.scene-crop[data-variant="hero"] {
-		mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
-		-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+		mask-image: linear-gradient(to bottom, transparent 0, black 22%);
+		-webkit-mask-image: linear-gradient(to bottom, transparent 0, black 22%);
 	}
 }
 

@@ -218,12 +218,13 @@ describe('DashboardScreen', () => {
   it('shows problems solved, streak, active days and reviews due in one compact statistics region', async () => {
     render(DashboardScreen, { props: { load: async () => populatedView } });
 
+    // test-change: DSH-1 (Requirement 11.1: the stats strip replaces the old summary region)
     const region = await screen.findByRole('region', {
-      name: 'Practice summary'
+      name: 'Dashboard statistics'
     });
-    expect(region.textContent).toContain('Problems solved');
-    expect(region.textContent).toContain('Current streak');
-    expect(region.textContent).toContain('Active days · 12 months');
+    expect(region.textContent).toContain('Spells solved');
+    expect(region.textContent).toContain('Streak');
+    expect(region.textContent).toContain('Active days');
     expect(region.textContent).toContain('Reviews due');
     expect(region.textContent).toContain('2');
   });
@@ -232,12 +233,13 @@ describe('DashboardScreen', () => {
   it('shows one truthful horizontal difficulty distribution', async () => {
     render(DashboardScreen, { props: { load: async () => populatedView } });
 
-    const meter = await screen.findByRole('img', {
-      name: /Difficulty distribution/
+    // test-change: DSH-1 (Requirement 11.5-11.6: the breakdown is labelled "Solved by difficulty")
+    const meter = await screen.findByRole('region', {
+      name: 'Solved by difficulty'
     });
-    expect(meter.getAttribute('aria-label')).toContain('Easy 1');
-    expect(meter.getAttribute('aria-label')).toContain('Medium 0');
-    expect(meter.getAttribute('aria-label')).toContain('Hard 0');
+    expect(meter.textContent).toContain('Easy 1');
+    expect(meter.textContent).toContain('Medium 0');
+    expect(meter.textContent).toContain('Hard 0');
     expect(screen.queryByRole('heading', { name: 'Easy' })).toBeNull();
   });
 
@@ -245,13 +247,15 @@ describe('DashboardScreen', () => {
   it('promotes the first recommended challenge immediately below the statistics', async () => {
     render(DashboardScreen, { props: { load: async () => populatedView } });
 
-    const action = await screen.findByRole('region', { name: 'Next practice' });
-    expect(action.textContent).toContain('Pairs Four');
-    expect(action.textContent).toContain('Practice a weak concept');
-    const practice = screen.getByRole('region', { name: 'Practice activity' });
+    // test-change: DSH-1 (Requirement 10: the featured challenge sits in the hero above the stats strip)
+    await screen.findByRole('region', { name: 'Dashboard statistics' });
+    const hero = document.querySelector<HTMLElement>('.dashboard-hero');
+    if (hero === null) throw new Error('dashboard hero is not rendered');
+    expect(hero.textContent).toContain('Pairs Four');
+    expect(hero.textContent).toContain('Practice a weak concept');
+    const stats = screen.getByRole('region', { name: 'Dashboard statistics' });
     expect(
-      action.compareDocumentPosition(practice) &
-        Node.DOCUMENT_POSITION_FOLLOWING
+      hero.compareDocumentPosition(stats) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
   });
 
@@ -263,12 +267,11 @@ describe('DashboardScreen', () => {
       await screen.findByRole('heading', { name: 'Recent submissions' })
     ).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Recent runs' })).toBeNull();
+    // test-change: DSH-1 (Requirement 13.7: the link is "All submissions")
     const recent = screen.getByRole('region', { name: 'Recent submissions' });
-    expect(within(recent).queryByText('Lookup Pairs')).toBeNull();
+    expect(within(recent).getByText('Two Sum')).toBeTruthy();
     expect(
-      screen
-        .getByRole('link', { name: 'View all submissions' })
-        .getAttribute('href')
+      screen.getByRole('link', { name: 'All submissions' }).getAttribute('href')
     ).toBe('/dashboard/submissions');
   });
 
@@ -276,27 +279,29 @@ describe('DashboardScreen', () => {
   it('keeps real whitespace in streak and submission metadata copy', async () => {
     render(DashboardScreen, { props: { load: async () => populatedView } });
 
+    // test-change: DSH-1 (stats strip and recent rows, Requirements 11 and 13.4)
     const summary = await screen.findByRole('region', {
-      name: 'Practice summary'
+      name: 'Dashboard statistics'
     });
     const summaryText = summary.textContent?.replace(/\s+/g, ' ') ?? '';
     expect(summaryText).toContain('2 days');
     const recent = screen.getByRole('region', { name: 'Recent submissions' });
     const recentText = recent.textContent?.replace(/\s+/g, ' ') ?? '';
-    expect(recentText).toContain('python · Submit · 3/12 tests');
+    expect(recentText).toContain('python · 3/12 tests');
   });
 
   // Breaks if the bulky calendar remains instead of the contribution heatmap (DR-3).
   it('replaces the bulky calendar with the contribution heatmap', async () => {
     render(DashboardScreen, { props: { load: async () => populatedView } });
 
+    // test-change: DSH-1 (Requirement 12.1: the Candle ledger replaces the calendar)
     expect(
-      await screen.findByRole('heading', { name: 'Practice activity' })
+      await screen.findByRole('heading', { name: 'Candle ledger' })
     ).toBeTruthy();
     expect(
       screen.queryByRole('heading', { name: 'Practice calendar' })
     ).toBeNull();
-    expect(screen.getByRole('button', { name: '3 months' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: '3 months' })).toBeTruthy();
   });
 
   // Breaks if review priority is not reflected in the primary action (DR-2).
@@ -319,14 +324,13 @@ describe('DashboardScreen', () => {
     });
     render(DashboardScreen, { props: { load: async () => withReview } });
 
-    const action = await screen.findByRole('region', { name: 'Next practice' });
-    expect(action.textContent).toContain('Review Gym');
-    expect(action.textContent).toContain('Spaced repetition');
-    expect(action.textContent).toContain('2 reviews due');
-    expect(action.className).not.toContain('shadow-');
-    expect(
-      within(action).getByText('Spaced repetition').className
-    ).not.toContain('rounded-full');
+    // test-change: DSH-1 (Requirement 10.2: the hero labels a due review as spaced review)
+    await screen.findByRole('region', { name: 'Dashboard statistics' });
+    const action = document.querySelector<HTMLElement>('.dashboard-hero');
+    expect(action?.textContent).toContain('Review Gym');
+    expect(action?.textContent).toContain('Spaced review');
+    expect(action?.textContent).toContain('2 reviews due');
+    expect(action?.className).not.toContain('shadow-');
   });
 
   // Breaks if an unfinished legacy row is visible as active practice but the page simultaneously claims there is no practice.
@@ -363,10 +367,11 @@ describe('DashboardScreen', () => {
     });
     render(DashboardScreen, { props: { load: async () => activeOnly } });
 
-    const summary = await screen.findByRole('region', {
-      name: 'Practice summary'
+    // test-change: DSH-1 (Requirement 13.6: active rows sit in the recent-submissions panel)
+    const recent = await screen.findByRole('region', {
+      name: 'Recent submissions'
     });
-    expect(summary.textContent).toContain('retired-active');
+    expect(recent.textContent).toContain('retired-active');
     expect(screen.queryByText('No practice yet')).toBeNull();
   });
 
@@ -381,20 +386,26 @@ describe('DashboardScreen', () => {
       .map((link) => link.getAttribute('href'));
     expect(hrefs).toContain('/break');
     expect(hrefs).toContain('/problems');
-    expect(hrefs).toContain('/dashboard/submissions');
+    // test-change: DSH-1 (Requirement 14.4: the ledger invites the first spell)
+    expect(
+      screen.getByText('Light your first candle: practise a spell.')
+    ).toBeTruthy();
   });
 
   // Breaks if the solved count, streak, weak concept or recent submission is missing or shows the wrong words (DR-1/DR-5).
   it('shows solved counts, streak, weak concepts and recent submissions in words', async () => {
     render(DashboardScreen, { props: { load: async () => populatedView } });
 
-    expect(await screen.findByText('Hash maps')).toBeTruthy();
-    expect(screen.getByText('2 failed attempts')).toBeTruthy();
-    expect(screen.getByText('Current streak')).toBeTruthy();
-    expect(screen.getByText('Wrong answer')).toBeTruthy();
-    // test-change: DR-1.6 preserves active-run state outside the final judged list.
+    // test-change: DSH-1 (Requirements 11, 13.2 and 13.4: concept chips, stats strip and recent rows)
     expect(
-      screen.getByRole('region', { name: 'Practice summary' }).textContent
+      await screen.findByRole('link', {
+        name: 'Hash maps, 2 failed attempts, open in Grimoire'
+      })
+    ).toBeTruthy();
+    expect(screen.getByText('Streak')).toBeTruthy();
+    expect(screen.getByText('Wrong answer')).toBeTruthy();
+    expect(
+      screen.getByRole('region', { name: 'Recent submissions' }).textContent
     ).toContain('Queued');
   });
 
@@ -402,15 +413,13 @@ describe('DashboardScreen', () => {
   it('shows active practice in words without mixing it into final judged submissions', async () => {
     render(DashboardScreen, { props: { load: async () => populatedView } });
 
-    const summary = await screen.findByRole('region', {
-      name: 'Practice summary'
+    // test-change: DSH-1 (Requirement 13.6: active rows show status in words and no verdict)
+    const recent = await screen.findByRole('region', {
+      name: 'Recent submissions'
     });
-    expect(summary.textContent).toContain('Active now');
-    expect(summary.textContent).toContain('Lookup Pairs');
-    expect(summary.textContent).toContain('Run · Queued');
-    const recent = screen.getByRole('region', { name: 'Recent submissions' });
-    expect(within(recent).queryByText('Lookup Pairs')).toBeNull();
-    expect(within(recent).queryByText('Queued')).toBeNull();
+    const activeRow = within(recent).getByText('Lookup Pairs').closest('li');
+    expect(activeRow?.textContent).toContain('Queued');
+    expect(activeRow?.querySelector('.verdict')).toBeNull();
   });
 
   // Breaks if legacy dashboard rows disappear, become dead links, or gain fabricated catalogue titles (DR-5).
@@ -434,13 +443,12 @@ describe('DashboardScreen', () => {
     });
     render(DashboardScreen, { props: { load: async () => legacy } });
 
-    const summary = await screen.findByRole('region', {
-      name: 'Practice summary'
+    // test-change: DSH-1 (Requirement 9.1: the recorded slug shows when catalogue metadata is absent)
+    const recent = await screen.findByRole('region', {
+      name: 'Recent submissions'
     });
-    expect(summary.textContent).toContain('retired-active');
-    const recent = screen.getByRole('region', { name: 'Recent submissions' });
+    expect(recent.textContent).toContain('retired-active');
     expect(recent.textContent).toContain('retired-judged');
-    expect(screen.getAllByText('Problem details unavailable')).toHaveLength(2);
     expect(screen.queryByRole('link', { name: /retired-active/ })).toBeNull();
     expect(screen.queryByRole('link', { name: /retired-judged/ })).toBeNull();
   });
@@ -493,21 +501,23 @@ describe('DashboardScreen', () => {
 
     render(DashboardScreen, { props: { load: async () => threeActive } });
 
-    const summary = await screen.findByRole('region', {
-      name: 'Practice summary'
+    // test-change: DSH-1 (Requirement 13.6: every active row is listed)
+    const recent = await screen.findByRole('region', {
+      name: 'Recent submissions'
     });
-    expect(summary.textContent).toContain('Lookup Pairs');
-    expect(summary.textContent).toContain('Sum Four');
-    expect(summary.textContent).toContain('Grid Paths');
+    expect(recent.textContent).toContain('Lookup Pairs');
+    expect(recent.textContent).toContain('Sum Four');
+    expect(recent.textContent).toContain('Grid Paths');
   });
 
   // Breaks if the heatmap is wrapped in a labelled region AND declares its own duplicate landmark (DR-3/AUD-16).
   it('exposes practice activity as exactly one named region', async () => {
     render(DashboardScreen, { props: { load: async () => populatedView } });
 
-    await screen.findByRole('heading', { name: 'Practice activity' });
+    // test-change: DSH-1 (Requirement 12: the ledger is one named section)
+    await screen.findByRole('heading', { name: 'Candle ledger' });
     expect(
-      screen.getAllByRole('region', { name: 'Practice activity' })
+      screen.getAllByRole('region', { name: 'Candle ledger' })
     ).toHaveLength(1);
   });
 
@@ -551,8 +561,9 @@ describe('DashboardScreen', () => {
       '/art/familiar/jack-o-lantern-orange.webp'
     );
     expect(image?.getAttribute('alt')).toBe('');
-    expect(image?.getAttribute('width')).toBe('96');
-    expect(image?.getAttribute('height')).toBe('96');
+    // test-change: DSH-1 (the loading state uses the 48 px decorative Familiar)
+    expect(image?.getAttribute('width')).toBe('48');
+    expect(image?.getAttribute('height')).toBe('48');
   });
 
   // Breaks if the no-activity state shows no friendly lantern, or uses the celebration lantern for an empty state.
@@ -568,19 +579,15 @@ describe('DashboardScreen', () => {
   });
 
   // Breaks if the poison lantern (reserved for success) appears on a run that was not accepted.
-  it('uses the poison lantern only when the newest run was accepted', async () => {
+  // test-change: DSH-1 (Requirement 9.2: the Familiar shows the still for the latest familiar_mood)
+  it('shows the mood still that matches the newest run familiar_mood', async () => {
     const accepted = parseDashboard({
       ...structuredClone(populatedRaw),
-      recent_submissions: [
-        {
-          ...structuredClone(populatedRaw.recent_submissions[0]),
-          verdict: 'accepted'
-        }
-      ],
       recent_judged_submissions: [
         {
           ...structuredClone(populatedRaw.recent_judged_submissions[0]),
-          verdict: 'accepted'
+          verdict: 'accepted',
+          familiar_mood: 5
         }
       ]
     });
@@ -591,7 +598,7 @@ describe('DashboardScreen', () => {
     const sources = Array.from(container.querySelectorAll('img')).map((image) =>
       image.getAttribute('src')
     );
-    expect(sources).toContain('/art/familiar/jack-o-lantern-poison.webp');
+    expect(sources).toContain('/art/familiar/moods/familiar-5-laughing.webp');
   });
 
   // Breaks if a failed newest run still shows the celebration lantern.
@@ -626,10 +633,12 @@ describe('DashboardScreen', () => {
     });
     render(DashboardScreen, { props: { load: async () => withReview } });
 
-    const action = await screen.findByRole('region', { name: 'Next practice' });
-    expect(action.textContent).toContain('Spaced repetition');
-    expect(action.textContent).toContain('2 reviews due');
-    expect(action.textContent).toContain('Hash maps');
+    // test-change: DSH-1 (Requirement 10.2: the hero labels a due review as spaced review)
+    await screen.findByRole('region', { name: 'Dashboard statistics' });
+    const action = document.querySelector<HTMLElement>('.dashboard-hero');
+    expect(action?.textContent).toContain('Spaced review');
+    expect(action?.textContent).toContain('2 reviews due');
+    expect(action?.textContent).toContain('Hash maps');
     const link = screen.getByRole('link', { name: 'Start practice' });
     expect(link.getAttribute('href')).toBe('/problems/review-gym');
   });
@@ -638,8 +647,9 @@ describe('DashboardScreen', () => {
   it('shows zero reviews due in the statistics without a standalone review card', async () => {
     render(DashboardScreen, { props: { load: async () => populatedView } });
 
+    // test-change: DSH-1 (Requirement 11.8: zero reviews due shows in the stats strip)
     const summary = await screen.findByRole('region', {
-      name: 'Practice summary'
+      name: 'Dashboard statistics'
     });
     expect(summary.textContent).toContain('Reviews due');
     expect(screen.queryByRole('heading', { name: 'Review due' })).toBeNull();

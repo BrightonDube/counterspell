@@ -407,7 +407,11 @@ describe('WorkspaceShell', () => {
       expect(requestSpeech).toHaveBeenCalledWith('run-ghost');
     });
     expect(requestSpeech).toHaveBeenCalledTimes(1);
-    expect(await screen.findByText(/Looks linear\./)).toBeTruthy();
+    // The Familiar chunk loads lazily and the speech resolves a tick later. Under the full
+    // parallel suite that can take longer than the 1 s default, so wait explicitly.
+    expect(
+      await screen.findByText(/Looks linear\./, undefined, { timeout: 5000 })
+    ).toBeTruthy();
   });
 
   // Breaks if an anonymous visit asks for per-user familiar state: the

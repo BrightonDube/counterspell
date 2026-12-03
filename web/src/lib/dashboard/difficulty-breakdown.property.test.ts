@@ -22,7 +22,10 @@ describe('difficulty breakdown widths', () => {
           return;
         }
         for (const slice of slices) {
-          expect(slice.percent).toBeCloseTo((counts[slice.difficulty] / total) * 100, 9);
+          expect(slice.percent).toBeCloseTo(
+            (counts[slice.difficulty] / total) * 100,
+            9
+          );
         }
         const sum = slices.reduce((acc, slice) => acc + slice.percent, 0);
         expect(sum).toBeCloseTo(100, 6);

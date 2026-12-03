@@ -5,3 +5,8 @@ package-lock.json
 test-results
 playwright-report
 static/break/stockfish
+
+# Source-guard tests (src/lib/scene/*.test.ts) read these files as text and pin their formatting.
+src/lib/scene/*.css
+# Inline text spacing in this component is asserted by DashboardScreen and StatsStrip tests.
+src/lib/dashboard/StatsStrip.svelte

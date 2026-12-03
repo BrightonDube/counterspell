@@ -1,0 +1,65 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by checking the branch, the working tree, and the spec's task list.
+[tool] Check branch, status, tasks and blockers log
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The output was too large. I'll narrow it to the open tasks and the latest blocker notes.
+[tool] List open tasks and blocker log headings
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read the spec-driver loop prompt
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The next open task is T04, and the blocker log has a T04 entry. I'll read the blocker log and the T04 section of the spec.
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Show uncommitted diff of the dashboard pg test
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The rules block repeats the spec constraints and adds no new instruction, so I'll continue the T04 work. The blocker says the Postgres test database is unreachable, so I'll check that first without touching the containers.
+[tool] Check database reachability and build state read-only
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The Postgres container still publishes no host port, so the same environment problem is present. I'll confirm with a connection check that doesn't print the URL.
+[tool] Test database TCP reachability without printing secrets
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The Postgres container is healthy inside its network, but nothing forwards `127.0.0.1:55432`, and the standing decision forbids reconfiguring `cs-dev-pg`. This is the third failed check on T04 (two in the previous run, this one now), so the rules say to stop. I'll record the attempt in the blocker log and commit only that file.
+[tool] Record T04 blocker update and commit the note
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The run stopped at T04 with no new tasks ticked. The `pg_` verification cannot run because nothing listens on the test database port.
+
+| Task | Status | Tests added | Properties | Verification | Commit |
+|---|---|---|---|---|---|
+| T04 Server: `published_total` in `DASHBOARD_SQL` | Blocked (3rd failed check) | 1 RED test, uncommitted | 0 | `pg_dashboard_query` fails to connect: `Connection refused` on `127.0.0.1:55432` | `f45097db` (note only) |
+| T05–T74, H03 | Not started | – | – | – | – |
+
+**Why T04 is blocked:** `cs-dev-pg` accepts connections inside its own network, but it publishes no host port. The standing decision forbids reconfiguring that container, so I left it alone.
+
+**What is in place:**
+- The RED test and the `DSH-1` test-change marker are uncommitted in `crates/server/tests/pg_dashboard_query.rs`, to be committed with T04.
+- The blocker log has the exact unblock steps and this run's attempt.
+
+**To unblock:** Brighton or the runner needs to publish the Postgres 17 port on `55432`, or point `DATABASE_URL` at a reachable throwaway Postgres 17. Then rerun the run.
+
+**Blockers:**
+- T04: database port unreachable (above).
+- T74 (final visual check, Opus): intentionally not started.
+- H02(b): `.kiro/specs/dashboard-grimoire-v3/.config.kiro` still needs creating by Brighton. No open task depends on it yet.
+
+**Review queue and open Minor findings:** none this run.
+
+**Workspace notes:** Uncommitted files that are not from this run are left alone: `docs/KIRO_USAGE.md`, `docs/kiro-log/sessions.md`, the vault file (not touched), and three untracked `docs/kiro-log/*.log` batch logs. No temporary files were created.

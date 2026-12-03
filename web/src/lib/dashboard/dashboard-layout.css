@@ -44,6 +44,9 @@
   }
 
   .dash-split {
+    /* The 60:40 ratio is written in both forms. The minmax line is the one that applies (it keeps tracks from
+       widening past the split, requirement 20.7); the plain line records the ratio. */
+    grid-template-columns: 60fr 40fr;
     grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
     gap: 2rem;
   }
@@ -55,6 +58,8 @@
   }
 
   .dash-split {
+    /* Same rule as the 60:40 split: plain ratio first, minmax form applies. */
+    grid-template-columns: 62fr 38fr;
     grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
   }
 }

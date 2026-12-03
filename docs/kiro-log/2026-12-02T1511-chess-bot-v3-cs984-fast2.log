@@ -1,0 +1,429 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by reading the spec's task list and the current git state.
+[tool] Check branch, status and read chess-bot-v3 tasks
+[tool] Read spec-driver prompt and existing blockers log
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+The task file was truncated in that output, so I'll read the open tasks from T15 onward.
+[tool] List task checkboxes and headings
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read notes and wave 2-3 task details
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read wave 3-5 task details
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The cap is 18 tasks, so this run covers T15 through T32. T33 and T34 fall outside it. Next I'll inspect the existing chess sentinel code the tasks extend.
+[tool] List chess sentinel files and sizes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Let me look at the exports and key code in the existing sentinel modules that the remaining tasks build on.
+[tool] Read carry-frame.js implementation
+[tool] Read geometry.js and exports of plan modules
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read spec-1 motion modules and SkullSentinel
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Before writing the new modules I need the design details for the presentation resolver, the carry runner, the hands component and the board geometry. I'll pull those sections from the design doc.
+[tool] List design doc headings
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read design for present-mode through bot route
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I have the component and runner contracts. Next I'll check the plan's hook shape, the existing SkullSentinel test, and the `$lib` alias convention.
+[tool] Check plan hooks, skull test, alias usage, scripts
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The pieces I need are clear, with one problem already visible. The design's pupil formula lets a pupil rim exit its socket at the bottom-right corner (the rim test would fail), so I'll use a tighter offset that I can prove stays inside. Next I'll check helper signatures and asset dimensions.
+[tool] Inspect helpers, plan move shape, asset dimensions
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I have what I need. Starting with T15: the eye geometry module, with the pupil offset bounded so the whole pupil stays inside its socket.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Continuing with T15. I'll write its test file next, then commit.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Next I'll tick T15 in tasks.md (only that checkbox) and commit with the lock.
+[tool] Tick T15 and commit eyes module
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T15 is committed. Now T16, the presentation resolver. It picks snap, slide, carry or review, in the order the design sets.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Now its tests. I'll use real planned moves, so the hand and capture rules run on real data.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+One assertion I just wrote is meaningless: `indexOf` on a fresh object is always -1. I'll remove it before committing.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Tick T16 and commit presentation resolver
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T16 is committed. T17 follows the note in the brief: `motion.js` re-exports the spec-1 modules, with no local adapter. Its test checks the gate rules through that re-export.
+[tool] Write motion seam re-export and tests, commit T17
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T17 is committed. Next is T18, the carry runner. It is a runes module with a fake clock and frame scheduler, so its behaviour is testable without a browser.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+T18 is in place. I'll tick it and commit.
+[tool] Tick T18 and commit carry runner
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T18 is committed. T19 edits the existing skull component. The one assertion it changes ("no svg") is the test-change the spec allows, and I'll tag it `BRK-2`, which exists in requirements.md.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Next, the component: the new props, the pupil SVG, and the socket clip path.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now the pupil styles: the two colour variables and the blend mode, inserted before the head rules.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+The overlay is absolutely positioned, so its container needs `position: relative`.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+T19 is done. I'll tick and commit it.
+[tool] Tick T19 and commit skull pupils
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T19 is committed. T20 swaps the 12 s patrol for a 9 s sway at a constant −16° pitch, and pauses loops when motion is off. I'll make the CSS edits first.
+[tool] Locate patrol and scan rules in skull component
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read patrol keyframes block to replace
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace patrol keyframes with sway and set pitch
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The sway CSS is in. Next are the source checks: a new `source-check.test.js` for the sway timing and removed patrol, and the pitch checks added to the component test.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+The thinking-pitch test slices the source fragilely, and the file needs its `readFileSync` import. I'll fix both.
+[tool] Fix imports and simplify thinking-pitch test
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Tick T20 and commit sway change
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T20 is committed. T21 builds the placeholder hand map. I'll copy the six concept PNGs into a `placeholder/` folder with a README, then write the module and its tests.
+[tool] Copy concept hand placeholders and add README
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Tick T21 and commit hand assets
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T21 is committed. T22 is the reactive board measurement. Its test needs `$effect.root`, which only works in a runes-enabled `.svelte.test.js` file, so I'll name the test that way (the repo already uses this pattern).
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Tick T22 and commit board geometry
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T22 is committed. T23 is the hands component, with the idle grip and the non-carry poses. The carry drawing waits for T24. I need the rail constant from `carry-frame.js`, so I'll export it first.
+[tool] Export the grip rail constant from carry-frame
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Two things to fix before the test: the `{#each}` JSDoc cast is not valid template syntax, and the `grip` constant doesn't need to be `$derived`.
+[tool] Fix each-block syntax and grip constant
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the component tests, covering the rest poses, accessibility attributes, geometry and art gating, and image failure.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+The test file has a clumsy helper, and the failing-image test needs to await the DOM update. I'll fix both.
+[tool] Clean test helper, tick T23, commit hands component
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T23 is committed. T24 adds the carry drawing, the snap placement, the airborne pieces, and the idle twitch. I'll rewrite the component in full, because the placement logic now has four sources (rest, snap, frame and pieces).
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+The component now covers the carry, snap, pieces and twitch. Next I'll add the T24 tests: the carry frame, the snap destination, the airborne piece, the twitch period, and the reduced-motion rule.
+[tool] Add T24 tests, tick T24, commit hands carry
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T24 is committed, so the hands component is complete. The remaining tasks (T25 to T32) change the bot route, which is 900 lines. I'll map its hook points first.
+[tool] Map bot route functions, state and hook points
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read route script lines 36-260
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read route script lines 260-420
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I have the route's script. Before changing it I'll check how the existing route test mocks the board and engine, so the new tests can follow the same pattern.
+[tool] Read existing route test mocks and markup hooks
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The route tests mock the board, the stockfish client and the bot worker. The carry tests need the same mocks, plus a recording `setPiece` and `setPosition` and a fake clock. I'll read how the existing test drives a bot move so the new tests can reuse the pattern.
+[tool] Read existing route test mocks for engine and theme
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I'll wire the carry into the route now (T25): the runner, the geometry and motion state, `presentBotMove`, and the fallback path. The snap and slide refinements go in T26.
+[tool] Wire carry runner and presentBotMove into bot route
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The route now routes bot moves through the carry. Next is the T25 route test. I need the start button's label and the board's sprite-rendering call names, so I'll check the markup.
+[tool] Find start button label and board API usage
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The start button reads "Start game", and the board's mount waits on the theme gate. Jsdom has no layout, so the test will stub the board's bounding rect and the frame clock. Writing the route carry test now.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+One helper is named in snake case, which the repo doesn't use. I'll rename it, then commit T25.
+[tool] Rename helper, tick T25, commit route wiring
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T25 is committed. T26 adds the input lock during a carry, the status text, and the snap steps (clear, reveal, the 400 ms hand beat). I'll apply those edits to the route.
+[tool] Add snap steps, input lock and status text
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I'll add the T26 route tests to the carry test file. The board mock needs to keep the input handler so the lock can be checked.
+[tool] Add T26 route tests, tick and commit
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T26 is committed. T27 adds restart, unmount and history-review handling: cancel the carry on restart and unmount, finish it before a history review, and keep the result dialog until the reveal.
+[tool] Add restart, unmount and review cancel handling
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The restart and review handling is in. Before writing the T27 tests, I need the labels of the history buttons.
+[tool] Find history navigation button labels
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read MoveHistory button labels
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read history navigation button text
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read history button markup in full
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I'll add the T27 tests: unmount mid-carry, and a history review mid-carry that must land on the live position before the review position. The restart and mate-dialog cases need a longer scripted game, so I'll log them as gaps.
+[tool] Add T27 tests, tick and commit lifecycle
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T27 is committed. T28 adds the motion gate that finishes a carry when loops stop, and the user-move eye focus that lasts 1200 ms and is cancelled by a restart. I'll make those route edits now.
+[tool] Add motion gate effect and user eye focus
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Add motion gate effect and user eye focus
+The last replacement pattern didn't match the `onDestroy` block, so the script stopped before writing anything. I'll rerun with the correct pattern.
+[tool] Read onDestroy block exactly
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Apply motion gate and eye focus edits to route
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The route edits are applied. I'll add the T28 tests: a hidden tab ends the carry at once with the official position, and a user move turns the pupils toward the destination.
+[tool] Add T28 tests, tick and commit motion gate
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T28 is committed. T15 to T28 are done, which leaves T29 to T32 inside the 18-task cap. T29 places the hands in both routes and sets the layout overlap. I'll read the existing layout CSS and the puzzle page's skull markup.
+[tool] Locate layout CSS and puzzle page skull markup
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read layout CSS and puzzle markup context
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I'll check the bot route's board markup to find where the hands overlay belongs, then make the T29 edits to both routes.
+[tool] Read bot board-shell markup and puzzle state
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Add hands overlay and layout CSS to both routes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The puzzle page has no `<style>` block, and its board now needs `position: relative`. I'll add one, then write the layout source checks.
+[tool] Add layout tests, tick T29, commit
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+One assertion in the puzzle test is convoluted and does not check what its name says. I'll replace it with a direct check that the skull also sits behind the playing condition.
+[tool] Tighten puzzle layout test and commit
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The Python edit failed, so nothing changed and the commit did nothing. The untracked hand files are the H04 art, which stays out of my commits. I'll check the file's exact text.
+[tool] List test names in layout test file
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The file uses tabs, so my two-space search string missed. I'll replace the block by line range instead.
+[tool] Replace weak puzzle test and commit
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T29 is committed. T30 is a source guard over the whole chess folder, so first I need to see what it would catch: other hex colours, `filter` in keyframes, and any media files.
+[tool] Scan chess folder for hex colours, banned imports, filters
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The hex scan and the banned-import scan both come back clean. The one breach is `skull-loom`, whose keyframes animate `filter`. The spec allows only transform and opacity (the rotate and translate longhands are transform-family), so I'll remove those two filter lines and add the guard.
+[tool] Remove loom filter keyframes and add chess source guards
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The guards are written. One header comment refers to a "Property 1" that does not exist here, so I'll correct it, then tick and commit T30.
+[tool] Fix guard comment, tick T30, commit
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T30 is committed. T31 is the development-only hands preview. Its route loads a fixed position and plays one listed move through the same modules the bot route uses. The bot route's `presentBotMove` is not exported, so the preview will reuse `planCarry`, `resolvePresentation` and `createCarryRunner` directly, with its own short hook applier. I'll note that difference in the summary.
+[tool] Create dev-only hands preview route and tests, commit
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T31 is committed. One test I just wrote uses `toThrow(expect.objectContaining(...))`, which doesn't assert the status reliably, so I'll replace it with a direct status check and commit the fix.
+[tool] Fix 404 test assertion and commit
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Last in the cap is T32, the Playwright checks for the chess pages. I'll follow the pattern of the existing `a11y.spec.js`.
+[tool] Read existing a11y spec pattern
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+The T32 spec is written. Eighteen tasks (T15 to T32) are now committed, which is the cap. I'll tick T32, record the run notes and deviations in the blockers log, then commit both.
+[tool] Tick T32, log run status, commit, list commits
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 18 tasks are committed. I'll confirm the working tree holds no leftovers from this run.
+[tool] Check for leftover uncommitted files from this run
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Tasks T15 to T32 are done and committed on `chess-bot-v3`. Nothing was tested, built or type-checked, per the speed rule. The first gate run needs to cover all of it.
+
+| Task | Result | Commit |
+|---|---|---|
+| T15 pupils and socket geometry | done | 2c45950b |
+| T16 presentation resolver | done | 7c3286e1 |
+| T17 motion seam (re-exports spec 1) | done | a0c32378 |
+| T18 carry runner | done | 960ca3b8 |
+| T19 skull pupils (`test-change: BRK-2`) | done | c1ce986f |
+| T20 skull sway and pitch | done | cf9aa376 |
+| T21 hand asset map and placeholders | done | 13ddd9e2 |
+| T22 board geometry | done | 6e0b5072 |
+| T23 SentinelHands poses | done | ee3d6590 |
+| T24 hands carry drawing and twitch | done | 8e97edaa |
+| T25 bot route carry wiring | done | b6226cff |
+| T26 input lock, status, snap | done | c845f1cd |
+| T27 restart, unmount, review | done | 79a99fbc |
+| T28 motion gate and user focus | done | 5c59b4be |
+| T29 layout and puzzle grip | done | f1108f96, 58c0d400 |
+| T30 source and CSS guards | done | cc17471b |
+| T31 dev-only preview route | done | 6b55cf55, 48dc1586 |
+| T32 Playwright checks for chess pages | done, E2E not run | 3b8265cd |
+
+Skipped: T33 and T34 (outside the cap of 18). T34 is a no-op per H01. T35 is the final visual check.
+
+Things to check at the gate:
+- **Pupil offset** deviates from the design formula. The design's formula lets the pupil leave the socket at the corner, which would fail the Property 12 test. I used a tighter offset.
+- **Skull loom** lost its `filter` keyframes, because the source guard allows only transform and opacity. The victory glow is flatter.
+- **Route test gaps:** the random-fallback path, the hands-unavailable slide, restart mid-carry, the mate dialog after reveal, and the 1200 ms focus release have no tests yet.
+- **Preview route** has its own hook applier, because the bot route's `presentBotMove` is not exported.
+- **T32** is written but not run. The blockers file records it as "deferred: E2E run".
+
+The run notes and the full deviation list are in `docs/kiro-log/chess-bot-v3-blockers.md`. The untracked hand art (H04) was left out of every commit, as the brief required.

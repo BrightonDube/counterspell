@@ -1,3 +1,4 @@
-// The Grimoire catalogue reads its `concept` filter from the URL and loads the catalogue in the browser,
-// so the page is not prerendered. Prerendering would read `url.searchParams` at build time, which SvelteKit refuses.
-export const prerender = false;
+// The Grimoire is prerendered so its HTML carries the route title, description and canonical tags.
+// The route reads `?concept=` only in the browser (see +page.svelte), because SvelteKit rejects
+// `url.searchParams` while prerendering.
+export const prerender = true;

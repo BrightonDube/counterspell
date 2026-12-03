@@ -17,7 +17,9 @@ function asUser(browser, number, reducedMotion = 'no-preference') {
 }
 
 for (const width of [390, 1024, 1440]) {
-  test(`Grimoire has no horizontal page scroll at ${width} px`, async ({ browser }) => {
+  test(`Grimoire has no horizontal page scroll at ${width} px`, async ({
+    browser
+  }) => {
     const context = await asUser(browser, firstUser);
     const page = await context.newPage();
     await page.setViewportSize({ width, height: 900 });
@@ -39,12 +41,16 @@ test('the slash key focuses the search box', async ({ browser }) => {
   await page.waitForLoadState('networkidle');
   await page.locator('body').click();
   await page.keyboard.press('/');
-  const focused = await page.evaluate(() => document.activeElement?.getAttribute('type'));
+  const focused = await page.evaluate(() =>
+    document.activeElement?.getAttribute('type')
+  );
   expect(focused).toBe('search');
   await context.close();
 });
 
-test('reduced motion stops every running .scene animation on the Grimoire', async ({ browser }) => {
+test('reduced motion stops every running .scene animation on the Grimoire', async ({
+  browser
+}) => {
   const context = await asUser(browser, firstUser, 'reduce');
   const page = await context.newPage();
   await page.goto('/problems');

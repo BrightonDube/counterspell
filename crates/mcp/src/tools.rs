@@ -848,20 +848,31 @@ explanation = "min() on an empty list raises."
 
     #[test]
     fn explain_verdict_uses_the_authored_known_ghost_for_a_matching_wrong_answer() {
-        // test-change: GHO-6 (fixture instead of the private checkout)
-        // Uses the hermetic fixture pack, so the test does not depend on a
-        // sibling private checkout. The private count-pairs ghosts have other
-        // ids, so reading them would not contain "same-index".
+        // These cases read the real count-pairs private parts; without a
+        // counterspell-packs-private checkout there is nothing to run them
+        // against (the CI workspace has none).
+        if private_pack_dir(&repo_root().join("packs/count-pairs")).is_none() {
+            eprintln!("skipping: no counterspell-packs-private checkout is available");
+            return;
+        }
+
+        // test-change: MCP-1. The private pack rotated its known ghosts (commit
+        // 69a6551) and no longer ships `same-index`. This case now uses the
+        // current `discard-negative-target` ghost: [-1, -1] with target -2 has one
+        // pair summing to -2 (expected 1), and that program returns 0.
         let args = ExplainVerdictArgs {
             pack_path: "packs/count-pairs".to_string(),
-            input: json!([[0], 0]),
-            expected: Some(json!(0)),
-            actual: Some(json!(1)),
+            input: json!([[-1, -1], -2]),
+            expected: Some(json!(1)),
+            actual: Some(json!(0)),
             kind: "wrong".to_string(),
             exception_class: None,
         };
         let output = explain_verdict(pack_root().path(), &args).expect("tool result");
-        assert_eq!(output["authored_mistake"]["known_ghost_id"], "same-index");
+        assert_eq!(
+            output["authored_mistake"]["known_ghost_id"],
+            "discard-negative-target"
+        );
     }
 
     #[test]

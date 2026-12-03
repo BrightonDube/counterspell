@@ -125,15 +125,16 @@ export function buildContributionHeatmap(
         today: isToday,
         future,
         inSelectedRange,
-        ariaLabel: labelFor(
-          date,
-          distinctProblems,
-          completedSubmits,
-          acceptedSubmits,
-          isToday,
-          future,
-          inSelectedRange
-        ) +
+        ariaLabel:
+          labelFor(
+            date,
+            distinctProblems,
+            completedSubmits,
+            acceptedSubmits,
+            isToday,
+            future,
+            inSelectedRange
+          ) +
           (attempts === null
             ? ''
             : `, ${attempts} ${attempts === 1 ? 'attempt' : 'attempts'}`)
@@ -227,7 +228,9 @@ export function tooltipLines(day: HeatmapDay): string[] {
     `${day.acceptedSubmits} accepted ${day.acceptedSubmits === 1 ? 'solution' : 'solutions'}`
   ];
   if (day.attempts !== null) {
-    lines.push(`${day.attempts} ${day.attempts === 1 ? 'attempt' : 'attempts'}`);
+    lines.push(
+      `${day.attempts} ${day.attempts === 1 ? 'attempt' : 'attempts'}`
+    );
   }
   return lines;
 }
