@@ -32,7 +32,9 @@ describe('RailFamiliar', () => {
     });
     const img = view.container.querySelector('img.still') as HTMLImageElement;
     expect(img.getAttribute('src')).toContain('jack-o-lantern-orange-192');
-    expect(view.getByText('Familiar: waiting for a run')).toBeTruthy();
+    const status = view.getByText('Familiar: waiting for a run');
+    expect(status.classList.contains('sr-only')).toBe(true);
+    expect(status.getAttribute('aria-live')).toBe('polite');
   });
 
   it('shows the mood still with a srcset after a familiar event', () => {
@@ -44,7 +46,9 @@ describe('RailFamiliar', () => {
       '/art/familiar/moods/familiar-2-'
     );
     expect(img.getAttribute('srcset')).toContain('256w');
-    expect(view.getByText('Familiar: angry')).toBeTruthy();
+    expect(
+      view.getByText('Familiar: angry').classList.contains('sr-only')
+    ).toBe(true);
   });
 
   it('returns to the neutral still when the stream restarts', () => {

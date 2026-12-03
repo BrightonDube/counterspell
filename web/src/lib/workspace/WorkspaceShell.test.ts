@@ -9,6 +9,7 @@ import {
 } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LanguageSummary, ProblemDetail } from '../api/types';
+import { ApiRequestError } from '../api/client';
 
 vi.mock('../editor/monaco-loader', () => ({
   CRYPT_THEME_NAME: 'crypt',
@@ -224,6 +225,61 @@ describe('WorkspaceShell', () => {
     });
     const strip = screen.getByRole('status', { name: 'Run status' });
     expect(strip.textContent).toContain('No run yet');
+  });
+
+  it('keeps a request pending until the server queues it and shows a refused start', async () => {
+    const message =
+      'Source does not parse as python: error at line 1, column 1.';
+    const { promise, reject } = Promise.withResolvers<string>();
+    const deps = ghostSessionDeps(initialRunState('run-1'));
+    render(WorkspaceShell, {
+      props: {
+        problem,
+        languages,
+        sessionDeps: {
+          ...deps,
+          startAction: () => ({ key: 'refused', send: () => promise })
+        }
+      }
+    });
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Run samples' }));
+    const strip = screen.getByRole('status', { name: 'Run status' });
+    expect(strip.textContent).toContain('Starting the run');
+    expect(strip.textContent).not.toContain('Queued');
+    reject(new ApiRequestError(400, 'source_does_not_parse', message));
+    await vi.waitFor(() =>
+      expect(strip.textContent).toContain('Run could not start')
+    );
+    expect(screen.getByRole('alert').textContent).toContain(message);
+  });
+
+  it('names the required entry point when a runtime error has no counterexample', async () => {
+    const stream: RunStreamState = {
+      ...initialRunState('run-ghost'),
+      status: 'completed',
+      ghostHuntSeen: true,
+      terminal: {
+        kind: 'done',
+        verdict: 'runtime_error',
+        passed: 0,
+        total: 2,
+        score: 0
+      }
+    };
+    render(WorkspaceShell, {
+      props: { problem, languages, sessionDeps: ghostSessionDeps(stream) }
+    });
+    await fireEvent.click(
+      within(screen.getByRole('region', { name: 'Editor' })).getByRole(
+        'button',
+        {
+          name: 'Submit'
+        }
+      )
+    );
+    const card = await screen.findByRole('region', { name: 'Ghost Engine' });
+    expect(card.textContent).toContain('Check that your code defines two_sum');
   });
 
   // Breaks if the narrow layout reorders regions away from the design's single column:

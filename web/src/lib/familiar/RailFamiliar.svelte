@@ -35,7 +35,7 @@
   let root = $state<HTMLElement | undefined>();
   const motion = createMotion(() => root);
 
-  // Muted and reduced-motion visitors see the still and the text line only, with no reaction classes.
+  // Muted and reduced-motion visitors get the still without reaction classes.
   const playing = $derived(
     reaction !== null && !muted && !motion.reducedMotion ? reaction : null
   );
@@ -80,7 +80,7 @@
         </div>
       {/key}
     </div>
-    <p class="live" aria-live="polite">{liveText}</p>
+    <p class="sr-only" aria-live="polite">{liveText}</p>
   </div>
 {/if}
 
@@ -88,18 +88,12 @@
   .familiar {
     display: grid;
     justify-items: center;
-    gap: 0.35rem;
   }
   .still {
     display: block;
     width: 180px;
     height: 180px;
     object-fit: contain;
-  }
-  .live {
-    margin: 0;
-    font-size: 0.8125rem;
-    color: var(--text-muted);
   }
   .show {
     font: inherit;

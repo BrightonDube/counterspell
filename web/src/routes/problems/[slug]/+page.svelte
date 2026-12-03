@@ -1,6 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state';
   import Seo from '../../../lib/seo/Seo.svelte';
+  import AppHeader from '../../../lib/shell/AppHeader.svelte';
   import ProblemWorkspace from '../../../lib/workspace/ProblemWorkspace.svelte';
   import type { ProblemDetail } from '../../../lib/api/types';
   import type { PageProps } from './$types';
@@ -29,10 +30,13 @@
 
 <Seo {title} {description} path="/problems/{slug}" />
 
-<main class="min-h-screen bg-bg px-4 py-6 text-text sm:px-6">
-  <ProblemWorkspace
-    {slug}
-    pending={data.pending}
-    onready={(p) => (problem = p)}
-  />
-</main>
+<div class="flex min-h-screen flex-col bg-bg text-text">
+  <AppHeader wide />
+  <main class="min-w-0 flex-1 px-4 py-6 sm:px-6">
+    <ProblemWorkspace
+      {slug}
+      pending={data.pending}
+      onready={(p) => (problem = p)}
+    />
+  </main>
+</div>
