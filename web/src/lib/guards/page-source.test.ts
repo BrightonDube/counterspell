@@ -47,6 +47,7 @@ function findings(
     if (skip(path)) continue;
     const lines = readFileSync(path, 'utf8').split('\n');
     lines.forEach((line, index) => {
+      // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- test-only pattern built from fixed strings in this file
       const matches = line.match(new RegExp(pattern.source, 'g')) ?? [];
       for (const match of matches) {
         if (allow && allow.test(match)) continue;
@@ -96,6 +97,7 @@ describe('page source guard (T67)', () => {
   it('contains none of the mockup strings outside test files', () => {
     const mockups = ['18 / 200', 'The Calm Gaps', '6 days', '41 nights'];
     for (const text of mockups) {
+      // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- test-only pattern built from fixed strings in this file
       expect(findings(new RegExp(text.replace(/[/]/g, '\\/'), 'i'))).toEqual(
         []
       );

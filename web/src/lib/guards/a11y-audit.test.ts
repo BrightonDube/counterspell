@@ -39,6 +39,7 @@ function openingTags(
   source: string,
   names: string[]
 ): { name: string; attrs: string; line: number }[] {
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- test-only pattern built from fixed strings in this file
   const start = new RegExp(`<(${names.join('|')})\\b`, 'g');
   const tags: { name: string; attrs: string; line: number }[] = [];
   for (const match of source.matchAll(start)) {
