@@ -57,4 +57,49 @@ test.describe('chess hands overlay', () => {
       await expect(root.first()).toHaveAttribute('aria-hidden', 'true');
     }
   });
+
+  test('both hands stay on the board rail after an active game resizes', async ({
+    page
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/break/bot');
+    await page.locator('.break-board svg').first().waitFor();
+    await page.getByRole('button', { name: 'Start game' }).click();
+
+    for (const size of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+      { width: 844, height: 390 }
+    ]) {
+      await page.setViewportSize(size);
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const border = document
+              .querySelector('rect.border-inner')
+              ?.getBoundingClientRect();
+            const hands = [
+              ...document.querySelectorAll('.sentinel-hands .hand')
+            ];
+            if (!border || hands.length !== 2) return [];
+            const square = border.width / 8;
+            return hands.map((hand) => {
+              const rect = hand.getBoundingClientRect();
+              const [x, y] = getComputedStyle(hand)
+                .transformOrigin.split(' ')
+                .map(parseFloat);
+              return [
+                Math.round(((rect.left + x - border.left) / square) * 10) / 10,
+                Math.round(((rect.top + y - border.top) / square) * 10) / 10
+              ];
+            });
+          })
+        )
+        .toEqual([
+          [2.4, -0.2],
+          [5.6, -0.2]
+        ]);
+    }
+  });
 });
