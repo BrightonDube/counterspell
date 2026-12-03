@@ -31,7 +31,9 @@
   // The decision runs once, on mount. It is never re-run, so a later prop change cannot trigger a second reaction.
   let decided = false;
   let pendingReaction = $state(false);
-  const showReaction = $derived(pendingReaction && motion.reactionAllowed);
+  const showReaction = $derived(
+    pendingReaction && motion.reactionAllowed && !motion.reducedMotion
+  );
 
   $effect(() => {
     if (decided) return;

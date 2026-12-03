@@ -168,3 +168,31 @@ test('the chess bot board does not shift layout while it mounts', async ({
   const cls = await page.evaluate(() => window.__cls);
   expect(cls).toBeLessThan(0.1);
 });
+
+// dashboard-grimoire-v3 T72: axe on the dashboard and the Grimoire in the empty and error states, with the
+// responses stubbed so each state is reached deterministically (requirements 4.2, 23.3).
+for (const state of ['empty', 'error']) {
+  test(`axe finds no violations on the Grimoire in the ${state} state`, async ({
+    page
+  }) => {
+    await page.route('**/api/problems**', (route) =>
+      state === 'error'
+        ? route.fulfill({
+            status: 500,
+            contentType: 'application/json',
+            body: '{"error":"fixture"}'
+          })
+        : route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: '{"problems":[]}'
+          })
+    );
+    await page.goto('/problems');
+    await page.waitForLoadState('networkidle');
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(
+      results.violations.map((v) => `${v.id}: ${v.nodes.length} nodes`)
+    ).toEqual([]);
+  });
+}

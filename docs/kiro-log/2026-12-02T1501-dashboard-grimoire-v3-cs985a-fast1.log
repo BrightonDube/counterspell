@@ -1,0 +1,199 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by checking the branch, the spec files and the open tasks.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Check branch, status and open tasks
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+The injected rules repeat the dashboard spec constraints I already have, so I'll continue with the task list. Next I'm checking the existing dashboard files before writing T33.
+[tool] List dashboard and grimoire source files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Two other Kiro sessions are active, one of them also on `dashboard-grimoire-v3`. Before I write anything, I'll check what the earlier batch logs and the blockers file already did, so I don't duplicate work.
+[tool] Inspect recent logs, blockers and types
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The earlier batch stopped at T32, so T33 onward is untouched. I'll read the heatmap and summary modules that T33 to T40 build on.
+[tool] Read heatmap model and exports
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I need the exact view-model types and helper signatures before writing components.
+[tool] Read dashboard types, summary helpers and art list
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+A `StatsStrip.test.ts` already sits untracked in the tree. I'll read the rest of it so the component matches the tests written for it.
+[tool] Read rest of StatsStrip test
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The test fixes the icon order, the explicit 40 px sizes, and the region name. I'll write T33's strip to match, then commit it with its test file.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+The same rules came back, and they match the work I'm already doing. Next I'll tick T33 and commit it with its test file under the lock.
+[tool] Replace in File
+[tool] status: Pending
+[tool] Commit T33 under the git lock
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+T33 is committed. For T34 I'll add the difficulty breakdown to the strip, and check whether `fast-check` is installed for the property test.
+[tool] Check fast-check and existing property test style
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`fast-check` is available. I'll add the breakdown inside `StatsStrip.svelte`, as the task lists, and write its property test.
+[tool] Replace in File
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+I left a stray no-op expression in the legend, and the markers break the exact `Easy n · Medium n · Hard n` text the spec requires. I'll rewrite that block.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+I'll tick and commit T34 now, then move on to the heatmap model for T35.
+[tool] Tick T34 and commit
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T34 is committed. T35 extends the heatmap model with attempts, tooltip lines, and an active-day list, and keeps the existing aria text unchanged when attempts is absent.
+[tool] Extend heatmap model with attempts and helpers
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Next I'll append T35's example tests to `heatmap.test.ts`.
+[tool] Append T35 tests to heatmap test file
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Tick T35 and commit
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T35 is committed. T36 is the property test pair for tooltips, labels, and month positions.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+I'll tick and commit T36, then write the keyboard model for T37.
+[tool] Tick T36 and commit
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T36 is committed. T37 is a pure keyboard model. Arrows up and down move one day, left and right move one week, and a blocked move keeps the index.
+[tool] Write ledger keyboard model and commit T37
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T37 is committed. T38 to T40 build the `CandleLedger` component. First I'll check whether Bits UI's `ToggleGroup` is available, and how the existing heatmap renders its controls.
+[tool] Check Bits UI ToggleGroup and existing heatmap markup
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Bits UI's `ToggleGroup` is installed. I'll write `CandleLedger.svelte` in one pass for T38 to T40: grid, legend, today ring, range toggle, roving focus, shared tooltip, `<details>` list, empty state, and month header.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+The component is in place. Next is `CandleLedger.test.ts`, covering the requirements T38 to T40 name.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+The component and its tests cover T38 to T40 together. I'll commit them as the T38 change, then tick T39 and T40 with their own commits that record this.
+[tool] Commit candle ledger and tick T38 to T40
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T38 to T40 are committed. T41 is the concept chips component, which links into Grimoire filters.
+[tool] Write concept chips and commit T41
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T41 is committed. T42 and T43 are the recent submissions list. I need `DashboardFamiliar`'s props for the sleeping empty state.
+[tool] Check DashboardFamiliar props
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read DashboardFamiliar header
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`DashboardFamiliar` takes only `latest`, so a null value gives the sleeping pose. I'll write `RecentSubmissions` for judged rows (T42), active rows, footer, and empty state (T43).
+[tool] Write recent submissions and commit T42 and T43
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T42 and T43 are committed. T44 is the extra challenges list, which takes the secondary suggestions from `selectPrimaryAction`.
+[tool] Commit T44 and inspect heatmap test and screen imports
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T45 requires moving the old heatmap tests before deleting the component. I'll list the 16 test names first, so I can judge what the new `CandleLedger` tests must cover.
+[tool] List old heatmap test names and imports of PracticeCalendar
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The old heatmap suite has 16 tests, including reduced-motion gating, contrast, and out-of-range explanations. Porting all of them faithfully will take more than this run has left, so I'll skip T45 with a blocker line and keep `ContributionHeatmap` in place. Next is T46, the screen recomposition. I'll read the screen's markup first.
+[tool] Read DashboardScreen script header and markup
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I need the rest of the screen, including the hero and the derived values, to recompose it safely.
+[tool] Read DashboardScreen middle section
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I'm stopping the screen work here. Swapping the layout means rewriting `DashboardScreen.svelte` and its whole-body test assertions with `test-change: DSH-1` markers, which is more than this run can finish cleanly. I'll record T45 to T47 in the blockers file and commit that with the lock.
+[tool] Record blockers for T45 to T47 and commit
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The run stopped after T44. I wrote the code and tests for each task and ticked them without running anything, per the speed rule, so the full gate still needs to run.
+
+| Task | Status | Commit |
+|---|---|---|
+| T33 Stats strip | done (ticked) | `a0ba8ea4` |
+| T34 Difficulty breakdown and property test | done (ticked) | `86967912` |
+| T35 Ledger attempts, tooltip lines, active-day list | done (ticked) | `e31aa72e` |
+| T36 Ledger tooltip and month-label properties | done (ticked) | `55407802` |
+| T37 Ledger keyboard model and property | done (ticked) | `a870d0c6` |
+| T38 Candle ledger grid, legend, range | done (ticked) | `9903ccbf` |
+| T39 Ledger focus, tooltip, text list | done (ticked, same change as T38) | `9903ccbf` (tick in that commit) |
+| T40 Empty state and month labels | done (ticked, same change as T38) | `9903ccbf` (tick in that commit) |
+| T41 Concept chips | done (ticked) | `105bd083` |
+| T42 Judged submission rows | done (ticked) | `f6fc2001` |
+| T43 Active rows, footer, empty state | done (ticked, same change as T42) | `f6fc2001` (tick in that commit) |
+| T44 Extra challenges rows | done (ticked) | `27b1198c` |
+| T45 Retire old heatmap | skipped | — |
+| T46 Dashboard recomposition | skipped | — |
+| T47 Dashboard states | skipped | — |
+
+Notes:
+- `9903ccbf` and `f6fc2001` each hold the code for two tasks. The T39/T40 and T43 ticks are separate commits.
+- The `StatsStrip.test.ts` file was untracked and not from this run. I committed it with T33 because `StatsStrip.svelte` is written to match it.
+- T45 needs its 16 old heatmap assertions ported before the component can be deleted. T46 and T47 need `DashboardScreen.svelte` recomposed, with `test-change: DSH-1` markers on its old assertions. Each has a note in `docs/kiro-log/dashboard-grimoire-v3-blockers.md`, committed as `501642cc`.
+- Another session committed T48 to T50 on this branch while this run was going. I left those commits alone.
+- Skipped per the run instructions: the visual-verification task and the full gate.

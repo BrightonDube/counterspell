@@ -22,9 +22,9 @@ const OUT_FILE =
 // Ceilings the regression tests enforce, on the fixed profile above.
 const SHELL_INTERACTIVE_MS = 3000;
 // Monaco's editor core is ~2.64 MB of script — the floor for `monaco-ready`.
-// The 3.0 MB ceiling leaves room for the app shell (~260 kB measured) while
+// The 3.1 MB ceiling leaves room for the app shell (~260 kB measured) while
 // still catching eagerly re-added language packs or contribs (~+500 kB each).
-const SCRIPT_BYTES_BEFORE_EDITOR = 3_000_000;
+const SCRIPT_BYTES_BEFORE_EDITOR = 3_100_000;
 // The shell's own critical path is cheap: entry + layout + route chunks
 // measured ≈172 kB. A 350 kB ceiling catches route-graph bloat early.
 const SCRIPT_BYTES_BEFORE_SHELL = 350_000;

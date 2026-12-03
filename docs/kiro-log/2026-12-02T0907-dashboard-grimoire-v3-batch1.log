@@ -1,0 +1,201 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by checking the branch, the working tree, and the spec files.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Check branch, status, spec files and running processes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The spec-driver run needs to start from a clean state. Before I edit anything, I'll check whether those two `kiro-cli` processes are still active. The workspace rules require one workflow at a time.
+[tool] Inspect the running kiro-cli processes and recent log
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Those processes are this session itself, so no other workflow is running and I can proceed. Next I'll read the landing Hero component and the pre-regression version from `89054cde^`.
+[tool] Compare current Hero with pre-regression version
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The output was too long, so I'll look at only the overlay-related parts of each version.
+[tool] Grep overlay references in Hero before and after
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The overlay block differs in three places. I'll read that block in the current file so I edit it exactly.
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+I have the current and pre-regression overlay blocks and the existing tests. Before editing, I'll confirm the overlay assets exist and check their headers, and look for the spec validator so the new tasks.md section passes it.
+[tool] Check overlay asset headers and locate spec validator
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All four overlay WebPs declare alpha: the VP8X flags byte at offset 20 is `0x10`. Next I'll check how the spec validator parses task lines so the new section matches its expected numbering.
+[tool] Find spec validator task-line pattern and requirement IDs
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The validator pattern matches `- [ ] **<ID>` lines, so the L-tasks will use that bold-ID form. Next I'll add the section at the top of the task list.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+The tasks.md section is in place. Now the RED step for L01. I'll change the stale expectations in `Hero.test.ts` to the WebP sources, then run the suite to confirm the current AVIF markup fails.
+[tool] Update stale Hero test expectations and run RED
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The three stale assertions now fail against the AVIF markup, which is the RED state. Before the GREEN edit, I'll compare the old near and bat `<img>` classes with the current ones.
+[tool] Show pre-regression overlay markup
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The pre-regression markup is a plain `<img>` for the far fog layer, so I'll restore that exact form along with the near and bat sources and dimensions.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Both edits are in. Next I'll run the GREEN check on the landing tests and the type check.
+[tool] Run Hero tests and svelte check after restore
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Hero tests and svelte check after restore
+The landing tests pass (21/21). `npm run check` exceeded the 120-second tool timeout, so I'll run it in the background and log its output.
+[tool] Run web type check in background
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+While the check runs, I'll wait for its result before committing L01.
+[tool] Wait for background svelte check to finish
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The check reports 0 errors and 0 warnings. I'll commit the tasks.md section on its own, then commit L01 with the two files it changed.
+[tool] Commit tasks.md section and L01 changes by path
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+L01 is committed as `027232de`. The vault file and the untracked batch log were already there, and I left both alone. Next is L02: I'll add the explicit layer and dimension assertions, plus a check that no overlay uses an AVIF source.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+That edit was a no-op. I'll insert the L02 assertions in front of the phone-rule test.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+The L02 assertions are in place. Next is L03, the alpha regression test. It reads each overlay `<img>` from `Hero.svelte`, then checks the WebP header bytes in `web/static`. It also includes checks on hand-built buffers so the header parser is verified on its own.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+I'll remove two loose ends from that file: the unneeded `export` and an unused chunk type. Then I'll run the landing tests and lint.
+[tool] Tidy alpha test and run landing test suite
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Hero and L02 pass. The new `overlay-alpha.test.ts` fails when the file loads, so I'll look at its error.
+[tool] Show load error for overlay-alpha test
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The test env sets `import.meta.url` to an http URL, so `fileURLToPath` fails. I'll check how existing tests in this repo read source files and follow that pattern.
+[tool] See how existing tests read files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The existing tests use `import.meta.dirname` with `resolve`, so I'll switch to that.
+[tool] Fix path handling and run alpha regression test
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The three failures come from the poster fallback block, which also uses `layer-far`. Those fallbacks are flat SVGs under `/landing/`, not overlays. I'll restrict the scan to `/art/fx/` overlay images and document why.
+[tool] Scope overlay scan to fx assets and rerun
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 10 alpha tests pass. Next I'll run lint and the type check in the background, then commit L02 and L03 separately.
+[tool] Run web lint in background and wait for result
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Wait for second svelte check
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Lint and type check both pass. Next I'll tick the three L-tasks in tasks.md, as this run allows, and commit L02 and L03 with their own files and tick edits.
+[tool] Tick L01-L03 and commit L02 and L03 by path
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The landing restore is done: L01 through L03 each have their own commit, and all three are ticked. Next are the HUMAN approval tasks H01 and H02. I'll find the open-questions section in requirements.md and check whether the blockers file exists.
+[tool] Locate open questions and blockers file
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The open questions are in requirements.md under "## Open questions for Brighton". I'll record the approval directly under that heading and tick H01 and H02, then commit them as their own task commits.
+[tool] Read open questions heading context
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Record approved defaults and tick H01 and H02
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+H01 and H02 are ticked. The H02 item to create `.config.kiro` is a file Brighton must create, so I'll record that in a new blockers file along with the other notes, then commit the H01 change and the H02 note separately.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Commit H01 and H02 approval records by path
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+H01 and H02 are committed. Five spec tasks are now complete this run, counting L01–L03. The run cap is five, so I'll stop after this verification pass. First I'll run the full web test suite, because the per-task rule asks for it on web changes.
+[tool] Run full web test suite in background
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Wait for full test suite result
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The full suite passes: 874 tests and 4 skipped, with 0 failures. I'll remove the temporary logs I wrote to `/tmp` and confirm the working tree holds only the pre-existing changes.
+[tool] Remove temp logs and confirm clean tree and commits
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The `.svelte-kit/` directory is a generated cache from my `svelte-kit sync` runs. It was not in the tree at the start, so I'll remove it and leave the two pre-existing entries alone.
+[tool] Remove generated svelte-kit cache created by my runs
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The run stopped after five completed tasks. The landing restore is done, and I did not start the Opus visual check.
+
+| Task | Status | Tests added | Verification | Commit |
+|---|---|---|---|---|
+| L01 Restore WebP overlay layers in `Hero.svelte` | Done, ticked | 3 stale assertions moved to the WebP sources | Hero tests red before the edit, green after; `check` 0 errors | `027232de` |
+| L02 Hero test for transparent WebP layers | Done, ticked | 2 (dimensions and no AVIF overlays) | Hero tests pass | `f94c0f53` |
+| L03 Alpha regression test | Done, ticked | 10 (5 header-parser cases, 4 overlay files, 1 layer-list check) | Alpha test passes | `59228304` |
+| H01 Approve open-question defaults | Done, ticked | none | Approval recorded in `requirements.md` | `136fee34` |
+| H02 Confirm design defaults | Done, ticked | none | Approval recorded; `.config.kiro` left for Brighton | `cd6a7b19` |
+
+Also committed: `d426eddc` adds the "Landing restore (done first)" section to `tasks.md`.
+
+**Verification:** `npm --prefix web run check` reported 0 errors and 0 warnings. `npm --prefix web run lint` passed. The full `npm --prefix web run test` run gave 874 passed, 4 skipped, 0 failed.
+
+**Decisions to review:**
+- **Task numbering:** the L-tasks use the `- [ ] **L01 …**` form, which matches the validator pattern in `scripts/kiro-implement-*.sh`. The file's other tasks use `- [ ] 1. **…`, so this is a style mismatch.
+- **Fallback SVGs:** the alpha test scans only `/art/fx/` overlays. The poster fallback uses `/landing/*.svg` with the same `layer-far` class, and those are flat SVGs by design.
+- **Commit granularity:** L01 includes the stale assertion updates needed to keep the suite green. L02 and L03 were then added. L02's assertions pass against the restored markup; I did not separately confirm that they fail against the AVIF version.
+- **Five-task cap:** I counted the L-tasks as open tasks in this run, so the cap was reached after H02. T01 and the rest are not started.
+
+**Needs Brighton:**
+- Create `.kiro/specs/dashboard-grimoire-v3/.config.kiro` (H02 b).
+- Confirm whether `fast-check` should be listed in `THIRD-PARTY-NOTICES.md`. I assumed dev tools are not listed.
+- The final visual check (T72, Opus) needs screenshots at 1440, 1024 and 390 px, plus a reduced-motion capture.
+
+The blockers and approval notes are in `docs/kiro-log/dashboard-grimoire-v3-blockers.md`. The working tree has only the two pre-existing entries: the `vault.yml` change and the batch log. I did not touch either.

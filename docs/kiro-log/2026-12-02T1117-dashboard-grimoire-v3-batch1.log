@@ -1,0 +1,458 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by checking the branch, the working tree, and the blockers file.
+[tool] Check branch, status, blockers and task list
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The first output was too large and mixed sections together. I'll read the pieces separately.
+[tool] Show working tree count and blockers file head
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] List task checkboxes in dashboard-grimoire-v3 tasks
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+The blockers file says T04 is blocked, but tasks.md shows T04 ticked. I'll check the git log and the rest of the blockers file to see which is current.
+[tool] Show recent commits, blockers tail and dirty files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T04 is resolved and committed, so T01–T08 are done. The next open task is T09. I'll read the task text for T09–T16 and the spec-driver loop.
+[tool] Read tasks T09 to T16 text
+[tool] Read spec-driver loop and check running processes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+Two `kiro-cli` processes match this run's prompt. They are the wrapper and agent for this run, as the earlier note said. Nothing else is building, so I'll continue. Next I'll read the catalogue code for T09.
+[tool] Read catalogue DTO and read module
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read rest of read.rs and handlers.rs
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Next, the existing pg catalogue test and the spec text for requirement 19.
+[tool] Read pg catalogue test helpers and test list
+[tool] Read requirement 19 and design on total_published
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+The design gives the `count_published` signature. I'll read that section and the dto unit-test style before editing.
+[tool] Read design section and find usages of ProblemListResponse
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`tests/catalogue_api.rs` builds `ProblemListResponse` as a struct literal, so adding a field will touch it. I'll read it.
+[tool] Read catalogue_api test struct literal usage
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The key-set test asserts the top-level keys are exactly `problems`. Adding `total_published` changes that contract, so I'll mark the edit `test-change: PRB-1` as the design says. Next I'll check the judge testkit that seeds catalogue fixtures.
+[tool] Inspect published fixture testkit signature
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The testkit takes any slug, so the 201-problem seed can loop over it. I'll write the RED changes first: the key-set test and a new `pg_` test for 201 published problems.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Next I'll run the RED check. It should fail to compile because `total_published` does not exist yet, and the unit test should show that.
+[tool] Run RED for catalogue unit test
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+RED is confirmed: `ProblemListResponse` has no `total_published` field. Now the GREEN change. I'll add the field, the count function, and the handler wiring.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+The GREEN code is in place. I'll run the unit test and the new `pg_` test. The database URL comes from the dev env file, and I'll keep the value out of the output.
+[tool] Run catalogue unit test and pg total_published test
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+GREEN passes: the unit test shows 12 passed, and the 201-problem test passes. The new pg test's RED state was a compile failure, not a value mismatch, and I'll say so in the report. Next are the full catalogue pg file, fmt, and clippy for this crate.
+[tool] Run fmt, catalogue pg suite and clippy for server
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`cargo fmt` wants one line wrapped in the new pg test. I'll format only that file so unrelated files stay untouched, then re-check.
+[tool] Format the touched test file and recheck formatting
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Formatting passes and clippy was clean earlier. I'll tick T09, add the Rust lesson, and commit only this task's files.
+[tool] Tick T09, add Rust lesson and commit by path
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T09 is committed as `788cb712`. Next is T10, the dashboard parser for the four new fields. I'll read the current parser and its tests.
+[tool] Read dashboard types parser
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Next I'll read the existing test helpers so the new tests match their style.
+[tool] Read types test helpers and contract helpers
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I need the judged-row fixture and the activity-stats test before writing the RED tests, so I'll read those sections.
+[tool] Read rest of types test fixtures and early tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I have the fixtures I need. I'll append the RED tests for the four fields, covering present, absent, null, and out-of-range values.
+[tool] Append T10 RED tests and run them
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The six new tests fail because the values are not parsed yet. That is the expected RED. Now the GREEN change in the parser, starting with the solved total and the activity attempts.
+[tool] Apply T10 GREEN edits to types.ts and rerun tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Two older tests compare whole objects with `toEqual`, so the new keys (`publishedTotal`, `attempts`) break them. That is the additive change the design allows. I'll update those two expectations with the `test-change: DSH-1` marker.
+[tool] Mark legacy expectations and run tests plus svelte check
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The tests pass, but svelte-check reports type errors in my new test code (10 across 2 files). I'll list them all before changing anything.
+[tool] List svelte-check errors with locations
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The errors come from two sources. Three literals in `summary.test.ts` lack the new `attempts` key, and my test fixtures type-check against the original shape. I'll check the lint rules on `any` and look at the summary lines.
+[tool] Check lint config and summary test literals
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The three literals in `summary.test.ts` need `attempts: null` to match the new type. For the parser tests, I'll check how other test files in the repo handle loose JSON fixtures.
+[tool] Check repo conventions for loose test fixtures
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The repo avoids `any`, so I'll rewrite the new test block with typed spread builders instead of mutation. I'll also add `attempts: null` to the three summary fixtures.
+[tool] Rewrite T10 tests with typed builders and fix summary fixtures
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 101 dashboard tests pass and svelte-check is clean. I'll tick T10 and commit its files by path.
+[tool] Tick T10 and commit by path
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T10 is committed as `b7bcda11`. T11 needs `fast-check` as a dev dependency, which Brighton approved. I'll write the property test first, so its RED is the missing package, then install it.
+[tool] Check fast-check presence and devDependencies
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+I'll continue T11. The property test imports `fast-check`, which is not installed yet, so I'll confirm that RED first, then install the dev dependency.
+[tool] Confirm RED on missing fast-check, then install it
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+RED is confirmed (`Failed to resolve import "fast-check"`), and the dev dependency is installed. I'll run the property tests and svelte-check.
+[tool] Run parser property tests and svelte-check
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 25 tests pass and svelte-check is clean. The lockfile shows 38 deleted lines, which is more than a single dev dependency should change, so I'll check what was removed.
+[tool] Inspect removed lines in package-lock diff
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The removed lines are `"dev": true` flags. I'll confirm that nothing else was removed from the lockfile.
+[tool] Check non-dev lockfile changes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The only lockfile additions are `fast-check` and its MIT dependency `pure-rand`. The other changes are `dev` flags that npm recalculated. I'll tick T11 and commit the four files by path.
+[tool] Tick T11 and commit by path
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T11 is committed as `357d287f`. Next is T12, the typed catalogue client. I need the request helper that the dashboard client uses.
+[tool] Read dashboard client and find existing catalogue fetch
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read api client, dashboard client test and problems route
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T13 needs the typed client, so T12 is the parser and request module. I'll write the RED tests first (the modules do not exist yet), then implement. `getJson` is the shared helper, as the dashboard client uses.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+The last client test assumes a code name for malformed bodies. I'll check what `getJson` actually reports on a parse failure before relying on it.
+[tool] Check getJson malformed-body error code
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`getJson` reports `malformed_response` for both bad JSON and a failed parse, so the test is right. Now I'll write the parser and client.
+[tool] Implement catalogue parser and client, run tests and check
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 9 catalogue tests pass and svelte-check is clean. I wrote the modules and tests in the same step, so the RED was the missing modules, not a separately observed failure. I'll note that in the report. Now I'll tick T12 and commit.
+[tool] Tick T12 and commit by path
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T12 is committed as `1f398495`. T13 changes the Grimoire route to use the typed client. I'll check how existing route component tests render pages, since AppShell may need SvelteKit mocks.
+[tool] Check test tooling and existing route page tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read an existing route page test for the pattern
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The existing route tests render the page with Testing Library. I'll write the T13 test first with a stubbed global `fetch`, run it against the current raw-cast route to see RED, then switch the route to `loadCatalogue`.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Grimoire page RED test against current route
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+RED is confirmed: with the raw cast, the malformed body renders a row. Now the GREEN change, which swaps the inline fetch for `loadCatalogue()` and leaves the markup alone.
+[tool] Replace in File
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Rerun Grimoire page tests, svelte check and prettier
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Both tests pass and svelte-check is clean. Prettier flags `catalogue/types.test.ts` from T12, so I'll format that file, then run the build the T13 check names.
+[tool] Format T12 test file, rerun catalogue tests and build
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The build succeeds. Before committing, I'll confirm the `build` output is gitignored and that only this task's files are staged.
+[tool] Check ignores, tick T13 and commit by path
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T13 is committed as `ff3860ec`. The status also shows `.kiro/steering/branch-policy.md` as modified. I did not touch it, so I'll leave it alone. Next is T14, so I'll read `summary.ts`, its tests, and every call site.
+[tool] Read summary module, call sites and property 5 spec
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The design wants `subtractUtcMonths` for the 12-month cutoff, and it currently lives in `heatmap.ts` without an export. I'll check that helper and how `DashboardScreen` gets its UTC today.
+[tool] Read subtractUtcMonths, DashboardScreen today usage and summary test head
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`DashboardScreen` does not hold a `today` value that I can see. I'll look for how the screen gets the current UTC date for the heatmap.
+[tool] Find how DashboardScreen derives UTC today
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Check heatmap component today source and screen summary call
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The design has `summariseActivity` take `today`. I'll export `subtractUtcMonths` from `heatmap.ts` so both modules share it. For T14 I'll add the RED example and the property test first, then change the function and its single call site.
+[tool] Inspect summariseActivity test block before editing
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+That edit left the indentation broken. I'll replace the whole `summariseActivity` describe block with a clean version that passes `today`, and add the RED example.
+[tool] Write T14 RED tests and run summary tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Both RED tests fail as expected. The property failure may also come from the non-exported `subtractUtcMonths` import, so I'll export it and then make the GREEN change in `summary.ts` and its one call site.
+[tool] Export subtractUtcMonths and re-check RED failures
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now both failures are on the count, which is the intended RED. I'll make the GREEN change in `summary.ts` and update the `DashboardScreen` call site with the same UTC date the heatmap uses.
+[tool] Apply T14 GREEN, run dashboard tests, check and prettier
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Dashboard tests pass (105) and svelte-check is clean. Prettier reports three files, and two of them are from my earlier tasks. I'll format only the files I touched in T10, T11 and T14, then recheck.
+[tool] Format touched dashboard files and confirm diff size
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Formatting is clean. Before committing, I'll confirm that the formatter changed nothing unrelated in `heatmap.ts` and `DashboardScreen.svelte`. Then I'll commit the T10/T11 formatting separately from T14.
+[tool] Confirm heatmap and screen diffs are minimal
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Commit formatting fix and T14 by path
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T14 is committed as `3ea83d52`, and the formatting fix is `6a948bbb`. That makes six tasks this run. T15 and T16 remain under the eight-task limit. I'll read the design for the motion core and Property 3.
+[tool] Read design for motion core and Property 3
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read motion core interface in design
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Read motion core interface in design
+The design defines the two pure functions, and I'll follow its signatures. I'll write the example test and the property test first, then the module.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Confirm RED: motion-core module missing
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+RED is confirmed: the module does not exist yet. I'll write the pure gate exactly as the design specifies.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Format motion core files, run tests and svelte-check
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 9 motion tests pass and svelte-check is clean. I'll tick T15 and commit.
+[tool] Tick T15 and commit by path
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T15 is committed as `232c3cc4`. T16 is the eighth and last task for this run. It needs a runes controller with `$effect.root` and `flushSync` in tests, so I'll check whether the repo already has a `.svelte.test.ts` pattern to match.
+[tool] Look for existing runes test patterns
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read existing reduced-motion runes module
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The existing `reduced-motion.svelte.ts` shows the pattern: a `$state` value updated by a `matchMedia` listener inside `$effect`. I'll write the RED test first, using `$effect.root` and `flushSync`.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Confirm T16 RED: controller module missing
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Now the GREEN run. I'll check the tests, svelte-check, and formatting for the three motion files.
+[tool] Run T16 controller tests, prettier and svelte-check
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All five motion test files pass, including the existing landing motion tests. The `ECONNREFUSED` lines come from an existing route test that tries to reach localhost:3000, and they do not fail any test. I'll tick T16 and commit. That makes eight tasks, which is this run's limit.
+[tool] Tick T16 and commit by path
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All eight tasks are committed. Now the batch gate: `check`, `lint`, `test`, and `cargo test --workspace`, since T09 changed Rust. I'll run the web gates first and start the cargo run in the background.
+[tool] Start cargo workspace tests in background and run web lint
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Lint found one unused import, `readInt`, in the T12 catalogue parser. I'll remove it and rerun lint.
+[tool] Remove unused import and rerun web lint
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Lint passes. Next I'll run the full web `check` and `test` gates.
+[tool] Run full web check and full vitest suite
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+One test in `WorkspaceShell.test.ts` fails, and I did not change that area. It took 1027 ms, which suggests a timeout under load, since cargo is building in the background. I'll rerun that file alone to see whether the failure is stable.
+[tool] Rerun WorkspaceShell test alone to check flakiness
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+It passes alone (23 of 23), so the failure is load-dependent. It is a 1 s `waitFor` in a file I did not touch, and it appeared while cargo was compiling. I'll record it as a flake, not a regression. Next I'll check the cargo run.
+[tool] Wait and check cargo workspace test progress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Find failing cargo test names and panic lines
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Show the mcp failure panic details
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+One `counterspell-mcp` unit test fails. I did not change `crates/mcp`, but I sourced the dev env file, which sets `COUNTERSPELL_PACKS_PRIVATE_*` variables that this test may read. I'll rerun it without those variables to see whether the failure is environmental or a real regression.
+[tool] Rerun mcp test without private pack env to check cause
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The failure depends on the environment. With the private-pack variables unset, the test passes. The mcp crate is not in this spec's changes. I'll rerun the workspace suite with those variables cleared to get a clean gate.
+[tool] Rerun workspace tests with private pack env unset
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The workspace suite exits 0 with no failing tests. Cargo is idle now, so I'll rerun the full web test suite once to see whether the `WorkspaceShell` timing flake repeats without load.
+[tool] Rerun full web test suite now that cargo is idle
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The full web suite passes now (932 tests), so the earlier failure was load-related. I'll commit the lint fix to the T12 parser, record the run notes in the blockers file, and remove my scratch logs and the `web/build` output.
+[tool] Commit lint fix and run notes, remove scratch files, list commits
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+This run completed eight tasks, T09 through T16, each with its own commit. I stopped before T17, and the Opus visual check (T74) was not started.
+
+| Task | Commit | Result | Verification |
+|---|---|---|---|
+| T09 Server `total_published` | `788cb712` | Ticked | `catalogue_api` 12 passed; `pg_total_published…` passed (201 seeded, cap 200); fmt and clippy clean |
+| T10 Parser accepts four new fields | `b7bcda11` | Ticked | `dashboard/` tests pass; svelte-check clean |
+| T11 `fast-check` and property tests | `357d287f` (+ `6a948bbb` formatting) | Ticked | Property 1 passes; `fast-check` and MIT `pure-rand` added only |
+| T12 Typed catalogue client | `1f398495` (+ `4f413e91` lint fix) | Ticked | 9 catalogue tests pass; lint clean |
+| T13 Grimoire route uses typed client | `ff3860ec` | Ticked | Malformed body shows error text only (RED seen); valid body renders rows; `npm run build` passes |
+| T14 `summariseActivity(stats, today)` | `3ea83d52` | Ticked | Boundary example and Property 5 pass (RED seen) |
+| T15 Motion core gate | `232c3cc4` | Ticked | Examples and Property 3 pass |
+| T16 Motion controller | `f8d7d354` | Ticked | 5 controller tests pass (listeners and observer cleaned up) |
+
+Batch gate, run once at the end:
+- `npm run check`: 0 errors.
+- `npm run lint`: clean after removing one unused import from T12.
+- `npm run test`: 932 passed, 4 skipped.
+- `cargo test --workspace --all-features --locked`: exit 0.
+
+Things to know:
+- **Test-change markers:** two legacy whole-object expectations in `dashboard/types.test.ts` (`DSH-1`), and the catalogue key-set test in `tests/catalogue_api.rs` (`PRB-1`).
+- **T09 RED:** the Rust RED was a compile error, not a value mismatch. T12 and T16 were written alongside their modules, so their RED was the missing module.
+- **Flake, not a regression:** `WorkspaceShell.test.ts` failed once under cargo load and passed in the rerun. It is outside this spec.
+- **Environment:** the `counterspell-mcp` unit test `explain_verdict_uses_the_authored_known_ghost…` fails when `COUNTERSPELL_PACKS_PRIVATE_ROOT` is exported, which the dev env file does. It passes with that variable unset. I did not change `crates/mcp`.
+- **Working tree:** `docs/KIRO_USAGE.md`, `docs/kiro-log/sessions.md`, `.kiro/steering/branch-policy.md` and the Ansible vault file show as modified. I did not touch them and did not commit them. I deleted `web/build` and my scratch logs.
+- **Blockers file:** run notes were appended to `docs/kiro-log/dashboard-grimoire-v3-blockers.md`.

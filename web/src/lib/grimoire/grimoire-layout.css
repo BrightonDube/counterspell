@@ -1,0 +1,58 @@
+/* Grimoire page layout (dashboard-grimoire-v3 T65; requirements 20.1 to 20.4).
+   The sidebar is 228 px from 1280 px, 208 px from 1024 px, and sits in a disclosure above the list below 1024 px.
+   Below 768 px the toolbar and chips wrap and each row becomes status plus title, with the difficulty under the title.
+   Selectors are prefixed with .grimoire so they beat the scoped component styles they refine. */
+
+.grimoire .layout {
+  grid-template-columns: 208px 24px minmax(0, 1fr);
+}
+
+@media (min-width: 1280px) {
+  .grimoire .layout {
+    grid-template-columns: 228px 24px minmax(0, 1fr);
+  }
+}
+
+/* Below 1024 px the layout is one column. The sidebar disclosure sits above the list. */
+@media (max-width: 1023px) {
+  .grimoire .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grimoire .sidebar-summary {
+    display: flex;
+    cursor: pointer;
+  }
+}
+
+@media (min-width: 1024px) {
+  .grimoire .sidebar-disclosure > .sidebar-summary {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .grimoire .toolbar,
+  .grimoire .controls {
+    flex-wrap: wrap;
+  }
+
+  .grimoire .list .row {
+    grid-template-columns: 32px minmax(0, 1fr);
+    row-gap: 0.25rem;
+    min-height: 58px;
+  }
+
+  .grimoire .list .row-title {
+    grid-column: 2;
+  }
+
+  .grimoire .list .row-difficulty {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .grimoire .list .row-topics {
+    grid-column: 2;
+  }
+}

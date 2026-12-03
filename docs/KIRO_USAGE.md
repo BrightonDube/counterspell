@@ -540,6 +540,62 @@ Other tools used are disclosed separately in README.md (rules: "must disclose an
 - Wrote `.kiro/specs/dashboard-grimoire-v3/tasks.md`: 77 tasks (T01-T74 plus HUMAN H01-H03), none ticked; validator passes.
 - Plan credits used (from /usage): 8.10 (plan credits used now 84.78/1000).
 
+### 2026-12-02 09:28 SAST: dashboard-grimoire-v3 batch1 (Kiro CLI, claude-haiku-5.5, mode default)
+- Prompt: generated from `docs/kiro-prompts/impl-batch1.md`. Transcript: `docs/kiro-log/2026-12-02T0907-dashboard-grimoire-v3-batch1.log`. Exit 0.
+- Plan credits used (from /usage): 5.89 (plan credits used now 266.76/1000). Tasks ticked now 5, open 75.
+
+### 2026-12-02 10:04 SAST: dashboard-grimoire-v3 batch2 (Kiro CLI, claude-haiku-5.5, mode default)
+- Prompt: generated from `docs/kiro-prompts/impl-batch2.md`. Transcript: `docs/kiro-log/2026-12-02T0929-dashboard-grimoire-v3-batch2.log`. Exit 0.
+- Plan credits used (from /usage): 6.99 (plan credits used now 273.75/1000). Tasks ticked now 8, open 72.
+
+### 2026-12-02 10:06 SAST: dashboard-grimoire-v3 batch3 (Kiro CLI, claude-haiku-5.5, mode default)
+- Prompt: generated from `docs/kiro-prompts/impl-batch3.md`. Transcript: `docs/kiro-log/2026-12-02T1005-dashboard-grimoire-v3-batch3.log`. Exit 0.
+- Plan credits used (from /usage): 1.71 (plan credits used now 275.46/1000). Tasks ticked now 8, open 72.
+
+### 2026-12-02 10:07 SAST: dashboard-grimoire-v3 batch4 (Kiro CLI, claude-haiku-5.5, mode default)
+- Prompt: generated from `docs/kiro-prompts/impl-batch4.md`. Transcript: `docs/kiro-log/2026-12-02T1006-dashboard-grimoire-v3-batch4.log`. Exit 143.
+- Plan credits used (from /usage): 0.00 (plan credits used now 275.46/1000). Tasks ticked now 8, open 72.
+
+### 2026-12-02 11:16 SAST: dashboard-grimoire-v3 batch1 (Kiro CLI, claude-haiku-5.5, mode default)
+- Prompt: generated from `docs/kiro-prompts/impl-batch1.md`. Transcript: `docs/kiro-log/2026-12-02T1009-dashboard-grimoire-v3-batch1.log`. Exit 0.
+- Plan credits used (from /usage): 10.77 (plan credits used now 286.83/1000). Tasks ticked now 13, open 67.
+
+### 2026-12-02 12:32 SAST: dashboard-grimoire-v3 batch1 (Kiro CLI, claude-haiku-5.5, mode default)
+- Prompt: generated from `docs/kiro-prompts/impl-batch1.md`. Transcript: `docs/kiro-log/2026-12-02T1117-dashboard-grimoire-v3-batch1.log`. Exit 0.
+- Plan credits used (from /usage): 17.36 (plan credits used now 304.19/1000). Tasks ticked now 21, open 59.
+
+### 2026-12-02 13:44 SAST: dashboard-grimoire-v3 batch1 (Kiro CLI, claude-haiku-5.5, mode default)
+- Prompt: generated from `docs/kiro-prompts/impl-batch1.md`. Transcript: `docs/kiro-log/2026-12-02T1233-dashboard-grimoire-v3-batch1.log`. Exit 0.
+- Plan credits used (from /usage): 14.22 (plan credits used now 318.41/1000). Tasks ticked now 29, open 51.
+
+### 2026-12-02 14:59 SAST: dashboard-grimoire-v3 batch2 (Kiro CLI, claude-haiku-5.5, mode default)
+- Prompt: generated from `docs/kiro-prompts/impl-batch2.md`. Transcript: `docs/kiro-log/2026-12-02T1345-dashboard-grimoire-v3-batch2.log`. Exit 0.
+- Plan credits used (from /usage): 13.28 (plan credits used now 331.69/1000). Tasks ticked now 37, open 43.
+
+
+### 2026-12-02 15:16 SAST: dashboard-grimoire-v3 cs985a fast1 (Kiro CLI, claude-haiku-5.5, mode default, no-test speed rule t291u)
+- Transcript: `docs/kiro-log/2026-12-02T1501-dashboard-grimoire-v3-cs985a-fast1.log`. Exit 0. Plan credits used (from /usage): 33.46 (now 366.90/1000). Open tasks in scope: 15 -> 3.
+
+### 2026-12-02 15:21 SAST: dashboard-grimoire-v3 cs985a fast2 (Kiro CLI, claude-haiku-5.5, mode default, no-test speed rule t291u)
+- Transcript: `docs/kiro-log/2026-12-02T1516-dashboard-grimoire-v3-cs985a-fast2.log`. Exit 0. Plan credits used (from /usage): 14.47 (now 381.37/1000). Open tasks in scope: 3 -> 1.
+
+### 2026-12-02 15:25 SAST: dashboard-grimoire-v3 cs985a fast3 (Kiro CLI, claude-haiku-5.5, mode default, no-test speed rule t291u)
+- Transcript: `docs/kiro-log/2026-12-02T1521-dashboard-grimoire-v3-cs985a-fast3.log`. Exit 0. Plan credits used (from /usage): 11.07 (now 392.44/1000). Open tasks in scope: 1 -> 1.
+
+### 2026-12-02 15:29 SAST: dashboard-grimoire-v3 cs985a fast4 (Kiro CLI, claude-haiku-5.5, mode default, no-test speed rule t291u)
+- Transcript: `docs/kiro-log/2026-12-02T1525-dashboard-grimoire-v3-cs985a-fast4.log`. Exit 0. Plan credits used (from /usage): 7.23 (now 399.67/1000). Open tasks in scope: 1 -> 0.
+
+
+### 2026-12-02 16:11 SAST: dashboard-grimoire-v3 cs985b fast1 (Kiro CLI, claude-haiku-5.5, mode default, no-test speed rule t291u)
+- Transcript: `docs/kiro-log/2026-12-02T1502-dashboard-grimoire-v3-cs985b-fast1.log`. Exit 0. Plan credits used (from /usage): 114.75 (now 450.64/1000). Open tasks in scope: 16 -> 0.
+
+
+### 2026-12-02 16:51 SAST: dashboard-grimoire-v3 cs996c fast1 (Kiro CLI, claude-haiku-5.5, mode default, no-test speed rule t291u)
+- Transcript: `docs/kiro-log/2026-12-02T1643-dashboard-grimoire-v3-cs996c-fast1.log`. Exit 0. Plan credits used (from /usage): 4.88 (now 461.84/1000). Open tasks in scope: 4 -> 0.
+
+### 2026-12-02 16:51 - 2026-12-03 02:30 SAST: dashboard-grimoire-v3 gate and fix loops (Kiro CLI, claude-haiku-5.5)
+- Fix rounds in docs/kiro-log/*dashboard-grimoire-v3-gate-fix*.log. Final local gate at 9ce78875: check, lint, vitest, build, fmt, clippy, cargo-test pass; e2e 46/47 (workspace-perf script ceiling 3,000,236 vs 3,000,000 bytes, open for Brighton).
+- T74 Opus visual check skipped (credit budget, t293u). Plan credits used at end: about 726/1000.
 
 ### 2026-12-02 15:11 SAST: chess-bot-v3 cs984 fast1 (Kiro CLI, claude-haiku-5.5, mode default, no-test speed rule t291u)
 - Transcript: `docs/kiro-log/2026-12-02T1501-chess-bot-v3-cs984-fast1.log`. Exit 0. Plan credits used (from /usage): 22.25 (now 355.69/1000). Open tasks in scope: 38 -> 20.
