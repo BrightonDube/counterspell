@@ -51,6 +51,8 @@
   let boardEl = $state();
   /** @type {HTMLElement | undefined} */
   let boardColumnEl = $state();
+  /** @type {HTMLDivElement | undefined} */
+  let boardShellEl = $state();
   /** @type {HTMLElement | undefined} */
   let outcomeEl = $state();
   let game = new Chess();
@@ -95,7 +97,7 @@
   const motion = createMotion(() => boardColumnEl);
   const geometry = createBoardGeometry(
     () => boardEl,
-    () => boardColumnEl
+    () => boardShellEl
   );
   /** True from the start of a bot carry until the official position is revealed. */
   let carrying = $state(false);
@@ -557,6 +559,7 @@
     );
     if (!themed) return;
     board = themed;
+    geometry.remeasure();
     setBoardOrientation(board, playing ? userColor : selectedColor);
     const last = game.history({ verbose: true }).at(-1);
     if (last) showLastMove(board, last.from, last.to);
@@ -659,7 +662,7 @@
             />
           </div>
         {/if}
-        <div class="board-shell">
+        <div class="board-shell" bind:this={boardShellEl}>
           <div
             bind:this={boardEl}
             class="break-board"

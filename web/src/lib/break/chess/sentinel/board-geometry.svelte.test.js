@@ -93,4 +93,39 @@ describe('createBoardGeometry', () => {
     destroy();
     expect(disconnect).toHaveBeenCalledTimes(1);
   });
+
+  it('remeasures the playable rect after cm-chessboard redraws its squares', async () => {
+    const board = document.createElement('div');
+    const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    group.classList.add('board');
+    const oldBorder = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'rect'
+    );
+    const newBorder = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'rect'
+    );
+    for (const border of [oldBorder, newBorder])
+      border.classList.add('border-inner');
+    vi.spyOn(board, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, 0, 400, 400)
+    );
+    vi.spyOn(oldBorder, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(16, 16, 368, 368)
+    );
+    vi.spyOn(newBorder, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(12, 12, 276, 276)
+    );
+    group.append(oldBorder);
+    board.append(group);
+    const { geometry, destroy } = mount(() => board);
+    try {
+      expect(defined(geometry.value).sq).toBe(46);
+      oldBorder.replaceWith(newBorder);
+      await vi.waitFor(() => expect(defined(geometry.value).sq).toBe(34.5));
+    } finally {
+      destroy();
+    }
+  });
 });
