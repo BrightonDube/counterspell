@@ -221,3 +221,23 @@ Still failing (not fixed in this pass; needs a per-test decision or a larger cha
     `chess-bot-v3` kiro-cli processes). They share the same `CARGO_TARGET_DIR`, so a build here can race theirs.
     Run one agent at a time.
 - Commits in this pass are local only. No push, merge or PR.
+
+## Gate fixes (vitest step, 3 Dec 2026)
+
+Not fixed, for Brighton to decide:
+
+- **Foot scene layer order (SceneStage).** `c5a21666` made the foot variant walk `FOOT_LAYERS` in declared order, which paints graves (z 8) below fog-mid (z 6). `web/static/art/scene/ANIMATION-NOTES.md` and `web/src/lib/scene/layers.ts` put fog-mid below graves, so the notes order is sky, fog-mid, graves, fog-near. The current test (`SceneStage.test.ts`, "in z-order") passes against the walked order. I left code and test as they are. Decide which order is correct.
+- **Art band not mounted (T39).** `ArtBand.svelte` and its tests exist, but nothing renders it. The "Reveal a hint" control from Requirement 9 is not on the page. The Hints tab is the only way to reach the ladder.
+- **Reveal cache in GhostPanel.** Fixed in code (see commit). Behaviour: a ghost's reveal plays once per page and content, and a remount shows the static list.
+
+Test-side changes (each marked with `test-change:` in the file):
+
+- `WorkspaceShell.test.ts`: selects the Hints tab before looking for hint buttons (T38: Spell is selected on load). The failed-rung assertion now looks for "Try again", as HintsTab (T40) renders.
+- `workspace-css.test.ts`: the three grid tests read the current CSS breakpoints and DOM order (T55 retired the per-mode markup and the Tailwind grid class).
+- `ghost-card.test.ts`: the found-state input is the three-line cut with an ellipsis (design, ghost card found state).
+- `GhostPanel.test.ts`: the two motion tests use their own ghost content, so the page-level reveal cache from earlier tests does not apply.
+
+Environment notes:
+
+- The vitest log shows `ECONNREFUSED 127.0.0.1:3000` lines from some tests. They do not fail the run. Not investigated.
+- The full gate was not re-run, per the instruction. The affected folders (`src/lib/workspace`, `src/lib/ghost`, `src/lib/guards`, `src/lib/scene`) pass: 466 tests, 4 skipped.
