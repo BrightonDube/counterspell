@@ -229,10 +229,4 @@
     gap: 1rem;
     min-width: 0;
   }
-
-  @media (max-width: 1023px) {
-    .layout {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
 </style>

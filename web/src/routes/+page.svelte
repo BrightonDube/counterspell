@@ -23,6 +23,8 @@
   // Vite fingerprints the font, so this URL matches the one the @font-face rule in app.css uses.
   import creepsterUrl from '../../static/fonts/Creepster-Regular.woff2?url';
 
+  let landingRoot = $state<HTMLElement>();
+
   // The static HTML already shows every word. The plan only decides what motion to add.
   let plan = $state.raw<LandingPlan>(
     planLanding({
@@ -50,12 +52,12 @@
       scriptsRunning: true
     });
     plan = next;
-    if (!next.loadGsap) return;
+    if (!next.loadGsap || !landingRoot) return;
 
     // GSAP loads after a delay, so the page may be left first. Dispose whichever comes last.
     let active = true;
     let dispose: (() => void) | undefined;
-    startScenes(next)
+    startScenes(next, landingRoot)
       .then((revert) => {
         if (active) dispose = revert;
         else revert();
@@ -95,6 +97,7 @@
 </svelte:head>
 
 <main
+  bind:this={landingRoot}
   class="min-h-screen bg-bg text-text"
   lang="en"
   data-smoke-marker="counterspell-svelte-static"
