@@ -42,7 +42,8 @@ describe('ghostCardModel states', () => {
       stream: stream({ ghostHuntSeen: true, ghost })
     });
     expect(model.state).toBe('found');
-    expect(model.input).toBe('{\n  "nums": [\n    0,\n    0\n  ],\n  "target": 0\n}');
+    // test-change: workspace-v3 design, ghost card found state (plain text, three lines at most, then an ellipsis).
+    expect(model.input).toBe('{\n  "nums": [\n    0,\n…');
   });
 
   it('reports not found when the hunt ends without a ghost', () => {
