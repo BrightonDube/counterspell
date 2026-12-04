@@ -57,3 +57,7 @@ npm-debug.log*
 
 # Generated browser-verification captures and reports
 /verification/
+# Local-only tool output: spec runtime metadata, scratch probes and WSL helper scripts (not project source)
+.kiro/specs/**/tasks.meta.json
+/web/tmp-*
+/wsl-*.sh
