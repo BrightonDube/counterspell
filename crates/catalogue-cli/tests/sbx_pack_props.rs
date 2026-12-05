@@ -11,7 +11,11 @@
 //! Fixtures are test-only programs — the Python reference stays the only
 //! expected-output authority. Ignored by default.
 //!
-//! `cargo test -p counterspell-judge --features sandbox --test sbx_pack_props -- --ignored`
+//! `cargo test -p counterspell-catalogue-cli --features sandbox --test sbx_pack_props -- --ignored`
+//!
+//! Opt-in pack filter: set `SBX_PACKS=slug1,slug2` to check only those packs
+//! (an unknown slug fails the run, so a typo cannot pass by checking nothing).
+//! With the variable unset or empty, every published and starter pack runs.
 #![cfg(feature = "sandbox")]
 
 mod sbx;
@@ -81,6 +85,39 @@ fn packs_to_check() -> Vec<PathBuf> {
     dirs
 }
 
+/// Restricts `packs` to the comma-separated slugs in `filter` (the `SBX_PACKS`
+/// value). `None` or a blank value keeps every pack. A slug that matches no
+/// pack in `packs` is an error, so a typo cannot silently check nothing.
+fn select_packs(packs: Vec<PathBuf>, filter: Option<&str>) -> Result<Vec<PathBuf>, String> {
+    let wanted: Vec<&str> = filter
+        .map(|value| {
+            value
+                .split(',')
+                .map(str::trim)
+                .filter(|slug| !slug.is_empty())
+                .collect()
+        })
+        .unwrap_or_default();
+    if wanted.is_empty() {
+        return Ok(packs);
+    }
+    let slug_of = |path: &PathBuf| {
+        path.file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or_default()
+            .to_owned()
+    };
+    for slug in &wanted {
+        if !packs.iter().any(|path| slug_of(path) == *slug) {
+            return Err(format!("SBX_PACKS names an unknown pack: {slug}"));
+        }
+    }
+    Ok(packs
+        .into_iter()
+        .filter(|path| wanted.contains(&slug_of(path).as_str()))
+        .collect())
+}
+
 /// Deterministic inputs for a pack: the seeded stream yields the public samples
 /// first, then `hidden_count` schema-valid generated values.
 fn generated_inputs(meta: &Meta) -> Vec<Value> {
@@ -101,6 +138,89 @@ fn generated_inputs(meta: &Meta) -> Vec<Value> {
     .take(take)
     .map(|candidate| candidate.value)
     .collect()
+}
+
+/// Compile budget used only for the per-language warm-up, in milliseconds.
+const WARM_COMPILE_BUDGET_MS: u64 = 600_000;
+
+/// Rewrites every `compile_budget_ms = N` line of a catalogue text to the
+/// warm-up budget. Used only to build the warm-up catalogue; the shipped file
+/// is never changed.
+fn with_warm_compile_budget(text: &str) -> String {
+    text.lines()
+        .map(|line| {
+            if line.trim_start().starts_with("compile_budget_ms") {
+                format!("compile_budget_ms = {WARM_COMPILE_BUDGET_MS}")
+            } else {
+                line.to_owned()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// The warm-up catalogue plus the languages already warmed in this run.
+struct Warm {
+    catalog: LanguageCatalog,
+    done: std::collections::HashSet<&'static str>,
+}
+
+impl Warm {
+    fn new(cfg: &counterspell_judge::sandbox::config::SandboxConfig) -> Self {
+        let text = read_pack_file(&cfg.languages_file);
+        let base = cfg
+            .languages_file
+            .parent()
+            .map_or_else(|| PathBuf::from("."), Path::to_path_buf);
+        let catalog = LanguageCatalog::parse(&with_warm_compile_budget(&text), &base)
+            .expect("the warm-up catalogue parses");
+        Self {
+            catalog,
+            done: std::collections::HashSet::new(),
+        }
+    }
+}
+
+/// Names the kind of a program result without its payload, so a failure message
+/// never carries generated input or answer values.
+fn describe(result: &ProgramResult) -> String {
+    match result {
+        ProgramResult::Returned(_) => "returned".to_owned(),
+        ProgramResult::Crashed {
+            exception_class, ..
+        } => format!("crashed: {exception_class}"),
+        ProgramResult::TimedOut => "timed out".to_owned(),
+        ProgramResult::Garbled { .. } => "garbled output".to_owned(),
+    }
+}
+
+/// Builds one sandbox oracle: `lang` runs the fixture, Python runs the reference.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "the daemon context travels together; a context struct would hide nothing"
+)]
+fn build_oracle(
+    handle: &tokio::runtime::Handle,
+    docker: &bollard::Docker,
+    cfg: &counterspell_judge::sandbox::config::SandboxConfig,
+    lang: LanguageDefinition,
+    python: &LanguageDefinition,
+    signature: &Value,
+    fixture: &str,
+    reference: &str,
+) -> SandboxOracle<BollardBackend> {
+    SandboxOracle::new(
+        handle.clone(),
+        BollardBackend::new(docker.clone(), cfg.api_timeout),
+        BollardBackend::new(docker.clone(), cfg.api_timeout),
+        lang,
+        python.clone(),
+        signature,
+        fixture,
+        reference,
+        cfg,
+    )
+    .expect("the oracle builds")
 }
 
 /// Runs `evaluate` on a blocking thread, as the engine does: the oracle moves in
@@ -134,11 +254,13 @@ async fn sbx_published_packs_fixtures_agree_with_reference() {
         eprintln!("skipping: no counterspell-packs-private checkout is available");
         return;
     };
-    let packs = packs_to_check();
+    let all_packs = packs_to_check();
     assert!(
-        packs.len() >= 3,
-        "the property suite must cover the starter and published packs — found {packs:?}"
+        all_packs.len() >= 3,
+        "the property suite must cover the starter and published packs — found {all_packs:?}"
     );
+    let packs = select_packs(all_packs, std::env::var("SBX_PACKS").ok().as_deref())
+        .unwrap_or_else(|message| panic!("{message}"));
     let (docker, cfg) = sbx::sandbox().await;
     let catalog = sbx::catalogue(&cfg);
     let python = catalog
@@ -152,6 +274,7 @@ async fn sbx_published_packs_fixtures_agree_with_reference() {
         .build()
         .expect("the oracle runtime builds");
 
+    let mut warm = Warm::new(&cfg);
     for pack_dir in &packs {
         check_pack(
             pack_dir,
@@ -161,6 +284,7 @@ async fn sbx_published_packs_fixtures_agree_with_reference() {
             &catalog,
             &python,
             runtime.handle(),
+            &mut warm,
         )
         .await;
     }
@@ -184,6 +308,7 @@ async fn check_pack(
     catalog: &LanguageCatalog,
     python: &LanguageDefinition,
     handle: &tokio::runtime::Handle,
+    warm: &mut Warm,
 ) {
     let mut meta = pack_meta(pack_dir);
     let slug = meta.slug.clone();
@@ -208,18 +333,27 @@ async fn check_pack(
             .clone();
         let fixture =
             read_pack_file(&pack_dir.join(format!("fixtures/{lang}/known_correct.{ext}")));
-        let mut oracle = SandboxOracle::new(
-            handle.clone(),
-            BollardBackend::new(docker.clone(), cfg.api_timeout),
-            BollardBackend::new(docker.clone(), cfg.api_timeout),
-            lang_def,
-            python.clone(),
-            &signature,
-            &fixture,
-            &reference,
-            cfg,
-        )
-        .expect("the oracle builds");
+
+        // The first compile of a toolchain image on a cold host reads the image
+        // from disk and can take far longer than the shipped compile budget
+        // (110 s was measured after the page cache was dropped). Pay that cost
+        // once per language, under a lenient budget and with the answer
+        // discarded; every checked leg below runs with the shipped budget.
+        if warm.done.insert(lang) {
+            let warm_def = warm
+                .catalog
+                .get(lang)
+                .unwrap_or_else(|| panic!("{lang} is in the warm-up catalogue"))
+                .clone();
+            let warm_oracle = build_oracle(
+                handle, docker, cfg, warm_def, python, &signature, &fixture, &reference,
+            );
+            let (_discarded, _answer) = evaluate(warm_oracle, &inputs[0]).await;
+        }
+
+        let mut oracle = build_oracle(
+            handle, docker, cfg, lang_def, python, &signature, &fixture, &reference,
+        );
 
         let mut first_answer: Option<Value> = None;
         for (index, input) in inputs.iter().enumerate() {
@@ -231,7 +365,12 @@ async fn check_pack(
             let (ProgramResult::Returned(got), ProgramResult::Returned(expected)) =
                 (&observation.user, &observation.reference)
             else {
-                panic!("{slug}/{lang}: the fixture or reference did not return for input #{index}");
+                panic!(
+                    "{slug}/{lang}: the fixture or reference did not return for input #{index} \
+                     (fixture: {}, reference: {})",
+                    describe(&observation.user),
+                    describe(&observation.reference)
+                );
             };
             // The answer is a canonical JSON value: decoding, re-encoding and
             // re-decoding preserves it exactly.
@@ -263,5 +402,45 @@ async fn check_pack(
             "{slug}/{lang}: a repeated call must be deterministic"
         );
         drop(oracle);
+        println!(
+            "sbx_pack_props: {slug}/{lang} ok ({} inputs, repeat identical)",
+            inputs.len()
+        );
     }
+}
+
+/// `SBX_PACKS` narrows the run to the named slugs and rejects unknown ones.
+#[test]
+fn select_packs_filters_by_slug_and_rejects_unknown() {
+    let all: Vec<PathBuf> = ["packs/a-one", "packs/b-two", "packs/c-three"]
+        .iter()
+        .map(PathBuf::from)
+        .collect();
+
+    let none = select_packs(all.clone(), None).expect("unset keeps every pack");
+    assert_eq!(none, all);
+    let blank = select_packs(all.clone(), Some(" , ")).expect("blank keeps every pack");
+    assert_eq!(blank, all);
+
+    let two = select_packs(all.clone(), Some("c-three, a-one")).expect("known slugs select");
+    assert_eq!(
+        two,
+        vec![PathBuf::from("packs/a-one"), PathBuf::from("packs/c-three")]
+    );
+
+    let error = select_packs(all, Some("a-one,nope")).expect_err("an unknown slug fails");
+    assert!(error.contains("nope"), "the error names the slug: {error}");
+}
+
+/// The warm-up catalogue text raises every compile budget and nothing else.
+#[test]
+fn warm_budget_rewrites_only_compile_budget_lines() {
+    let text = "[cpp]\nenabled = true\ncompile_budget_ms = 10000\nmem_mb = 256\n\n\
+                [python]\ncompile_budget_ms = 5000\n";
+    let rewritten = with_warm_compile_budget(text);
+    assert_eq!(
+        rewritten,
+        "[cpp]\nenabled = true\ncompile_budget_ms = 600000\nmem_mb = 256\n\n\
+         [python]\ncompile_budget_ms = 600000"
+    );
 }

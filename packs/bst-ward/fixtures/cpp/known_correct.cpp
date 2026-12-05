@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for bst-ward.
+#include <set>
 long long bst_check(std::vector<long long> vals, std::vector<long long> left, std::vector<long long> right) {
     long long n = (long long) vals.size();
     if (n == 0) return 1;

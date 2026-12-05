@@ -8,11 +8,11 @@ public class Solution {
             }
         }
         int n = text.length();
-        long[] d = new boolean[n + 1];
+        long[] d = new long[n + 1];
         d[0] = 1;
         for (int i = 1; i <= n; i += 1) {
             for (String w : words) {
-                if (i >= w.length() && d[i - w.length()] && text.substring(i - w.length(), i).equals(w)) {
+                if (i >= w.length() && d[i - w.length()] != 0 && text.substring(i - w.length(), i).equals(w)) {
                     d[i] = 1;
                     break;
                 }

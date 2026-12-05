@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for page-turn.
+#include <deque>
 long long page_turn(std::vector<long long> pages, long long f) {
     std::deque<long long> folio;
     long long faults = 0;

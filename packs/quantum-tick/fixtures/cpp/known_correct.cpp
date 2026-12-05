@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for quantum-tick.
+#include <deque>
 long long quantum_tick(std::vector<std::vector<long long>> jobs, long long q) {
     int n = (int)jobs.size();
     std::vector<int> order(n);

@@ -1,9 +1,12 @@
 def shared_link(nxt, ha, hb):
-    seen, i = set(), ha
-    while i != -1:
+    seen = set()
+    i = ha
+    while 0 <= i < len(nxt) and i not in seen:
         seen.add(i)
         i = nxt[i]
+    walked = set()
     j = hb
-    while j != -1 and j not in seen:
+    while 0 <= j < len(nxt) and j not in seen and j not in walked:
+        walked.add(j)
         j = nxt[j]
-    return j
+    return j if j in seen else -1

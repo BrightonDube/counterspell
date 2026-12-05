@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for nonce-ward.
+#include <map>
 long long nonce_ward(std::vector<std::vector<long long>> msgs) {
     std::map<long long, long long> high;
     long long replays = 0;

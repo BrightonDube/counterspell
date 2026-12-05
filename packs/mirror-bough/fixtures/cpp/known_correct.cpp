@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for mirror-bough.
+#include <set>
 static long long mirror_kid(std::vector<long long>& arr, long long i, long long n) {
     return i < (long long) arr.size() && arr[i] >= 0 && arr[i] < n ? arr[i] : -1;
 }

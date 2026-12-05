@@ -1,10 +1,14 @@
 // Test-only known-correct C++ fixture for shared-link.
+#include <set>
 long long shared_link(std::vector<long long> nxt, long long ha, long long hb) {
+    long long n = (long long) nxt.size();
     std::set<long long> seen;
-    for (long long i = ha; i != -1; i = nxt[(size_t) i]) { seen.insert(i); }
+    long long i = ha;
+    while (i >= 0 && i < n && !seen.count(i)) { seen.insert(i); i = nxt[(size_t) i]; }
+    std::set<long long> walked;
     long long j = hb;
-    while (j != -1 && !seen.count(j)) { j = nxt[(size_t) j]; }
-    return j;
+    while (j >= 0 && j < n && !seen.count(j) && !walked.count(j)) { walked.insert(j); j = nxt[(size_t) j]; }
+    return seen.count(j) ? j : -1;
 }
 
 JSONValue counterspell_call(const std::vector<JSONValue>& args) {

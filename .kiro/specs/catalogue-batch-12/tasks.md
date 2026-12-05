@@ -60,11 +60,11 @@ TDD rule for every pack: write the failing check first (validator, reference-ver
   - [ ] 4.2 Run the pack review checklist on each pack
     - Cover originality, statement clarity, difficulty split and ghost quality.
     - _Requirements: R1, R4, R5_
-  - [ ] 4.3 Run the sandbox gate in all four languages
+  - [x] 4.3 Run the sandbox gate in all four languages
     - Reference passes and each ghost fails on the rootless sandbox daemon only. Never run pack code on the host.
     - If the daemon lacks cgroup delegation, write the blocker to `docs/kiro-log/catalogue-batch-12-blockers.md` and leave this task open.
     - _Requirements: R2, R3, R5_
-  - [ ] 4.4 Record the gate results and any open failures
+  - [x] 4.4 Record the gate results and any open failures
     - Any failed gate keeps the whole batch unpublished.
     - _Requirements: R5_
 

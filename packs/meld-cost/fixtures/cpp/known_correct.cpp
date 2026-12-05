@@ -1,4 +1,6 @@
 // Test-only known-correct C++ fixture for meld-cost.
+#include <functional>
+#include <queue>
 long long meld_cost(std::vector<long long> sizes) {
     std::priority_queue<long long, std::vector<long long>, std::greater<long long>> heap(
         sizes.begin(), sizes.end());

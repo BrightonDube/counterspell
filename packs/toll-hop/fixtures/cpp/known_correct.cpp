@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for toll-hop.
+#include <queue>
 long long hop_toll(std::vector<std::vector<long long>> edges, std::vector<long long> weights, long long n, long long k) {
     if (n <= 0 || k < 0) {
         return -1;

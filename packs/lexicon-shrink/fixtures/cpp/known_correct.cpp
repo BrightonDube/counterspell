@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for lexicon-shrink.
+#include <set>
 long long shrunk_count(std::string words) {
     std::set<std::string> ws;
     std::string cur;

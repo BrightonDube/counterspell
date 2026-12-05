@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for light-isles.
+#include <set>
 static int find_root(std::vector<int>& parent, int x) {
     while (parent[x] != x) {
         parent[x] = parent[parent[x]];

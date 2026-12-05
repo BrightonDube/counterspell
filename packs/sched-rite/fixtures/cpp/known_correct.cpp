@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for sched-rite.
+#include <map>
 static bool visit_rite(std::map<long long, std::vector<long long>>& adj,
                        std::map<long long, int>& state, long long u) {
     state[u] = 1;

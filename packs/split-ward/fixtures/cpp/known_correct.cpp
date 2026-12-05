@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for split-ward.
+#include <set>
 long long can_segment(std::string words, std::string s) {
     std::set<std::string> ws;
     std::string cur;

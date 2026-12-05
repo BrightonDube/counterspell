@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for stem-harvest.
+#include <set>
 long long stem_depth_sum(std::string words) {
     std::set<std::string> ws;
     std::string cur;

@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for depend-rite.
+#include <map>
 long long depend_rite(std::vector<std::vector<long long>> rows) {
     std::map<long long, long long> seen;
     for (auto& r : rows) {

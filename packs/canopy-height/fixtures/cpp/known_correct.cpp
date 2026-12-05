@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for canopy-height.
+#include <set>
 long long tree_height(std::vector<long long> vals, std::vector<long long> left, std::vector<long long> right) {
     long long n = (long long) vals.size(), best = 0;
     if (n == 0) return 0;

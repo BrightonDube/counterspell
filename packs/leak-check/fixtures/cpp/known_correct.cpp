@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for leak-check.
+#include <set>
 long long leak_check(std::vector<long long> train, std::vector<long long> test) {
     std::set<long long> tr(train.begin(), train.end()), both;
     for (long long x : test) if (tr.count(x)) both.insert(x);
