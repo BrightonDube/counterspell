@@ -281,4 +281,24 @@ describe('DashboardHero art zone (T32)', () => {
   it('leaves at least 24 pixels below the buttons', () => {
     expect(heroCss).toMatch(/\.hero-actions\s*\{[^}]*margin-bottom:\s*24px;/);
   });
+  // Breaks if the wraith is taller than the mobile art zone, which clips its feet (overflow is hidden there).
+  it('keeps the wraith inside the 128 pixel mobile art zone', () => {
+    const mobile = /@media \(max-width: 767px\)\s*\{([\s\S]*)\}\s*$/.exec(
+      heroCss
+    )?.[1];
+    expect(mobile).toBeDefined();
+    const artMin = Number(
+      /\.hero-art\s*\{[^}]*min-height:\s*(\d+)px;/.exec(mobile ?? '')?.[1]
+    );
+    const top = Number(
+      /\.wraith-slot\s*\{[^}]*top:\s*(\d+)px;/.exec(mobile ?? '')?.[1]
+    );
+    const imgHeight = Number(
+      /\.wraith-slot\s*:global\(img\)\s*\{[^}]*height:\s*(\d+)px;/.exec(
+        mobile ?? ''
+      )?.[1]
+    );
+    expect(artMin).toBe(128);
+    expect(top + imgHeight).toBeLessThanOrEqual(artMin);
+  });
 });
