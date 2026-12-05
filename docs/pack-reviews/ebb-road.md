@@ -6,7 +6,7 @@
 | ----- | ----- |
 | Slug | `ebb-road` |
 | Title | The Ebb Road |
-| Difficulty | hard |
+| Difficulty | medium (relabelled from hard by Brighton, 5 Dec 2026) |
 | Track | `matrices` |
 | Entry | `ebb_toll` |
 | Content hash | `ec41cb93e99dfc2a97ec38fb5ee30748a9f4bc8046573aa49d521a148fb28714` |
