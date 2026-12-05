@@ -1,9 +1,10 @@
 RING = -10**15
+NO_ROAD = 10**15
 
 
 def ebb_toll(edges, weights, n):
     if n <= 0:
-        return -1
+        return NO_ROAD
     arcs = []
     for k in range(min(len(edges), len(weights))):
         a, b = edges[k]
@@ -24,4 +25,4 @@ def ebb_toll(edges, weights, n):
                 marked[b] = True
     if marked[n - 1]:
         return RING
-    return int(dist[n - 1]) if dist[n - 1] < inf else -1
+    return int(dist[n - 1]) if dist[n - 1] < inf else NO_ROAD

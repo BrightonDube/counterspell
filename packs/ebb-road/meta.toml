@@ -1,13 +1,13 @@
 slug = "ebb-road"
 title = "The Ebb Road"
 status = "published"
-difficulty = "hard"
+difficulty = "medium"
 track = "matrices"
 concepts = ["graphs", "edge-cases", "recursion"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "ebb_toll"
 returns = "int"
 comparator = "exact"
@@ -39,8 +39,12 @@ expected = -2
 
 [[samples]]
 input = [[[1, 2]], [3], 3]
-expected = -1
+expected = 1000000000000000
 
 [[samples]]
 input = [[[0, 1], [1, 1], [1, 2]], [5, -4, 3], 3]
 expected = -1000000000000000
+
+[[samples]]
+input = [[[0, 1]], [-1], 2]
+expected = -1
