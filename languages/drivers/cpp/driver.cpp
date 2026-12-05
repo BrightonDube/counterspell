@@ -5,9 +5,10 @@
 // value, a timing or a complexity class: the trusted judge owns all of those. Diagnostics
 // go to stderr.
 //
-// The sandbox builds this as `g++ -O2 -std=c++20 -o /box/out/main driver.cpp`, so this
-// file `#include`s `solution.cpp` at the bottom and runs the same loop for
-// `--mode bench`; the judge does all timing.
+// The sandbox builds this as `g++ -O2 -std=c++20 -pthread -pipe ... -o /box/main driver.cpp`
+// (see languages.toml), so this file `#include`s `solution.cpp` at the bottom and runs
+// the same loop for `--mode bench`; the judge does all timing. Keep the includes lean:
+// the compile has to fit 256 MB, so no <chrono>, <thread> or <bits/stdc++.h> (T90).
 //
 // Solution convention: `solution.cpp` defines
 //     JSONValue counterspell_call(const std::vector<JSONValue>& args);

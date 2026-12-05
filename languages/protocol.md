@@ -163,6 +163,18 @@ as the user's wrong answer.
   `string` -> `std::string`, `list` -> `std::vector<T>`, `tuple` -> a fixed-length
   `std::vector<JSONValue>`, `null` -> `JSONValue{}`.
 
+  **C++ environment notes.** The solution is compiled in the same file as the driver, with
+  `g++ -O2 -std=c++20 -pthread -pipe` and two GCC heap parameters, inside a 256 MB container
+  (`languages/languages.toml`, judge-sandbox T90). Solutions must include every header they use.
+  The driver provides only `<algorithm>`, `<atomic>`, `<cerrno>`, `<cmath>`, `<cstdio>`,
+  `<cstring>`, `<fstream>`, `<iostream>`, `<optional>`, `<sstream>`, `<stdexcept>`,
+  `<string>`, `<utility>`, `<variant>` and `<vector>`, plus the POSIX headers it needs. It
+  does not include `<chrono>` or `<thread>`: those two alone cost 156 MB and 90 MB of compiler
+  memory, so code that uses `std::chrono`, `std::thread`, `std::map`, `std::set`, `std::deque`
+  or similar must add its own `#include`. `<bits/stdc++.h>` is not supported: it needs about
+  330 MB to compile, which does not fit the 256 MB limit, and the compile ends as a timeout
+  reported as a compile error.
+
 ## Bench mode
 
 `--mode bench` is passed through the language's `bench_args` in `languages.toml`. It
