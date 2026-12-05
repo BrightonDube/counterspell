@@ -1,7 +1,13 @@
 // Test-only known-correct C++ fixture for reorder-embers.
 std::vector<long long> reorder_embers(std::vector<long long> marks, std::vector<long long> nxt) {
     std::vector<long long> order;
-    for (long long i = nxt.empty() ? -1 : 0; i != -1; i = nxt[(size_t) i]) { order.push_back(marks[(size_t) i]); }
+    long long n = (long long) nxt.size(), m = (long long) marks.size();
+    long long i = n ? 0 : -1;
+    for (long long step = 0; step <= n; step += 1) {
+        if (!(i >= 0 && i < n)) { break; }
+        if (i < m) { order.push_back(marks[(size_t) i]); }
+        i = nxt[(size_t) i];
+    }
     size_t half = (order.size() + 1) / 2;
     std::vector<long long> back(order.begin() + (long long) half, order.end());
     std::reverse(back.begin(), back.end());

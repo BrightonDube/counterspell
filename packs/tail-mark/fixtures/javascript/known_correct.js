@@ -1,7 +1,11 @@
 module.exports = {
   tail_mark: (marks, nxt) => {
     let i = nxt.length ? 0 : -1, last = -1;
-    while (i !== -1) { last = i; i = nxt[i]; }
-    return last === -1 ? -1 : marks[last];
+    for (let step = 0; step <= nxt.length; step += 1) {
+      if (!(i >= 0 && i < nxt.length)) { break; }
+      last = i;
+      i = nxt[i];
+    }
+    return last >= 0 && last < marks.length ? marks[last] : -1;
   },
 };

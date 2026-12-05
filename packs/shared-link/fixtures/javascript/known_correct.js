@@ -1,9 +1,12 @@
 module.exports = {
   shared_link: (nxt, ha, hb) => {
+    const inNxt = (k) => k >= 0 && k < nxt.length;
     const seen = new Set();
-    for (let i = ha; i !== -1; i = nxt[i]) { seen.add(i); }
+    let i = ha;
+    while (inNxt(i) && !seen.has(i)) { seen.add(i); i = nxt[i]; }
+    const walked = new Set();
     let j = hb;
-    while (j !== -1 && !seen.has(j)) { j = nxt[j]; }
-    return j;
+    while (inNxt(j) && !seen.has(j) && !walked.has(j)) { walked.add(j); j = nxt[j]; }
+    return seen.has(j) ? j : -1;
   },
 };

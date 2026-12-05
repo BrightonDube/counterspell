@@ -1,8 +1,13 @@
 // Test-only known-correct C++ fixture for tail-mark.
 long long tail_mark(std::vector<long long> marks, std::vector<long long> nxt) {
-    long long i = nxt.empty() ? -1 : 0, last = -1;
-    while (i != -1) { last = i; i = nxt[(size_t) i]; }
-    return last == -1 ? -1 : marks[(size_t) last];
+    long long n = (long long) nxt.size(), m = (long long) marks.size();
+    long long i = n ? 0 : -1, last = -1;
+    for (long long step = 0; step <= n; step += 1) {
+        if (!(i >= 0 && i < n)) { break; }
+        last = i;
+        i = nxt[(size_t) i];
+    }
+    return (last >= 0 && last < m) ? marks[(size_t) last] : -1;
 }
 
 JSONValue counterspell_call(const std::vector<JSONValue>& args) {
