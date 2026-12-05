@@ -66,3 +66,18 @@ Other languages (JavaScript, Java, C++): **cannot run; the gate is incomplete.**
 - Blocker: the JavaScript, Java and C++ legs of the four-language gate need a reference and incorrect programs for each of the 10 packs, plus a test leg that runs them. Until then the reference-and-ghost gate is only proven for Python.
 
 Task 4.3 stays unticked.
+
+## Task 4.4 gate record
+
+| Gate | Result | Open item |
+|---|---|---|
+| 4.1 static validation, Python sandbox leg | Passed for all 10 packs | None |
+| 4.2 review checklist | Objective checks passed. Review incomplete | `ebb-road` difficulty (major). RV-correctness-2 and RV-ghost-2 not yet read |
+| 4.3 sandbox gate, Python | Passed for all 10 packs on the rootless daemon | None |
+| 4.3 sandbox gate, JavaScript, Java, C++ | Not run. No programs exist for these languages | Needs references and incorrect programs for all 10 packs, plus a test leg |
+
+**The batch is not cleared.** Tasks 4.2 and 4.3 are open, so B12-04 is open and the gate does not pass for all languages. Under the rule that a failed gate keeps the batch unpublished, the batch should be treated as unpublished until these open items are closed.
+
+**B12-05 ordering.** B12-05 (tasks 5.1 and 5.2, import and publish) was ticked before B12-04 was finished. The gate results above do not support that publish. Brighton should decide whether to keep the batch live, unpublish it, or finish the gates first. I did not change tasks 5.x.
+
+Task 4.4 is left unticked here. The record is written, but the gate it records is not complete.
