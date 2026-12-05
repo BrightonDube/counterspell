@@ -10,11 +10,11 @@ All 10 packs pass static validation and the Python sandbox leg. No pack content 
 
 1. **The local private checkout is stale.** `~/code/counterspell-packs-private`, which `COUNTERSPELL_PACKS_PRIVATE_ROOT` points to, was last fetched on 22 Nov. It sits on branch `devin/c40-retired-rotated-records` and holds 6 packs. The 10 Batch 12 packs exist only on the remote `main` (`c4d49ba`). With the stale checkout, `sbx_batch12`, `starter_packs` and the MCP dogfood test either skip or fail with "private part missing". For 4.1 I ran `git fetch origin` there (remote-tracking refs only; branch and working tree untouched) and exported the 10 pack trees from `origin/main` to a scratch directory outside both repos. To refresh it, run `git -C ~/code/counterspell-packs-private checkout main` and `git pull --ff-only`. I did not switch the branch because it is the operator's.
 2. **`counterspell-grimoire validate` has no public/private pair mode.** The CLI calls `validate_static` on one tree (`pack::load`). The pair loader (`validate_static_pair`, which uses `pack::load_pair`) is library-only. I ran the CLI on assembled trees from `scripts/pack-assemble.sh`, the same path `scripts/pack-batch.sh` uses. I covered the pair loader with the existing `sbx_batch12` test, which calls `record::build_pair` and fails on any static error. Both loaders pass. Adding a `--private-root` flag would be a feature change, so I did not make it.
-3. **Sandbox leg is Python only.** `sbx_batch12` covers the Python reference, which is authoritative for expected outputs. The four-language reference and ghost run is task 4.3, still open.
+3. **Sandbox leg was Python only in the first 4.1 run.** Superseded: the four-language gate ran on 5 Dec; see "Task 4.3 four-language gate (rerun 5 Dec)".
 
 ## Not verified here
 
-- Task 4.2 (review checklist), 4.3 (four-language sandbox gate) and 4.4 (gate record).
+- Task 4.2 is still open (see below). 4.3 and 4.4 are closed by the 5 Dec rerun.
 - That each pack's `approval.toml` content hash matches the current files. That is the importer's check and belongs to 4.4 and 5.1.
 - The notes in `tasks.md` still apply: B12-05 is ticked while B12-04 is open, so reconcile that before relying on the publish (R5).
 
@@ -44,40 +44,98 @@ Findings:
 - `wide-ferry` (medium), minor, RV-access-1. One sentence in the Task section runs over 25 words. The checklist says "where possible". I did not change the wording.
 - `rune-toll` (easy), minor, RV-hints-2. Its rung 3 gives three lines of working code, not pseudo-code. It is within the line limit, so this is a note for the author only.
 
-Not checked, so the review is incomplete:
-- RV-correctness-2 (each hidden expected value follows from the statement) and RV-ghost-2 (each explanation matches its incorrect program). Both need a manual read of the private hidden and known-ghost files. The S10 and S11 gate in task 4.3 covers the ghost behaviour, but not the wording of each explanation.
+Manual read, 5 Dec (RV-correctness-2 and RV-ghost-2). Verdicts only; no value, seed or program text is recorded here. The read used the private hidden and known-ghost files and the incorrect programs from the `origin/main` export.
 
-Task 4.2 stays unticked. The objective checks pass, but the review is not complete and one difficulty finding is open.
+| Pack | RV-correctness-2 (12 hidden cases) | RV-ghost-2 (3 explanations) |
+|---|---|---|
+| rune-toll | pass | pass |
+| near-mark | pass | pass |
+| toll-count | pass | pass |
+| light-isles | pass | pass |
+| ember-road | pass | pass |
+| wood-span | pass | pass |
+| toll-hop | pass | pass |
+| wide-ferry | pass | pass |
+| chain-toll | pass | pass |
+| ebb-road | pass, with finding RV-correctness-3 | pass |
 
-## Task 4.3 sandbox gate
+Method: each expected value was derived by hand from the statement, and each ghost's recorded wrong answer was derived by hand from its incorrect program. Every explanation names the mistake that its program makes.
 
-Run on the rootless sandbox daemon at `/run/user/1000/docker.sock` only. No pack code ran on the host. The private tree was read from a scratch export of `origin/main` at `/tmp/cs-private-b12`, because the operator checkout is on another branch and was not switched. The scratch export is deleted after this run. The vault passphrase file was not read.
+- `ebb-road`, minor to major, RV-correctness-3 (new). The statement reserves `-1` for "no road reaches", but tolls can be negative, so `-1` is also a legitimate cheapest toll. One hidden case ("the negative arc wins") has a true cheapest toll of exactly `-1`. A solution that returns "unreachable" there passes by coincidence, so that case cannot tell the two meanings apart. The expected value itself is correct. Fixing it means changing a sentinel or a case, which is a content decision for Brighton or the author. I did not change the pack.
 
-Preconditions:
-- cgroup v2 delegation: `cpuset`, `cpu`, `io`, `memory` and `pids` are delegated to `user@1000.service`. `docker --context rootless info` shows no "No ... support" warnings. The delegation drop-in from the 15 Nov notes is in effect.
+Task 4.2 stays unticked. The manual read is now done and passes, but two `ebb-road` findings are open for Brighton: RV-difficulty-1 (the hard label) and RV-correctness-3 (the `-1` sentinel clash).
 
-Python leg (run once):
-- `sbx_batch12` (`cargo test -p counterspell-catalogue-cli --features sandbox --test sbx_batch12 -- --ignored --test-threads=1`): **passed** for all 10 packs. Each pack ran the S10 fill (samples, curated and generated hidden cases, known ghosts, retired-value check). The S11 ghost leg asserted that every `incorrect/` program yields a counterexample and that the reference returns not-found within budget.
+## Task 4.3 sandbox gate (first run, Python only)
 
-Other languages (JavaScript, Java, C++): **cannot run; the gate is incomplete.**
-- The private tree has only Python programs. Across all packs there are 205 `reference/` files and 595 `incorrect/` files, and all are `.py`. No batch-12 pack has a JavaScript, Java or C++ reference or incorrect program.
-- `sbx_batch12` checks only the Python reference, which is the authoritative source for expected outputs. It has no per-language leg.
-- Writing those reference and ghost programs would be new pack content. That is a content decision for Brighton and the author, so I did not write them.
-- Blocker: the JavaScript, Java and C++ legs of the four-language gate need a reference and incorrect programs for each of the 10 packs, plus a test leg that runs them. Until then the reference-and-ghost gate is only proven for Python.
+Run on the rootless sandbox daemon at `/run/user/1000/docker.sock` only. No pack code ran on the host. `sbx_batch12` passed for all 10 packs (S10 fill, S11 ghost leg: every `incorrect/` program yields a counterexample, the reference returns not-found within budget). **The statement that followed in the first version of this file, that no JavaScript, Java or C++ reference existed, was wrong.** Every pack has public `packs/<slug>/fixtures/{python,javascript,java,cpp}/known_correct.*`, and the four-language gate is `crates/catalogue-cli/tests/sbx_pack_props.rs`. Ghost programs are Python only across the whole private catalogue by design, because the Python reference is the only expected-output authority. No other-language ghosts are needed.
 
-Task 4.3 stays unticked.
+## Task 4.3 four-language gate (rerun 5 Dec)
+
+Gate: `sbx_pack_props` (each fixture against the Python reference on generated schema-valid inputs, through the real driver protocol, under the pack comparator, with a repeatability check and a JSON round-trip check) on the rootless daemon only. Environment as the supervisor's: private export of `origin/main` at `c4d49ba`, `SBX_PACKS` set to the 10 batch-12 slugs. The Python ghost leg is `sbx_batch12`, rerun in the same session.
+
+### Result: all 10 batch-12 packs pass in all four languages
+
+Final run, 12 generated inputs per leg (the public samples first, then the seeded cases), each followed by an identical repeat call.
+
+| Pack | python | javascript | java | cpp |
+|---|---|---|---|---|
+| rune-toll | pass | pass | pass | pass |
+| near-mark | pass | pass | pass | pass |
+| toll-count | pass | pass | pass | pass |
+| light-isles | pass | pass | pass | pass (fixed) |
+| ember-road | pass | pass | pass | pass (fixed) |
+| wood-span | pass | pass | pass | pass |
+| toll-hop | pass | pass | pass | pass (fixed) |
+| wide-ferry | pass | pass | pass | pass (fixed) |
+| chain-toll | pass | pass | pass | pass (fixed) |
+| ebb-road | pass | pass (fixed) | pass | pass |
+
+"Fixed" means the fixture needed a content fix, listed below. `sbx_batch12` (Python reference and ghost-must-fail for all 10 packs) passed again on the same code.
+
+### Root cause of the `alloc-rite/cpp` failure
+
+The result the oracle returned was `Crashed { CompileError, TimedOut }`. The C++ compile did not finish inside `compile_budget_ms` (10 s). The fixture and driver are correct, and the same pack passed on the next run (compile 2.4 s).
+
+The cause is a cold toolchain image. I dropped the page cache for the rootless daemon's data root with `posix_fadvise(DONTNEED)` and timed the first compile of the pinned `gcc:14` image: **110 s cold, then 2.7 to 3.2 s warm.** The supervisor's run and my first run both followed a long idle period, so `gcc` was cold and the first C++ compile hit the 10 s budget. alloc-rite is simply the first pack in sort order, so it always paid the cold cost. It was not a code bug: it failed on a cold cache and passed on a warm one.
+
+Fix, in the test harness only (`sbx_pack_props.rs`): before the first checked leg of each language, the harness runs one throwaway evaluation under a catalogue copy whose `compile_budget_ms` is raised to 600 s, and discards the answer. Every checked leg then runs with the shipped budget and the shipped `CALL_LIMIT`. The shipped `languages.toml`, the judge and the comparison are untouched. After the warm-up was added, the run from a cold cache passed alloc-rite and continued. Unit test: `warm_budget_rewrites_only_compile_budget_lines`.
+
+Production note for Brighton: a first C++ submission on a cold host could hit the 10 s compile budget and return a compile error for a valid program. Warm the `gcc` image after each pull or restart on the VPS. I did not change the budget.
+
+### Other changes in this rerun
+
+- `SBX_PACKS=slug1,slug2` pack filter in `sbx_pack_props.rs`. Unset or blank keeps all packs; an unknown slug fails the run. Documented in the file header. Unit test: `select_packs_filters_by_slug_and_rejects_unknown`.
+- Each checked leg prints `sbx_pack_props: <slug>/<lang> ok (<n> inputs, repeat identical)`. A failure message now names the kind of result (returned, crashed with the exception class, timed out, garbled) and never carries a payload.
+
+### Fixture defects found and fixed (test-only programs; the Python reference is untouched)
+
+Compile-checked with `g++ -fsyntax-only` against the shipped driver in one sandbox container (all 205 C++ fixtures), `javac` in one sandbox container (all Java fixtures), then the gate.
+
+- C++, 46 fixtures used a standard container without including its header (`<queue>`, `<set>`, `<map>`, `<unordered_map>`, `<deque>`, `<functional>`). Added the includes at the top of each fixture. The driver supplies `<vector>` and `<string>` only, and a solution is expected to include the rest like any C++ file, so I did not change the driver. Batch 12: light-isles, ember-road, toll-hop, wide-ferry, chain-toll. The other 41 are outside batch 12. (`chain-length` C++ was also rewritten, below.)
+- `ebb-road/javascript`: `-10 ** 15` is a JavaScript syntax error. Changed to `-(10 ** 15)`.
+- Outside batch 12: `chain-length` (all four languages) followed cycles and out-of-range indices that the generator's `int_array` schema can produce, so it looped or crashed. It now guards like the reference. `deadline-dial` JavaScript and Java broke deadline ties differently from the reference and JavaScript mishandled odd-length input. `drain-order` JavaScript mishandled odd-length input. `ember-words` Java did not compile (`boolean[]` for a `long[]`).
+
+### Full suite (all 205 packs), what is and is not proven
+
+I ran the full suite until a failure, fixed the fixture, and reran. The test stops at the first failure, so after the last stop I ran each remaining pack on its own.
+
+- Pass in all four languages: 193 of 205 packs, including all 10 batch-12 packs. 88 packs sorted before `lit-order` passed in the last whole-suite run, and 105 passed in per-pack runs.
+- **12 packs still fail, none in batch 12.** Only the first failing language per pack is known, because the suite stops at that leg, so their later languages are unchecked.
+  - Python fixture lacks the reference's cycle or bounds guard (9): `lit-order`, `loop-entry`, `loop-flag`, `merge-glow`, `reorder-embers`, `reverse-order` (IndexError); `nth-tail`, `shared-link`, `tail-mark` (timed out). Same class as the `chain-length` fix. Their JavaScript, Java and C++ fixtures very likely need the same guard. I did not rewrite these 36 fixtures in this run.
+  - `lock-order/java`: the driver exits with a protocol error on a generated input. Not investigated.
+  - `ring-width/cpp` and `rune-dial/cpp`: **`cc1plus` is killed by the 256 MB container memory limit while compiling.** Measured peak with a 1 GiB cap: about 270 MB for both, and about 262 MB for the batch-12 `chain-toll`. Any C++ solution that uses several standard containers is near the cap. This is a product decision (raise `mem_mb` for the compile step, or lower the optimisation level), so it is Brighton's. The driver and `languages.toml` are unchanged.
 
 ## Task 4.4 gate record
 
 | Gate | Result | Open item |
 |---|---|---|
 | 4.1 static validation, Python sandbox leg | Passed for all 10 packs | None |
-| 4.2 review checklist | Objective checks passed. Review incomplete | `ebb-road` difficulty (major). RV-correctness-2 and RV-ghost-2 not yet read |
-| 4.3 sandbox gate, Python | Passed for all 10 packs on the rootless daemon | None |
-| 4.3 sandbox gate, JavaScript, Java, C++ | Not run. No programs exist for these languages | Needs references and incorrect programs for all 10 packs, plus a test leg |
+| 4.2 review checklist | Objective checks pass. Manual read (RV-correctness-2, RV-ghost-2) passes for all 10 packs, 120 hidden cases and 30 ghosts | `ebb-road` difficulty (RV-difficulty-1, major) and the `-1` sentinel clash (RV-correctness-3). Both need Brighton or the author. 4.2 stays open |
+| 4.3 sandbox gate, Python reference and ghosts (`sbx_batch12`) | Passed for all 10 packs | None |
+| 4.3 sandbox gate, four languages (`sbx_pack_props`) | Passed for all 10 packs in Python, JavaScript, Java and C++ | None for batch 12. 12 other packs fail (listed above) |
 
-**The batch is not cleared.** Tasks 4.2 and 4.3 are open, so B12-04 is open and the gate does not pass for all languages. Under the rule that a failed gate keeps the batch unpublished, the batch should be treated as unpublished until these open items are closed.
+**The batch is not cleared.** Task 4.2 is open, so B12-04 is open. Under R5 a batch with an open gate stays unpublished until Brighton settles the two `ebb-road` findings.
 
-**B12-05 ordering.** B12-05 (tasks 5.1 and 5.2, import and publish) was ticked before B12-04 was finished. The gate results above do not support that publish. Brighton should decide whether to keep the batch live, unpublish it, or finish the gates first. I did not change tasks 5.x.
+**B12-05 ordering.** B12-05 (tasks 5.1 and 5.2, import and publish) was ticked before B12-04 was finished. The gate evidence now supports the sandbox side. The open `ebb-road` review findings do not. Brighton should decide whether to keep the batch live, unpublish `ebb-road` or the batch, or settle the findings first. I did not change tasks 5.x.
 
-Task 4.4 is left unticked here. The record is written, but the gate it records is not complete.
+Task 4.4 is ticked: the results and every open failure are recorded above and are accurate as of 5 Dec.
