@@ -181,3 +181,40 @@ Strict TDD; one commit per step as `judge-sandbox T90: <summary>`, staging files
 ## Human tasks for Brighton
 - Decide D1: (a) keep 256 MB and document that `<bits/stdc++.h>` is unsupported (the default), or (b) raise `[cpp] mem_mb` to 384.
 - At the next routine sandbox role run, refresh `/usr/local/share/counterspell/languages.toml` on the VPS. It is not required for this fix.
+
+## Results
+
+Implemented 5 Dec 2026 on branch `cpp-warm-compile` by a Sonnet session (commits `judge-sandbox T90: ...`). Measured with the "Measure before and after" procedure: a rebuilt `~/cppbench` harness, the rootless daemon, the page cache dropped with `posix_fadvise(DONTNEED)` over all 75,348 readable files under the daemon data root (cold runs), every sandbox policy control, 256 MB limit (`--memory = --memory-swap`). Light is the `bead-run` C++ fixture; heavy is the `ring-width` fixture before `3204f2de` (`<map>`, `<set>`, `<deque>`). The cc1plus figure is `getrusage(RUSAGE_CHILDREN)` max RSS, so it is not available when the compile was killed by the 240 s timeout. `max` is the `memory.events` count of times the cgroup hit `memory.max`.
+
+### Before (current driver, `-O2 -std=c++20 -pthread`)
+
+| Case | Result | Wall | cc1plus max RSS | cgroup `memory.peak` | `memory.events` `max` / `oom_kill` | Other |
+|---|---|---|---|---|---|---|
+| Cold, light | timed out | 243 s (the 240 s harness timeout) | n/a | 256 MB (the limit) | 548,955 / 0 | 25.2 M file refaults, 37,929 major faults |
+| Warm, light | ok | 2.53 s | 262 MB | 256 MB (the limit) | 176 / 0 | 99 major faults |
+| Cold, heavy | timed out | 240 s | n/a | 256 MB (the limit) | 488,260 / 0 | 22.6 M file refaults, 35,331 major faults |
+| Warm, heavy | compile failed: `cc1plus` killed | 27.7 s | 268 MB | 256 MB (the limit) | 63,854 / 1 | OOM kill |
+
+### After (lean driver, `-O2 -std=c++20 -pthread -pipe --param ggc-min-expand=30 --param ggc-min-heapsize=32768`)
+
+| Case | Result | Wall | cc1plus max RSS | cgroup `memory.peak` | `memory.events` `max` / `oom_kill` | Other |
+|---|---|---|---|---|---|---|
+| Cold, light | ok | 2.18 s | 150 MB | 200 MB (about 74 MB of it file pages) | 0 / 0 | 58 major faults, 0 refaults |
+| Warm, light | ok | 2.05 s | 150 MB | 134 MB | 0 / 0 | 0 major faults |
+| Cold, heavy | ok | 2.33 s | 157 MB | 208 MB (about 74 MB of it file pages) | 0 / 0 | 60 major faults, 0 refaults |
+| Warm, heavy | ok | 2.27 s | 157 MB | 140 MB | 0 / 0 | 0 major faults |
+
+The cold compile went from a timeout of more than 240 s to about 2.2 to 2.3 s, with 48 to 56 MB of headroom under the 256 MB limit. These match the plan's prediction (about 2.4 s, peak under 200 MB, `max 0`); the heavy cold peak is 208 MB against the predicted 198 MB.
+
+### Tests
+
+- Red first, then green: `cpp_compile_bounds_the_compiler_heap_and_skips_temp_files`, `cpp_keeps_the_256_mb_limit_and_10_s_compile_budget`, `cpp_driver_does_not_include_chrono_thread_or_bits`, and the `model_warmup` tests (`warmup_compiles_only_languages_with_a_compile_step`, `warmup_failure_is_reported_not_fatal`, `warmup_survives_an_infrastructure_fault`, `warmup_closes_its_container_on_timeout`, `a_language_without_a_warmup_source_is_left_alone`).
+- `sbx_cpp_compile_fits_256_mb_without_reclaim_and_within_half_the_budget` fails against the old driver and flags (10.05 s for create, compile and start, over the 5 s bound) and passes against the new ones, with `SBX_COLD_CACHE_ROOT` evicting the cache before each compile. `sbx_first_cpp_compile_after_warmup_fits_the_budget` passes. Both read `memory.events` and need `max 0` and `oom_kill 0`.
+- The plan's step 2 behaviour regression: every `sbx_` suite in `counterspell-judge` was run on the rootless daemon, including `sbx_stretch_languages` and the C++ cases of `sbx_driver_hostile` (all pass). The five-pack four-language gate (`alloc-rite`, `ring-width`, `rune-dial`, `bead-run`, `lock-order`; python, javascript, java, cpp) passed 20 of 20. The 205-pack gate was not run here.
+- Known unrelated failures: three JavaScript tests in `sbx_driver_hostile` (`sbx_js_fd1_flood_is_never_accepted`, `sbx_js_fd1_verdict_document_is_never_accepted`, `sbx_js_fd1_wrong_call_id_is_never_accepted`) get `Accepted`. The JavaScript driver has swallowed `fs.writeSync(1, ...)` since commit `2c1c5646` (#77), so a forged line never reaches the worker and the correct return value is accepted. Nothing in this change touches the JavaScript driver or the worker's comparison; the tests need updating to the driver's behaviour in a separate task.
+
+### Notes for the next session
+
+- The Phase 2 warm-up logs `compiler warm-up finished` with `lang` and `ms` at `info`. On the VPS the first value is the true cold number on that disk. If the warm-up or a real compile shows `max > 0` there, switch from `ggc-min-expand=30 --param ggc-min-heapsize=32768` to `10` and `16384` as described under Risks.
+- D1 is still open for Brighton. Option (a) is implemented and documented in `languages/protocol.md`.
+- Running the sbx pack gate needs `COUNTERSPELL_PACKS_PRIVATE_ROOT` to point at a private checkout that contains those packs (`~/code/counterspell-packs-private` did not; the sibling `../counterspell-packs-private` did). `familiar_proof` needs an absolute `LANGUAGES_FILE`.
