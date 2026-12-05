@@ -264,3 +264,34 @@ pub async fn stderr_until_exit(driver: &mut Driver) -> String {
     }
     String::from_utf8_lossy(&text).into_owned()
 }
+
+/// Drops the page cache for every file under `SBX_COLD_CACHE_ROOT` (for example the
+/// rootless daemon's data root), so a test sees the cold-cache compile that follows a
+/// deploy. Does nothing when the variable is unset. It runs a fixed trusted script on the
+/// host through `python3`; it never touches user code and needs no privilege.
+pub fn evict_page_cache() {
+    let Ok(root) = std::env::var("SBX_COLD_CACHE_ROOT") else {
+        return;
+    };
+    const SCRIPT: &str = r#"
+import os, sys
+for d, _, fs in os.walk(sys.argv[1]):
+    for f in fs:
+        p = os.path.join(d, f)
+        try:
+            if os.path.islink(p) or not os.path.isfile(p):
+                continue
+            fd = os.open(p, os.O_RDONLY)
+            try:
+                os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+            finally:
+                os.close(fd)
+        except OSError:
+            pass
+"#;
+    let status = std::process::Command::new("python3")
+        .args(["-c", SCRIPT, &root])
+        .status()
+        .expect("python3 runs the cache eviction script");
+    assert!(status.success(), "the cache eviction script succeeds");
+}

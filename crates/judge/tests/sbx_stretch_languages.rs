@@ -19,7 +19,7 @@ mod sbx_support;
 use std::time::Duration;
 
 use counterspell_judge::languages::LanguageCatalog;
-use counterspell_judge::sandbox::backend::{DriverChannel, DriverEvent};
+use counterspell_judge::sandbox::backend::{BackendSession, DriverChannel, DriverEvent};
 use sbx_support::{ask, catalogue, finish, int, list_of, signature, start_on, Mode, Reply};
 use serde_json::{json, Value};
 
@@ -275,5 +275,90 @@ async fn sbx_stretch_infinite_loop_never_answers_and_the_container_cleans_up() {
             }
         }
         finish(session).await;
+    }
+}
+
+/// The two C++ compile-memory cases: the solution text and the signature it needs.
+fn cpp_compile_cases() -> Vec<(&'static str, &'static str, Vec<u8>)> {
+    let ints = list_of(&int());
+    vec![
+        (
+            "light",
+            include_str!("fixtures/cpp/light_string.cpp"),
+            signature(
+                "longest_bead",
+                &[("strand", json!({"kind": "string"}))],
+                &int(),
+            ),
+        ),
+        (
+            "heavy",
+            include_str!("fixtures/cpp/heavy_stl.cpp"),
+            signature(
+                "widest_ring",
+                &[
+                    ("vals", ints.clone()),
+                    ("left", ints.clone()),
+                    ("right", ints),
+                ],
+                &int(),
+            ),
+        ),
+    ]
+}
+
+// judge-sandbox T90: with a cold page cache the kernel charges the compiler's file pages
+// to the 256 MB container, so a compile that is merely close to the limit thrashes for
+// minutes. This proves the compile fits with room: fast, and with no memory.max event.
+// Set SBX_COLD_CACHE_ROOT to the daemon's data root to evict the cache before each compile.
+#[tokio::test]
+#[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned gcc image"]
+async fn sbx_cpp_compile_fits_256_mb_without_reclaim_and_within_half_the_budget() {
+    let (_dir, catalog) = catalogue();
+    let cpp = catalog.get("cpp").expect("cpp is in the catalogue");
+    assert_eq!(cpp.mem_mb(), 256, "this test is about the 256 MB limit");
+    let half_budget = Duration::from_millis(cpp.compile_budget_ms() / 2);
+
+    for (name, source, sig) in cpp_compile_cases() {
+        sbx_support::evict_page_cache();
+        let started = std::time::Instant::now();
+        let (mut session, driver) = start_on(&catalog, "cpp", source, sig, Mode::Normal).await;
+        let elapsed = started.elapsed();
+        let mut driver = driver.unwrap_or_else(|err| panic!("{name} compiles: {err}"));
+
+        let events = session
+            .exec(
+                &counterspell_judge::sandbox::preflight::probe_exec(&[
+                    "cat",
+                    "/sys/fs/cgroup/memory.events",
+                ]),
+                &[],
+            )
+            .await
+            .expect("memory.events is readable in the container");
+        let events = String::from_utf8_lossy(&events.stdout).into_owned();
+        // The driver must also start and answer, so the compile produced a working binary.
+        let args = if name == "light" {
+            json!(["aabbb"])
+        } else {
+            json!([[1, 2, 3], [1, 2, -1], [-1, -1, -1]])
+        };
+        let reply = ask(&mut driver, 0, args).await;
+        finish(session).await;
+
+        assert!(
+            matches!(reply, Reply::Answer(_)),
+            "{name}: the compiled driver answers a call: {reply:?}"
+        );
+        assert!(
+            elapsed < half_budget,
+            "{name}: create, compile and start took {elapsed:?}, over {half_budget:?}"
+        );
+        for line in ["max 0", "oom_kill 0"] {
+            assert!(
+                events.lines().any(|l| l == line),
+                "{name}: expected `{line}` in memory.events, got:\n{events}"
+            );
+        }
     }
 }
