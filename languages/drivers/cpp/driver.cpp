@@ -21,7 +21,6 @@
 #include <algorithm>
 #include <atomic>
 #include <cerrno>
-#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -33,10 +32,11 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
-#include <thread>
 #include <utility>
 #include <variant>
 #include <vector>
+#include <pthread.h>
+#include <time.h>
 #include <unistd.h>
 
 // ------------------------------------------------------------------
@@ -666,7 +666,9 @@ class CapturedErr {
         }
         close(fds[1]);
         try {
-            worker_ = std::thread(&CapturedErr::drain, this);
+            if (pthread_create(&worker_, nullptr, &CapturedErr::drain_entry, this) != 0) {
+                throw std::runtime_error("cannot start the stderr reader");
+            }
             active_ = true;
         } catch (...) {
             dup2(saved_, STDERR_FILENO);
@@ -686,15 +688,28 @@ class CapturedErr {
     }
 
   private:
+    // POSIX threads and clocks, not <thread> and <chrono>: those two headers cost
+    // 90 MB and 156 MB of compiler memory, which does not fit the 256 MB compile limit
+    // on a cold page cache (judge-sandbox T90).
+    static void* drain_entry(void* self) {
+        static_cast<CapturedErr*>(self)->drain();
+        return nullptr;
+    }
+
+    static long long monotonic_ms() {
+        timespec now{};
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        return static_cast<long long>(now.tv_sec) * 1000 + now.tv_nsec / 1000000;
+    }
+
     void drain() {
         char buffer[8192];
-        std::optional<std::chrono::steady_clock::time_point> close_deadline;
+        std::optional<long long> close_deadline;
         while (true) {
             if (closing_.load()) {
                 if (!close_deadline) {
-                    close_deadline = std::chrono::steady_clock::now() +
-                        std::chrono::milliseconds(100);
-                } else if (std::chrono::steady_clock::now() > *close_deadline) {
+                    close_deadline = monotonic_ms() + 100;
+                } else if (monotonic_ms() > *close_deadline) {
                     return;
                 }
             }
@@ -703,7 +718,8 @@ class CapturedErr {
             if (got < 0) {
                 if (errno == EAGAIN || errno == EWOULDBLOCK) {
                     if (closing_.load()) return;
-                    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                    const timespec pause{0, 1000000};
+                    nanosleep(&pause, nullptr);
                     continue;
                 }
                 if (errno == EINTR) continue;
@@ -740,7 +756,7 @@ class CapturedErr {
         std::cerr.flush();
         dup2(saved_, STDERR_FILENO);
         closing_.store(true);
-        if (worker_.joinable()) worker_.join();
+        pthread_join(worker_, nullptr);
         close(read_fd_);
         close(saved_);
         read_fd_ = -1;
@@ -752,7 +768,7 @@ class CapturedErr {
     int saved_ = -1;
     bool active_ = false;
     std::atomic<bool> closing_{false};
-    std::thread worker_;
+    pthread_t worker_{};
     std::string captured_;
     bool truncated_ = false;
 };
