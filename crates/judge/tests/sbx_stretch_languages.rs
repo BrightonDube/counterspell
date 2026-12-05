@@ -278,7 +278,7 @@ async fn sbx_stretch_infinite_loop_never_answers_and_the_container_cleans_up() {
     }
 }
 
-/// The two C++ compile-memory cases: the solution text and the signature it needs.
+/// The C++ compile-memory cases: plain includes (light, heavy) and <bits/stdc++.h> (bits).
 fn cpp_compile_cases() -> Vec<(&'static str, &'static str, Vec<u8>)> {
     let ints = list_of(&int());
     vec![
@@ -299,6 +299,19 @@ fn cpp_compile_cases() -> Vec<(&'static str, &'static str, Vec<u8>)> {
                 &[
                     ("vals", ints.clone()),
                     ("left", ints.clone()),
+                    ("right", ints.clone()),
+                ],
+                &int(),
+            ),
+        ),
+        (
+            "bits",
+            include_str!("fixtures/cpp/bits_stdc.cpp"),
+            signature(
+                "widest_ring",
+                &[
+                    ("vals", ints.clone()),
+                    ("left", ints.clone()),
                     ("right", ints),
                 ],
                 &int(),
@@ -308,16 +321,17 @@ fn cpp_compile_cases() -> Vec<(&'static str, &'static str, Vec<u8>)> {
 }
 
 // judge-sandbox T90: with a cold page cache the kernel charges the compiler's file pages
-// to the 256 MB container, so a compile that is merely close to the limit thrashes for
+// to the 384 MB container, so a compile that is merely close to the limit thrashes for
 // minutes. This proves the compile fits with room: fast, and with no memory.max event.
 // Set SBX_COLD_CACHE_ROOT to the daemon's data root to evict the cache before each compile.
 #[tokio::test]
 #[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned gcc image"]
-async fn sbx_cpp_compile_fits_256_mb_without_reclaim_and_within_half_the_budget() {
+async fn sbx_cpp_compile_fits_384_mb_without_reclaim() {
     let (_dir, catalog) = catalogue();
     let cpp = catalog.get("cpp").expect("cpp is in the catalogue");
-    assert_eq!(cpp.mem_mb(), 256, "this test is about the 256 MB limit");
-    let half_budget = Duration::from_millis(cpp.compile_budget_ms() / 2);
+    assert_eq!(cpp.mem_mb(), 384, "this test is about the 384 MB limit");
+    let budget = Duration::from_millis(cpp.compile_budget_ms());
+    let half_budget = budget / 2;
 
     for (name, source, sig) in cpp_compile_cases() {
         sbx_support::evict_page_cache();
@@ -337,6 +351,21 @@ async fn sbx_cpp_compile_fits_256_mb_without_reclaim_and_within_half_the_budget(
             .await
             .expect("memory.events is readable in the container");
         let events = String::from_utf8_lossy(&events.stdout).into_owned();
+        let peak = session
+            .exec(
+                &counterspell_judge::sandbox::preflight::probe_exec(&[
+                    "cat",
+                    "/sys/fs/cgroup/memory.peak",
+                ]),
+                &[],
+            )
+            .await
+            .expect("memory.peak is readable in the container");
+        let peak_bytes: u64 = String::from_utf8_lossy(&peak.stdout)
+            .trim()
+            .parse()
+            .unwrap_or_else(|_| panic!("{name}: memory.peak is an integer, got {:?}", peak.stdout));
+        let limit_bytes = u64::from(cpp.mem_mb()) * 1024 * 1024;
         // The driver must also start and answer, so the compile produced a working binary.
         let args = if name == "light" {
             json!(["aabbb"])
@@ -350,9 +379,13 @@ async fn sbx_cpp_compile_fits_256_mb_without_reclaim_and_within_half_the_budget(
             matches!(reply, Reply::Answer(_)),
             "{name}: the compiled driver answers a call: {reply:?}"
         );
+        // Plain includes compile in about 2 s and stay under half the 10 s budget.
+        // <bits/stdc++.h> is heavier (about 4 s of cc1plus plus create and start, ~6.7 s
+        // cold) and still has to finish inside the language's compile budget.
+        let limit = if name == "bits" { budget } else { half_budget };
         assert!(
-            elapsed < half_budget,
-            "{name}: create, compile and start took {elapsed:?}, over {half_budget:?}"
+            elapsed < limit,
+            "{name}: create, compile and start took {elapsed:?}, over {limit:?}"
         );
         for line in ["max 0", "oom_kill 0"] {
             assert!(
@@ -360,6 +393,11 @@ async fn sbx_cpp_compile_fits_256_mb_without_reclaim_and_within_half_the_budget(
                 "{name}: expected `{line}` in memory.events, got:\n{events}"
             );
         }
+        assert!(
+            peak_bytes <= limit_bytes,
+            "{name}: memory.peak {peak_bytes} bytes exceeds the {} MB limit",
+            cpp.mem_mb()
+        );
     }
 }
 

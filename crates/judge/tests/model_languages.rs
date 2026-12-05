@@ -320,7 +320,7 @@ fn shipped_cpp() -> counterspell_judge::languages::LanguageCatalog {
 }
 
 // The compiler's own heap is bounded by flags because GCC sizes its garbage collector
-// from host RAM, not from the 256 MB cgroup. Without them, a cold page cache makes the
+// from host RAM, not from the 384 MB cgroup. Without them, a cold page cache makes the
 // compile thrash against the limit for minutes (judge-sandbox T90).
 #[test]
 fn cpp_compile_bounds_the_compiler_heap_and_skips_temp_files() {
@@ -346,13 +346,13 @@ fn cpp_compile_bounds_the_compiler_heap_and_skips_temp_files() {
     );
 }
 
-// Guards against a quiet memory rise: the C++ limits are Brighton's efficiency decision,
-// and the T90 fix fits inside them instead of raising them.
+// Guards the C++ limits Brighton chose: 384 MB so a cold compile of <bits/stdc++.h>
+// fits (judge-sandbox T90, t308u on 5 Dec 2026), and a 10 s compile budget.
 #[test]
-fn cpp_keeps_the_256_mb_limit_and_10_s_compile_budget() {
+fn cpp_keeps_the_384_mb_limit_and_10_s_compile_budget() {
     let catalog = shipped_cpp();
     let cpp = catalog.get("cpp").unwrap();
 
-    assert_eq!(cpp.mem_mb(), 256);
+    assert_eq!(cpp.mem_mb(), 384);
     assert_eq!(cpp.compile_budget_ms(), 10_000);
 }

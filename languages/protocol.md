@@ -164,16 +164,16 @@ as the user's wrong answer.
   `std::vector<JSONValue>`, `null` -> `JSONValue{}`.
 
   **C++ environment notes.** The solution is compiled in the same file as the driver, with
-  `g++ -O2 -std=c++20 -pthread -pipe` and two GCC heap parameters, inside a 256 MB container
+  `g++ -O2 -std=c++20 -pthread -pipe` and two GCC heap parameters, inside a 384 MB container
   (`languages/languages.toml`, judge-sandbox T90). Solutions must include every header they use.
   The driver provides only `<algorithm>`, `<atomic>`, `<cerrno>`, `<cmath>`, `<cstdio>`,
   `<cstring>`, `<fstream>`, `<iostream>`, `<optional>`, `<sstream>`, `<stdexcept>`,
   `<string>`, `<utility>`, `<variant>` and `<vector>`, plus the POSIX headers it needs. It
   does not include `<chrono>` or `<thread>`: those two alone cost 156 MB and 90 MB of compiler
   memory, so code that uses `std::chrono`, `std::thread`, `std::map`, `std::set`, `std::deque`
-  or similar must add its own `#include`. `<bits/stdc++.h>` is not supported: it needs about
-  330 MB to compile, which does not fit the 256 MB limit, and the compile ends as a timeout
-  reported as a compile error.
+  or similar must add its own `#include`. `<bits/stdc++.h>` is supported: at 384 MB a cold
+  compile of that header fits with room (about 329 MB peak in the T90 measurements). Brighton
+  raised the limit from 256 MB to 384 MB on 5 Dec 2026 so that header would compile.
 
 ## Bench mode
 

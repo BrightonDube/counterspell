@@ -179,8 +179,8 @@ Strict TDD; one commit per step as `judge-sandbox T90: <summary>`, staging files
 - **No isolation control changes.** Memory, CPU, PIDs, tmpfs sizes, read-only root, user, capabilities and seccomp all stay exactly as `ContainerPolicy::for_language` builds them.
 
 ## Human tasks for Brighton
-- Decide D1: (a) keep 256 MB and document that `<bits/stdc++.h>` is unsupported (the default), or (b) raise `[cpp] mem_mb` to 384.
-- At the next routine sandbox role run, refresh `/usr/local/share/counterspell/languages.toml` on the VPS. It is not required for this fix.
+- D1 is decided: Brighton chose (b) on 5 Dec 2026 (t308u) and raised `[cpp] mem_mb` to 384 so `<bits/stdc++.h>` is supported. See "Results at 384 MB" below.
+- At the next routine sandbox role run, refresh `/usr/local/share/counterspell/languages.toml` on the VPS. It is not required for the driver or flag changes, but it should pick up `mem_mb = 384` for prepull documentation consistency. The judge image carries its own copy of `languages.toml`, so the Deploy of this change is what raises the production compile limit.
 
 ## Results
 
@@ -213,8 +213,20 @@ The cold compile went from a timeout of more than 240 s to about 2.2 to 2.3 s, w
 - The plan's step 2 behaviour regression: every `sbx_` suite in `counterspell-judge` was run on the rootless daemon, including `sbx_stretch_languages` and the C++ cases of `sbx_driver_hostile` (all pass). The five-pack four-language gate (`alloc-rite`, `ring-width`, `rune-dial`, `bead-run`, `lock-order`; python, javascript, java, cpp) passed 20 of 20. The 205-pack gate was not run here.
 - Known unrelated failures: three JavaScript tests in `sbx_driver_hostile` (`sbx_js_fd1_flood_is_never_accepted`, `sbx_js_fd1_verdict_document_is_never_accepted`, `sbx_js_fd1_wrong_call_id_is_never_accepted`) get `Accepted`. The JavaScript driver has swallowed `fs.writeSync(1, ...)` since commit `2c1c5646` (#77), so a forged line never reaches the worker and the correct return value is accepted. Nothing in this change touches the JavaScript driver or the worker's comparison; the tests need updating to the driver's behaviour in a separate task.
 
+### Results at 384 MB (D1, 5 Dec 2026)
+
+Brighton chose option (b): `[cpp] mem_mb = 384`. The lean driver and compiler flags are unchanged. Measured with the same harness and policy as above, limit 384 MB (`--memory = --memory-swap`), page cache dropped with `posix_fadvise(DONTNEED)` for cold runs (82,854 of 83,886 readable files). Light is the `bead-run` fixture (plain includes). Bits is that heavy `ring-width` fixture plus `#include <bits/stdc++.h>`.
+
+| Case | Result | Wall | cc1plus max RSS | cgroup `memory.peak` | `memory.events` `max` / `oom_kill` |
+|---|---|---|---|---|---|
+| Cold, light | ok | 2.31 s | 150 MB | 188 MB | 0 / 0 |
+| Warm, light | ok | 2.01 s | 150 MB | 129 MB | 0 / 0 |
+| Cold, bits (`<bits/stdc++.h>`) | ok | 4.04 s | 284 MB | 326 MB | 0 / 0 |
+| Warm, bits (`<bits/stdc++.h>`) | ok | 3.88 s | 284 MB | 263 MB | 0 / 0 |
+
+The bits cold peak is 326 MB, about 58 MB under the 384 MB limit, in line with the plan's 329 MB figure. The compile stays inside the 10 s budget (and inside half of it). `<bits/stdc++.h>` is documented as supported.
+
 ### Notes for the next session
 
 - The Phase 2 warm-up logs `compiler warm-up finished` with `lang` and `ms` at `info`. On the VPS the first value is the true cold number on that disk. If the warm-up or a real compile shows `max > 0` there, switch from `ggc-min-expand=30 --param ggc-min-heapsize=32768` to `10` and `16384` as described under Risks.
-- D1 is still open for Brighton. Option (a) is implemented and documented in `languages/protocol.md`.
-- Running the sbx pack gate needs `COUNTERSPELL_PACKS_PRIVATE_ROOT` to point at a private checkout that contains those packs (`~/code/counterspell-packs-private` did not; the sibling `../counterspell-packs-private` did). `familiar_proof` needs an absolute `LANGUAGES_FILE`.
+- Running the sbx pack gate needs `COUNTERSPELL_PACKS_PRIVATE_ROOT` to point at a private checkout that contains those packs (`~/code/counterspell-packs-private` did not; `~/cs-private-work` and the sibling `../counterspell-packs-private` did). `familiar_proof` needs an absolute `LANGUAGES_FILE`.

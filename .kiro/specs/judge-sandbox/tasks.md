@@ -323,11 +323,11 @@ Conventions:
 
 ## Post-launch fixes
 
-- [x] **T90 [S] (2 h) Cold C++ compile fits the 256 MB limit** (5 Dec 2026)
+- [x] **T90 [S] (2 h) Cold C++ compile fits the container limit** (5 Dec 2026)
   - Files: `languages/languages.toml`, `languages/drivers/cpp/driver.cpp`, `languages/protocol.md`, `crates/judge/src/sandbox/{warmup,session,testkit,mod}.rs`, `crates/judge/src/main.rs`, `crates/judge/tests/{model_languages,model_drivers,model_warmup,sbx_stretch_languages}.rs`, `crates/judge/tests/sbx_support/mod.rs`, `crates/judge/tests/fixtures/cpp/`.
-  - Root cause and plan: `docs/kiro-log/cpp-cold-compile-plan.md`. On a cold page cache the kernel charges the compiler's file pages to the 256 MB container, so the compile thrashed for minutes (more than 240 s locally, about 110 s on the VPS).
-  - Done: (1) the cpp compile line adds `-pipe --param ggc-min-expand=30 --param ggc-min-heapsize=32768`; (2) the driver uses POSIX `pthread`, `clock_gettime` and `nanosleep` instead of `<thread>` and `<chrono>`; (3) real-daemon test `sbx_cpp_compile_fits_256_mb_without_reclaim_and_within_half_the_budget`; (4) bounded, logged warm-up compile of C++ and Java at judge start (`sandbox::warmup`, never fatal); (5) C++ environment notes in `languages/protocol.md`. `mem_mb = 256` and `compile_budget_ms = 10000` are unchanged (guarded by `cpp_keeps_the_256_mb_limit_and_10_s_compile_budget`).
-  - Evidence: measured cold and warm numbers are under "Results" in the plan file. Open for Brighton: decision D1 (keep 256 MB and leave `<bits/stdc++.h>` unsupported, the default implemented, or raise `[cpp] mem_mb` to 384).
+  - Root cause and plan: `docs/kiro-log/cpp-cold-compile-plan.md`. On a cold page cache the kernel charges the compiler's file pages to the compile container, so at 256 MB the compile thrashed for minutes (more than 240 s locally, about 110 s on the VPS).
+  - Done: (1) the cpp compile line adds `-pipe --param ggc-min-expand=30 --param ggc-min-heapsize=32768`; (2) the driver uses POSIX `pthread`, `clock_gettime` and `nanosleep` instead of `<thread>` and `<chrono>`; (3) real-daemon test `sbx_cpp_compile_fits_384_mb_without_reclaim` (plain includes and `<bits/stdc++.h>`, peak under the limit, `memory.max` 0); (4) bounded, logged warm-up compile of C++ and Java at judge start (`sandbox::warmup`, never fatal; `Session::close` keeps the container in the Drop guard if the budget cancels cleanup); (5) C++ environment notes in `languages/protocol.md`. Brighton chose D1 (b) on 5 Dec 2026 (t308u): `[cpp] mem_mb = 384` so a cold compile of `<bits/stdc++.h>` fits (guarded by `cpp_keeps_the_384_mb_limit_and_10_s_compile_budget`). The compile budget stays 10 s.
+  - Evidence: measured cold and warm numbers, including the 384 MB `<bits/stdc++.h>` cases, are under "Results" in the plan file.
   - Requirements: R37, IDE-1.
 
 ## Dependency summary and parallel waves

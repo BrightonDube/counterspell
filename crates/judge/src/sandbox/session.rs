@@ -93,10 +93,19 @@ impl<S: BackendSession + 'static> Session<S> {
     ///
     /// Returns the daemon error when the removal fails.
     pub async fn close(mut self) -> Result<(), InfraError> {
-        match self.container.take() {
-            Some(mut container) => finish(&mut container).await,
-            None => Ok(()),
+        // Leave the container in the Session until finish completes. If this future is
+        // cancelled (for example the warm-up budget fires during close), Drop still sees
+        // the container and can spawn the kill-and-remove. Taking it first would drop a
+        // live backend session with no destructor, and the container would sit until the
+        // sweeper ran (judge-sandbox T90).
+        let Some(container) = self.container.as_mut() else {
+            return Ok(());
+        };
+        let result = finish(container).await;
+        if result.is_ok() {
+            self.container.take();
         }
+        result
     }
 }
 

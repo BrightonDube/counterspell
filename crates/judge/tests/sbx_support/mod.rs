@@ -187,10 +187,16 @@ pub async fn start_on(
     assert_eq!(extract.exit_code, 0, "tar -x accepts the archive");
 
     if let Some(compile) = ExecSpec::compile(language) {
-        let built = session
-            .exec(&compile, &[])
-            .await
-            .expect("the compile step runs");
+        let budget = Duration::from_millis(language.compile_budget_ms());
+        let built = match tokio::time::timeout(budget, session.exec(&compile, &[])).await {
+            Ok(result) => result.expect("the compile step runs"),
+            Err(_elapsed) => {
+                return (
+                    session,
+                    Err(format!("compile exceeded the {budget:?} budget")),
+                );
+            }
+        };
         if built.exit_code != 0 {
             return (
                 session,
