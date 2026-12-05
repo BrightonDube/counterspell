@@ -115,15 +115,22 @@ Compile-checked with `g++ -fsyntax-only` against the shipped driver in one sandb
 - `ebb-road/javascript`: `-10 ** 15` is a JavaScript syntax error. Changed to `-(10 ** 15)`.
 - Outside batch 12: `chain-length` (all four languages) followed cycles and out-of-range indices that the generator's `int_array` schema can produce, so it looped or crashed. It now guards like the reference. `deadline-dial` JavaScript and Java broke deadline ties differently from the reference and JavaScript mishandled odd-length input. `drain-order` JavaScript mishandled odd-length input. `ember-words` Java did not compile (`boolean[]` for a `long[]`).
 
-### Full suite (all 205 packs), what is and is not proven
+### Full suite (all 205 packs), final run (5 Dec)
 
-I ran the full suite until a failure, fixed the fixture, and reran. The test stops at the first failure, so after the last stop I ran each remaining pack on its own.
+Run once at the end over all published packs on the rootless daemon only, `timeout 5400`, finished in 1242 s: **205 of 205 packs pass in Python, JavaScript, Java and C++ (820 of 820 legs), including all 10 batch-12 packs.** Every leg printed `ok` with an identical repeat; 760 legs ran 12 generated inputs and 60 ran 11 (the number varies with how many public samples a pack has).
 
-- Pass in all four languages: 193 of 205 packs, including all 10 batch-12 packs. 88 packs sorted before `lit-order` passed in the last whole-suite run, and 105 passed in per-pack runs.
-- **12 packs still fail, none in batch 12.** Only the first failing language per pack is known, because the suite stops at that leg, so their later languages are unchecked.
-  - Python fixture lacks the reference's cycle or bounds guard (9): `lit-order`, `loop-entry`, `loop-flag`, `merge-glow`, `reorder-embers`, `reverse-order` (IndexError); `nth-tail`, `shared-link`, `tail-mark` (timed out). Same class as the `chain-length` fix. Their JavaScript, Java and C++ fixtures very likely need the same guard. I did not rewrite these 36 fixtures in this run.
-  - `lock-order/java`: the driver exits with a protocol error on a generated input. Not investigated.
-  - `ring-width/cpp` and `rune-dial/cpp`: **`cc1plus` is killed by the 256 MB container memory limit while compiling.** Measured peak with a 1 GiB cap: about 270 MB for both, and about 262 MB for the batch-12 `chain-toll`. Any C++ solution that uses several standard containers is near the cap. This is a product decision (raise `mem_mb` for the compile step, or lower the optimisation level), so it is Brighton's. The driver and `languages.toml` are unchanged.
+The twelve packs that failed in the earlier run were all fixture defects. No judge, driver, `languages.toml`, check, threshold or hidden test was changed.
+
+| Pack | Earlier failure | Cause | Fix |
+|---|---|---|---|
+| `lit-order`, `reverse-order`, `reorder-embers` | Python IndexError | Fixture walked `nxt` without the reference's bounds and step guard | Added bounds and step guard, all four languages |
+| `loop-entry`, `loop-flag` | Python IndexError | No bounds check before `nxt[i]` | Same |
+| `merge-glow` | Python IndexError | No bounds check or step budget | Same |
+| `nth-tail`, `shared-link`, `tail-mark` | Python timed out | No cycle or step guard | Same |
+| `lock-order` | Java driver exited | **Fixture bug, not a driver bug.** `Arrays.copyOfRange(wards, at, ...)` throws when `at` passes the array length (the generated `lens` can sum past `wards.length`). The driver correctly reported a user exception as a crash. The C++ fixture had the same flaw (iterators past `end()`). | Clip the slice like a Python slice, Java and C++ |
+| `ring-width`, `rune-dial` | C++ compile killed at the 256 MB limit | Fixtures used `<map>`, `<set>`, `<deque>`, `<queue>`, `<functional>` | Rewritten with plain vectors and a small insertion sort. Same results, no extra headers. Compile memory limit and `-O2` are unchanged |
+
+Product note, not a decision I made: the 256 MB compile limit is close for C++ solutions that use several standard containers (earlier measured peak about 262 to 270 MB for `chain-toll`, `ring-width` and `rune-dial` fixtures). `chain-toll` still passes. A learner's C++ solution that uses many containers could hit the same OOM kill and get a compile error for a valid program. Whether to raise the compile step's memory or accept it is open for Brighton.
 
 ## Task 4.4 gate record
 
@@ -132,10 +139,20 @@ I ran the full suite until a failure, fixed the fixture, and reran. The test sto
 | 4.1 static validation, Python sandbox leg | Passed for all 10 packs | None |
 | 4.2 review checklist | Objective checks pass. Manual read (RV-correctness-2, RV-ghost-2) passes for all 10 packs, 120 hidden cases and 30 ghosts | `ebb-road` difficulty (RV-difficulty-1, major) and the `-1` sentinel clash (RV-correctness-3). Both need Brighton or the author. 4.2 stays open |
 | 4.3 sandbox gate, Python reference and ghosts (`sbx_batch12`) | Passed for all 10 packs | None |
-| 4.3 sandbox gate, four languages (`sbx_pack_props`) | Passed for all 10 packs in Python, JavaScript, Java and C++ | None for batch 12. 12 other packs fail (listed above) |
+| 4.3 sandbox gate, four languages (`sbx_pack_props`) | Passed for all 10 packs in Python, JavaScript, Java and C++. Full suite: 205 of 205 packs, 820 of 820 legs | None |
 
 **The batch is not cleared.** Task 4.2 is open, so B12-04 is open. Under R5 a batch with an open gate stays unpublished until Brighton settles the two `ebb-road` findings.
 
-**B12-05 ordering.** B12-05 (tasks 5.1 and 5.2, import and publish) was ticked before B12-04 was finished. The gate evidence now supports the sandbox side. The open `ebb-road` review findings do not. Brighton should decide whether to keep the batch live, unpublish `ebb-road` or the batch, or settle the findings first. I did not change tasks 5.x.
+**B12-05 ordering (open product decision for Brighton).** B12-05 (tasks 5.1 and 5.2, import and publish) was ticked before B12-04 was finished, and B12-04 is still open because task 4.2 is open. The sandbox gates (4.1, 4.3) now pass. The review gate does not, because of the two open `ebb-road` findings below. Under R5, a batch with an open gate stays unpublished. Brighton needs to choose one of:
+
+1. Unpublish the batch (or `ebb-road` alone) until B12-04 passes and he approves it.
+2. Explicitly accept the open items as known, and record that acceptance.
+
+I make no recommendation between these and have not changed tasks 5.x or any publish state.
+
+Open questions for Brighton, both about `ebb-road`:
+
+- **Difficulty label** (RV-difficulty-1, major): whether the `hard` label is right.
+- **`-1` sentinel clash** (RV-correctness-3): the statement reserves `-1` for "no road reaches", but tolls can be negative, so `-1` is also a legitimate cheapest toll. Fixing it means changing the sentinel or a hidden case, which is a content decision.
 
 Task 4.4 is ticked: the results and every open failure are recorded above and are accurate as of 5 Dec.
