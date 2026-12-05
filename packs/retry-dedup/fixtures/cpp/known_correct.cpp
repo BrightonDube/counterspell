@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for retry-dedup.
+#include <set>
 long long retry_dedup(std::vector<std::vector<long long>> log) {
     std::set<long long> seen;
     for (auto& row : log) seen.insert(row[1]);

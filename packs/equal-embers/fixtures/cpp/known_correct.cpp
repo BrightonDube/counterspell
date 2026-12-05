@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for equal-embers (language-drivers T15).
+#include <unordered_map>
 // Convention: `counterspell_call` converts each argument with `from_json`,
 // calls the typed function, and wraps the return value with `to_json`.
 long long balanced_span(std::vector<long long> embers) {

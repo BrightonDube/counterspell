@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for kindred-path.
+#include <set>
 long long ember_path(std::vector<long long> vals, std::vector<long long> left, std::vector<long long> right, long long target) {
     long long n = (long long) vals.size();
     if (n == 0) return 0;

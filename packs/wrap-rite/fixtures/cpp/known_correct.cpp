@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for wrap-rite.
+#include <deque>
 long long wrap_rite(std::vector<long long> marks, long long b) {
     std::deque<long long> ring;
     long long evictions = 0;

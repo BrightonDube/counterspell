@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for gale-peaks.
+#include <deque>
 std::vector<long long> gale_peaks(std::vector<long long> readings, long long width) {
     std::vector<long long> peaks;
     std::deque<std::size_t> candidates;

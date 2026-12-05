@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for twin-stems.
+#include <set>
 long long prefix_pairs(std::string words) {
     std::set<std::string> ws;
     std::string cur;

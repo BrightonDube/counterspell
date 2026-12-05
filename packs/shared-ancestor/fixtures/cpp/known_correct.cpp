@@ -1,4 +1,6 @@
 // Test-only known-correct C++ fixture for shared-ancestor.
+#include <map>
+#include <set>
 long long first_ancestor(std::vector<long long> vals, std::vector<long long> left, std::vector<long long> right, long long a, long long b) {
     long long n = (long long) vals.size();
     if (n == 0 || a < 0 || a >= n || b < 0 || b >= n) return -1;

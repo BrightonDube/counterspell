@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for deadline-dial.
+#include <queue>
 long long dial_count(std::vector<long long> slots) {
     std::vector<std::pair<long long, long long>> jobs;
     for (size_t i = 0; i + 1 < slots.size(); i += 2) {

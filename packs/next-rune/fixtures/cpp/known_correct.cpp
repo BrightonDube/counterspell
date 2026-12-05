@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for next-rune.
+#include <set>
 long long next_letters(std::string words, std::string prefix) {
     std::set<char> nxts;
     size_t k = prefix.size();

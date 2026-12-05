@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for split-rite.
+#include <set>
 long long split_rite(long long n, std::vector<std::vector<long long>> links, std::vector<long long> down) {
     int m = (int)n;
     std::set<long long> dead(down.begin(), down.end());

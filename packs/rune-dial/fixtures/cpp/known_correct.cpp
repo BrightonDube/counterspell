@@ -1,4 +1,6 @@
 // Test-only known-correct C++ fixture for rune-dial.
+#include <functional>
+#include <queue>
 std::vector<long long> run_median(std::vector<long long> marks) {
     std::priority_queue<long long> lo;
     std::priority_queue<long long, std::vector<long long>, std::greater<long long>> hi;

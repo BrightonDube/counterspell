@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for glow-sum.
+#include <set>
 long long tree_sum(std::vector<long long> vals, std::vector<long long> left, std::vector<long long> right) {
     long long n = (long long) vals.size(), total = 0;
     std::set<long long> seen;

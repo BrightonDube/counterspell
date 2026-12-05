@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for token-scope.
+#include <set>
 long long scope_ok(std::vector<long long> required, std::vector<long long> granted, long long expiry, long long now) {
     bool alive = now < expiry;
     bool covered = true;

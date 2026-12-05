@@ -7,7 +7,9 @@ public class Solution {
             jobs[i][0] = slots[2 * i];
             jobs[i][1] = slots[2 * i + 1];
         }
-        java.util.Arrays.sort(jobs, (a, b) -> Long.compare(a[0], b[0]));
+        // Deadline first, then duration: the same order as Python's sorted(zip(...)).
+        java.util.Arrays.sort(
+            jobs, (a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0]) : Long.compare(a[1], b[1]));
         java.util.PriorityQueue<Long> held =
             new java.util.PriorityQueue<>(java.util.Collections.reverseOrder());
         long time = 0;

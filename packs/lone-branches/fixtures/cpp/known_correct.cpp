@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for lone-branches.
+#include <set>
 long long single_children(std::vector<long long> vals, std::vector<long long> left, std::vector<long long> right) {
     long long n = (long long) vals.size(), count = 0;
     std::set<long long> seen;

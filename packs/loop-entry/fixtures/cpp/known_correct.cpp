@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for loop-entry.
+#include <set>
 long long loop_entry(std::vector<long long> nxt) {
     std::set<long long> seen;
     long long i = nxt.empty() ? -1 : 0;

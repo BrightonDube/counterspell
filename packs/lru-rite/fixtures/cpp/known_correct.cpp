@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for lru-rite.
+#include <deque>
 long long lru_rite(std::vector<long long> pages, long long f) {
     std::deque<long long> folio;
     long long faults = 0;

@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for group-tally.
+#include <map>
 long long group_tally(std::vector<std::vector<long long>> rows) {
     std::map<long long, long long> tally;
     for (auto& r : rows) {

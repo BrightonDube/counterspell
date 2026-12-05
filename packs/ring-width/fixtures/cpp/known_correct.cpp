@@ -1,4 +1,7 @@
 // Test-only known-correct C++ fixture for ring-width.
+#include <deque>
+#include <map>
+#include <set>
 long long widest_ring(std::vector<long long> vals, std::vector<long long> left, std::vector<long long> right) {
     long long n = (long long) vals.size(), best = 0;
     if (n == 0) return 0;

@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for wild-lexicon.
+#include <set>
 static bool match_word(const std::string& w, const std::string& p) {
     size_t n = w.size();
     size_t m = p.size();

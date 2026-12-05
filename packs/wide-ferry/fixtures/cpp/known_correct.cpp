@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for wide-ferry.
+#include <queue>
 long long ferry_load(std::vector<std::vector<long long>> edges, std::vector<long long> weights, long long n) {
     if (n <= 1) {
         return n == 1 ? 0 : -1;

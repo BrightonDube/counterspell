@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for lock-order.
+#include <set>
 long long lock_order(std::vector<long long> wards, std::vector<long long> lens) {
     std::set<std::pair<long long, long long>> seen;
     size_t at = 0;

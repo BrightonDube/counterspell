@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for serial-check.
+#include <set>
 long long serial_check(std::vector<long long> events) {
     std::set<long long> done;
     long long prev = -1;

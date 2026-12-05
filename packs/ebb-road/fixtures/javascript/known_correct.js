@@ -1,4 +1,4 @@
-const RING = -10 ** 15;
+const RING = -(10 ** 15);
 module.exports = {
   ebb_toll: (edges, weights, n) => {
     if (n <= 0) return -1;

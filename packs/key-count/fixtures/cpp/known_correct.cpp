@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for key-count.
+#include <set>
 long long key_count(std::vector<std::vector<long long>> rows) {
     std::set<long long> keys;
     for (auto& r : rows) {

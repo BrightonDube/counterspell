@@ -1,4 +1,5 @@
 // Test-only known-correct C++ fixture for chain-toll.
+#include <queue>
 long long toll_ways(std::vector<std::vector<long long>> edges, std::vector<long long> weights, long long n) {
     if (n <= 0) {
         return 0;
