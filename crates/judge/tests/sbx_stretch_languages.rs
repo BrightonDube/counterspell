@@ -362,3 +362,39 @@ async fn sbx_cpp_compile_fits_256_mb_without_reclaim_and_within_half_the_budget(
         }
     }
 }
+
+// judge-sandbox T90 phase 2: the warm-up compiles a built-in solution at judge start, so the
+// first learner compile finds the compiler's files already read. With SBX_COLD_CACHE_ROOT
+// set, the cache is evicted before the warm-up, so this is the post-deploy sequence.
+#[tokio::test]
+#[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned gcc and temurin images"]
+async fn sbx_first_cpp_compile_after_warmup_fits_the_budget() {
+    let (dir, catalog) = catalogue();
+    let cpp = catalog.get("cpp").expect("cpp is in the catalogue");
+    let half_budget = Duration::from_millis(cpp.compile_budget_ms() / 2);
+
+    sbx_support::evict_page_cache();
+    let backend = sbx_support::sandbox_backend().await;
+    let outcomes = counterspell_judge::sandbox::warmup::warm_compilers(
+        &backend,
+        &catalog,
+        dir.path(),
+        Duration::from_secs(60),
+        counterspell_judge::sandbox::config::OciRuntime::Runc,
+        Duration::from_secs(60),
+    )
+    .await;
+    let warmed: Vec<(&str, bool)> = outcomes.iter().map(|o| (o.lang.as_str(), o.ok)).collect();
+    assert_eq!(warmed, [("cpp", true), ("java", true)], "{outcomes:?}");
+
+    let (_, source, sig) = cpp_compile_cases().remove(0);
+    let started = std::time::Instant::now();
+    let (session, driver) = start_on(&catalog, "cpp", source, sig, Mode::Normal).await;
+    let elapsed = started.elapsed();
+    driver.unwrap_or_else(|err| panic!("the first compile after warm-up succeeds: {err}"));
+    finish(session).await;
+    assert!(
+        elapsed < half_budget,
+        "the first compile after warm-up took {elapsed:?}, over {half_budget:?}"
+    );
+}

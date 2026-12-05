@@ -267,31 +267,30 @@ pub async fn stderr_until_exit(driver: &mut Driver) -> String {
 
 /// Drops the page cache for every file under `SBX_COLD_CACHE_ROOT` (for example the
 /// rootless daemon's data root), so a test sees the cold-cache compile that follows a
-/// deploy. Does nothing when the variable is unset. It runs a fixed trusted script on the
-/// host through `python3`; it never touches user code and needs no privilege.
+/// deploy. Does nothing when the variable is unset. It only reads file metadata and asks the
+/// kernel to forget cached pages (`posix_fadvise(DONTNEED)`); it runs no process and needs
+/// no privilege. Files it cannot open are skipped.
 pub fn evict_page_cache() {
     let Ok(root) = std::env::var("SBX_COLD_CACHE_ROOT") else {
         return;
     };
-    const SCRIPT: &str = r#"
-import os, sys
-for d, _, fs in os.walk(sys.argv[1]):
-    for f in fs:
-        p = os.path.join(d, f)
-        try:
-            if os.path.islink(p) or not os.path.isfile(p):
-                continue
-            fd = os.open(p, os.O_RDONLY)
-            try:
-                os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
-            finally:
-                os.close(fd)
-        except OSError:
-            pass
-"#;
-    let status = std::process::Command::new("python3")
-        .args(["-c", SCRIPT, &root])
-        .status()
-        .expect("python3 runs the cache eviction script");
-    assert!(status.success(), "the cache eviction script succeeds");
+    let mut pending = vec![PathBuf::from(root)];
+    while let Some(dir) = pending.pop() {
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
+            if kind.is_dir() {
+                pending.push(entry.path());
+            } else if kind.is_file() {
+                if let Ok(file) = std::fs::File::open(entry.path()) {
+                    // Best effort: a failed hint only leaves a page cached.
+                    let _ = rustix::fs::fadvise(&file, 0, None, rustix::fs::Advice::DontNeed);
+                }
+            }
+        }
+    }
 }
