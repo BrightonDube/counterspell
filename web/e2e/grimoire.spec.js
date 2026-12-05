@@ -39,7 +39,10 @@ test('the slash key focuses the search box', async ({ browser }) => {
   const page = await context.newPage();
   await page.goto('/problems');
   await page.waitForLoadState('networkidle');
-  await page.locator('body').click();
+  // test-change: PRB-1 — the redesigned toolbar sits at the centre of the page, so clicking the
+  // body centre landed on the Difficulty select (where "/" is correctly ignored). Click the page
+  // heading instead: a neutral, non-field target.
+  await page.getByRole('heading', { name: 'Grimoire', level: 1 }).click();
   await page.keyboard.press('/');
   const focused = await page.evaluate(() =>
     document.activeElement?.getAttribute('type')
