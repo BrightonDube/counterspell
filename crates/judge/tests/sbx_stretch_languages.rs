@@ -365,7 +365,7 @@ async fn sbx_cpp_compile_fits_384_mb_without_reclaim() {
             .trim()
             .parse()
             .unwrap_or_else(|_| panic!("{name}: memory.peak is an integer, got {:?}", peak.stdout));
-        let limit_bytes = u64::from(cpp.mem_mb()) * 1024 * 1024;
+        let limit_bytes = cpp.mem_mb() * 1024 * 1024;
         // The driver must also start and answer, so the compile produced a working binary.
         let args = if name == "light" {
             json!(["aabbb"])
