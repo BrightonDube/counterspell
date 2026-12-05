@@ -17,3 +17,34 @@ All 10 packs pass static validation and the Python sandbox leg. No pack content 
 - Task 4.2 (review checklist), 4.3 (four-language sandbox gate) and 4.4 (gate record).
 - That each pack's `approval.toml` content hash matches the current files. That is the importer's check and belongs to 4.4 and 5.1.
 - The notes in `tasks.md` still apply: B12-05 is ticked while B12-04 is open, so reconcile that before relying on the publish (R5).
+
+## Task 4.2 review
+
+Scope: the reviewer checklist (`.kiro/pipeline/checklists/reviewer.md`) run on the 10 batch-12 packs. Only the public files and counts from the private tree were read. No hidden value, seed, reference body or ghost input is recorded here.
+
+Checks run (a script over the files, nothing executed):
+
+| Pack | Difficulty | Concepts | Reference lines | Known ghosts | Hint rungs | Originality sections | Sentence over 25 words in Task |
+|---|---|---|---|---|---|---|---|
+| rune-toll | easy | 3 | 5 | 3 | 4 | 5 of 5 | 0 |
+| near-mark | easy | 2 | 9 | 3 | 4 | 5 of 5 | 0 |
+| toll-count | easy | 3 | 6 | 3 | 4 | 5 of 5 | 0 |
+| light-isles | easy | 3 | 15 | 3 | 4 | 5 of 5 | 0 |
+| ember-road | medium | 4 | 24 | 3 | 4 | 5 of 5 | 0 |
+| wood-span | medium | 4 | 25 | 3 | 4 | 5 of 5 | 0 |
+| toll-hop | medium | 3 | 26 | 3 | 4 | 5 of 5 | 0 |
+| wide-ferry | medium | 5 | 25 | 3 | 4 | 5 of 5 | 1 |
+| chain-toll | hard | 4 | 29 | 3 | 4 | 5 of 5 | 0 |
+| ebb-road | hard | 3 | 25 | 3 | 4 | 5 of 5 | 0 |
+
+Each pack has 12 hidden cases, and the split is four easy, four medium and two hard, as the batch requires. No `ORG-` marker appears in any pack. Every rung 3 hint has three code lines or fewer.
+
+Findings:
+- `ebb-road` (hard), major, RV-difficulty-1. It has 3 concepts and a 25-line reference. Three of the four medium packs have 4 or 5 concepts. The checklist has no numeric rubric, so this is a judgement. Brighton or the pack author should decide whether to change the concept tags or the difficulty label. I did not change the pack.
+- `wide-ferry` (medium), minor, RV-access-1. One sentence in the Task section runs over 25 words. The checklist says "where possible". I did not change the wording.
+- `rune-toll` (easy), minor, RV-hints-2. Its rung 3 gives three lines of working code, not pseudo-code. It is within the line limit, so this is a note for the author only.
+
+Not checked, so the review is incomplete:
+- RV-correctness-2 (each hidden expected value follows from the statement) and RV-ghost-2 (each explanation matches its incorrect program). Both need a manual read of the private hidden and known-ghost files. The S10 and S11 gate in task 4.3 covers the ghost behaviour, but not the wording of each explanation.
+
+Task 4.2 stays unticked. The objective checks pass, but the review is not complete and one difficulty finding is open.
