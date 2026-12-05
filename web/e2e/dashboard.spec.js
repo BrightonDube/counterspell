@@ -63,7 +63,14 @@ test('an owner sees real counts and no other user sees them or the code', async 
   await expect(summary.locator('p.stat-value').first()).toHaveText(
     /^1 \/ \d+$/
   );
-  await expect(ownerPage.getByText('Accepted').first()).toBeVisible();
+  // test-change: DSH-1 (the one-year heatmap now carries a visually hidden "accepted solutions"
+  // description, so a bare getByText matched that first; check the visible verdict in Recent submissions)
+  await expect(
+    ownerPage
+      .getByRole('region', { name: 'Recent submissions' })
+      .getByText('Accepted', { exact: true })
+      .first()
+  ).toBeVisible();
   await expect(ownerPage.getByText('No practice yet')).toHaveCount(0);
   // DR-5: recent submissions list outcomes, never source code.
   await expect(ownerPage.locator('body')).not.toContainText(canary);
@@ -216,9 +223,11 @@ for (const width of [390, 1680]) {
       expect(layout.nextWeek.x).toBeGreaterThan(layout.first.x);
     }
     const art = await page.locator('.hero-art').boundingBox();
-    const familiar = await page.locator('.hero-art .familiar').boundingBox();
-    expect(familiar.y).toBeGreaterThanOrEqual(art.y);
-    expect(familiar.y + familiar.height).toBeLessThanOrEqual(
+    // test-change: DSH-1 (the pumpkin left the dashboard hero by owner decision on 3 Dec 2026; the
+    // wraith is the creature in the art zone now, and it must still sit inside the art box)
+    const creature = await page.locator('.hero-art .wraith').boundingBox();
+    expect(creature.y).toBeGreaterThanOrEqual(art.y);
+    expect(creature.y + creature.height).toBeLessThanOrEqual(
       art.y + art.height
     );
     await context.close();
