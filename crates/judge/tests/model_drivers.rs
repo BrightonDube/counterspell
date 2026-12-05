@@ -61,7 +61,10 @@ fn every_driver_marks_call_boundaries_and_mirrors_stderr_live() {
     let cpp = driver("cpp/driver.cpp");
     assert!(cpp.contains("CALL_STDERR_MARKER"));
     assert!(cpp.contains("CapturedErr"));
-    assert!(cpp.contains("std::thread"));
+    // test-change: IDE-1 (T90: the reader thread is a POSIX pthread, because <thread>
+    // and <chrono> cost 90 and 156 MB of compiler memory inside the 256 MB limit)
+    assert!(cpp.contains("pthread_create"));
+    assert!(cpp.contains("pthread_join"));
     assert!(cpp.contains("saved_, buffer"));
 
     let catalogue = fs::read_to_string(
@@ -69,4 +72,24 @@ fn every_driver_marks_call_boundaries_and_mirrors_stderr_live() {
     )
     .expect("cannot read languages/languages.toml");
     assert!(catalogue.contains("\"-pthread\""));
+}
+
+// judge-sandbox T90: these headers alone push cc1plus past the 256 MB compile limit
+// (<chrono> 156 MB, <thread> 90 MB, <bits/stdc++.h> far more), so the driver must not
+// include them. Solutions are compiled in the same translation unit.
+#[test]
+fn cpp_driver_does_not_include_chrono_thread_or_bits() {
+    let source = driver("cpp/driver.cpp");
+    for header in ["<chrono>", "<thread>", "<bits/stdc++.h>"] {
+        assert!(
+            !source.contains(&format!("#include {header}")),
+            "the C++ driver must not include {header}"
+        );
+    }
+    for symbol in ["std::chrono", "std::this_thread", "std::thread"] {
+        assert!(
+            !source.contains(symbol),
+            "the C++ driver must not use {symbol}"
+        );
+    }
 }

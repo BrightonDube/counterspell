@@ -19,7 +19,7 @@ mod sbx_support;
 use std::time::Duration;
 
 use counterspell_judge::languages::LanguageCatalog;
-use counterspell_judge::sandbox::backend::{DriverChannel, DriverEvent};
+use counterspell_judge::sandbox::backend::{BackendSession, DriverChannel, DriverEvent};
 use sbx_support::{ask, catalogue, finish, int, list_of, signature, start_on, Mode, Reply};
 use serde_json::{json, Value};
 
@@ -276,4 +276,163 @@ async fn sbx_stretch_infinite_loop_never_answers_and_the_container_cleans_up() {
         }
         finish(session).await;
     }
+}
+
+/// The C++ compile-memory cases: plain includes (light, heavy) and <bits/stdc++.h> (bits).
+fn cpp_compile_cases() -> Vec<(&'static str, &'static str, Vec<u8>)> {
+    let ints = list_of(&int());
+    vec![
+        (
+            "light",
+            include_str!("fixtures/cpp/light_string.cpp"),
+            signature(
+                "longest_bead",
+                &[("strand", json!({"kind": "string"}))],
+                &int(),
+            ),
+        ),
+        (
+            "heavy",
+            include_str!("fixtures/cpp/heavy_stl.cpp"),
+            signature(
+                "widest_ring",
+                &[
+                    ("vals", ints.clone()),
+                    ("left", ints.clone()),
+                    ("right", ints.clone()),
+                ],
+                &int(),
+            ),
+        ),
+        (
+            "bits",
+            include_str!("fixtures/cpp/bits_stdc.cpp"),
+            signature(
+                "widest_ring",
+                &[
+                    ("vals", ints.clone()),
+                    ("left", ints.clone()),
+                    ("right", ints),
+                ],
+                &int(),
+            ),
+        ),
+    ]
+}
+
+// judge-sandbox T90: with a cold page cache the kernel charges the compiler's file pages
+// to the 384 MB container, so a compile that is merely close to the limit thrashes for
+// minutes. This proves the compile fits with room: fast, and with no memory.max event.
+// Set SBX_COLD_CACHE_ROOT to the daemon's data root to evict the cache before each compile.
+#[tokio::test]
+#[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned gcc image"]
+async fn sbx_cpp_compile_fits_384_mb_without_reclaim() {
+    let (_dir, catalog) = catalogue();
+    let cpp = catalog.get("cpp").expect("cpp is in the catalogue");
+    assert_eq!(cpp.mem_mb(), 384, "this test is about the 384 MB limit");
+    let budget = Duration::from_millis(cpp.compile_budget_ms());
+    let half_budget = budget / 2;
+
+    for (name, source, sig) in cpp_compile_cases() {
+        sbx_support::evict_page_cache();
+        let started = std::time::Instant::now();
+        let (mut session, driver) = start_on(&catalog, "cpp", source, sig, Mode::Normal).await;
+        let elapsed = started.elapsed();
+        let mut driver = driver.unwrap_or_else(|err| panic!("{name} compiles: {err}"));
+
+        let events = session
+            .exec(
+                &counterspell_judge::sandbox::preflight::probe_exec(&[
+                    "cat",
+                    "/sys/fs/cgroup/memory.events",
+                ]),
+                &[],
+            )
+            .await
+            .expect("memory.events is readable in the container");
+        let events = String::from_utf8_lossy(&events.stdout).into_owned();
+        let peak = session
+            .exec(
+                &counterspell_judge::sandbox::preflight::probe_exec(&[
+                    "cat",
+                    "/sys/fs/cgroup/memory.peak",
+                ]),
+                &[],
+            )
+            .await
+            .expect("memory.peak is readable in the container");
+        let peak_bytes: u64 = String::from_utf8_lossy(&peak.stdout)
+            .trim()
+            .parse()
+            .unwrap_or_else(|_| panic!("{name}: memory.peak is an integer, got {:?}", peak.stdout));
+        let limit_bytes = cpp.mem_mb() * 1024 * 1024;
+        // The driver must also start and answer, so the compile produced a working binary.
+        let args = if name == "light" {
+            json!(["aabbb"])
+        } else {
+            json!([[1, 2, 3], [1, 2, -1], [-1, -1, -1]])
+        };
+        let reply = ask(&mut driver, 0, args).await;
+        finish(session).await;
+
+        assert!(
+            matches!(reply, Reply::Answer(_)),
+            "{name}: the compiled driver answers a call: {reply:?}"
+        );
+        // Plain includes compile in about 2 s and stay under half the 10 s budget.
+        // <bits/stdc++.h> is heavier (about 4 s of cc1plus plus create and start, ~6.7 s
+        // cold) and still has to finish inside the language's compile budget.
+        let limit = if name == "bits" { budget } else { half_budget };
+        assert!(
+            elapsed < limit,
+            "{name}: create, compile and start took {elapsed:?}, over {limit:?}"
+        );
+        for line in ["max 0", "oom_kill 0"] {
+            assert!(
+                events.lines().any(|l| l == line),
+                "{name}: expected `{line}` in memory.events, got:\n{events}"
+            );
+        }
+        assert!(
+            peak_bytes <= limit_bytes,
+            "{name}: memory.peak {peak_bytes} bytes exceeds the {} MB limit",
+            cpp.mem_mb()
+        );
+    }
+}
+
+// judge-sandbox T90 phase 2: the warm-up compiles a built-in solution at judge start, so the
+// first learner compile finds the compiler's files already read. With SBX_COLD_CACHE_ROOT
+// set, the cache is evicted before the warm-up, so this is the post-deploy sequence.
+#[tokio::test]
+#[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned gcc and temurin images"]
+async fn sbx_first_cpp_compile_after_warmup_fits_the_budget() {
+    let (dir, catalog) = catalogue();
+    let cpp = catalog.get("cpp").expect("cpp is in the catalogue");
+    let half_budget = Duration::from_millis(cpp.compile_budget_ms() / 2);
+
+    sbx_support::evict_page_cache();
+    let backend = sbx_support::sandbox_backend().await;
+    let outcomes = counterspell_judge::sandbox::warmup::warm_compilers(
+        &backend,
+        &catalog,
+        dir.path(),
+        Duration::from_secs(60),
+        counterspell_judge::sandbox::config::OciRuntime::Runc,
+        Duration::from_secs(60),
+    )
+    .await;
+    let warmed: Vec<(&str, bool)> = outcomes.iter().map(|o| (o.lang.as_str(), o.ok)).collect();
+    assert_eq!(warmed, [("cpp", true), ("java", true)], "{outcomes:?}");
+
+    let (_, source, sig) = cpp_compile_cases().remove(0);
+    let started = std::time::Instant::now();
+    let (session, driver) = start_on(&catalog, "cpp", source, sig, Mode::Normal).await;
+    let elapsed = started.elapsed();
+    driver.unwrap_or_else(|err| panic!("the first compile after warm-up succeeds: {err}"));
+    finish(session).await;
+    assert!(
+        elapsed < half_budget,
+        "the first compile after warm-up took {elapsed:?}, over {half_budget:?}"
+    );
 }

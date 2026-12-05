@@ -272,7 +272,7 @@ Ten packs on priced webs: toll sums, near marks, capped counts, light isles, emb
 | toll-hop | The Toll Hop | medium | matrices |
 | wide-ferry | The Wide Ferry | medium | matrices |
 | chain-toll | The Chain Tolls | hard | matrices |
-| ebb-road | The Ebb Road | hard | matrices |
+| ebb-road | The Ebb Road | medium | matrices |
 
 ## Batch 13 — one-dimensional dynamic programming
 

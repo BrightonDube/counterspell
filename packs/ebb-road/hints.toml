@@ -12,4 +12,4 @@ text = "```\nrelax n-1 times\nmark nodes still relaxable or marked-reachable, n 
 
 [[hint]]
 rung = 4
-text = "Return the toll, -1, or the ring sentinel."
+text = "Return the toll, the no-road sentinel, or the ring sentinel."

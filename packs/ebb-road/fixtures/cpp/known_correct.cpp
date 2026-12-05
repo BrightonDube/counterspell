@@ -1,8 +1,9 @@
 // Test-only known-correct C++ fixture for ebb-road.
 long long ebb_toll(std::vector<std::vector<long long>> edges, std::vector<long long> weights, long long n) {
     const long long RING = -1000000000000000LL;
+    const long long NO_ROAD = 1000000000000000LL;
     if (n <= 0) {
-        return -1;
+        return NO_ROAD;
     }
     std::vector<std::tuple<int, int, long long>> arcs;
     size_t len = std::min(edges.size(), weights.size());
@@ -41,7 +42,7 @@ long long ebb_toll(std::vector<std::vector<long long>> edges, std::vector<long l
     if (marked[n - 1]) {
         return RING;
     }
-    return dist[n - 1] >= INF ? -1 : dist[n - 1];
+    return dist[n - 1] >= INF ? NO_ROAD : dist[n - 1];
 }
 
 JSONValue counterspell_call(const std::vector<JSONValue>& args) {

@@ -51,6 +51,7 @@ pub struct Ledger {
     removed: Vec<String>,
     killed: Vec<String>,
     inputs: Vec<Vec<u8>>,
+    execs: Vec<Vec<String>>,
 }
 
 impl Ledger {
@@ -87,6 +88,12 @@ impl Ledger {
             .count()
     }
 
+    /// The argv of every `exec`, in order.
+    #[must_use]
+    pub fn exec_argvs(&self) -> Vec<Vec<String>> {
+        self.execs.clone()
+    }
+
     /// Every line written to a driver's stdin, in order.
     #[must_use]
     pub fn inputs(&self) -> Vec<Vec<u8>> {
@@ -110,6 +117,7 @@ struct State {
     exec_exit: i64,
     exec_stdout: VecDeque<Vec<u8>>,
     exec_overflow: bool,
+    exec_hang: bool,
     readback: Option<ContainerPolicy>,
     block_writes: bool,
     fired_on: Option<&'static str>,
@@ -159,6 +167,12 @@ impl FakeBackend {
     /// is empty returns the code set by [`FakeBackend::set_exec_exit`].
     pub fn script_exec_exits(&self, codes: impl IntoIterator<Item = i64>) {
         self.lock().exec_exits.extend(codes);
+    }
+
+    /// Makes every `exec` that is not an archive unpack never finish, so a test can
+    /// exercise a caller's own deadline. The unpack still returns at once.
+    pub fn set_exec_hang(&self, hang: bool) {
+        self.lock().exec_hang = hang;
     }
 
     /// Queues stdout payloads for the next `exec` calls, in order. An exec after the
@@ -305,11 +319,12 @@ impl BackendSession for FakeSession {
 
     fn exec(
         &mut self,
-        _spec: &ExecSpec,
+        spec: &ExecSpec,
         _stdin: &[u8],
     ) -> impl Future<Output = Result<ExecOutput, InfraError>> + Send {
         let result = self.backend.tick("exec").map(|()| {
             let mut state = self.backend.lock();
+            state.ledger.execs.push(spec.argv.clone());
             let exit_code = state.exec_exits.pop_front().unwrap_or(state.exec_exit);
             ExecOutput {
                 exit_code,
@@ -318,7 +333,14 @@ impl BackendSession for FakeSession {
                 overflowed: state.exec_overflow,
             }
         });
-        ready(result)
+        let hang =
+            self.backend.lock().exec_hang && spec.argv.first().map(String::as_str) != Some("tar");
+        async move {
+            if hang {
+                pending::<()>().await;
+            }
+            result
+        }
     }
 
     fn open_driver(

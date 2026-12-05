@@ -57,8 +57,9 @@ TDD rule for every pack: write the failing check first (validator, reference-ver
     - Reference passes its own tests, generators respect the schema on at least 200 samples, hints present.
     - Log every failure with pack name and cause. Fix the content, never weaken a check.
     - _Requirements: R1, R2, R4, R5_
-  - [ ] 4.2 Run the pack review checklist on each pack
+  - [x] 4.2 Run the pack review checklist on each pack
     - Cover originality, statement clarity, difficulty split and ghost quality.
+    - Closed 5 Dec 2026: manual read passed for all 10 packs. The two `ebb-road` findings are resolved: difficulty relabelled medium by Brighton's decision (RV-difficulty-1), and the `-1` sentinel clash fixed with a separate no-road sentinel (RV-correctness-3). Details in `docs/kiro-log/catalogue-batch-12-blockers.md`.
     - _Requirements: R1, R4, R5_
   - [x] 4.3 Run the sandbox gate in all four languages
     - Reference passes and each ghost fails on the rootless sandbox daemon only. Never run pack code on the host.
@@ -82,6 +83,7 @@ TDD rule for every pack: write the failing check first (validator, reference-ver
 - Sub-tasks under B12-04 are shown unchecked because the source file records only the parent as in progress.
 - The design has no Correctness Properties section, so there are no property-test tasks.
 - Hidden tests, references and ghosts are never added to the public repo.
+- 5 Dec 2026, Brighton's decision (t307u): `ebb-road` is relabelled medium. The batch split is now 4 easy, 5 medium and 1 hard, which supersedes the original four/four/two split in R1, task 1.1 and the overview above.
 
 ## Task Dependency Graph
 

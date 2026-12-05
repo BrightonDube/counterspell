@@ -1,10 +1,11 @@
 // Test-only known-correct Java fixture for ebb-road.
 public class Solution {
     static final long RING = -1000000000000000L;
+    static final long NO_ROAD = 1000000000000000L;
     public static long ebb_toll(long[][] edges, long[] weights, long n) {
         int size = (int) n;
         if (size <= 0) {
-            return -1;
+            return NO_ROAD;
         }
         java.util.List<long[]> arcs = new java.util.ArrayList<>();
         int len = Math.min(edges.length, weights.length);
@@ -41,6 +42,6 @@ public class Solution {
         if (marked[size - 1]) {
             return RING;
         }
-        return dist[size - 1] >= Long.MAX_VALUE / 4 ? -1 : dist[size - 1];
+        return dist[size - 1] >= Long.MAX_VALUE / 4 ? NO_ROAD : dist[size - 1];
     }
 }

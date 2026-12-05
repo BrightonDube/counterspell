@@ -1,7 +1,8 @@
 const RING = -(10 ** 15);
+const NO_ROAD = 10 ** 15;
 module.exports = {
   ebb_toll: (edges, weights, n) => {
-    if (n <= 0) return -1;
+    if (n <= 0) return NO_ROAD;
     const arcs = [];
     for (let k = 0; k < Math.min(edges.length, weights.length); k += 1) {
       const [a, b] = edges[k];
@@ -28,6 +29,6 @@ module.exports = {
       }
     }
     if (marked[n - 1]) return RING;
-    return dist[n - 1] === Infinity ? -1 : dist[n - 1];
+    return dist[n - 1] === Infinity ? NO_ROAD : dist[n - 1];
   },
 };
