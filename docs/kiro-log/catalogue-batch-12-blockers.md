@@ -48,3 +48,21 @@ Not checked, so the review is incomplete:
 - RV-correctness-2 (each hidden expected value follows from the statement) and RV-ghost-2 (each explanation matches its incorrect program). Both need a manual read of the private hidden and known-ghost files. The S10 and S11 gate in task 4.3 covers the ghost behaviour, but not the wording of each explanation.
 
 Task 4.2 stays unticked. The objective checks pass, but the review is not complete and one difficulty finding is open.
+
+## Task 4.3 sandbox gate
+
+Run on the rootless sandbox daemon at `/run/user/1000/docker.sock` only. No pack code ran on the host. The private tree was read from a scratch export of `origin/main` at `/tmp/cs-private-b12`, because the operator checkout is on another branch and was not switched. The scratch export is deleted after this run. The vault passphrase file was not read.
+
+Preconditions:
+- cgroup v2 delegation: `cpuset`, `cpu`, `io`, `memory` and `pids` are delegated to `user@1000.service`. `docker --context rootless info` shows no "No ... support" warnings. The delegation drop-in from the 15 Nov notes is in effect.
+
+Python leg (run once):
+- `sbx_batch12` (`cargo test -p counterspell-catalogue-cli --features sandbox --test sbx_batch12 -- --ignored --test-threads=1`): **passed** for all 10 packs. Each pack ran the S10 fill (samples, curated and generated hidden cases, known ghosts, retired-value check). The S11 ghost leg asserted that every `incorrect/` program yields a counterexample and that the reference returns not-found within budget.
+
+Other languages (JavaScript, Java, C++): **cannot run; the gate is incomplete.**
+- The private tree has only Python programs. Across all packs there are 205 `reference/` files and 595 `incorrect/` files, and all are `.py`. No batch-12 pack has a JavaScript, Java or C++ reference or incorrect program.
+- `sbx_batch12` checks only the Python reference, which is the authoritative source for expected outputs. It has no per-language leg.
+- Writing those reference and ghost programs would be new pack content. That is a content decision for Brighton and the author, so I did not write them.
+- Blocker: the JavaScript, Java and C++ legs of the four-language gate need a reference and incorrect programs for each of the 10 packs, plus a test leg that runs them. Until then the reference-and-ghost gate is only proven for Python.
+
+Task 4.3 stays unticked.
