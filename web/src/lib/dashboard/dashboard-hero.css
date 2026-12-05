@@ -79,6 +79,18 @@
     min-height: 128px;
   }
 
+  /* The art zone is only 128 px high here and clips overflow, so the wraith shrinks to 72 by 96 and sits 8 px
+     from the top; its feet then end at 104 px, clear of the clip even at the top of its float. */
+  .dashboard-hero .wraith-slot {
+    top: 8px;
+    width: 72px;
+  }
+
+  .dashboard-hero .wraith-slot :global(img) {
+    width: 72px;
+    height: 96px;
+  }
+
   .dashboard-hero .hero-text {
     grid-area: text;
   }
