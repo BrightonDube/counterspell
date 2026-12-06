@@ -4,6 +4,7 @@
   import { SvelteMap } from 'svelte/reactivity';
   import { byteLength } from '../contract';
   import MonacoEditor from '../editor/MonacoEditor.svelte';
+  import { editorRecovery } from '../editor/editor-recovery';
   import type { RunMode } from '../runs/api';
   import type { RunRequest } from './run-session';
   import type { LanguageSummary, ProblemDetail } from '../api/types';
@@ -59,10 +60,24 @@
   let editorState = $state<'loading' | 'ready' | 'failed'>('loading');
   let localRetry = $state(0);
   const attemptKey = $derived(retryKey + localRetry);
-
+  // True when a failed retry could not reload the page by itself (one automatic reload per minute).
+  let reloadOffered = $state(false);
   function retryEditor(): void {
     editorState = 'loading';
     localRetry += 1;
+  }
+  /** Writes every pending draft now, so a reload never loses the learner's code. */
+  function saveDrafts(): void {
+    session?.dispose();
+  }
+  // Failures are counted page-wide: a second one in a row reloads the page once, after the drafts are written.
+  function editorFailed(): void {
+    editorState = 'failed';
+    reloadOffered = editorRecovery.failed(saveDrafts) === 'blocked';
+    onfailed?.();
+  }
+  function reloadPage(): void {
+    editorRecovery.reloadNow(saveDrafts);
   }
 
   // The catalogue only ever lists enabled languages, so the list is used as is.
@@ -130,7 +145,6 @@
   });
 
   const source = $derived(session && current ? session.source(current) : '');
-
   // The session is not reactive, so the byte count follows a copy of the text kept here.
   let liveSource = $derived(source);
   const sourceBytes = $derived(byteLength(liveSource));
@@ -190,9 +204,9 @@
         <button
           type="button"
           class="min-h-11 rounded border border-border-strong px-4 text-text"
-          onclick={retryEditor}
+          onclick={reloadOffered ? reloadPage : retryEditor}
         >
-          Try again
+          {reloadOffered ? 'Reload page' : 'Try again'}
         </button>
       </div>
     {/if}
@@ -204,12 +218,11 @@
           label={`${currentName} solution editor`}
           onready={() => {
             editorState = 'ready';
+            reloadOffered = false;
+            editorRecovery.ready();
             onready?.();
           }}
-          onfailed={() => {
-            editorState = 'failed';
-            onfailed?.();
-          }}
+          onfailed={editorFailed}
           onChange={(next) => {
             session?.setSource(current, next);
             liveSource = next;
