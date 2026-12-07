@@ -44,16 +44,22 @@ educational_value = "Root-to-leaf DFS or recursion on an array-encoded binary tr
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [bit-count]
-review_status = "reviewed"
+review_status = "corrected"
 change_class = "editorial"
 defects_found = [
-  "Input says the maximum is 2^53 - 1. Constraints say 2^60 (1152921504606846976). The schema says 9007199254740991 (2^53 - 1). 2^60 is outside the JavaScript safe-integer range, so the Constraints promise inputs the judge cannot send.",
-  "Contract text is 50 words, among the shortest in the catalogue (LANG-THIN).",
+  "Input said the maximum is 2^53 - 1, Constraints said 2^60, the schema says 9007199254740991 (2^53 - 1). Verified: two of the hidden cases are above 2^32, so the true bound is 2^53 - 1 and the 2^60 line was wrong.",
+  "Contract text was among the shortest in the catalogue (LANG-THIN).",
+  "JavaScript bitwise operators work on 32 bits. The JavaScript fixture uses division to move through the bits, so an arithmetic JavaScript solution passes the whole hidden set. Verified in the sandbox.",
 ]
-corrections = []
+corrections = [
+  "Statement and Constraints now agree with the schema: `0 <= n <= 9007199254740991` (`2^53 - 1`). Decision: keep the 2^53 - 1 contract instead of lowering the bound to 2^31 - 1. Lowering it would remove the top-of-range hidden cases and change what is tested. Keeping it changes nothing for solutions that already pass, because the hidden set is unchanged.",
+  "The Notes now say that `n` does not fit in 32 bits (Java `long`, C++ `long long`) and that JavaScript `&` and `>>` cut a number to 32 bits, so a JavaScript solution should use `%` and `Math.floor(n / 2)` on the whole number.",
+  "Statement in format v2 in plain language, each example with its binary form. Hints in plain language. `pack_version` 1 to 2.",
+  "Samples, hidden cases, reference, generator and ghost programs unchanged (checked by diff). Difficulty stays easy. One ghost explanation was wrong (it said the top of the range holds a single set bit; the top of the range has 53) and was corrected.",
+]
 proposed_difficulty = "easy"
 educational_value = "Counting set bits with shifts and masks or repeated division. JavaScript bitwise operators work on 32 bits, so a 53-bit input needs a division-based approach there."
-verification = "public half read. Private half not read. Sandbox not run."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [bit-isolate]
 review_status = "reviewed"
