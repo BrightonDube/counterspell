@@ -5,6 +5,8 @@
 # Usage:
 #   scripts/pack-report-stamp.sh hash  <slug>
 #       Prints the importer's combined content hash of the pack as committed (see below).
+#   scripts/pack-report-stamp.sh hashes <slug>
+#       Prints two lines: the content hash, then the evidence hash (see below).
 #   scripts/pack-report-stamp.sh stamp <reports-dir> <slug> <kind> <pass|fail> <summary>
 #       Writes <reports-dir>/<slug>.<kind>.toml. <kind> is validator, sandbox, oracle or review.
 #       <summary> is counts and plain words only (letters, digits, spaces and , . : ; ( ) / + = -).
@@ -13,6 +15,12 @@
 # "<tree>/<path>\0<sha256 of the file>\n" lines of the top-level files plus `reference/` and
 # `incorrect/`, read from git blobs, with the approval record left out. It is NOT the manifest
 # hash printed by pack-assemble.sh, which also covers `fixtures/` and working-tree bytes.
+# The approval record names this hash.
+#
+# A report also names a second hash, `evidence_sha256`: the same form over EVERY committed file of
+# the pack in both trees, `fixtures/` included, still without the approval record. The importer does
+# not read `fixtures/`, but the four-language fixture gate does, so a report must go stale when a
+# fixture changes. The approver refuses a report unless both hashes match the committed pack.
 #
 # A stamp is refused when the pack has uncommitted changes in either tree, so a report always
 # names a committed state. Reports hold no hidden value: only the slug, the kind, the result,
@@ -68,7 +76,7 @@ content_hash() {
     git -C "$private_root" rev-parse --verify --quiet "$private_ref^{commit}" > /dev/null \
         || die 4 "the private ref is not a commit"
     python3 "$script_dir/pack-content-hash-git.py" \
-        "$public_root" "$public_ref" "packs/" "$private_root" "$private_ref" "packs/" "$slug" \
+        "$public_root" "$public_ref" "packs/" "$private_root" "$private_ref" "packs/" "$slug" "$@" \
         || die 4 "could not compute the content hash for $slug"
 }
 
@@ -76,6 +84,12 @@ cmd_hash() {
     [[ $# -eq 1 ]] || die 2 "usage: pack-report-stamp.sh hash <slug>"
     check_slug "$1"
     content_hash "$1"
+}
+
+cmd_hashes() {
+    [[ $# -eq 1 ]] || die 2 "usage: pack-report-stamp.sh hashes <slug>"
+    check_slug "$1"
+    content_hash "$1" --evidence
 }
 
 cmd_stamp() {
@@ -94,8 +108,10 @@ cmd_stamp() {
         die 3 "the summary may hold counts and plain words only"
     fi
     check_clean "$slug"
-    local hash
-    hash="$(content_hash "$slug")"
+    local hash evidence both
+    both="$(content_hash "$slug" --evidence)"
+    hash="${both%%$'\n'*}"
+    evidence="${both#*$'\n'}"
     local when="${PACK_STAMP_DATE:-$(date +%F)}"
     mkdir -p -- "$reports_dir"
     {
@@ -103,6 +119,7 @@ cmd_stamp() {
         printf 'kind = "%s"\n' "$kind"
         printf 'result = "%s"\n' "$result"
         printf 'content_sha256 = "%s"\n' "$hash"
+        printf 'evidence_sha256 = "%s"\n' "$evidence"
         printf 'recorded_at = "%s"\n' "$when"
         printf 'summary = "%s"\n' "$summary"
     } > "$reports_dir/$slug.$kind.toml"
@@ -114,6 +131,7 @@ command="$1"
 shift
 case "$command" in
     hash) cmd_hash "$@" ;;
+    hashes) cmd_hashes "$@" ;;
     stamp) cmd_stamp "$@" ;;
-    *) die 2 "unknown command; use hash or stamp" ;;
+    *) die 2 "unknown command; use hash, hashes or stamp" ;;
 esac

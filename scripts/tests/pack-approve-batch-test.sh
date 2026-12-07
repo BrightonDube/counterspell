@@ -109,6 +109,28 @@ print(hashlib.sha256(canon).hexdigest())
 PY
 }
 
+# Hand-written expected evidence hash: the same canonical form over EVERY file of the pack in both
+# trees (fixtures and dotfiles included), without the record.
+expected_evidence() {
+    python3 - "$tmp/$1/public/packs/$2" "$tmp/$1/private/packs/$2" <<'PY'
+import hashlib
+import os
+import sys
+
+entries = {}
+for prefix, base in (("public", sys.argv[1]), ("private", sys.argv[2])):
+    for root, _dirs, files in os.walk(base):
+        for name in files:
+            full = os.path.join(root, name)
+            rel = os.path.relpath(full, base).replace(os.sep, "/")
+            if rel == "approval.toml":
+                continue
+            entries[f"{prefix}/{rel}"] = hashlib.sha256(open(full, "rb").read()).hexdigest()
+canon = b"".join(f"{p}\0{entries[p]}\n".encode() for p in sorted(entries))
+print(hashlib.sha256(canon).hexdigest())
+PY
+}
+
 # Case 1: all reports present and fresh. Both records are written with the right fields.
 make_world happy
 stamp_reports happy demo-a
@@ -286,6 +308,51 @@ line="$(PACK_PUBLIC_ROOT="$tmp/stampout/public" PACK_PRIVATE_ROOT="$tmp/stampout
     "$stamp" stamp "$tmp/stampout/reports" demo-a sandbox pass "S10 filled, 3 of 3 ghosts")"
 want_prefix="$(expected_hash stampout demo-a | cut -c1-12)"
 if [[ "$line" == "stamped demo-a sandbox pass $want_prefix" ]]; then pass; else fail "stamp output '$line' wanted prefix $want_prefix"; fi
+
+# Case 17: a report holds both hashes. The evidence hash covers fixtures; the content hash does not.
+want_content="$(expected_hash stampout demo-a)"
+want_evidence="$(expected_evidence stampout demo-a)"
+report="$tmp/stampout/reports/demo-a.sandbox.toml"
+if grep -qx "content_sha256 = \"$want_content\"" "$report" && grep -qx "evidence_sha256 = \"$want_evidence\"" "$report" \
+    && [[ "$want_content" != "$want_evidence" ]]; then
+    pass
+else
+    fail "the report does not hold the expected content and evidence hashes"
+fi
+
+# Case 18: a commit that changes only a fixture, after the reports were stamped, makes them stale.
+# The importer's hash does not move (it skips fixtures), so only the evidence hash can catch this.
+make_world fixturecommit
+stamp_reports fixturecommit demo-a
+stamp_reports fixturecommit demo-b
+hash_before="$(expected_hash fixturecommit demo-b)"
+printf 'def solve(values):\n    return 42\n' > "$tmp/fixturecommit/public/packs/demo-b/fixtures/python/known_correct.py"
+git_in "$tmp/fixturecommit/public" add packs
+git_in "$tmp/fixturecommit/public" commit -q -m "change only a fixture"
+run_approve fixturecommit
+if [[ "$(expected_hash fixturecommit demo-b)" == "$hash_before" && "$status" -eq 1 \
+    && "$out" == *"REFUSED demo-b"* && "$out" == *"stale"* && "$out" == *"fixture"* && "$out" != *"REFUSED demo-a"* \
+    && ! -e "$(private_record fixturecommit demo-a)" && ! -e "$(private_record fixturecommit demo-b)" ]]; then
+    pass
+else
+    fail "fixture-only commit: status $status, out '$out'"
+fi
+# Stamping again on the new commit makes the batch approvable.
+stamp_reports fixturecommit demo-b
+run_approve fixturecommit
+if [[ "$status" -eq 0 && -f "$(private_record fixturecommit demo-b)" ]]; then pass; else fail "re-stamp after a fixture change: status $status, out '$out'"; fi
+
+# Case 19: a report written before evidence hashes existed (no evidence_sha256 line) is stale.
+make_world oldreport
+stamp_reports oldreport demo-a
+stamp_reports oldreport demo-b
+sed -i '/^evidence_sha256 = /d' "$tmp/oldreport/reports/demo-a.review.toml"
+run_approve oldreport
+if [[ "$status" -eq 1 && "$out" == *"REFUSED demo-a"* && "$out" == *"review report is stale"* ]]; then
+    pass
+else
+    fail "report without an evidence hash: status $status, out '$out'"
+fi
 
 printf 'pack-approve-batch tests: %s passed, %s failed\n' "$passed" "$failed"
 [[ "$failed" -eq 0 ]]

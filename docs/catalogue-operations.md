@@ -138,9 +138,9 @@ batch from `docs/catalogue-audit/batches.toml` and, for each pack:
 
 1. checks the layout with `scripts/pack-assemble.sh` (no private file in the public tree, no links);
 2. refuses when either checkout has uncommitted or untracked files for that pack;
-3. recomputes the combined content hash from the committed files;
-4. refuses unless a `validator`, `sandbox`, `oracle` and `review` report exists for that exact hash,
-   each with `result = "pass"`.
+3. recomputes the combined content hash and the evidence hash (see below) from the committed files;
+4. refuses unless a `validator`, `sandbox`, `oracle` and `review` report exists for that exact pair
+   of hashes, each with `result = "pass"`.
 
 If any pack is refused, nothing is written. If all pass, it writes one record per pack into the
 **private** checkout and prints the `git` command that commits them. It does not commit, push or
@@ -154,21 +154,32 @@ top-level files plus `reference/` and `incorrect/`, without the record itself an
 that `pack-assemble.sh` prints also covers `fixtures/`, so it is a different number and is not
 used for the record. `pack-assemble.sh` still runs as the layout check.
 
+**Evidence hash.** A report names a second hash, `evidence_sha256`: the same form over every
+committed file of the pack in both checkouts, `fixtures/` and dotfiles included, still without the
+record. The importer does not read `fixtures/`, but the four-language fixture gate does, so a fixture
+change must make the old reports stale. The approver therefore refuses a report unless both the
+content hash and the evidence hash match the committed pack. `scripts/pack-report-stamp.sh hashes
+<slug>` prints the two hashes (content first, evidence second).
+
 **Reports.** A report is one small file per pack and kind, `<slug>.<kind>.toml`, with `slug`,
-`kind`, `result`, `content_sha256`, `recorded_at` and a `summary` of counts and plain words. The
+`kind`, `result`, `content_sha256`, `evidence_sha256`, `recorded_at` and a `summary` of counts and
+plain words. The
 default folder is `target/pack-reports/<batch>/` in the public checkout (git ignores it). They are
 written by `scripts/pack-report-stamp.sh` after the gate ran on the committed pack:
 
 ```text
 scripts/pack-report-stamp.sh stamp target/pack-reports/batch-01 <slug> <validator|sandbox|oracle|review> <pass|fail> "<counts only>"
 scripts/pack-report-stamp.sh hash <slug>
+scripts/pack-report-stamp.sh hashes <slug>
 ```
 
-A stamp is refused when the pack has uncommitted changes. If a pack changes afterwards, its old
-reports no longer match the new hash and the approver refuses them as stale. Run the gates again
-and stamp again.
+A stamp is refused when the pack has uncommitted changes. If any file of the pack changes
+afterwards (a hint, a reference, a fixture), its old reports no longer match and the approver
+refuses them as stale. A report written before evidence hashes existed has no `evidence_sha256`
+and is stale too. Run the gates again and stamp again.
 
-**The command.** From the public checkout, with `COUNTERSPELL_PACKS_PRIVATE_ROOT` set:
+**The command.** From the public checkout, with `COUNTERSPELL_PACKS_PRIVATE_ROOT` set (the scripts
+are executable; `bash scripts/pack-approve-batch.sh ...` works the same where the file mode is not kept):
 
 ```text
 scripts/pack-approve-batch.sh batch-01 --dry-run

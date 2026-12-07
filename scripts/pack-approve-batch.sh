@@ -21,9 +21,11 @@
 # For every pack in the batch it:
 #   1. checks the layout with pack-assemble.sh (no private file in the public tree, no links);
 #   2. refuses when either tree has uncommitted changes for the pack;
-#   3. recomputes the content hash the importer checks (see pack-report-stamp.sh);
-#   4. refuses unless a validator, sandbox, oracle and review report exists for that exact hash,
-#      each with result = "pass" (reports come from pack-report-stamp.sh).
+#   3. recomputes the content hash the importer checks and the evidence hash over every committed
+#      file of the pack (see pack-report-stamp.sh);
+#   4. refuses unless a validator, sandbox, oracle and review report exists for that exact pair of
+#      hashes, each with result = "pass" (reports come from pack-report-stamp.sh). A report with no
+#      evidence hash, or one stamped before a fixture changed, is stale.
 # If any pack is refused, nothing is written. Otherwise it writes one record per pack into the
 # private tree, and prints the git command that commits them. It never commits, pushes or imports.
 #
@@ -156,7 +158,10 @@ print(value)
     [[ -n "$version" ]] || reasons+=("meta.toml has no readable pack_version at the public ref")
 
     hash=""
-    if hash="$(bash "$stamp" hash "$slug" 2> "$scratch/hash.err")"; then
+    evidence=""
+    if hashes="$(bash "$stamp" hashes "$slug" 2> "$scratch/hash.err")"; then
+        hash="${hashes%%$'\n'*}"
+        evidence="${hashes#*$'\n'}"
         # The record itself is left out: this script writes it, and it is not part of the hash.
         skip=":(exclude)packs/$slug/approval.toml"
         if ! git -C "$public_root" diff --quiet "$public_ref" -- "packs/$slug" "$skip" \
@@ -184,10 +189,13 @@ print(value)
             report_kind="$(report_field "$file" kind)" || report_kind=""
             report_result="$(report_field "$file" result)" || report_result=""
             report_hash="$(report_field "$file" content_sha256)" || report_hash=""
+            report_evidence="$(report_field "$file" evidence_sha256)" || report_evidence=""
             if [[ "$report_slug" != "$slug" || "$report_kind" != "$kind" ]]; then
                 reasons+=("$kind report is for another pack or kind")
             elif [[ "$report_hash" != "$hash" ]]; then
                 reasons+=("$kind report is stale (hash differs)")
+            elif [[ "$report_evidence" != "$evidence" ]]; then
+                reasons+=("$kind report is stale (a file of the pack, such as a fixture, changed since the gate ran, or the report has no evidence hash)")
             elif [[ "$report_result" != pass ]]; then
                 reasons+=("$kind report did not pass")
             fi
