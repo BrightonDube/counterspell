@@ -2,7 +2,7 @@
 Two-way splits grow into `ways` unlabelled heaps — the search assigns marks to heap totals and must dedupe symmetric group orderings.
 
 ## Why it is original
-The unlabelled-heaps wording, the ways bound and the dedupe requirement were written for this pack.
+The unlabelled-groups wording, the ways bound and the dedupe requirement were written for this pack.
 
 ## Patterns used
 Group-assignment backtracking with a fill-order canonicalisation: the next mark may only join a used heap or the first empty one.

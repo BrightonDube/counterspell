@@ -81,17 +81,21 @@ educational_value = "Lowest-set-bit extraction. Valuable if the learner works ou
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [ember-partition]
-review_status = "reviewed"
+review_status = "corrected"
 change_class = "behavioural"
 defects_found = [
-  "One hidden case (hidden.toml index 15) has `ways` outside the schema range 1 to 4. The engine's schema check would reject it.",
-  "Input is one line with no types or ranges; the ranges appear only in Constraints.",
-  "That every mark must be used, and that the answer is 0 when `ways` exceeds the number of marks, are implied by 'split into non-empty heaps' but never stated.",
+  "One hidden case had `ways` outside the schema range 1 to 4. Verified in hidden.toml.",
+  "Input was one line with no types or ranges.",
+  "The reference counts splits of numbered positions (equal values are still different numbers), requires every group to be non-empty, and returns 0 when `ways` exceeds the number of marks or the list is empty. None of that was written down.",
 ]
-corrections = []
+corrections = [
+  "The out-of-schema case was replaced with a valid hand-derived case. The old (input, expected) pair is retired in `retired-values.toml`, with a rotation record for version 2. After a rotation the importer skips the enumerated prefix of the generated stream, so the generated hidden cases are drawn from the seeded tail only.",
+  "Statement in format v2, plain language: Input with types and ranges, positions rule, unordered groups, empty and too-many-groups rules, zero rule; each example with a plain reason. Hints in plain language. `pack_version` 1 to 2.",
+  "Samples, reference and ghost programs unchanged. Ghost explanations reworded.",
+]
 proposed_difficulty = "hard"
 educational_value = "Counting unlabelled equal-sum partitions with backtracking and symmetry control."
-verification = "public half read; hidden-case schema check by script (index and reason only). Reference not read. Sandbox not run."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [rune-brackets]
 review_status = "reviewed"
