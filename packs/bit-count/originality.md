@@ -2,7 +2,7 @@
 Population count over a bound that forces a real shift loop, not a byte table.
 
 ## Why it is original
-The spark wording, the 2^60 bound and the ghost set were written for this pack.
+The wording, the 2^53 - 1 bound and the ghost set were written for this pack.
 
 ## Patterns used
 Shift-and-mask loop, or the n & (n-1) clear-lowest trick.

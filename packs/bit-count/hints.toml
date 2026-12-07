@@ -1,10 +1,10 @@
 [[hint]]
 rung = 1
-text = "Shift right one bit at a time and add n & 1 — stop when nothing remains."
+text = "Look at the lowest binary digit of `n` with `n % 2` (or `n & 1`). Then divide `n` by `2` (or shift it right by one bit). Repeat until `n` is `0`."
 
 [[hint]]
 rung = 2
-text = "`n & (n - 1)` clears the lowest spark; counting clears also works."
+text = "In Python, Java and C++, `n & (n - 1)` removes the lowest `1` bit. Count how many times you can do that before `n` is `0`."
 
 [[hint]]
 rung = 3
@@ -12,4 +12,4 @@ text = "```\ncount = 0\nwhile n: count += n & 1; n >>= 1\n```"
 
 [[hint]]
 rung = 4
-text = "Return the spark count."
+text = "Return the count. In JavaScript, use `n % 2` and `Math.floor(n / 2)` instead of `&` and `>>`."

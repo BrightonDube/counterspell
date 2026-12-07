@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Each mark joins one of `ways` heaps; prune a heap whose running sum would pass the target."
+text = "Put the numbers into the `ways` groups one at a time. The target for each group is the total of all numbers divided by `ways`. Stop a branch as soon as a group's total goes over the target."
 
 [[hint]]
 rung = 2
-text = "To kill heap orderings: a mark may only join a heap already holding marks, or the first empty heap."
+text = "To avoid counting the same split in a different group order: a number may only join a group that already has numbers, or the first empty group."
 
 [[hint]]
 rung = 3
-text = "```\ntarget = sum/ways\ngo(i): for each heap with room, add marks[i]\n  skip the next empty heaps after trying the first\n```"
+text = "```\ntarget = sum / ways\ngo(i): for each group with room, add marks[i]\n  after trying the first empty group, skip the other empty groups\n```"
 
 [[hint]]
 rung = 4
-text = "Return the split count."
+text = "Count a split only when every group is non-empty. Return the number of splits."

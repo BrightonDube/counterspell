@@ -1,0 +1,184 @@
+# Tasks: catalogue-quality-overhaul
+
+Status: draft for gate CQO-W0. Each task is sized for about 30 minutes. Pack batches are larger and are marked.
+
+Markers:
+- `[P]` can run in parallel with other tasks in its wave. In this repository only one agent builds at a time, so treat `[P]` as "no ordering constraint".
+- `[S]` sequential.
+- `[SUPERVISED]` touches approval, hidden data, hooks or the publish path. Brighton reviews the diff first.
+- `[HUMAN]` only Brighton or the operator can do it.
+- `[GATE]` a checkpoint. Later work waits.
+
+Conventions for every task:
+- Production Rust has no `unwrap()`, `expect()` or `unsafe`. Tests may `expect` with a message.
+- Red, green, refactor. Write the failing test first and watch it fail for the expected reason.
+- Expected values in tests are hand-derived literals. Canary strings for hidden data are fixed values such as `CANARY-HIDDEN-cqo`.
+- Every Rust task ends with a Rust lesson of 3 to 5 plain lines.
+- Rust gate: `cargo fmt --all -- --check`, `CARGO_BUILD_JOBS=4 cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`, `CARGO_BUILD_JOBS=4 cargo test --workspace --all-features --locked`. One cargo command at a time, one `./target` tree.
+- Web gate: `cd web && npm run check && npm run build && npm run test`.
+- No task prints, logs or commits a hidden value. Run `scripts/pack-secret-scan.sh` on any report before it is written to the public tree.
+- No task runs pack code on the host.
+- No task commits, pushes or merges until Brighton names the branch and says yes (Q1).
+
+## Progress counters (updated by hand at the end of each batch; the tracker is the source)
+
+Total 205 · reviewed 0 · corrected 8 · verified 0 · blocked 0
+
+---
+
+## Wave 0: approval and decisions
+
+- [x] **CQO-W0 [GATE] [HUMAN] (15 min) Approve this spec and answer Q1 to Q7**
+  - Done 7 Dec 2026. Q1 to Q8 answered (Q7 defaulted), recorded in `docs/kiro-log/catalogue-quality-overhaul-blockers.md` and `.kiro/steering/brighton-decisions.md`. Q9 (solved status for replaced packs) is open and does not block edits.
+  - Branch work done 7 Dec: both repos are on `fix/catalogue-quality-overhaul`; two worktrees removed; the guard allows exactly that branch name (`scripts/kiro-hooks/branch-allow.txt`, 39 guard tests pass).
+
+---
+
+## Wave 1: inventory and tracker (done in discovery, to be committed)
+
+- [x] **T01 Audit script and tracker** (`scripts/pack-audit.py`, `docs/catalogue-audit/tracker.toml`, `SUMMARY.md`)
+  - Done 6 Dec 2026: 205 public packs, 205 private halves on `origin/main`, tracker written, manual fields preserved on re-run.
+  - Remaining: add a test (T02) and commit after Q1.
+- [ ] **T02 [S] Test the audit script** (`scripts/tests/pack_audit_test.py`)
+  - Build a fixture pack tree under a temp dir with one pack per defect class (outside-schema hidden case, example with wrong argument count, contradictory bounds, "whole number" with negatives, escaped backtick). Assert each deterministic code fires on exactly its pack and that a clean fixture has none. Assert a manual field survives a second run.
+  - Verify: `python3 -m unittest scripts/tests/pack_audit_test.py`.
+- [ ] **T03 [S] Pack-secret check for reports** (`scripts/pack-secret-scan.sh` usage)
+  - Run the scan over `docs/catalogue-audit/`. Add a canary test: a tracker line containing a fixture hidden value makes the scan fail.
+  - Verify: scan exits 0 on the real files and 1 on the canary fixture.
+
+---
+
+## Wave 2: page and importer (no pack changes)
+
+- [ ] **T04 [S] Drop the duplicated title** (`web/src/lib/workspace/spell-view.ts`, `spell-view.test.ts`)
+  - Red: a statement starting `# Title` with `problem.title === 'Title'` must not produce a heading block with that text. Green: add a `title` flag to `dedupeStatement`, set from `problem.title` in `spellView`. A heading that differs from the title stays.
+  - Verify: web gate.
+- [ ] **T05 [S] Sample explanations: grimoire** (`crates/grimoire/src/meta.rs`, `samples.rs`)
+  - Red: `[[samples]] explanation = "..."` parses; 241 characters is `EXP-01`; HTML is `EXP-01`; absent is allowed. Green: add the optional field to the sample struct and the check. Old packs still parse (no `deny_unknown_fields` regression: add the key to the allowed set).
+  - Verify: Rust gate for `counterspell-grimoire`.
+- [ ] **T06 [S] Sample explanations: importer and API** (`crates/catalogue-cli/src/load.rs`, `crates/judge/src/catalogue/`, `crates/server/src/catalogue/`)
+  - Red: a sample with an explanation reaches `examples[].explanation` in the API JSON; a sample without it omits the key. Green: carry the field. No migration is needed if `examples` is stored as JSON; confirm in `migrations/` first. If a column change is needed, stop and ask (Q-migration).
+  - Verify: Rust gate; `pg_` tests when the throwaway database is available.
+- [ ] **T07 [S] Sample explanations: web** (`web/src/lib/api/types.ts`, `spell-view.ts`, `SpellTab.svelte`, tests)
+  - Red: `parseSample` keeps `explanation` (string, max 240) and rejects a non-string. `formatSampleRow` returns it. Green: render it under the row as plain text. Use Steel Night tokens, Geist 15/24 body, no new motion. Apply `.kiro/skills/impeccable` and `svelte-core-bestpractices`.
+  - Verify: web gate. Visual check of one simple, one graph-like and one matrix pack (T08).
+- [ ] **T08 [S] Render regression tests** (`web/src/lib/workspace/*.test.ts`)
+  - One test per CQO-33 item: duplicate title, duplicate constraints, duplicate examples, duplicate signature, literal backticks (an escaped backtick in input shows as text, not as code), stale content after a version change (new `statementMarkdown` replaces old blocks), nested-array sample formatting.
+  - Verify: web gate.
+- [ ] **T09 [S] Look at it in a browser** (`.kiro/specs/catalogue-quality-overhaul/render-evidence.md`)
+  - Run the dev stack, open `alloc-rite` (simple), `ebb-road` (graph encoding), `bst-ward` (tree encoding), `bit-count` (large numbers) and `grid-nook` (nested arrays) at 1440 wide and 390 wide. Record what was seen. Playwright is allowed (16 Nov decision) if the stack runs. Otherwise mark `[HUMAN]` with the exact URLs.
+
+---
+
+## Wave 3: validator
+
+All tasks: `counterspell-grimoire`. Each adds its codes to `codes.rs` (and the `ALL` list and the uniqueness test), writes tests first, and updates `packs/README.md`.
+
+- [ ] **T10 [S] `HID-01`, `HID-02`, `HID-04`** (`hidden.rs`, `pack.rs`)
+  - Red: a fixture with a hidden case outside the schema fires `HID-01` with pointer `/case/<i>/input` and no value in the message; a case equal to a sample, a ghost input or another case fires `HID-02`; fewer than 8 cases, a missing `why`, or the wrong expected type fires `HID-04`. Public-only mode skips with a note.
+- [ ] **T11 [S] `HID-03`** (retired values)
+  - Implement the hash check already specified. Canary test: a retired hash match reports the pointer only.
+- [ ] **T12 [S] `STM-03`, `STM-04`** (`statement.rs`)
+  - Example bullets match authored samples and the function's argument count; each parameter appears as a bullet in `## Input`. Fixtures: `digit-rite` shape (wrong expected), `kindred-path` shape (wrong argument count), a missing parameter.
+- [ ] **T13 [P] `STM-05`, `STM-07`, `STM-10`** (`statement.rs`)
+  - Escaped or unbalanced backticks; "whole number" with a negative bound; empty or misplaced `## Notes`. Update `HEADINGS` handling so `Notes` is optional between `Output` and `Examples`.
+- [ ] **T14 [S] `STM-06`** (`statement.rs`, `meta.rs`)
+  - Statement numbers versus schema bounds, with `2^k` and `10^k` evaluation. Fixture: the `bit-count` shape (`2^53 - 1`, `2^60` and schema `9007199254740991`).
+- [ ] **T15 [P] `MET-10`, `MET-11`, `MET-12`, `TAX-01`** (`meta.rs`)
+  - Subtitle rules; safe integer range and bit-width; accumulator warning; retired and unknown taxonomy. Add `[[retired_concepts]]` parsing to `catalogue.toml` handling.
+- [ ] **T16 [P] `STM-08`, `STM-09`** (`statement.rs`, `packs/style.toml`)
+  - Themed-jargon warning from `packs/style.toml`; word and sentence-length warnings. The list starts with the ten words in the brief and the wider list in `scripts/pack-audit.py` (sigils, embers, lanterns, vault, petitioners and similar). Since 7 Dec 2026 22:15 it flags themed wording anywhere in the contract text, the Task/scenario paragraph included; only the `# Title` line and text in backticks (function and parameter names) are exempt. `scripts/pack-audit.py` already does this. Format v2's optional `## Notes` heading is accepted by the validator (done in T22 part 1); the empty-Notes check (`STM-10`) is still open.
+- [ ] **T17 [S] `DUP-01`** (`contract.rs`)
+  - Normalised contract fingerprint (parameter types, return type, schema bounds). Warn when another pack matches and concepts overlap. `--all` mode only.
+- [ ] **T18 [S] `DES-01`** (`design.rs`)
+  - Private `design.md` keys and `distinct_from` slugs. Required for a new pack or one whose `pack_version` is higher than its last approved version; legacy packs are exempt until their batch.
+- [ ] **T19 [S] [SUPERVISED] Wire the new checks into `scripts/pack-batch.sh`, `scripts/pack-assemble.sh` callers and CI** (`.github/workflows/ci.yml`)
+  - Public CI keeps `--public`. A separate documented operator command validates assembled trees. CI wiring waits for Q4.
+  - Verify: CI dry run is not possible locally. Run the commands CI runs.
+- [ ] **T20 [S] Run the validator on all 205 packs** (`docs/catalogue-audit/validator-baseline.md`)
+  - Counts per code and pack list only. This is the baseline the batches reduce to zero errors. Update the tracker's finding lists.
+
+---
+
+## Wave 4: existing pack remediation
+
+Rules for every batch:
+
+- Work from the tracker. A batch is the next 10 packs with `review_status = "unreviewed"`, ordered by defect count, then slug. Hard-defect packs go first: `digit-rite`, `kindred-path`, `bit-count`, `bit-isolate`, `ember-partition`, `rune-brackets`, `slice-count`, `tally-frames`, `sigil-board`, `retry-dedup`.
+- For each pack, read `problem.md`, `meta.toml`, `hints.toml`, `originality.md`, and from the private tree `reference/solution.py`, `hidden.toml`, `generator.toml`, `known_ghosts.toml`, `incorrect/*.py`. Reading hidden values in a session is allowed. Writing them anywhere public is not.
+- Write the tracker entry first (defects found, proposed class), then fix, then record the corrections.
+- A wording-only change must leave samples, hidden cases and reference untouched. Check by diff.
+- A pack whose contract is wrong gets a **behavioural** class, a bumped `pack_version`, and waits for approval (CQO-3, CQO-41).
+- After each batch: validator, sandbox run with oracle, `pack-secret-scan.sh`, `pack-review-digest.sh`, tracker totals updated.
+- Per-pack checklist: statement clarity, input spec, output spec, examples, constraints, difficulty, tags, hints, reference, hidden cases, generator, ghosts, educational value, duplicates, cross-language fit.
+
+Known findings to verify (do not assume): `alloc-rite`, `min-add`, `bead-run`, `lru-rite`, `key-last`, `dot-rite`, `row-join`, `mod-toll`, `ebb-road`, `bst-ward`, `toll-hop`, `glow-sum`, `nth-tail`, `rune-gap`, `bit-count`, `loop-flag`, `rune-dial`, `wall-span`, `rect-span`, `kth-ember`, `tail-mark`, `near-mark`, `lit-order`, `key-count`, `word-ward`, `null-join`, `grid-nook`, `top-marks`, `quad-mark`, `brew-pace`, `join-span`, `rate-gate`, `norm-rite`, `rank-gain`, `next-rune`, `wood-span`, `ward-rows`, `rune-toll`, `mask-rite`, `coin-rite`, `wrap-rite`. The audit also confirmed `digit-rite` (statement example is wrong; the reference and sample agree) and `kindred-path` (example arity and an Input/Constraints contradiction).
+
+- [x] **T21 [HUMAN] [GATE] Q1 and Q3 answered, branch named, sandbox ready** before any batch. Done 7 Dec 2026. The first real container run is part of T22 and proves the local daemon.
+- [x] **T21b [S] [SUPERVISED] Tone checkpoint.** Answered 7 Dec 2026 22:11 SAST: voice kept (story 1 to 2 sentences, then the exact job, every rule written), traps out of public examples, `graphs` track added via T45. See `brighton-decisions.md`. Rewrite `alloc-rite`, `bst-ward` and `ebb-road` in statement format v2 and show Brighton the three statements. Do not start the other 202 until he approves the voice. Stop and wait for his answer.
+- [ ] **T21c [S] [SUPERVISED] `scripts/pack-approve-batch.sh`.** Brighton runs it; agents never do (hooks block them). It takes a batch name, recomputes each pack's hash with `pack-assemble.sh`, refuses unless clean validator, sandbox, oracle and review reports exist for that exact hash, writes the records into the private tree, and prints the commit command. Test with fixture trees and a fake report folder. Document the exact command in `docs/catalogue-operations.md`.
+- [ ] **T22 Batch 01 (10 packs, hard defects first)** (part 1 done 7 Dec 2026: `digit-rite`, `kindred-path`, `bit-count`, `bit-isolate`, `ember-partition`, `rune-brackets`, `slice-count`, `tally-frames` corrected; `sigil-board` and `retry-dedup` remain) · [ ] **T23 Batch 02** · [ ] **T24 Batch 03** · [ ] **T25 Batch 04** · [ ] **T26 Batch 05**
+- [ ] **T27 Batch 06** · [ ] **T28 Batch 07** · [ ] **T29 Batch 08** · [ ] **T30 Batch 09** · [ ] **T31 Batch 10**
+- [ ] **T32 Batch 11** · [ ] **T33 Batch 12** · [ ] **T34 Batch 13** · [ ] **T35 Batch 14** · [ ] **T36 Batch 15**
+- [ ] **T37 Batch 16** · [ ] **T38 Batch 17** · [ ] **T39 Batch 18** · [ ] **T40 Batch 19** · [ ] **T41 Batch 20**
+- [ ] **T42 Batch 21 (the last 5 packs)**
+  - Each batch is one commit per pack in the public repo (`catalogue-quality-overhaul T<nn>: <slug> <class>`) and one per pack in the private repo, staged by path.
+  - Each batch ends by recording counts in the tracker and the progress line above.
+- [ ] **T43 Duplicate and value assessment** (`docs/catalogue-audit/duplicates.md`)
+  - Take the 26 same-contract clusters and every `DUP-01` hit. For each, decide: legitimate progression (document the difference in both packs' `design.md` or tracker), merge candidate, or redesign candidate. Specific starting point: `rune-gap` and `mask-rite` (subset counting), `grid-nook`, `grille-paths`, and the tree and linked-list families.
+  - Output is a recommendation list. Replacing or retiring a published pack is a decision for Brighton (Q6).
+- [ ] **T44 Difficulty and taxonomy report** (`docs/catalogue-audit/difficulty-and-taxonomy.md`)
+  - Before and after tables. The `systems` split (D6) goes through T45.
+- [ ] **T45 [SUPERVISED] Taxonomy migration** (`packs/catalogue.toml`, importer, `migrations/` if needed)
+  - Add the four split concepts and the `[[retired_concepts]]` alias. Red: a filter on `systems` still returns its packs through the alias. Do not run a production migration (CQO-3).
+
+---
+
+## Wave 5: authoring pipeline
+
+- [ ] **T46 [S] Design stage S1b** (`.kiro/pipeline/prompts/S1b.md`, `.kiro/pipeline/checklists/author.md`, `crates/grimoire/src/pipeline/mod.rs`)
+  - Add S1b to the stage table and state model, write its prompt, add the design-record key list and refusal reasons (unsupported type, unrepresentable range, unsupported return). Test: a state file at S2 without a design record is refused.
+- [ ] **T47 [S] Rewrite the statement stage** (`.kiro/pipeline/prompts/S2.md`)
+  - Format v2 (D3), parameter bullets, encoding snippets, "complete first, then concise", natural English, define each technical term once, themed words allowed only in the scenario sentence. Add one good and one bad example drawn from the audit (anonymised, no hidden values).
+- [ ] **T48 [S] Update author and reviewer checklists** (`.kiro/pipeline/checklists/author.md`, `reviewer.md`)
+  - Add AU-12 onward and RV categories from D10. Keep IDs stable for existing items.
+- [ ] **T49 [S] Update `grimoire-pack-authoring` and `pack-review` skills** (`.kiro/skills/`)
+  - Remove "Keep it short". Add the format v2 summary, the difficulty rubric, the cross-language rules and the independence rule for reviewers. Remove any text that assumes the old combined layout. `kiro-power/skills/author-problem/SKILL.md` gets the same changes.
+- [ ] **T50 [S] Stage prompts S3 to S12** (`.kiro/pipeline/prompts/`)
+  - S3 (schema and metadata): JS-safe ranges, subtitle, explanations. S5 (hidden tests): hand-derived values, no reference-generated expected values, the `HID-*` checks. S6 (ghosts): realistic beginner mistakes. S10/S11: oracle run. S12: review gates.
+- [ ] **T51 [S] Oracle runner** (`crates/catalogue-cli/src/pack_runner.rs`, `crates/grimoire/src/oracle.rs`)
+  - `ORC-01`: reference versus `oracle/solution.py` on samples, hidden cases and 300 generated inputs, through the existing `PackRunner` in the sandbox only. Test with `FakeRunner` (no daemon). Real-daemon test is `sbx_` and `#[ignore]`.
+- [ ] **T52 [SUPERVISED] MCP authoring tools** (`crates/mcp/`)
+  - `validate_pack` reports the new codes. Add a `check_contract` tool (read-only: format v2, constraints versus schema, duplicate candidates). No tool writes `approval.toml` or sets `published`.
+- [ ] **T53 [S] Hooks** (`.kiro/hooks/`)
+  - A hook that runs `counterspell-grimoire validate` on a pack after a `problem.md` or `meta.toml` edit. A hook that refuses to save a file under `packs/` that contains a hidden-value canary.
+- [ ] **T54 [S] Fixture packs** (`crates/grimoire/tests/fixtures/`)
+  - Defective fixtures, one defect each (ambiguous statement missing a parameter, wrong example, contradictory bounds, out-of-schema hidden case, unsafe JS range, themed-jargon contract, duplicate contract). Good fixtures, two or three, that pass every deterministic check. All fixtures are invented problems with invented values.
+- [ ] **T55 [S] Reviewer rejection tests** (`.kiro/pipeline/` and `scripts/tests/`)
+  - A scripted check that the reviewer checklist, run against the defective fixtures, produces at least one `blocker` or open `major` per fixture and no hidden value in the output. Semantic judgement stays manual; the test checks the report shape and the gate arithmetic (`crates/grimoire/src/pipeline/review.rs`).
+- [ ] **T56 [S] Failure and correction loop test** (`pipeline/loop_cap.rs` tests)
+  - A failed round returns the pack to the stage named by the finding, the round counter restarts only for a new hash, and three failed rounds stop the pack.
+
+---
+
+## Wave 6: end-to-end verification
+
+- [ ] **T57 [S] Full validator run, all 205 packs, zero errors** (assembled trees). Counts in `docs/catalogue-audit/validator-final.md`.
+- [ ] **T58 [S] Full sandbox run with oracle for every pack.** `[HUMAN]` if the rootless daemon is not ready (Q3). Report pass counts per code only.
+- [ ] **T59 [S] Importer dry run** (`counterspell-catalogue` plan mode only). Expect `approval_mismatch` for every changed pack. That refusal is the correct result until re-approval.
+- [ ] **T60 [S] Application check** (render evidence for 8 packs across families). Playwright if available.
+- [ ] **T61 [S] Independent review of the whole remediation.** A fresh session, read-only, uses `.kiro/skills/code-review` and the reviewer checklist on a sample of at least 30 packs chosen by the tracker (every behavioural change, every hard-difficulty pack, every `DUP-01` hit, and a random 10). Findings go to `docs/catalogue-audit/independent-review.md`. Fix and re-review until no `blocker` or open `major`.
+
+---
+
+## Wave 7: documentation and delivery
+
+- [ ] **T62 [S] Docs** (`packs/README.md`, `docs/pack-pipeline.md`, `docs/catalogue-operations.md`, `.kiro/steering/grimoire-authoring.md`)
+  - Statement format v2, new codes, the design record, the oracle, the gate arithmetic, the tracker, the encoding snippets.
+- [ ] **T63 [S] Vault proposal** (`05-Operations/Agent-Proposals/2026-12-<day>-Counterspell-Catalogue-Overhaul.md` in `brighton-hq`, using `Agent-Handoff`)
+  - Agents do not edit canonical notes. Write a proposal only after Brighton says yes (Q7).
+- [ ] **T64 [S] Compatibility and migration report** (`docs/catalogue-audit/compatibility.md`)
+  - Per changed pack: class, old and new `pack_version`, whether solved status is affected, whether bookmarks, hints, ghosts and analytics are affected.
+- [ ] **T65 [HUMAN] [GATE] Brighton reviews the digests and re-approves hashes in batches, then says yes to push and open pull requests** in both repositories (the public one and `counterspell-packs-private`).
+- [ ] **T66 [S] Final report** (`docs/catalogue-audit/FINAL.md`)
+  - Totals from the tracker, deliverable list (1 to 16 in the brief), pull request references, unresolved blockers. Delete any scratch folder (`tmp/`).

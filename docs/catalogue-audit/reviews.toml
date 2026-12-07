@@ -1,0 +1,149 @@
+# Manual review notes, one table per pack. Hand-written; `scripts/pack-audit.py` overlays these onto tracker.toml.
+# Allowed fields: review_status, change_class, proposed_difficulty, proposed_concepts, defects_found,
+# corrections, educational_value, similar_to, blocked_reason, verification.
+# Sanitised: pointers and descriptions only. No hidden inputs, expected values, seeds or reference code.
+# `review_status = "reviewed"` means the public half was read, the defects are understood and a correction is
+# proposed. `"corrected"` means the pack files were changed and the static and sandbox gates named in
+# `verification` passed. Nothing is `verified` until the sandbox and the independent oracle pass (CQO-41);
+# the oracle runner (T51) does not exist yet, so no pack is `verified`.
+
+[digit-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "problem.md Examples: `digit_rite(101)` returns `1`, but authored sample 2 and the private reference give 2: the reference counts each digit position, so the digit 1 in `101` counts twice. Verified against the reference code. Only the statement example was wrong.",
+  "Task and Output did not say whether a repeated digit counts once or once per position. That ambiguity is what the wrong example got wrong.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (Task, Input with type and range, Output, Notes, Examples with a plain reason each, Constraints). The wrong example now returns 2 with the reason. The Notes state that every digit position counts, that `0` never counts and that `n = 0` gives `0`.",
+  "Hints rewritten in plain language (no change to what they teach). `pack_version` 1 to 2 so the importer accepts the changed content.",
+  "Samples, hidden cases, generator, reference and ghost programs are unchanged (checked by diff). The two ghost explanations that used themed words were reworded.",
+]
+proposed_difficulty = "easy"
+educational_value = "Digit extraction with % and //, and a divisibility test that must skip the digit zero."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[kindred-path]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "Example 1 passed three lists and gave the target in prose, so the call was invalid. The explanation next to it (`5 + 4 + 11 + 2`) was also wrong: node 3 (value 11) is a leaf, and the path that reaches 22 is `5 + 4 + 13`. Both checked by hand against the authored sample and the reference.",
+  "Input said a child index that does not point at a real cell counts as no child. Constraints said every index is -1 or valid. The schema allows -1 to 39 for every length. The reference treats any index outside `0..len(vals)-1` as no child and a missing slot (a shorter `left` or `right`) as no child. Of the 12 generated hidden inputs, 8 contain an out-of-range child index and only 4 have three lists of equal length, so the old promise of equal lengths and valid indexes was false for the hidden set.",
+  "The tree encoding was described only in prose and node values were called marks.",
+  "Constraints claim the walk from node 0 never loops back. The schema cannot enforce it. Checked all curated hidden cases, known-ghost inputs and samples and all 12 generated hidden inputs: none has a loop reachable from node 0, so the claim is kept as a stated assumption.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language with the encoding defined (parallel `vals`, `left`, `right`, node 0 is the root, leaf means no child, path sum includes root and leaf). The Notes now state the real rules: unequal list lengths and out-of-range child indexes both mean no child; a node with one child is not a leaf.",
+  "Example 1 is now a valid call with the correct explanation (`5 + 4 + 13`). Examples 2 and 3 got plain reasons.",
+  "Hints rewritten in plain language. `pack_version` 1 to 2.",
+  "Samples, hidden cases, generator, reference and ghost programs are unchanged (checked by diff). Ghost explanations reworded.",
+  "Open question for later: generated hidden inputs for array-encoded tree and graph packs are drawn independently per list, so they are not proper trees. The statement now describes the real rules for the shapes that occur. A generator that produces valid trees would be a judging change and is recorded in the blockers log.",
+]
+proposed_difficulty = "medium"
+educational_value = "Root-to-leaf DFS or recursion on an array-encoded binary tree with a running sum."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[bit-count]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "Input said the maximum is 2^53 - 1, Constraints said 2^60, the schema says 9007199254740991 (2^53 - 1). Verified: two of the hidden cases are above 2^32, so the true bound is 2^53 - 1 and the 2^60 line was wrong.",
+  "Contract text was among the shortest in the catalogue (LANG-THIN).",
+  "JavaScript bitwise operators work on 32 bits. The JavaScript fixture uses division to move through the bits, so an arithmetic JavaScript solution passes the whole hidden set. Verified in the sandbox.",
+]
+corrections = [
+  "Statement and Constraints now agree with the schema: `0 <= n <= 9007199254740991` (`2^53 - 1`). Decision: keep the 2^53 - 1 contract instead of lowering the bound to 2^31 - 1. Lowering it would remove the top-of-range hidden cases and change what is tested. Keeping it changes nothing for solutions that already pass, because the hidden set is unchanged.",
+  "The Notes now say that `n` does not fit in 32 bits (Java `long`, C++ `long long`) and that JavaScript `&` and `>>` cut a number to 32 bits, so a JavaScript solution should use `%` and `Math.floor(n / 2)` on the whole number.",
+  "Statement in format v2 in plain language, each example with its binary form. Hints in plain language. `pack_version` 1 to 2.",
+  "Samples, hidden cases, reference, generator and ghost programs unchanged (checked by diff). Difficulty stays easy. One ghost explanation was wrong (it said the top of the range holds a single set bit; the top of the range has 53) and was corrected.",
+  "The audit still lists JS-BITWISE-HAZARD for this pack. That is intended: the contract keeps 2^53 - 1 and the Notes document the 32-bit trap. It also lists DUP-SAME-CONTRACT with the other bit pack; the two tasks (count the 1 bits, find the lowest 1 bit) are different and share only a signature.",
+]
+proposed_difficulty = "easy"
+educational_value = "Counting set bits with shifts and masks or repeated division. JavaScript bitwise operators work on 32 bits, so a 53-bit input needs a division-based approach there."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[bit-isolate]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "Same contradiction as bit-count: Input said 2^53 - 1, Constraints said 2^60, the schema says 2^53 - 1.",
+  "The Output section gave the solution formula. Removed.",
+  "The JavaScript fixture used the 32-bit bitwise operator. Verified in the sandbox: that fixture disagrees with the reference on a curated hidden input above 2^32, so the old fixture was not a correct JavaScript solution for the contract. No accepted JavaScript solution using the bitwise formula can pass the existing hidden set, so no accepted solution changes status.",
+  "Difficulty was medium. With the formula removed it is a single known bit idea or a short scan: easy.",
+]
+corrections = [
+  "Statement and Constraints agree with the schema (2^53 - 1). Decision: keep the bound and add JavaScript Notes (32-bit bitwise operators; use `%`, `*` and `/`; Java `long`, C++ `long long`), instead of lowering the bound to 2^31 - 1. Lowering it would remove the top-of-range hidden cases, whereas keeping it changes nothing for solutions that already pass.",
+  "Output now describes the value (a power of two, or `0` for `0`) without the formula. Rung 3 of the hints still shows the idea for Python, Java and C++, as the last step of the ladder.",
+  "JavaScript fixture rewritten with arithmetic only and proved against the reference on the samples, the generated inputs and every curated hidden input.",
+  "`difficulty` medium to easy. Statement in format v2, plain language. `pack_version` 1 to 2. Samples, hidden cases, reference and generator unchanged (checked by diff). Ghost explanations reworded.",
+  "The audit still lists JS-BITWISE-HAZARD for this pack. That is intended: the contract keeps 2^53 - 1 and the Notes document the 32-bit trap. It also lists DUP-SAME-CONTRACT with the other bit pack; the two tasks (count the 1 bits, find the lowest 1 bit) are different and share only a signature.",
+]
+proposed_difficulty = "easy"
+educational_value = "Lowest-set-bit extraction. Valuable if the learner works out why the trick works and why a 32-bit operator is not enough."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[ember-partition]
+review_status = "corrected"
+change_class = "behavioural"
+defects_found = [
+  "One hidden case had `ways` outside the schema range 1 to 4. Verified in hidden.toml.",
+  "Input was one line with no types or ranges.",
+  "The reference counts splits of numbered positions (equal values are still different numbers), requires every group to be non-empty, and returns 0 when `ways` exceeds the number of marks or the list is empty. None of that was written down.",
+]
+corrections = [
+  "The out-of-schema case was replaced with a valid hand-derived case. The old (input, expected) pair is retired in `retired-values.toml`, with a rotation record for version 2. After a rotation the importer skips the enumerated prefix of the generated stream, so the generated hidden cases are drawn from the seeded tail only.",
+  "Statement in format v2, plain language: Input with types and ranges, positions rule, unordered groups, empty and too-many-groups rules, zero rule; each example with a plain reason. Hints in plain language. `pack_version` 1 to 2.",
+  "Samples, reference and ghost programs unchanged. Ghost explanations reworded.",
+]
+proposed_difficulty = "hard"
+educational_value = "Counting unlabelled equal-sum partitions with backtracking and symmetry control."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[rune-brackets]
+review_status = "corrected"
+change_class = "behavioural"
+defects_found = [
+  "One hidden case was one character over the schema and Constraints limit of 40. Verified by counting.",
+  "Three names for one problem: slug `rune-brackets`, title `The Rune Inscription`, function `nested_runes` (parameter `inscription`).",
+  "The scenario replaced the words bracket and string with themed words.",
+]
+corrections = [
+  "The over-long case was replaced with a valid hand-derived case at the limit. The old pair is retired in `retired-values.toml`, with a rotation record for version 2 (generated hidden cases are drawn from the seeded tail only after a rotation).",
+  "Title is now `The Rune Brackets`, to match the slug. The function name and parameter name stay as they are, because they are part of the signature that learners' code and starter code use. The statement says what `inscription` is.",
+  "Statement in plain language: balanced brackets, nesting rule, empty string, Notes. Hints in plain language. `pack_version` 1 to 2. Samples and reference unchanged. The difficulty stays easy. Ghost explanations reworded.",
+]
+proposed_difficulty = "easy"
+educational_value = "The stack for matching nested delimiters of three kinds."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[slice-count]
+review_status = "corrected"
+change_class = "behavioural"
+defects_found = [
+  "One hidden case had `q` outside the schema range 1 to 12.",
+  "Scheduling terms were replaced by themed ones (rite, slice, ticks, roster); the parameter is `bursts`.",
+]
+corrections = [
+  "The out-of-schema case was replaced with a valid hand-derived case. The old pair is retired in `retired-values.toml`, with a rotation record for version 2.",
+  "Statement in plain language: tasks, turns (time slices), `ceil` defined, exact multiples and zero-time tasks stated. Hints in plain language. `pack_version` 1 to 2. Samples and reference unchanged. The concept tag `systems` stays until T45 splits it. Ghost explanations reworded.",
+]
+proposed_difficulty = "easy"
+educational_value = "Ceiling division and accumulation, in a round-robin scheduling setting."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[tally-frames]
+review_status = "corrected"
+change_class = "behavioural"
+defects_found = [
+  "Two hidden cases were ragged matrices, which the engine's rectangular `matrix` schema rejects.",
+  "Constraints said 'rows of 0..4 cells each', which reads as allowing ragged rows.",
+  "The statement did not say what happens when the table is not square. The reference sums `m[i][i]` for every row `i` that has a column `i`, so for a rectangular table it sums the first min(rows, columns) diagonal cells.",
+  "The scenario used 'frame', 'tally', 'calls' and 'marks' instead of the terms learners know.",
+]
+corrections = [
+  "The two ragged cases were replaced with two rectangular hand-derived cases (one wider than tall, one with a diagonal that reaches every row). The old pairs are retired in `retired-values.toml`, with a rotation record for version 2.",
+  "Statement in plain language: a confusion matrix is defined in one sentence, the diagonal is written out, the non-square rule is stated, and Constraints say every row has the same number of columns. Hints in plain language (the ragged-row hint is replaced by the non-square rule). `pack_version` 1 to 2. Samples and reference unchanged. Ghost explanations reworded.",
+]
+proposed_difficulty = "easy"
+educational_value = "Indexing a two-dimensional array and summing the main diagonal, in a confusion-matrix setting."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

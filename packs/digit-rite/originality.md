@@ -2,7 +2,7 @@
 Self-dividing digit count — an arithmetic digit walk.
 
 ## Why it is original
-The candle-rite wording, the zero-digit rule and the test cases were written for this pack.
+The wording, the zero-digit rule and the test cases were written for this pack.
 
 ## Patterns used
 Digit extraction by repeated division.

@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The lowest lit bit survives `n & -n` — two's complement keeps only the anchor."
+text = "Read the binary form from the right. The first `1` you meet is the lowest `1`. Its place value is the answer."
 
 [[hint]]
 rung = 2
-text = "A scan works too: shift right until `n & 1` lights, tracking `1 << position`."
+text = "A scan works: start with `bit = 1` and double `bit` while `n` has a `0` in the `bit` place. In JavaScript, test the place with `%` and division, not with `&`."
 
 [[hint]]
 rung = 3
-text = "```\nreturn n & (-n)   // or scan: bit = 1; while not n & bit: bit <<= 1\n```"
+text = "```\nif n == 0: return 0\nreturn n & (-n)   // or scan: bit = 1; while not n & bit: bit <<= 1\n```"
 
 [[hint]]
 rung = 4
-text = "Return the anchor value, 0 when unlit."
+text = "Return the value of the lowest `1`, or `0` when `n` is `0`. In JavaScript, avoid `&` on a large `n`."
