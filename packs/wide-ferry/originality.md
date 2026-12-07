@@ -2,7 +2,7 @@
 The widest path — maximize the weakest arc instead of minimizing the sum.
 
 ## Why it is original
-The ferry wording, the capacity-as-weight reading and the stranded sentinel were written for this pack.
+The wording, the capacity-as-weight reading and the no-trip answer were written for this pack.
 
 ## Patterns used
 Max-heap maximin walk.
