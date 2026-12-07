@@ -7,11 +7,11 @@ concepts = ["graphs", "heaps", "greedy", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "road_toll"
 returns = "int"
 comparator = "exact"
-complexity_note = "O((n + arcs) log n) lazy Dijkstra."
+complexity_note = "Dijkstra with a heap: O((n + m) log n) for m roads."
 
 [[params]]
 name = "edges"

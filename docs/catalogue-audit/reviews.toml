@@ -289,3 +289,19 @@ proposed_difficulty = "hard"
 educational_value = "Tree diameter by post-order heights is a good problem once the input is a real tree."
 blocked_reason = "Decision needed from Brighton: generated hidden cases are not valid trees, and the reference's behaviour on them cannot be written as a short rule. Fixing it needs a generator change or a curated-only hidden set, which can change which existing solutions pass."
 verification = "No gate run: no file changed. See the blockers log."
+
+[ember-road]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`keeper`, `arcs`, `web`, `toll`), gave no ranges for the lists or `n`, and said nothing about the rules the reference follows: edges that name a node number of `n` or more are ignored, a list of edges longer than the list of weights is cut to the shorter length, `n` of `1` returns `0` and `n` of `0` returns `-1` (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`, `CON-SCHEMA-ONLY`).",
+  "The generated hidden cases draw `edges` and `weights` independently, so their lengths differ and some roads name nodes that do not exist. The statement now says what happens.",
+  "`DUP-SAME-CONTRACT`: the tracker flags a signature match with other edge-list packs; the task (cheapest path with non-negative costs) is different from the others. Costs of `0` are allowed and do not change the answer, so the cheapest cost is well defined.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with types and ranges, Output (`0`, `-1` and the `n` cases), Notes (repeated roads, self-roads, node numbers that do not exist, different list lengths), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+educational_value = "Dijkstra's algorithm with a heap and a distance table on a small weighted graph."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

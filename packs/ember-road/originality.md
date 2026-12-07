@@ -2,7 +2,7 @@
 Shortest path over a priced web — the greedy walk must hold the true ledger.
 
 ## Why it is original
-The ember-road wording, the both-ways rule and the doubled-arc clause were written for this pack.
+The wording, the both-ways rule and the repeated-road rule were written for this pack.
 
 ## Patterns used
 Lazy Dijkstra over the aligned lists.
