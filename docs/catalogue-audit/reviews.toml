@@ -183,3 +183,22 @@ corrections = [
 proposed_difficulty = "easy"
 educational_value = "Counting distinct values with a set, and choosing the right field of a record to deduplicate on."
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[calm-gaps]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement used `marks`, `rite` and `haul` in place of plain terms, never said what a worth or an adjacent item is, and gave no type or range for the input beyond a one-line Constraints entry (`LANG-THEMED-JARGON`, `LANG-THIN`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say that taking nothing is allowed or that two items are next to each other when their positions differ by 1.",
+  "Difficulty was `easy`. The task is the take-or-skip dynamic programming step, and at 30 items a subset search is far too slow, so by the rubric it is `medium`.",
+  "`HID-EQUALS-SAMPLE`: one curated hidden case repeats a sample input (the empty row). Left as it is: removing or replacing it changes the hidden set and removes no coverage the samples do not already give. Listed in the blockers log as one question for all 20 packs with this finding.",
+  "`DUP-SAME-CONTRACT` is a signature match only (one integer list in, one integer out); the problem is different from the packs it matches. Needs no change.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output (including the empty row), Notes (what next to each other means, taking nothing is allowed), Examples with a plain reason each, Constraints.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `difficulty` easy to medium. `pack_version` 1 to 2 so the importer accepts the changed content. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["arrays", "dynamic-programming"]
+educational_value = "Take-or-skip dynamic programming on a row: the standard first lesson in choosing between local options with a rule that links neighbours."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
