@@ -16,6 +16,9 @@
 //! Opt-in pack filter: set `SBX_PACKS=slug1,slug2` to check only those packs
 //! (an unknown slug fails the run, so a typo cannot pass by checking nothing).
 //! With the variable unset or empty, every published and starter pack runs.
+//!
+//! Opt-in extra inputs: set `SBX_CURATED=1` to also run each fixture on the inputs of the
+//! pack's curated hidden cases (read from the private `hidden.toml`), after the generated ones.
 #![cfg(feature = "sandbox")]
 
 mod sbx;
@@ -138,6 +141,26 @@ fn generated_inputs(meta: &Meta) -> Vec<Value> {
     .take(take)
     .map(|candidate| candidate.value)
     .collect()
+}
+
+/// The inputs of the curated hidden cases in the pack's private `hidden.toml`.
+/// Only used when `SBX_CURATED=1`, so a fixture is also checked against the edge
+/// cases the author chose (for example the top of the integer range). Only inputs are
+/// read; the answers come from the reference, as for the generated inputs.
+fn curated_hidden_inputs(private_dir: &Path) -> Vec<Value> {
+    let text = read_pack_file(&private_dir.join("hidden.toml"));
+    let table: toml::Value = toml::from_str(&text)
+        .unwrap_or_else(|_| panic!("{}: invalid hidden.toml", private_dir.display()));
+    let cases = table
+        .get("case")
+        .and_then(toml::Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    cases
+        .iter()
+        .filter_map(|case| case.get("input"))
+        .map(|input| serde_json::to_value(input).expect("a toml input is JSON-shaped"))
+        .collect()
 }
 
 /// Compile budget used only for the per-language warm-up, in milliseconds.
@@ -322,7 +345,10 @@ async fn check_pack(
         toml::from_str(&read_pack_file(&private_dir.join("generator.toml")))
             .unwrap_or_else(|_| panic!("{slug}: invalid private generator settings")),
     );
-    let inputs = generated_inputs(&meta);
+    let mut inputs = generated_inputs(&meta);
+    if std::env::var("SBX_CURATED").is_ok_and(|value| value == "1") {
+        inputs.extend(curated_hidden_inputs(&private_dir));
+    }
     assert!(!inputs.is_empty(), "{slug}: the generator yields inputs");
 
     for (lang, ext) in FIXTURE_LANGS {
