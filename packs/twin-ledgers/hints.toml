@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A key may be written on several rows of one ledger — compare totals, not rows."
+text = "A key can be on several rows of one table. Compare the totals of a key, not single rows."
 
 [[hint]]
 rung = 2
-text = "Sum each ledger into a per-key map, then walk one map's keys and ask the other for its total."
+text = "Build a total for each key in each table (a dictionary from key to total). Then go through the keys of one dictionary and look up each key in the other."
 
 [[hint]]
 rung = 3
-text = "```\ntally each ledger by key\nfor each key in the first\n  agree when both totals match\n```"
+text = "```\ntotal each table by key\nfor each key in the first table's totals\n  count it when the key is in the second table's totals and the two totals are equal\n```"
 
 [[hint]]
 rung = 4
-text = "A key counts only when it appears in both tallies with the same summed amount; a key in one ledger alone never counts."
+text = "Count a key only if it is in both dictionaries and its totals are equal. A key in one table only never counts."

@@ -457,3 +457,20 @@ proposed_difficulty = "medium"
 proposed_concepts = ["arrays", "two-pointers"]
 educational_value = "Two-pointer intersection of sorted lists with duplicate handling."
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[twin-ledgers]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`vault ledgers`, `keys`) in the Task paragraph, packed the whole contract into one dense paragraph, and Input named no parameter (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`). The Examples section showed one of the three authored samples.",
+  "The statement did not say that a key with a total of `0` in both tables counts (the reference counts it because the key is present in both).",
+  "Difficulty was `medium`. The task is two dictionary tallies and a comparison, with at most 20 rows, which the rubric rates `easy`.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with a bullet per parameter, Output, Notes (add rows first, one-table keys never count, match by key, zero totals), Examples for all three samples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `difficulty` medium to easy. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The two ghost explanations were reworded. The `originality.md` text was reworded to say tables.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["hashing", "grouping"]
+educational_value = "Grouping rows by key into totals and joining two groupings: the core of a keyed join."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

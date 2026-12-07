@@ -1,17 +1,17 @@
 slug = "twin-ledgers"
 title = "Twin Ledgers"
 status = "published"
-difficulty = "medium"
+difficulty = "easy"
 track = "arrays"
 concepts = ["arrays", "hashing", "grouping", "indexing"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "matching_totals"
 returns = "int"
 comparator = "exact"
-complexity_note = "The reference sums each ledger into a per-key map and joins shared keys once. It runs in O(n+m) time and O(k) extra space for k keys."
+complexity_note = "Sum each table into a dictionary, then compare: O(n + m) time and O(k) space for k keys."
 
 [[params]]
 name = "entries_a"
