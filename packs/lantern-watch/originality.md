@@ -2,7 +2,7 @@
 Minimum stabbing points — drop a lantern at each earliest uncovered end.
 
 ## Why it is original
-The lantern wording, the one-mark-lights-all rule and the cases were written for this pack.
+The wording, the one-point-for-many-ranges rule and the cases were written for this pack.
 
 ## Patterns used
 End-sorted point placement.

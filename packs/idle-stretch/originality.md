@@ -2,7 +2,7 @@
 Longest uncovered run inside a bounded watch.
 
 ## Why it is original
-The watch wording, the bounded idle run and the cases were written for this pack.
+The wording, the bounded idle run and the cases were written for this pack.
 
 ## Patterns used
 Coverage sweep over marks 0..t.

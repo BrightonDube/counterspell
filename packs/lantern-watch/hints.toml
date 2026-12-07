@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Light the earliest unlit seal's end — every seal still dark must reach past it, and that mark lights the most."
+text = "Sort the ranges by their end `b`. Look at the first range that has no point yet. Place a point at its end `b`: that point is inside as many of the remaining ranges as possible."
 
 [[hint]]
 rung = 2
-text = "A seal starting at the lantern mark is lit — starts count, not after."
+text = "A range that starts exactly at the point is inside it, because both ends of a range count. Skip every range with `a <= p`, where `p` is the point you just placed."
 
 [[hint]]
 rung = 3
-text = "```\nsort by end; p = first unlit seal's end; skip all with a <= p\n```"
+text = "```\nsort by end; p = end of the first range without a point; count one point\nskip every range with a <= p, then repeat\n```"
 
 [[hint]]
 rung = 4
-text = "Return the lantern count."
+text = "Return the number of points you placed. Ignore any range with `a > b`. With no ranges the answer is `0`."

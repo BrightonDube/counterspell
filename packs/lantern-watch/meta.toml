@@ -1,17 +1,17 @@
 slug = "lantern-watch"
 title = "The Lantern Watch"
 status = "published"
-difficulty = "hard"
+difficulty = "medium"
 track = "matrices"
 concepts = ["matrices", "greedy", "edge-cases", "counting"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "watch_points"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n log n) earliest-end point placement."
+complexity_note = "Sort the ranges by their end, then one pass: O(n log n) for n ranges."
 
 [[params]]
 name = "spans"

@@ -1,8 +1,8 @@
 ## Idea
-Two vault ledgers record amounts by key, and a key may be written several times in one ledger. Total each key per ledger, then count the keys whose totals agree across both ledgers.
+Two tables record amounts by key, and a key may be written several times in one table. Total each key per table, then count the keys whose totals agree across both tables.
 
 ## Why it is original
-The paired-ledger join, the repeated-key totals and the wording are new for this pack.
+The paired-table join, the repeated-key totals and the wording are new for this pack.
 
 ## Patterns used
 Summing rows into a per-key map and joining the two maps on shared keys.

@@ -1,10 +1,10 @@
 [[hint]]
 rung = 1
-text = "At each mark choose: take it (add it to the best skip) or skip it (keep the previous best)."
+text = "For each item you have two choices: take it or skip it. If you take item `i`, you cannot take item `i - 1`."
 
 [[hint]]
 rung = 2
-text = "Carry two numbers — best ending with a take and best ending with a skip."
+text = "Go along the row and keep two running totals: the best total when the last item was taken, and the best total when the last item was skipped."
 
 [[hint]]
 rung = 3
@@ -12,4 +12,4 @@ text = "```\ntake = 0; skip = 0\nfor each m: take, skip = skip + m, max(skip, ta
 
 [[hint]]
 rung = 4
-text = "Return the largest non-adjacent total."
+text = "Return the larger of the two totals. An empty row gives `0`."

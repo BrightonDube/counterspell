@@ -2,7 +2,7 @@
 Unbounded fewest-coins — every toll asks which kind pays last.
 
 ## Why it is original
-The rite wording, the exact-pay rule and the impossible-toll sentinel were written for this pack.
+The wording, the exact-pay rule and the impossible-amount answer were written for this pack.
 
 ## Patterns used
 Bottom-up min over last-coin choices.

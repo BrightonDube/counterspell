@@ -22,7 +22,7 @@ Conventions for every task:
 
 ## Progress counters (updated by hand at the end of each batch; the tracker is the source)
 
-Total 205 · reviewed 0 · corrected 8 · verified 0 · blocked 0
+Total 205 · reviewed 0 · corrected 27 · verified 0 · blocked 3
 
 ---
 
@@ -50,9 +50,10 @@ Total 205 · reviewed 0 · corrected 8 · verified 0 · blocked 0
 
 ## Wave 2: page and importer (no pack changes)
 
-- [ ] **T04 [S] Drop the duplicated title** (`web/src/lib/workspace/spell-view.ts`, `spell-view.test.ts`)
+- [x] **T04 [S] Drop the duplicated title** (`web/src/lib/workspace/spell-view.ts`, `spell-view.test.ts`)
   - Red: a statement starting `# Title` with `problem.title === 'Title'` must not produce a heading block with that text. Green: add a `title` flag to `dedupeStatement`, set from `problem.title` in `spellView`. A heading that differs from the title stays.
   - Verify: web gate.
+  - Done 7 Dec 2026 (`f94f5a8d`).
 - [ ] **T05 [S] Sample explanations: grimoire** (`crates/grimoire/src/meta.rs`, `samples.rs`)
   - Red: `[[samples]] explanation = "..."` parses; 241 characters is `EXP-01`; HTML is `EXP-01`; absent is allowed. Green: add the optional field to the sample struct and the check. Old packs still parse (no `deny_unknown_fields` regression: add the key to the allowed set).
   - Verify: Rust gate for `counterspell-grimoire`.
@@ -115,9 +116,10 @@ Rules for every batch:
 Known findings to verify (do not assume): `alloc-rite`, `min-add`, `bead-run`, `lru-rite`, `key-last`, `dot-rite`, `row-join`, `mod-toll`, `ebb-road`, `bst-ward`, `toll-hop`, `glow-sum`, `nth-tail`, `rune-gap`, `bit-count`, `loop-flag`, `rune-dial`, `wall-span`, `rect-span`, `kth-ember`, `tail-mark`, `near-mark`, `lit-order`, `key-count`, `word-ward`, `null-join`, `grid-nook`, `top-marks`, `quad-mark`, `brew-pace`, `join-span`, `rate-gate`, `norm-rite`, `rank-gain`, `next-rune`, `wood-span`, `ward-rows`, `rune-toll`, `mask-rite`, `coin-rite`, `wrap-rite`. The audit also confirmed `digit-rite` (statement example is wrong; the reference and sample agree) and `kindred-path` (example arity and an Input/Constraints contradiction).
 
 - [x] **T21 [HUMAN] [GATE] Q1 and Q3 answered, branch named, sandbox ready** before any batch. Done 7 Dec 2026. The first real container run is part of T22 and proves the local daemon.
-- [x] **T21b [S] [SUPERVISED] Tone checkpoint.** Answered 7 Dec 2026 22:11 SAST: voice kept (story 1 to 2 sentences, then the exact job, every rule written), traps out of public examples, `graphs` track added via T45. See `brighton-decisions.md`. Rewrite `alloc-rite`, `bst-ward` and `ebb-road` in statement format v2 and show Brighton the three statements. Do not start the other 202 until he approves the voice. Stop and wait for his answer.
-- [ ] **T21c [S] [SUPERVISED] `scripts/pack-approve-batch.sh`.** Brighton runs it; agents never do (hooks block them). It takes a batch name, recomputes each pack's hash with `pack-assemble.sh`, refuses unless clean validator, sandbox, oracle and review reports exist for that exact hash, writes the records into the private tree, and prints the commit command. Test with fixture trees and a fake report folder. Document the exact command in `docs/catalogue-operations.md`.
-- [ ] **T22 Batch 01 (10 packs, hard defects first)** (part 1 done 7 Dec 2026: `digit-rite`, `kindred-path`, `bit-count`, `bit-isolate`, `ember-partition`, `rune-brackets`, `slice-count`, `tally-frames` corrected; `sigil-board` and `retry-dedup` remain) · [ ] **T23 Batch 02** · [ ] **T24 Batch 03** · [ ] **T25 Batch 04** · [ ] **T26 Batch 05**
+- [x] **T21b [S] [SUPERVISED] Tone checkpoint.** Answered 7 Dec 2026. The 22:11 SAST answer (keep the first draft's voice) was replaced at 22:15 SAST by the beginner voice: plain everyday language with concrete terms, short sentences, exactly what the input is, what to compute and what to return; theme at most a title or name, or one short flavour line that is explained in plain terms; no undefined jargon; each example shows input, output and a one-line plain reason. Traps stay out of public examples, and the `graphs` track is added via T45 (unchanged). `docs/catalogue-audit/tone-samples.md` was rewritten for `alloc-rite`, `bst-ward` and `ebb-road` in this voice (`1007fca3`) and no pack file was changed for it. The voice applies to every pack from the first batch onward. See `brighton-decisions.md`.
+- [x] **T21c [S] [SUPERVISED] `scripts/pack-approve-batch.sh`.** Brighton runs it; agents never do (hooks block them). It takes a batch name, recomputes each pack's hash with `pack-assemble.sh`, refuses unless clean validator, sandbox, oracle and review reports exist for that exact hash, writes the records into the private tree, and prints the commit command. Test with fixture trees and a fake report folder. Document the exact command in `docs/catalogue-operations.md`.
+  - Done 7 Dec 2026. `scripts/pack-approve-batch.sh`, `scripts/pack-report-stamp.sh` (writes the hash-keyed reports), `docs/catalogue-audit/batches.toml` (the pack list per batch) and `scripts/tests/pack-approve-batch-test.sh` (22 checks on throw-away fixture repositories). It writes the importer's content hash (`pack-content-hash-git.py`), not the `pack-assemble.sh` manifest hash, which also covers `fixtures/`; `pack-assemble.sh` runs as the layout check. Gaps for Batch 01: no `oracle` report (T51 does not exist; `--waive-oracle` is Brighton's choice) and no `review` report (no independent reviewer session has scored the ten packs yet). See the blockers log and `docs/catalogue-operations.md`.
+- [x] **T22 Batch 01 (10 packs, hard defects first)** (done 7 Dec 2026: `digit-rite`, `kindred-path`, `bit-count`, `bit-isolate`, `ember-partition`, `rune-brackets`, `slice-count`, `tally-frames`, `sigil-board`, `retry-dedup` corrected; every sandbox and fixture gate passed on the local rootless daemon; the independent oracle and review reports are still missing) · [x] **T23 Batch 02** (done 8 Dec 2026: `calm-gaps`, `ring-haul`, `wood-span`, `coin-rite`, `ember-road`, `first-free`, `idle-stretch`, `merge-glow` corrected; `chain-toll` and `ember-diameter` blocked, see the blockers log; validator, sandbox and four-language fixture gates passed for the eight on the local rootless daemon) · [x] **T24 Batch 03** (done 8 Dec 2026: `key-count`, `lantern-watch`, `near-mark`, `prefix-echoes`, `shared-sigils`, `twin-ledgers`, `wide-ferry`, `brew-pace`, `bst-ward` corrected; `shared-ancestor` blocked, see the blockers log; the same gates passed for the nine) · [ ] **T25 Batch 04** · [ ] **T26 Batch 05**
 - [ ] **T27 Batch 06** · [ ] **T28 Batch 07** · [ ] **T29 Batch 08** · [ ] **T30 Batch 09** · [ ] **T31 Batch 10**
 - [ ] **T32 Batch 11** · [ ] **T33 Batch 12** · [ ] **T34 Batch 13** · [ ] **T35 Batch 14** · [ ] **T36 Batch 15**
 - [ ] **T37 Batch 16** · [ ] **T38 Batch 17** · [ ] **T39 Batch 18** · [ ] **T40 Batch 19** · [ ] **T41 Batch 20**

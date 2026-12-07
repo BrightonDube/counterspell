@@ -2,7 +2,7 @@
 A gatekeeper keeps a log of marks and asks questions about only the first stretch of it. Answer each question in order: how many times a chosen mark appears among the first entries.
 
 ## Why it is original
-The gatekeeper's prefix questions, the paired query rows and the wording are new for this pack.
+The prefix questions, the paired query rows and the wording are new for this pack.
 
 ## Patterns used
 Reading a bounded prefix per query and counting matches; optionally a running tally table.

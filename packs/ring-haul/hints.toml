@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The ring forbids taking both ends — split it into two rows: skip the first mark, or skip the last."
+text = "You can never take both the first and the last item. So either the first item is not taken, or the last item is not taken. Each case is an ordinary row."
 
 [[hint]]
 rung = 2
-text = "Run the linear take-or-skip on marks[1:] and marks[:-1]; the better haul wins."
+text = "Solve the row problem twice: once on `marks[1:]` (without the first item) and once on `marks[:-1]` (without the last item). The larger answer wins."
 
 [[hint]]
 rung = 3
-text = "```\nline(ms): take/skip rolling best\nanswer = max(line(marks[1:]), line(marks[:-1])) — one mark rings answer themselves\n```"
+text = "```\nline(ms): take/skip rolling best\nanswer = max(line(marks[1:]), line(marks[:-1]))   // with one item, the answer is that item\n```"
 
 [[hint]]
 rung = 4
-text = "Return the ring haul."
+text = "Return the larger of the two row answers. Handle `0` items (answer `0`) and `1` item (answer is its worth) before you split."

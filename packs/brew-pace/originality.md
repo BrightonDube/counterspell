@@ -2,7 +2,7 @@
 The smallest brew pace that meets a deadline is searched over the answer space rather than the row itself.
 
 ## Why it is original
-The brew-pace scenario, the ceil-hours model and the examples were written for this pack.
+The job-pace scenario, the round-up hours model and the examples were written for this pack.
 
 ## Patterns used
 Answer-space binary search with a monotone feasibility check.

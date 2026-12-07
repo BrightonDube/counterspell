@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Walk cheapest-first from node 0, keeping the best toll per node."
+text = "Keep the best known cost to reach each node, starting with `0` for node `0`. Always continue from the node with the lowest cost that you have not finished yet."
 
 [[hint]]
 rung = 2
-text = "Stale ledger entries can be skipped; doubled arcs just offer two prices."
+text = "When you take a road from node `u` to node `v`, the cost to reach `v` through `u` is `cost[u] + weight`. Keep it if it is lower than what you had for `v`. Roads work in both directions, and two roads between the same nodes are just two options."
 
 [[hint]]
 rung = 3
-text = "```\ndist[0] = 0; heap of (toll, node)\npop, relax each priced arc both ways\nreturn dist[n-1] or -1\n```"
+text = "```\ndist[0] = 0; heap of (cost, node)\npop the cheapest, try each road from it in both directions\nreturn dist[n-1] or -1\n```"
 
 [[hint]]
 rung = 4
-text = "Return the cheapest toll, or -1."
+text = "Return `dist[n - 1]`, or `-1` if node `n - 1` was never reached. Check `n = 0` first."

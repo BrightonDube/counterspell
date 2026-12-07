@@ -2,7 +2,7 @@
 Two sorted chains merge like sorted runs; index pointers make the walk explicit.
 
 ## Why it is original
-The dual-lantern wording and the examples were written for this pack.
+The two-chain wording and the examples were written for this pack.
 
 ## Patterns used
 Two-pointer merge over pointer-style walks.

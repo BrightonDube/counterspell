@@ -1,17 +1,17 @@
 slug = "idle-stretch"
 title = "The Idle Stretch"
 status = "published"
-difficulty = "medium"
+difficulty = "easy"
 track = "matrices"
 concepts = ["matrices", "edge-cases", "counting", "scanning"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "idle_stretch"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(t) coverage sweep."
+complexity_note = "Mark the busy positions, then scan once: O(t + ranges x length)."
 
 [[params]]
 name = "spans"

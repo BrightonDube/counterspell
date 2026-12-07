@@ -74,6 +74,11 @@ def sections(text: str) -> dict[str, str]:
     return out
 
 
+def heading_sequence(text: str) -> list[str]:
+    """Every `## ` heading in order, duplicates kept (sections() keeps only the last body)."""
+    return [m.group(1) for m in (re.match(r"^## (.+?)\s*$", line) for line in text.splitlines()) if m]
+
+
 def expand_numbers(text: str) -> set[int]:
     text = re.sub(r"(\d+)\^(\d+)(\s*-\s*1)?",
                   lambda m: str(int(m.group(1)) ** int(m.group(2)) - (1 if m.group(3) else 0)), text)
@@ -197,8 +202,9 @@ def audit_pack(slug: str, priv: dict[str, set[str]], catalogue) -> dict:
     first = problem.splitlines()[0] if problem else ""
     if first != f"# {meta['title']}":
         flag("STM-TITLE", "first line is not the title", "defect")
-    if list(secs.keys()) not in (HEADINGS, HEADINGS_V2):
-        flag("STM-HEADINGS", f"headings are {list(secs.keys())}", "defect")
+    heads = heading_sequence(problem)
+    if heads not in (HEADINGS, HEADINGS_V2):
+        flag("STM-HEADINGS", f"headings are {heads}", "defect")
     if "\\`" in problem:
         flag("MD-ESCAPED-BACKTICK", "escaped backtick renders literally", "defect")
     if re.search(r"<[A-Za-z/]", problem):

@@ -7,11 +7,11 @@ concepts = ["matrices", "edge-cases", "counting", "scanning"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "first_free"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(covered) mark walk from 0."
+complexity_note = "Collect the covered positions, then walk up from 0: O(positions)."
 
 [[params]]
 name = "spans"

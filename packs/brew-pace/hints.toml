@@ -1,10 +1,10 @@
 [[hint]]
 rung = 1
-text = "A bigger pace can only help — feasibility is monotone, so the smallest working pace is searchable."
+text = "A higher pace never makes the total time longer. So the paces that work are all the numbers from some value upward, and you can search for the lowest one."
 
 [[hint]]
 rung = 2
-text = "Check a pace by summing `ceil(brew / pace)` hours over the row and comparing with the deadline."
+text = "To check one pace, add up `ceil(size / pace)` over all jobs and compare the total with `hours`."
 
 [[hint]]
 rung = 3
@@ -12,4 +12,4 @@ text = "```\nneed = sum(ceil(t / pace) for t in brews)\nif need <= hours: hi = m
 
 [[hint]]
 rung = 4
-text = "Search `pace` from `1` to `max(brews)`; the loop ends on the smallest working pace."
+text = "Search for the pace from `1` to `max(brews)`. When the loop ends, `lo` is the lowest pace that works. If the time limit is too short for every pace, `lo` ends at `max(brews)`."

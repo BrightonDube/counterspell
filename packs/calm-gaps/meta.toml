@@ -1,17 +1,17 @@
 slug = "calm-gaps"
 title = "The Calm Gaps"
 status = "published"
-difficulty = "easy"
+difficulty = "medium"
 track = "arrays"
 concepts = ["counting", "greedy", "recursion", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "calm_haul"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(len) take-or-skip rolling best."
+complexity_note = "One pass over the row, keeping two running totals: O(n) for n items."
 
 [[params]]
 name = "marks"

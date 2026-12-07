@@ -2,7 +2,7 @@
 Two grimoires each keep an ordered column of sigil marks. Report the marks they share, in order, each listed once.
 
 ## Why it is original
-The shared-sigils scenario and its wording were written for this pack. The examples and constraints are new and small enough to check by hand.
+The shared-numbers scenario and its wording were written for this pack. The examples and constraints are new and small enough to check by hand.
 
 ## Patterns used
 Two cursors on ordered sequences with skip-ahead on equal heads — the merge-intersection shape with deduplication.

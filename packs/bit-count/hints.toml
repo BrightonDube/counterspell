@@ -1,6 +1,6 @@
 [[hint]]
 rung = 1
-text = "Look at the lowest binary digit of `n` with `n % 2` (or `n & 1`). Then divide `n` by `2` (or shift it right by one bit). Repeat until `n` is `0`."
+text = "Look at the lowest binary digit of `n` with `n % 2` (or `n & 1`). Then divide `n` by `2` and round down (or shift it right by one bit) to remove that digit. Repeat until `n` is `0`."
 
 [[hint]]
 rung = 2

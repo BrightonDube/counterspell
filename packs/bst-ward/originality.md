@@ -2,7 +2,7 @@
 Order checking over an index-array tree turns the range-bounds idea into a small structural task.
 
 ## Why it is original
-The ward wording, the strict-marks rule and the examples were written for this pack.
+The wording, the strict-numbers rule and the examples were written for this pack.
 
 ## Patterns used
 Descent with tightening lower and upper bounds.

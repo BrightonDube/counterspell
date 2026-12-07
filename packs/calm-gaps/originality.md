@@ -2,7 +2,7 @@
 The classic take-or-skip row — the best haul through position i picks between taking mark i (skipping its neighbour) and skipping it.
 
 ## Why it is original
-The calm-gaps wording, the adjacency break and the empty-haul rule were written for this pack.
+The wording, the adjacency rule and the empty-row rule were written for this pack.
 
 ## Patterns used
 Two running bests: best-through-take and best-through-skip.

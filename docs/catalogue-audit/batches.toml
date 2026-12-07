@@ -1,0 +1,48 @@
+# The pack batches of catalogue-quality-overhaul, by name. Slugs only: no hidden value, no hash.
+# `scripts/pack-approve-batch.sh <batch>` reads this file. A batch is the next 10 packs with
+# `review_status = "unreviewed"` at the time it was planned, ordered by defect count, then slug.
+# Batch 01 starts with the ten hard-defect packs named in tasks.md.
+
+[batch.batch-01]
+packs = [
+  "digit-rite",
+  "kindred-path",
+  "bit-count",
+  "bit-isolate",
+  "ember-partition",
+  "rune-brackets",
+  "slice-count",
+  "tally-frames",
+  "sigil-board",
+  "retry-dedup",
+]
+
+# Batch 02 is the next ten packs by finding count, then slug: the eight below were corrected;
+# `chain-toll` and `ember-diameter` are blocked (see the blockers log) and unchanged, so they
+# need no new approval and are not listed.
+[batch.batch-02]
+packs = [
+  "calm-gaps",
+  "ring-haul",
+  "wood-span",
+  "coin-rite",
+  "ember-road",
+  "first-free",
+  "idle-stretch",
+  "merge-glow",
+]
+
+# Batch 03: the nine below were corrected. `shared-ancestor` is blocked and unchanged, so it
+# needs no new approval and is not listed.
+[batch.batch-03]
+packs = [
+  "key-count",
+  "lantern-watch",
+  "near-mark",
+  "prefix-echoes",
+  "shared-sigils",
+  "twin-ledgers",
+  "wide-ferry",
+  "brew-pace",
+  "bst-ward",
+]

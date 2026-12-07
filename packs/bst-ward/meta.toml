@@ -3,15 +3,15 @@ title = "The Bough Order Ward"
 status = "published"
 difficulty = "medium"
 track = "arrays"
-concepts = ["trees", "recursion", "edge-cases"]
+concepts = ["trees", "recursion"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "bst_check"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n) bounded walk and O(n) space."
+complexity_note = "Walk the tree once, carrying two limits: O(n) time and O(n) space."
 
 [[params]]
 name = "vals"

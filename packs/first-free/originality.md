@@ -2,7 +2,7 @@
 The smallest uncovered integer mark — a mex over merged stretches.
 
 ## Why it is original
-The bare-mark wording, the from-zero rule and the cases were written for this pack.
+The wording, the from-zero rule and the cases were written for this pack.
 
 ## Patterns used
 Coverage walk or sorted merge to the first gap.

@@ -1,10 +1,10 @@
 [[hint]]
 rung = 1
-text = "Walk both chains at once, always emitting the smaller current mark."
+text = "Walk both chains at the same time. Keep one current cell for each chain, starting at cell `0`. Output the lower of the two current numbers, then move that chain to its next cell."
 
 [[hint]]
 rung = 2
-text = "When one walk ends, drain the other to its tail."
+text = "When one chain runs out, output the rest of the other chain, one cell after another."
 
 [[hint]]
 rung = 3
@@ -12,4 +12,4 @@ text = "```\nwhile i != -1 and j != -1:\n    if am[i] <= bm[j]: out.append(am[i]
 
 [[hint]]
 rung = 4
-text = "Seed each walk at index 0 — or -1 when its chain is empty."
+text = "Start a chain at cell `0`, or at `-1` when its lists are empty. Read the Notes for the extra checks a test that is not tidy needs."
