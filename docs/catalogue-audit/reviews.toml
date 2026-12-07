@@ -322,3 +322,21 @@ proposed_difficulty = "easy"
 proposed_concepts = ["intervals", "arrays"]
 educational_value = "Finding the first gap in covered ranges: a small lesson in sets or sorting and merging intervals."
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[idle-stretch]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`duty seals`, `watch`, `marks`, `held`) and gave no types or ranges for `spans` and `t` in Input (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The statement says every range has `a <= b`, but the schema draws the two numbers of a range independently, so generated hidden cases contain ranges with `a > b`. The reference makes nothing busy for such a range. The statement now says so.",
+  "Difficulty was `medium`. The task is one pass over at most 101 positions with a flag list and no technique beyond a loop, so by the rubric it is `easy`.",
+  "`HID-EQUALS-SAMPLE`: three curated hidden cases repeat sample inputs. Left as they are (see the question in the blockers log). `DUP-SAME-CONTRACT` is a signature match only.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task (busy ranges and idle positions), Input with types and ranges, Output (`0` and `t + 1`), Notes (ranges that pass `t`, overlap and order, `a > b`), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `difficulty` medium to easy. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["intervals", "arrays"]
+educational_value = "Coverage by a flag list and a longest-run scan: a first step in working with ranges."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

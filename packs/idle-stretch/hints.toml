@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Mark coverage over 0..t, then scan for the longest uncovered run."
+text = "Make a list of `t + 1` flags, one for each position `0` to `t`. Mark a position busy when a range covers it. Then scan the flags for the longest run that is not busy."
 
 [[hint]]
 rung = 2
-text = "A seal past `t` still holds the marks it covers inside the watch."
+text = "A range can reach past `t`. Only mark the positions from `0` to `t`, so stop at `min(b, t)`."
 
 [[hint]]
 rung = 3
-text = "```\ncov[i] = any seal covers mark i\nbest = max run of marks with cov[i] false\n```"
+text = "```\nbusy[i] = any range covers position i, for i in 0..t\nrun = 0 if busy[i] else run + 1; best = max(best, run)\n```"
 
 [[hint]]
 rung = 4
-text = "Return the longest idle run."
+text = "Return the best run length. It is `0` if every position is busy."
