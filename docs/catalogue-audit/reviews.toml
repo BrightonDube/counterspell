@@ -1,0 +1,112 @@
+# Manual review notes, one table per pack. Hand-written; `scripts/pack-audit.py` overlays these onto tracker.toml.
+# Allowed fields: review_status, change_class, proposed_difficulty, proposed_concepts, defects_found,
+# corrections, educational_value, similar_to, blocked_reason, verification.
+# Sanitised: pointers and descriptions only. No hidden inputs, expected values, seeds or reference code.
+# `review_status = "reviewed"` means the public half was read, the defects are understood and a correction is
+# proposed. The private reference was NOT yet read for any entry below (marked in each `verification`).
+# Nothing is `corrected` until the pack files change, and nothing is `verified` until the sandbox and the
+# independent oracle pass (CQO-41).
+
+[digit-rite]
+review_status = "reviewed"
+change_class = "editorial"
+defects_found = [
+  "problem.md Examples: `digit_rite(101)` returns `1`, but authored sample 2 and the private reference give 2 (the reference counts each digit position, so the digit 1 in `101` counts twice). Only the statement example is wrong.",
+  "Task and Output say 'how many digits of n divide n' without saying whether a repeated digit counts once or once per position. That ambiguity is what the wrong example got wrong.",
+]
+corrections = []
+proposed_difficulty = "easy"
+educational_value = "Digit extraction with % and //, and a divisibility test that must skip the digit zero."
+verification = "public half read; reference read (digit counting per position). Sandbox not run."
+
+[kindred-path]
+review_status = "reviewed"
+change_class = "editorial"
+defects_found = [
+  "Example 1 passes three lists and states the target in prose (`for target = 22`). The function takes four arguments, so the call as written is invalid and no tool can match the example to authored sample 1.",
+  "Input says a child index that does not point at a real cell counts as no child. Constraints say every index is -1 or valid. The schema allows -1 to 39 for every length, so it enforces neither.",
+  "The array encoding of the tree (parallel `left` and `right` index arrays, root at index 0, unreachable cells ignored) is described only in prose, and node values are called `marks`.",
+  "Constraints claim 'the walk from 0 never loops back', which the schema cannot enforce. Whether hidden cases contain cycles is not yet checked.",
+]
+corrections = []
+proposed_difficulty = "medium"
+educational_value = "Root-to-leaf DFS or recursion on an array-encoded binary tree with a running sum."
+verification = "public half read. Private half not read. Sandbox not run."
+
+[bit-count]
+review_status = "reviewed"
+change_class = "editorial"
+defects_found = [
+  "Input says the maximum is 2^53 - 1. Constraints say 2^60 (1152921504606846976). The schema says 9007199254740991 (2^53 - 1). 2^60 is outside the JavaScript safe-integer range, so the Constraints promise inputs the judge cannot send.",
+  "Contract text is 50 words, among the shortest in the catalogue (LANG-THIN).",
+]
+corrections = []
+proposed_difficulty = "easy"
+educational_value = "Counting set bits with shifts and masks or repeated division. JavaScript bitwise operators work on 32 bits, so a 53-bit input needs a division-based approach there."
+verification = "public half read. Private half not read. Sandbox not run."
+
+[bit-isolate]
+review_status = "reviewed"
+change_class = "behavioural"
+defects_found = [
+  "Same contradiction as bit-count: Input says 2^53 - 1, Constraints say 2^60, schema is 2^53 - 1.",
+  "The Output section states the answer as `n & (-n)`, which is the solution itself. The exercise has nothing left to find.",
+  "In JavaScript `n & (-n)` works on 32-bit integers, so the stated expression gives wrong results for n above 2^31 - 1, although the contract allows n up to 2^53 - 1. The statement is not valid in an advertised language.",
+  "Difficulty is `medium`. With the formula given, or even with it removed, the task is a single known bit trick.",
+]
+corrections = []
+proposed_difficulty = "easy"
+educational_value = "Lowest-set-bit extraction. Valuable if the learner works out why the trick works and why a 32-bit operator is not enough."
+verification = "public half read. Private half not read. Sandbox not run. Removing the formula changes the Output wording only; it is classed behavioural because the JS-correctness question may change hidden cases."
+
+[ember-partition]
+review_status = "reviewed"
+change_class = "behavioural"
+defects_found = [
+  "One hidden case (hidden.toml index 15) has `ways` outside the schema range 1 to 4. The engine's schema check would reject it.",
+  "Input is one line with no types or ranges; the ranges appear only in Constraints.",
+  "That every mark must be used, and that the answer is 0 when `ways` exceeds the number of marks, are implied by 'split into non-empty heaps' but never stated.",
+]
+corrections = []
+proposed_difficulty = "hard"
+educational_value = "Counting unlabelled equal-sum partitions with backtracking and symmetry control."
+verification = "public half read; hidden-case schema check by script (index and reason only). Reference not read. Sandbox not run."
+
+[rune-brackets]
+review_status = "reviewed"
+change_class = "behavioural"
+defects_found = [
+  "One hidden case (hidden.toml index 11) has 41 characters. The schema and Constraints allow at most 40.",
+  "Three names refer to one problem: slug `rune-brackets`, title `The Rune Inscription` and function `nested_runes`. The parameter is named `inscription`.",
+  "The scenario uses 'sound pairs', 'runes' and 'inscription' for matched bracket pairs and a string, the terms learners search for.",
+]
+corrections = []
+proposed_difficulty = "medium"
+educational_value = "The stack for matching nested delimiters of three kinds."
+verification = "public half read; hidden-case schema check by script. Reference not read. Sandbox not run."
+
+[slice-count]
+review_status = "reviewed"
+change_class = "behavioural"
+defects_found = [
+  "One hidden case (hidden.toml index 10) has `q` outside the schema range 1 to 12.",
+  "Scheduling terms are replaced by themed ones: 'rite' for task, 'slice' for time slice, 'ticks' for time units, 'roster' for the list, and the parameter is called `bursts`.",
+]
+corrections = []
+proposed_difficulty = "easy"
+educational_value = "Ceiling division and accumulation, in a round-robin scheduling setting."
+verification = "public half read; hidden-case schema check by script. Reference not read. Sandbox not run."
+
+[tally-frames]
+review_status = "reviewed"
+change_class = "behavioural"
+defects_found = [
+  "Two hidden cases (hidden.toml indexes 5 and 6) are ragged matrices. The engine defines `matrix` as rectangular and rejects unequal row lengths, so these cases cannot come from the engine's generator or pass its schema check.",
+  "Constraints say 'rows of 0..4 cells each', which reads as allowing ragged rows.",
+  "The schema lets the number of rows and the number of columns differ. The statement says the answer is the sum of `m[i][i]` and does not say what happens when the matrix is not square. The reference's behaviour there is the real contract and has not been read yet.",
+  "The scenario never uses the term learners know (confusion matrix, predictions): 'frame', 'tally', 'calls' and 'marks' take their place.",
+]
+corrections = []
+proposed_difficulty = "easy"
+educational_value = "Indexing a two-dimensional array and summing the main diagonal, in a confusion-matrix setting."
+verification = "public half read; hidden-case schema check by script. Reference not read. Sandbox not run."

@@ -61,3 +61,7 @@ npm-debug.log*
 .kiro/specs/**/tasks.meta.json
 /web/tmp-*
 /wsl-*.sh
+
+# catalogue-quality-overhaul scratch output and Python bytecode (never committed)
+/tmp/
+__pycache__/
