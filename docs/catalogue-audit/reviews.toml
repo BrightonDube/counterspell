@@ -130,15 +130,18 @@ educational_value = "Ceiling division and accumulation, in a round-robin schedul
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [tally-frames]
-review_status = "reviewed"
+review_status = "corrected"
 change_class = "behavioural"
 defects_found = [
-  "Two hidden cases (hidden.toml indexes 5 and 6) are ragged matrices. The engine defines `matrix` as rectangular and rejects unequal row lengths, so these cases cannot come from the engine's generator or pass its schema check.",
-  "Constraints say 'rows of 0..4 cells each', which reads as allowing ragged rows.",
-  "The schema lets the number of rows and the number of columns differ. The statement says the answer is the sum of `m[i][i]` and does not say what happens when the matrix is not square. The reference's behaviour there is the real contract and has not been read yet.",
-  "The scenario never uses the term learners know (confusion matrix, predictions): 'frame', 'tally', 'calls' and 'marks' take their place.",
+  "Two hidden cases were ragged matrices, which the engine's rectangular `matrix` schema rejects.",
+  "Constraints said 'rows of 0..4 cells each', which reads as allowing ragged rows.",
+  "The statement did not say what happens when the table is not square. The reference sums `m[i][i]` for every row `i` that has a column `i`, so for a rectangular table it sums the first min(rows, columns) diagonal cells.",
+  "The scenario used 'frame', 'tally', 'calls' and 'marks' instead of the terms learners know.",
 ]
-corrections = []
+corrections = [
+  "The two ragged cases were replaced with two rectangular hand-derived cases (one wider than tall, one with a diagonal that reaches every row). The old pairs are retired in `retired-values.toml`, with a rotation record for version 2.",
+  "Statement in plain language: a confusion matrix is defined in one sentence, the diagonal is written out, the non-square rule is stated, and Constraints say every row has the same number of columns. Hints in plain language (the ragged-row hint is replaced by the non-square rule). `pack_version` 1 to 2. Samples and reference unchanged. Ghost explanations reworded.",
+]
 proposed_difficulty = "easy"
 educational_value = "Indexing a two-dimensional array and summing the main diagonal, in a confusion-matrix setting."
-verification = "public half read; hidden-case schema check by script. Reference not read. Sandbox not run."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
