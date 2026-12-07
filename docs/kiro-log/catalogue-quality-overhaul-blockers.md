@@ -65,3 +65,10 @@ Written 6 Dec 2026, answers recorded 7 Dec 2026. Brighton answers here (or in ch
 - Shell output from `execute_bash` often arrives empty on this mount. Long commands were run through background terminals with output redirected to files.
 - The `HID-01` to `HID-04` checks that PIP-12 relies on are specified but not implemented anywhere in `crates/`. This is why hidden cases outside the schema (4 packs) and equal to samples (20 packs) were not caught.
 - The model for this session is Claude Sonnet 5.5. `branch-policy.md` says Claude Haiku only. The session model was not chosen by the agent. Brighton may want to restart the run on the intended model.
+
+## Changed by Brighton on 7 Dec 2026, 22:15 SAST (t323u): voice (supersedes the Tone row above)
+
+| ID | Answer |
+|---|---|
+| Tone (T21b, revised) | Beginner-first plain language. Concrete terms (list, number, return, slot, request), short sentences, exactly what the input is, what to compute and what to return. Theme at most one short flavour line or a themed title/name, never instead of a plain description; a kept themed word is explained. No undefined jargon. Each example shows input, output and a one-line plain reason. `tone-samples.md` is rewritten in this voice before any pack edit. |
+| STM-08 (revised) | Flags themed wording anywhere in the contract text, including the Task/scenario paragraph (the scenario exemption is removed). |

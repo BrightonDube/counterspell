@@ -101,3 +101,13 @@ sudo systemctl restart user@1000.service
 - **Graphs track.** Rule: add a `graphs` track only if the audit finds at least 3 graph packs and tracks are data-driven (no big UI change); otherwise `ebb-road` stays in `matrices` with a graph concept tag. Result: **add it.** 24 packs carry the `graphs` concept and all 24 sit in `matrices`; tracks are data-driven (`[[tracks]]` in `packs/catalogue.toml`, 4 entries, no track slug is hard-coded in `web/src`). Moving a pack changes its `meta.toml` and therefore its content hash, so the `graphs` entry and the 24 moves are done in T45 and in each pack's own batch, not as a separate bulk change.
 - **Git.** Standing yes confirmed again: push, open pull requests and merge them once CI is green and the review gates pass, in both repositories. Do not stop between batches for permission. Approval records and production catalogue import stay Brighton's.
 - **Models.** Sonnet by default; Opus only for hard analysis or design (for example a judging-behaviour question), then back to Sonnet; Haiku for routine work if Sonnet burns about 200 credits without progress.
+
+## 7 Dec 2026, 22:15 SAST (Brighton, in chat, t323u): catalogue-quality-overhaul voice CHANGED (supersedes the 22:11 "keep the tone-samples voice")
+- **Goal.** Problems a beginner can read and understand right away. The old statements are vague and hidden behind themed language; even the first `tone-samples.md` draft is too themed ("vault keeps its treasures", "petitioners").
+- **Voice rule.** Plain, everyday language with concrete terms (list, number, return, slot, request). Short sentences. Say exactly what the input is, what to compute and what to return.
+- **Theme.** Allowed only sparingly: at most one short flavour line, or a themed title or name, and never in place of a plain description. A kept themed word is explained in plain terms.
+- **Jargon.** None that a beginner would not know, unless it is defined right there.
+- **Examples.** Show the input, the output and a one-line plain explanation of why.
+- **Order.** `tone-samples.md` (alloc-rite, bst-ward, ebb-road) is rewritten in this voice before any pack edit.
+- **Check.** `STM-08` (themed words) flags themed wording anywhere in the contract text, the scenario/Task paragraph included.
+- Unchanged: traps stay out of public examples; graphs track decision; git standing yes.
