@@ -272,3 +272,20 @@ proposed_difficulty = "medium"
 proposed_concepts = ["arrays", "dynamic-programming"]
 educational_value = "Unbounded minimum coin change by dynamic programming, with the greedy-fails lesson."
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[ember-diameter]
+review_status = "blocked"
+change_class = "behavioural"
+defects_found = [
+  "The second example in the statement is not the authored sample and its own text says \"wait\" (a different input, with the explanation left unfinished).",
+  "Constraints say the three lists have the same length, every child index is valid and the walk never loops. The schema draws the three lists independently (lengths 0 to 40 each, child indexes -1 to 39), so most generated hidden cases are not trees: lengths differ, indexes point outside the lists, and some nodes are reachable twice or form a loop.",
+  "The reference copes with such input in a way no short rule describes: it walks with an explicit stack, finishes each node once, counts a child only if it has already been finished, and stops after a fixed number of steps (8 times the node count plus 16). A solution that follows the stated contract can disagree with it on a generated case.",
+  "The statement is themed (`ember`, `mark`, `walk`, `cells`) and gives no type or range for the lists (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+]
+corrections = [
+  "No file was changed. Stating the real behaviour would mean writing the step cap and the visiting order into the statement, which no learner could be expected to guess. The honest fix is for the generator to produce valid trees (a generator and hidden-set change, so some existing accepted solutions may change status), or to restrict the hidden set to curated valid trees. Question written to the blockers log.",
+]
+proposed_difficulty = "hard"
+educational_value = "Tree diameter by post-order heights is a good problem once the input is a real tree."
+blocked_reason = "Decision needed from Brighton: generated hidden cases are not valid trees, and the reference's behaviour on them cannot be written as a short rule. Fixing it needs a generator change or a curated-only hidden set, which can change which existing solutions pass."
+verification = "No gate run: no file changed. See the blockers log."
