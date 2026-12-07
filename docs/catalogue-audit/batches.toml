@@ -1,0 +1,18 @@
+# The pack batches of catalogue-quality-overhaul, by name. Slugs only: no hidden value, no hash.
+# `scripts/pack-approve-batch.sh <batch>` reads this file. A batch is the next 10 packs with
+# `review_status = "unreviewed"` at the time it was planned, ordered by defect count, then slug.
+# Batch 01 starts with the ten hard-defect packs named in tasks.md.
+
+[batch.batch-01]
+packs = [
+  "digit-rite",
+  "kindred-path",
+  "bit-count",
+  "bit-isolate",
+  "ember-partition",
+  "rune-brackets",
+  "slice-count",
+  "tally-frames",
+  "sigil-board",
+  "retry-dedup",
+]

@@ -126,3 +126,67 @@ counterspell-catalogue import --dry-run --packs packs --private-root <checkout>
 prints one report line per discovered pack plus one per orphan private
 directory, writes nothing, and exits 0 only when every pack would be created
 or unchanged.
+
+## Approving a corrected batch (catalogue-quality-overhaul, T21c)
+
+Every edit to a pack changes its content hash, so its approval record no longer matches and the
+importer refuses it (`approval_mismatch`). That refusal protects production until Brighton
+approves the new hash. Agents never write approval records. Brighton runs one script per batch.
+
+**What the script checks.** `scripts/pack-approve-batch.sh <batch>` reads the pack list for the
+batch from `docs/catalogue-audit/batches.toml` and, for each pack:
+
+1. checks the layout with `scripts/pack-assemble.sh` (no private file in the public tree, no links);
+2. refuses when either checkout has uncommitted or untracked files for that pack;
+3. recomputes the combined content hash from the committed files;
+4. refuses unless a `validator`, `sandbox`, `oracle` and `review` report exists for that exact hash,
+   each with `result = "pass"`.
+
+If any pack is refused, nothing is written. If all pass, it writes one record per pack into the
+**private** checkout and prints the `git` command that commits them. It does not commit, push or
+import anything. The printed output holds slugs, versions and the first 12 characters of each
+hash. It never prints a hidden value.
+
+**Which hash.** The record must name the hash the importer checks (`check_approval`). That is
+the SHA-256 over the sorted `<tree>/<path>\0<sha256 of the file>\n` lines of each pack's
+top-level files plus `reference/` and `incorrect/`, without the record itself and without
+`fixtures/`. It is computed from git blobs by `scripts/pack-content-hash-git.py`. The manifest hash
+that `pack-assemble.sh` prints also covers `fixtures/`, so it is a different number and is not
+used for the record. `pack-assemble.sh` still runs as the layout check.
+
+**Reports.** A report is one small file per pack and kind, `<slug>.<kind>.toml`, with `slug`,
+`kind`, `result`, `content_sha256`, `recorded_at` and a `summary` of counts and plain words. The
+default folder is `target/pack-reports/<batch>/` in the public checkout (git ignores it). They are
+written by `scripts/pack-report-stamp.sh` after the gate ran on the committed pack:
+
+```text
+scripts/pack-report-stamp.sh stamp target/pack-reports/batch-01 <slug> <validator|sandbox|oracle|review> <pass|fail> "<counts only>"
+scripts/pack-report-stamp.sh hash <slug>
+```
+
+A stamp is refused when the pack has uncommitted changes. If a pack changes afterwards, its old
+reports no longer match the new hash and the approver refuses them as stale. Run the gates again
+and stamp again.
+
+**The command.** From the public checkout, with `COUNTERSPELL_PACKS_PRIVATE_ROOT` set:
+
+```text
+scripts/pack-approve-batch.sh batch-01 --dry-run
+scripts/pack-approve-batch.sh batch-01
+```
+
+The first run checks everything and writes nothing. Run the second only when the first reports
+`ready` for every pack. It then prints the commit command, in this shape:
+
+```text
+git -C <private-root> add packs/<slug>/approval.toml ...
+git -C <private-root> commit -m 'catalogue-quality-overhaul: approve batch-01 (10 packs)' -m 'Approved by Brighton' -- packs/<slug>/approval.toml ...
+```
+
+Options: `--reports-dir`, `--public-ref` and `--private-ref` (a reviewed commit other than `HEAD`),
+`--approved-by`, and `--waive-oracle`. The independent oracle runner (T51) does not exist yet, so
+no `oracle` report can exist. `--waive-oracle` is Brighton's explicit decision to approve without
+it; the script says so in its output. Without the flag the script keeps the `oracle` requirement.
+
+**Tests.** `scripts/tests/pack-approve-batch-test.sh` builds throw-away repositories with invented
+packs and a fake reports folder. It never touches the real packs or the real private repository.
