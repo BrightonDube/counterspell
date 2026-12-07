@@ -7,11 +7,11 @@ concepts = ["databases", "deduplication", "counting", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "key_count"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(rows) distinct-key count."
+complexity_note = "One pass over the rows, with a set of keys seen: O(n) for n rows."
 
 [[params]]
 name = "rows"

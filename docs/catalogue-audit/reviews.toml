@@ -357,3 +357,19 @@ proposed_difficulty = "medium"
 proposed_concepts = ["linked-chains", "merging", "two-pointers"]
 educational_value = "Merging two sorted sequences by following links, with attention to ends and ties."
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[key-count]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement used `ledger`, `fingers` and `keys mark its fingers` in place of a plain description of a table with keys, and Input gave no type for `rows` (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`, `LANG-THIN`).",
+  "The statement did not say that the value is ignored, or that key `0` counts.",
+  "`DUP-SAME-CONTRACT` is a signature match only; it is the same task as `retry-dedup` with different wording (count distinct first fields), which is recorded for the duplicate review (T43).",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output (including the empty table), Notes (only the key matters, repeats count once, key `0`), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+educational_value = "Counting distinct values with a set, the first step towards grouping."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

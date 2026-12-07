@@ -2,7 +2,7 @@
 Distinct-key counting — the dedup primitive behind every GROUP BY.
 
 ## Why it is original
-The finger-ledger wording, the duplicate-row cases and the ghosts were written for this pack.
+The key-table wording, the duplicate-row cases and the ghosts were written for this pack.
 
 ## Patterns used
 Set membership.

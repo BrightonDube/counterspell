@@ -1,10 +1,10 @@
 [[hint]]
 rung = 1
-text = "Keys repeat freely — a set holds each key once."
+text = "Keys can repeat. A set holds each value only once, so adding the same key twice changes nothing."
 
 [[hint]]
 rung = 2
-text = "The value column is a distraction here."
+text = "Ignore the second number of each row. Only the first number, the key, matters."
 
 [[hint]]
 rung = 3
@@ -12,4 +12,4 @@ text = "```\nreturn len({k for k, v in rows})\n```"
 
 [[hint]]
 rung = 4
-text = "Return the distinct-key count."
+text = "Return the number of different keys, not the number of rows. An empty table gives `0`."
