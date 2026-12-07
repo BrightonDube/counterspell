@@ -1,10 +1,10 @@
 [[hint]]
 rung = 1
-text = "Peel digits with % 10 and // 10; a digit burns only when it divides the original n — keep n before you eat it."
+text = "Get the last digit with `n % 10` and remove it with `n // 10`. Repeat until no digits are left. Keep a copy of the original `n`: you test the original number, not the part that is left."
 
 [[hint]]
 rung = 2
-text = "Digit 0 is skipped entirely: it can never divide, and dividing by it would break the walk."
+text = "Skip the digit `0`. It never counts, and dividing by it would crash."
 
 [[hint]]
 rung = 3
@@ -12,4 +12,4 @@ text = "```\nd = n % 10\nif d != 0 and original % d == 0: count += 1\nn = n // 1
 
 [[hint]]
 rung = 4
-text = "Return the burning digit count."
+text = "Return the count."

@@ -3,21 +3,25 @@
 # corrections, educational_value, similar_to, blocked_reason, verification.
 # Sanitised: pointers and descriptions only. No hidden inputs, expected values, seeds or reference code.
 # `review_status = "reviewed"` means the public half was read, the defects are understood and a correction is
-# proposed. The private reference was NOT yet read for any entry below (marked in each `verification`).
-# Nothing is `corrected` until the pack files change, and nothing is `verified` until the sandbox and the
-# independent oracle pass (CQO-41).
+# proposed. `"corrected"` means the pack files were changed and the static and sandbox gates named in
+# `verification` passed. Nothing is `verified` until the sandbox and the independent oracle pass (CQO-41);
+# the oracle runner (T51) does not exist yet, so no pack is `verified`.
 
 [digit-rite]
-review_status = "reviewed"
+review_status = "corrected"
 change_class = "editorial"
 defects_found = [
-  "problem.md Examples: `digit_rite(101)` returns `1`, but authored sample 2 and the private reference give 2 (the reference counts each digit position, so the digit 1 in `101` counts twice). Only the statement example is wrong.",
-  "Task and Output say 'how many digits of n divide n' without saying whether a repeated digit counts once or once per position. That ambiguity is what the wrong example got wrong.",
+  "problem.md Examples: `digit_rite(101)` returns `1`, but authored sample 2 and the private reference give 2: the reference counts each digit position, so the digit 1 in `101` counts twice. Verified against the reference code. Only the statement example was wrong.",
+  "Task and Output did not say whether a repeated digit counts once or once per position. That ambiguity is what the wrong example got wrong.",
 ]
-corrections = []
+corrections = [
+  "Statement rewritten in format v2 in plain language (Task, Input with type and range, Output, Notes, Examples with a plain reason each, Constraints). The wrong example now returns 2 with the reason. The Notes state that every digit position counts, that `0` never counts and that `n = 0` gives `0`.",
+  "Hints rewritten in plain language (no change to what they teach). `pack_version` 1 to 2 so the importer accepts the changed content.",
+  "Samples, hidden cases, generator, reference and ghost programs are unchanged (checked by diff). The two ghost explanations that used themed words were reworded.",
+]
 proposed_difficulty = "easy"
 educational_value = "Digit extraction with % and //, and a divisibility test that must skip the digit zero."
-verification = "public half read; reference read (digit counting per position). Sandbox not run."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [kindred-path]
 review_status = "reviewed"
