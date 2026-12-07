@@ -440,3 +440,20 @@ proposed_difficulty = "medium"
 educational_value = "Lowest common ancestor by a parent map and a climb, once the input is a real tree."
 blocked_reason = "Decision needed from Brighton: generated hidden cases are not valid trees, and the reference's behaviour on them depends on step limits that cannot be written as a short rule. Same decision as ember-diameter."
 verification = "No gate run: no file changed. See the blockers log."
+
+[shared-sigils]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`grimoires`, `sigil marks`, `columns`) and Input and Output named no parameter (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`). Only one of the three authored samples was shown in the Examples section.",
+  "The statement did not say that equal numbers sit next to each other, or that the answer has no repeated numbers except in a sentence of the Task.",
+  "`DUP-SAME-CONTRACT` is a signature match with other sorted-list packs; this one is the intersection with duplicates removed and is a different task.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with a bullet per parameter, Output, Notes (repeats count once), Examples for all three samples with a plain reason each, Constraints that match the schema (both lists sorted).",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The two ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["arrays", "two-pointers"]
+educational_value = "Two-pointer intersection of sorted lists with duplicate handling."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

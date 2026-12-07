@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Both columns are ordered, so a mark can only meet its twin by walking both heads together."
+text = "Both lists are in order. Put one finger (an index) at the start of each list and compare the two numbers under the fingers."
 
 [[hint]]
 rung = 2
-text = "Advance whichever head is smaller; equal heads share a mark."
+text = "If one number is lower, move that list's finger forward, because the lower number cannot match anything later in the other list. If the two numbers are equal, you found a shared number."
 
 [[hint]]
 rung = 3
-text = "```\nwhile both columns hold marks\nadvance the smaller head; on\nequal heads record it once\n```"
+text = "```\nwhile both fingers are inside their lists\n  move the finger with the lower number\n  if equal: record the number once, then move both fingers\n```"
 
 [[hint]]
 rung = 4
-text = "Keep a finger on each column; step the smaller head, and when the heads agree, record the mark only if it was not just recorded, then step both."
+text = "Record a shared number only if it is not the same as the last number you recorded. Then move both fingers."
