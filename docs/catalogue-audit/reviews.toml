@@ -220,3 +220,20 @@ proposed_difficulty = "medium"
 proposed_concepts = ["arrays", "dynamic-programming"]
 educational_value = "Reducing a circular constraint to two linear problems, on top of take-or-skip dynamic programming."
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[wood-span]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`arcs`, `keeper`, `toll`, `web`, `isles`) with no plain description of a graph, and `n` had no range in Input (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`, `CON-SCHEMA-ONLY`).",
+  "The reference ignores several things the statement never said: an edge with a node number of `n` or more, an edge from a node to itself, edges beyond the length of `weights` (and weights beyond the length of `edges`), and `n` of 0 or 1. Both the curated hidden cases and the generated cases (generated lists are independent, so their lengths differ) depend on these rules.",
+  "`HID-EQUALS-SAMPLE`: one curated hidden case repeats a sample input. Left as it is (see the question in the blockers log).",
+  "`DUP-SAME-CONTRACT` is a signature match with other edge-list packs; the task (minimum spanning tree) is different from the shortest-path packs.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task (nodes, edges, cost, connect all), Input with types and ranges, Output, Notes (repeated edges, self-edges, node numbers that do not exist, different list lengths, `n` of 0 or 1, the `-1` case), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+educational_value = "Minimum spanning tree with sorted edges and a union-find: a standard greedy proof-and-implement exercise."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

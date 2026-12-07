@@ -2,7 +2,7 @@
 Kruskal's span over a priced web — the greedy pick is provably correct here.
 
 ## Why it is original
-The span wording, the doubled-arc clause and the unjoinable sentinel were written for this pack.
+The wording, the repeated-edge rule and the unconnectable answer were written for this pack.
 
 ## Patterns used
 Sorted-arc union-find with a running toll.

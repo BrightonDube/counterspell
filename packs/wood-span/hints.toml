@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Take the cheapest arc that joins two parts, until every node shares one part."
+text = "Look at the cheapest edge first. If it joins two nodes that are not yet connected, take it. Keep going through the edges from cheapest to most expensive."
 
 [[hint]]
 rung = 2
-text = "If some node stays alone when the arcs run out, the web cannot be joined — answer -1."
+text = "Keep track of which nodes are already connected to each other, for example with a list of group labels. Skip an edge whose two nodes are already in the same group. If fewer than `n - 1` edges were taken at the end, answer `-1`."
 
 [[hint]]
 rung = 3
-text = "```\nsort priced arcs by toll\nunion ends, keep the toll when parts merge\nused == n-1 or -1\n```"
+text = "```\nsort edges by cost\nfor each edge (a, b, cost): if a and b are in different groups, merge them and add cost\nanswer = total if edges taken == n - 1 else -1\n```"
 
 [[hint]]
 rung = 4
-text = "Return the joining toll, or -1."
+text = "Return the total cost, or `-1` when not all nodes are connected. For `n = 0` or `n = 1` the answer is `0`."
