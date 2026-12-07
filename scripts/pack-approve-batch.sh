@@ -197,7 +197,8 @@ print(value)
     if [[ "${#reasons[@]}" -gt 0 ]]; then
         refused=$((refused + 1))
         printf 'REFUSED %s: ' "$slug"
-        (IFS=';'; printf '%s\n' "${reasons[*]}")
+        joined=$(printf '%s;' "${reasons[@]}")
+        printf '%s\n' "${joined%;}"
     else
         versions["$slug"]="$version"
         hashes["$slug"]="$hash"
