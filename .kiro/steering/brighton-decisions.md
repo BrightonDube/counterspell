@@ -83,3 +83,21 @@ sudo systemctl restart user@1000.service
 
 ## 22 Nov 2026 (Brighton): Java and C++ freeze-safe gate approved
 - language-drivers T16: Brighton approved the freeze-safe review for the Java and C++ stretch languages after `sbx_stretch_languages` passed on the rootless sandbox daemon. Both are enabled in `languages/languages.toml` (requirements R37, T16).
+
+## 7 Dec 2026 (Brighton, in chat): catalogue-quality-overhaul
+- **Branches.** One new branch per repository is allowed for this work: `fix/catalogue-quality-overhaul`, in the public repo and in `counterspell-packs-private`. It is listed in `scripts/kiro-hooks/branch-allow.txt`, which the branch-policy guard reads. The guard still blocks every other branch or worktree command. Remove the allow-file entries when the work is merged. The two worktrees `counterspell-wt-chess-bot-v3` and `counterspell-wt-workspace-v3` were removed on this date, after their uncommitted files were backed up and verified in `~/counterspell-backups/worktree-cleanup-2026-12-07/`. The branches `workspace-v3` and `chess-bot-v3` stay. `dashboard-grimoire-v3` no longer exists, locally or on `origin`. The worktree `counterspell-wt-deploy-ops` was not part of this decision and stays.
+- **Git.** Commit one task at a time (staged by path), push at the end, open pull requests in both repositories, and merge them once CI is green and the review gates pass. This is a standing yes for this spec and overrides "push and open or merge a pull request only when the run's prompt explicitly asks" in `branch-policy.md`.
+- **Sandbox.** Reference, incorrect and oracle code may run in the local rootless sandbox daemon, per batch (`SANDBOX_DOCKER_SOCKET`). Not on the VPS.
+- **Approval records.** Agents never write them (the `dangerous-shell` and `pack-publish-guard` hooks stay). Brighton runs `scripts/pack-approve-batch.sh` himself when an agent says a batch is ready.
+- **Production.** Agents do not import into production. Brighton imports when everything is perfect. The submission period being over does not stop work on the product.
+- **Rules for pack changes.** A new pack version cleans up the language and does not change behaviour, unless the current behaviour is wrong. When it is wrong, the same slug gets a corrected new `pack_version` that replaces the wrong one. Replacing wrong hidden cases and references with hand-derived values is approved, with the old values retired and `pack_version` bumped.
+- **Tone checkpoint.** Three statements (`alloc-rite`, `bst-ward`, `ebb-road`) are rewritten first and shown to Brighton before the rest.
+- **Model.** Sonnet is fine for this spec. This overrides "Claude Haiku only" in `branch-policy.md` for `catalogue-quality-overhaul`.
+- **CI warnings.** Not answered. Assumed: the four new warning checks stay out of CI until Brighton decides.
+
+## 7 Dec 2026, 22:11 SAST (Brighton, in chat, t321u): catalogue-quality-overhaul tone checkpoint (T21b) and git
+- **Voice.** Keep the voice in `docs/catalogue-audit/tone-samples.md`. The story is limited to 1 or 2 sentences, then the exact job, with every rule written down.
+- **Examples.** Classic traps stay out of public examples. Public examples show the written rules; the Notes state the edge rules explicitly. Traps stay in hidden cases and known ghosts.
+- **Graphs track.** Rule: add a `graphs` track only if the audit finds at least 3 graph packs and tracks are data-driven (no big UI change); otherwise `ebb-road` stays in `matrices` with a graph concept tag. Result: **add it.** 24 packs carry the `graphs` concept and all 24 sit in `matrices`; tracks are data-driven (`[[tracks]]` in `packs/catalogue.toml`, 4 entries, no track slug is hard-coded in `web/src`). Moving a pack changes its `meta.toml` and therefore its content hash, so the `graphs` entry and the 24 moves are done in T45 and in each pack's own batch, not as a separate bulk change.
+- **Git.** Standing yes confirmed again: push, open pull requests and merge them once CI is green and the review gates pass, in both repositories. Do not stop between batches for permission. Approval records and production catalogue import stay Brighton's.
+- **Models.** Sonnet by default; Opus only for hard analysis or design (for example a judging-behaviour question), then back to Sonnet; Haiku for routine work if Sonnet burns about 200 credits without progress.
