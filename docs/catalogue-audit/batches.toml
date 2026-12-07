@@ -16,3 +16,18 @@ packs = [
   "sigil-board",
   "retry-dedup",
 ]
+
+# Batch 02 is the next ten packs by finding count, then slug: the eight below were corrected;
+# `chain-toll` and `ember-diameter` are blocked (see the blockers log) and unchanged, so they
+# need no new approval and are not listed.
+[batch.batch-02]
+packs = [
+  "calm-gaps",
+  "ring-haul",
+  "wood-span",
+  "coin-rite",
+  "ember-road",
+  "first-free",
+  "idle-stretch",
+  "merge-glow",
+]
