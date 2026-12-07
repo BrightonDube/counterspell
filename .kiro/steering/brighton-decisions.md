@@ -111,3 +111,10 @@ sudo systemctl restart user@1000.service
 - **Order.** `tone-samples.md` (alloc-rite, bst-ward, ebb-road) is rewritten in this voice before any pack edit.
 - **Check.** `STM-08` (themed words) flags themed wording anywhere in the contract text, the scenario/Task paragraph included.
 - Unchanged: traps stay out of public examples; graphs track decision; git standing yes.
+
+## 8 Dec 2026, 01:33 SAST (Brighton, in chat): catalogue-quality-overhaul follow-up decisions
+- **Hidden cases equal to a sample input (`HID-EQUALS-SAMPLE`).** Replace each with a NEW hand-derived case. Keep the count. Retire the old value with the same `[[retired]]` and `[[rotated]]` mechanism used for the out-of-schema fixes.
+- **coin-rite.** Its old hint printed a hidden case. Rotate it: replace that hidden case with a new hand-derived one and retire the old value. Add a cheap all-packs check for hints that quote a hidden case or a sample output (`scripts/pack-hint-leak-check.py`), and fix what it finds as part of each pack's batch.
+- **Build directory.** Keep the launcher's `CARGO_TARGET_DIR` (Brighton's t293u disk fix). It is one stable directory, `~/cs-target/kiro`, set by the launcher's `cargo-env.sh`. Agents never set or change it themselves. `disk-and-builds.md` is updated to say so.
+- **Still open (do not act):** the tree and graph generator decision (valid-structure generator or curated-only hidden cases), and pruning `~/cs-target`.
+- **Pack versions.** Packs changed by this follow-up are still at `pack_version` 2, which has never been imported anywhere (production still has version 1), so the version is not bumped again.

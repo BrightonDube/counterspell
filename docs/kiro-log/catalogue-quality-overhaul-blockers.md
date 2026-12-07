@@ -108,3 +108,13 @@ Written 6 Dec 2026, answers recorded 7 Dec 2026. Brighton answers here (or in ch
 - **brew-pace**: the written constraint `len(brews) <= hours` was not in the schema. Generated cases can have a time limit that no pace meets, and the reference then answers the largest job size. The statement now says so.
 - **key-count and retry-dedup** are the same task (count distinct values of one column) with different columns. Recorded for the duplicate review (T43). calm-gaps and ring-haul, near-mark, ember-road and wood-span, and lantern-watch, first-free and idle-stretch are families that share a signature but differ in the task.
 - **Concept tags.** `bst-ward` lost the `edge-cases` tag, so its ghost that used that concept was changed too (`KNG-05` refuses a ghost concept the pack does not have). No other pack lost a tag in this batch. Proposed concepts (for example `dynamic-programming`, `intervals`) are in `reviews.toml` only; none exists in `packs/catalogue.toml` yet (T45).
+
+## Decided by Brighton on 8 Dec 2026, 01:33 SAST (also in `.kiro/steering/brighton-decisions.md`)
+
+| ID | Answer |
+|---|---|
+| `HID-EQUALS-SAMPLE` (was the open duplicate-of-sample question in T23) | Replace each hidden case that equals a sample input with a new hand-derived valid case, keeping the count. Retire the old value with the retired-values and `[[rotated]]` mechanism. |
+| coin-rite hint leak | Rotate the leaked hidden case (replace, retire). Add a cheap all-packs check that hints do not quote a hidden case or a sample output, and fix hits in each pack's own batch. |
+| Build directory | Keep the launcher's `CARGO_TARGET_DIR` (`~/cs-target/kiro`, set by `cargo-env.sh`). Agents never set or change it. |
+| Tree and graph generators | **Still open.** Valid-structure generators or curated-only hidden cases. Do not act. Pruning `~/cs-target` is also still open. |
+| `pack_version` | Packs changed by this follow-up stay at version 2. Version 2 has never been imported anywhere (production has version 1), so no second bump. This answers the review comment on `bit-count` in #190. |
