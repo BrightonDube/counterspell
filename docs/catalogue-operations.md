@@ -137,13 +137,16 @@ approves the new hash. Agents never write approval records. Brighton runs one sc
 batch from `docs/catalogue-audit/batches.toml` and, for each pack:
 
 1. checks the layout with `scripts/pack-assemble.sh` (no private file in the public tree, no links);
-2. refuses when either checkout has uncommitted or untracked files for that pack;
+2. refuses when either checkout has uncommitted, untracked or **ignored** files for that pack
+   (`git status --porcelain --ignored` under the pack paths; the approval record is left out);
 3. recomputes the combined content hash and the evidence hash (see below) from the committed files;
 4. refuses unless a `validator`, `sandbox`, `oracle` and `review` report exists for that exact pair
    of hashes, each with `result = "pass"`.
 
 If any pack is refused, nothing is written. If all pass, it writes one record per pack into the
-**private** checkout and prints the `git` command that commits them. It does not commit, push or
+**private** checkout and prints the `git` command that commits them. Both refs (default `HEAD`) are
+resolved to commit ids once at the start, and every read (the version, both hashes, the clean
+check) uses those ids, so the version and the hashes always come from the same commit. It does not commit, push or
 import anything. The printed output holds slugs, versions and the first 12 characters of each
 hash. It never prints a hidden value.
 
