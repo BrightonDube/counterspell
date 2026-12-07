@@ -202,3 +202,21 @@ proposed_difficulty = "medium"
 proposed_concepts = ["arrays", "dynamic-programming"]
 educational_value = "Take-or-skip dynamic programming on a row: the standard first lesson in choosing between local options with a rule that links neighbours."
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[ring-haul]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement used `marks`, `ring`, `rite` and `haul` in place of plain terms and gave no type or range for the input (`LANG-THEMED-JARGON`, `LANG-THIN`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say what happens with one item (the reference takes it) or two items (they are neighbours, so the larger is taken). Hidden cases depend on both.",
+  "`HID-EQUALS-SAMPLE`: one curated hidden case repeats a sample input. Left as it is (see the question in the blockers log).",
+  "`DUP-SAME-CONTRACT` is a signature match only; the circle rule makes this a different problem from the row version.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output, Notes (neighbour rule, the first and last items, one and two items, taking nothing), Examples with a plain reason each, Constraints.",
+  "Hints rewritten in plain language; the last hint names the one-item and empty cases. `complexity_note` reworded. `pack_version` 1 to 2. Difficulty stays medium. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["arrays", "dynamic-programming"]
+educational_value = "Reducing a circular constraint to two linear problems, on top of take-or-skip dynamic programming."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

@@ -7,11 +7,11 @@ concepts = ["greedy", "recursion", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "ring_haul"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(len) two linear take-or-skip runs."
+complexity_note = "Two passes with two running totals each: O(n) for n items."
 
 [[params]]
 name = "marks"

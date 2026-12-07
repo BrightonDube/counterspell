@@ -2,7 +2,7 @@
 Take-or-skip on a ring — the two runs differ only in whether mark zero is skipped or the last mark is.
 
 ## Why it is original
-The ring-haul wording, the ends-are-neighbours rule and the empty-ring rule were written for this pack.
+The wording, the ends-are-neighbours rule and the empty-circle rule were written for this pack.
 
 ## Patterns used
 Two linear take-or-skip runs (drop the first / drop the last).
