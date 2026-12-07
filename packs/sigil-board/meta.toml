@@ -1,13 +1,13 @@
 slug = "sigil-board"
 title = "The Sigil Board"
 status = "published"
-difficulty = "hard"
+difficulty = "medium"
 track = "arrays"
 concepts = ["backtracking", "counting", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "sigil_count"
 returns = "int"
 comparator = "exact"
