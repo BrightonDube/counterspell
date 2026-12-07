@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Each question only sees the opening stretch of the log — the rest does not count."
+text = "Each question only looks at the start of the list. Numbers after position `k - 1` do not count for that question."
 
 [[hint]]
 rung = 2
-text = "For every question, walk only the first entries it names and tally the chosen mark."
+text = "For every question, take only the first `k` numbers of the list and count how many equal `v`."
 
 [[hint]]
 rung = 3
-text = "```\nfor each question\n  read its stretch and its mark\n  count the mark in that stretch\n```"
+text = "```\nfor each question [k, v]\n  count how many of marks[0..k-1] equal v\n```"
 
 [[hint]]
 rung = 4
-text = "Slice the log at the named stretch before counting; keep one answer per question in order."
+text = "In Python, `marks[:k]` gives the first `k` numbers and stops at the end of the list on its own. Keep one answer per question, in order."

@@ -407,3 +407,20 @@ corrections = [
 proposed_difficulty = "easy"
 educational_value = "A filtered minimum over parallel lists, with a sentinel for no match."
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[prefix-echoes]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`gatekeeper`, `marks`, `stretch`, `log`) and Input and Output named no parameter or type (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`, `CON-SCHEMA-ONLY`). The Examples section showed one of the three authored samples.",
+  "Rules for `k` of `0` and for `k` larger than the list were written inside the Task paragraph, and the empty-list rule was given only once.",
+  "Difficulty was `medium`. The reference is a slice and a count (a loop per question) and the limits (40 numbers, 20 questions) allow it directly, so by the rubric it is `easy`. A prefix-sum table is an optional improvement, not needed.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with a bullet per parameter, Output, Notes (`k` of `0`, `k` past the end, empty list), Examples for all three samples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `difficulty` medium to easy. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The two ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["arrays", "prefixes"]
+educational_value = "Bounded counting over a prefix, with the choice between a direct count and a prefix table."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
