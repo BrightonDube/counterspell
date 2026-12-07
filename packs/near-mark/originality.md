@@ -2,7 +2,7 @@
 A filtered minimum — the cheapest toll at the gate node.
 
 ## Why it is original
-The near-mark wording, the both-ends rule and the self-loop clause were written for this pack.
+The wording, the both-ends rule and the self-edge rule were written for this pack.
 
 ## Patterns used
 Filtered minimum over the aligned lists.
