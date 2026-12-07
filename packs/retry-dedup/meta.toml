@@ -7,11 +7,11 @@ concepts = ["deduplication", "counting", "edge-cases", "systems"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "retry_dedup"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(log) set walk."
+complexity_note = "One pass over the rows, with a set of ids seen: O(n) for n rows."
 
 [[params]]
 name = "log"

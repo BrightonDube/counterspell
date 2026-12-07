@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The seq column orders deliveries; the rite column is what dedups."
+text = "Ignore `seq`. Only the second number in each row, the `id`, tells you whether a message is a repeat."
 
 [[hint]]
 rung = 2
-text = "Keep a set of rite marks already seen; count a row only when its mark is new."
+text = "Keep a set of the ids you have already seen. A set holds each value once, so adding the same id again changes nothing."
 
 [[hint]]
 rung = 3
-text = "```\nseen = set()\nfor seq, rite in log: seen.add(rite)\nreturn len(seen)\n```"
+text = "```\nseen = set()\nfor seq, msg_id in log: seen.add(msg_id)\nreturn len(seen)\n```"
 
 [[hint]]
 rung = 4
-text = "Distinct marks, not distinct rows — retries carry the same rite."
+text = "Return the number of different ids, not the number of rows. Retries add rows but no new ids. An empty log gives `0`."

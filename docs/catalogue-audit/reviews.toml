@@ -165,3 +165,21 @@ corrections = [
 proposed_difficulty = "medium"
 educational_value = "Backtracking with pruning: counting placements row by row while tracking used columns and diagonals. A classic that a beginner can recognise by name."
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[retry-dedup]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The schema requires every row to have exactly two numbers (`min_cols = 2`, `max_cols = 2`), but the statement never said so. The tracker flagged it as `CON-SCHEMA-ONLY`.",
+  "The statement did not say that `seq` can repeat or be out of order, or that only the second number of a row decides what counts as a repeat. Hidden cases rely on both.",
+  "The scenario used `rite`, `mark` and a courier in place of plain terms, so a beginner could not tell that a row is a message and that a retry repeats its id.",
+  "`complexity_note` said `O(log) set walk`. Here `log` is the input list, not a logarithm, so the note read as O(log n). The real cost is one pass with a set.",
+  "The tracker flagged `HID-FEW` (6 curated hidden cases). Checked: the pack also draws 10 generated hidden cases from the seeded generator, so 16 cases are judged. The curated cases cover no retries, out-of-order `seq`, a pure resend, a later retry, id `0` and interleaved retries. No case was added.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task (a log of messages, a retry repeats the id), Input with type, both numbers of a row and every range, Output (including the empty log), Notes (only `id` decides, `seq` can repeat and be out of order, id `0` counts), Examples with a plain reason each, Constraints that state the two-number rows.",
+  "Hints rewritten in plain language. `complexity_note` corrected. `pack_version` 1 to 2 so the importer accepts the changed content. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations that used themed wording were reworded.",
+]
+proposed_difficulty = "easy"
+educational_value = "Counting distinct values with a set, and choosing the right field of a record to deduplicate on."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
