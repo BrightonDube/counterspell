@@ -507,3 +507,20 @@ proposed_difficulty = "medium"
 proposed_concepts = ["binary-search", "arrays"]
 educational_value = "Binary search on the answer with a monotone feasibility check, plus the ceiling-division detail."
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[bst-ward]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`mark`, `bough`, `cells`, `walk`) and gave no types or ranges in Input (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "Constraints said the three lists have the same length, every child index is valid and the walk never loops. The schema draws the lists independently, so generated hidden cases break all three. The reference handles that with an exact method (a child index outside the list means no child, a short list means no child past its end, a node is checked once for each pair of limits it is reached with, and the walk stops after `4 * len(vals) + 9` steps with answer `1`). Unlike `ember-diameter` and `shared-ancestor`, this method is short enough to state, so the statement now states it.",
+  "The earlier `Constraints` line that every child index is valid was never the real contract (a known ghost uses a child index past the end). It is removed.",
+  "`DUP-SAME-CONTRACT` is a signature match with the other array-encoded tree packs; the tasks differ. The `edge-cases` tag was dropped (it is on 178 of 205 packs and tells a learner nothing); `trees` and `recursion` stay.",
+]
+corrections = [
+  "Statement rewritten in format v2 following `docs/catalogue-audit/tone-samples.md` (approved voice): Task with the search tree rule in plain words, Input with types and ranges, Output, Notes (reachable nodes only, bad child index, compare with every node above, strict order, and the exact method for untidy tests), Examples with a plain reason each, Constraints that match the schema. Traps stay out of the examples and appear in the Notes as rules.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `concepts` drops `edge-cases`. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+educational_value = "Validating a binary search tree with tightening limits: the standard lesson that checking only parents is not enough."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
