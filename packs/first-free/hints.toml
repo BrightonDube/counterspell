@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Walk marks from 0 upward; the first mark no seal covers is the answer."
+text = "Check the positions one by one, starting at `0`. The first position that no range covers is the answer."
 
 [[hint]]
 rung = 2
-text = "When every mark 0..100 is sealed the answer is 101 — just past the lintel."
+text = "If every position from `0` to `100` is covered, the answer is `101`. Make sure your loop stops there and does not read past the end of a list."
 
 [[hint]]
 rung = 3
-text = "```\ncovered = set of all marks in all seals\ni = 0; while i in covered: i += 1\nreturn i\n```"
+text = "```\ncovered = set of all positions in all ranges\ni = 0; while i in covered: i += 1\nreturn i\n```"
 
 [[hint]]
 rung = 4
-text = "Return the first bare mark."
+text = "Return the first position that is not covered. Remember that a range with `a > b` covers nothing."
