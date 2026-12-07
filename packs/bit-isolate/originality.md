@@ -2,7 +2,7 @@
 Lowest-set-bit extraction — a bit trick with a genuine zero contract.
 
 ## Why it is original
-The anchor wording, the zero contract and the ghost set were written for this pack.
+The wording, the zero contract and the ghost set were written for this pack.
 
 ## Patterns used
 Two's-complement lowbit, or a shift scan.

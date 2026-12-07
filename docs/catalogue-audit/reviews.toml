@@ -62,18 +62,23 @@ educational_value = "Counting set bits with shifts and masks or repeated divisio
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [bit-isolate]
-review_status = "reviewed"
-change_class = "behavioural"
+review_status = "corrected"
+change_class = "editorial"
 defects_found = [
-  "Same contradiction as bit-count: Input says 2^53 - 1, Constraints say 2^60, schema is 2^53 - 1.",
-  "The Output section states the answer as `n & (-n)`, which is the solution itself. The exercise has nothing left to find.",
-  "In JavaScript `n & (-n)` works on 32-bit integers, so the stated expression gives wrong results for n above 2^31 - 1, although the contract allows n up to 2^53 - 1. The statement is not valid in an advertised language.",
-  "Difficulty is `medium`. With the formula given, or even with it removed, the task is a single known bit trick.",
+  "Same contradiction as bit-count: Input said 2^53 - 1, Constraints said 2^60, the schema says 2^53 - 1.",
+  "The Output section gave the solution formula. Removed.",
+  "The JavaScript fixture used the 32-bit bitwise operator. Verified in the sandbox: that fixture disagrees with the reference on a curated hidden input above 2^32, so the old fixture was not a correct JavaScript solution for the contract. No accepted JavaScript solution using the bitwise formula can pass the existing hidden set, so no accepted solution changes status.",
+  "Difficulty was medium. With the formula removed it is a single known bit idea or a short scan: easy.",
 ]
-corrections = []
+corrections = [
+  "Statement and Constraints agree with the schema (2^53 - 1). Decision: keep the bound and add JavaScript Notes (32-bit bitwise operators; use `%`, `*` and `/`; Java `long`, C++ `long long`), instead of lowering the bound to 2^31 - 1. Lowering it would remove the top-of-range hidden cases, whereas keeping it changes nothing for solutions that already pass.",
+  "Output now describes the value (a power of two, or `0` for `0`) without the formula. Rung 3 of the hints still shows the idea for Python, Java and C++, as the last step of the ladder.",
+  "JavaScript fixture rewritten with arithmetic only and proved against the reference on the samples, the generated inputs and every curated hidden input.",
+  "`difficulty` medium to easy. Statement in format v2, plain language. `pack_version` 1 to 2. Samples, hidden cases, reference and generator unchanged (checked by diff). Ghost explanations reworded.",
+]
 proposed_difficulty = "easy"
 educational_value = "Lowest-set-bit extraction. Valuable if the learner works out why the trick works and why a 32-bit operator is not enough."
-verification = "public half read. Private half not read. Sandbox not run. Removing the formula changes the Output wording only; it is classed behavioural because the JS-correctness question may change hidden cases."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [ember-partition]
 review_status = "reviewed"
