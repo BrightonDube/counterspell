@@ -115,16 +115,19 @@ educational_value = "The stack for matching nested delimiters of three kinds."
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [slice-count]
-review_status = "reviewed"
+review_status = "corrected"
 change_class = "behavioural"
 defects_found = [
-  "One hidden case (hidden.toml index 10) has `q` outside the schema range 1 to 12.",
-  "Scheduling terms are replaced by themed ones: 'rite' for task, 'slice' for time slice, 'ticks' for time units, 'roster' for the list, and the parameter is called `bursts`.",
+  "One hidden case had `q` outside the schema range 1 to 12.",
+  "Scheduling terms were replaced by themed ones (rite, slice, ticks, roster); the parameter is `bursts`.",
 ]
-corrections = []
+corrections = [
+  "The out-of-schema case was replaced with a valid hand-derived case. The old pair is retired in `retired-values.toml`, with a rotation record for version 2.",
+  "Statement in plain language: tasks, turns (time slices), `ceil` defined, exact multiples and zero-time tasks stated. Hints in plain language. `pack_version` 1 to 2. Samples and reference unchanged. The concept tag `systems` stays until T45 splits it. Ghost explanations reworded.",
+]
 proposed_difficulty = "easy"
 educational_value = "Ceiling division and accumulation, in a round-robin scheduling setting."
-verification = "public half read; hidden-case schema check by script. Reference not read. Sandbox not run."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [tally-frames]
 review_status = "reviewed"

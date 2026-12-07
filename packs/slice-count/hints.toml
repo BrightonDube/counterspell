@@ -1,10 +1,10 @@
 [[hint]]
 rung = 1
-text = "Each rite of b ticks needs ceil(b / q) slices — ceil(0 / q) is 0."
+text = "A task of `b` time units needs `ceil(b / q)` turns. For `b = 0` that is `0` turns."
 
 [[hint]]
 rung = 2
-text = "ceil(b / q) is (b + q - 1) // q for positive b."
+text = "You can round up with whole-number division: `ceil(b / q)` is `(b + q - 1) // q`. This also works when `b` is `0`."
 
 [[hint]]
 rung = 3
@@ -12,4 +12,4 @@ text = "```\ntotal = 0\nfor b in bursts: total += (b + q - 1) // q\n```"
 
 [[hint]]
 rung = 4
-text = "Return the slice total."
+text = "Return the total number of turns."
