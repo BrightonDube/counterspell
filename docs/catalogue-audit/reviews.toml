@@ -237,3 +237,19 @@ corrections = [
 proposed_difficulty = "medium"
 educational_value = "Minimum spanning tree with sorted edges and a union-find: a standard greedy proof-and-implement exercise."
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[chain-toll]
+review_status = "blocked"
+change_class = "behavioural"
+defects_found = [
+  "The schema lets a cost be `0` (`min = 0`). With zero-cost edges, a route that goes back and forth over a zero-cost edge has the same total cost as the route without the detour, so \"the number of distinct cheapest routes\" has no finite meaning unless routes are defined as paths that never revisit a node. The reference does not define it: its tie rule adds the count of the node it came from, so a zero-cost edge, or a zero-cost edge from a node to itself, makes the counts add up in a way no written rule describes.",
+  "The statement says nothing about zero costs, edges from a node to itself, edges that name a node number of `n` or more, or lists of different lengths. All of these appear in generated hidden cases because the generator draws each list independently.",
+  "The statement is themed (`chain`, `toll`, `arcs`, `roads`) and has no types or ranges (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`, `CON-SCHEMA-ONLY`).",
+]
+corrections = [
+  "No file was changed. A plain statement cannot describe what the current reference does for zero costs, and the two honest fixes both change judging: (a) require every cost to be at least `1` (a schema and generator change, and the hidden cases with zero costs go), or (b) define routes as paths that never revisit a node and rewrite the reference (the expected values of some generated cases change). Either could change whether an existing accepted solution passes. Question written to the blockers log.",
+]
+proposed_difficulty = "hard"
+educational_value = "Counting shortest paths with Dijkstra and a count ledger is a good hard exercise once the cost rule is positive and the route definition is exact."
+blocked_reason = "Decision needed from Brighton: costs of 0 make the number of cheapest routes ill-defined. Either costs become at least 1 (schema and generator change) or routes are defined as paths without repeated nodes (reference and hidden values change). Both could change which existing solutions pass."
+verification = "No gate run: no file changed. See the blockers log."
