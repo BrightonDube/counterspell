@@ -424,3 +424,19 @@ proposed_difficulty = "easy"
 proposed_concepts = ["arrays", "prefixes"]
 educational_value = "Bounded counting over a prefix, with the choice between a direct count and a prefix table."
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[shared-ancestor]
+review_status = "blocked"
+change_class = "behavioural"
+defects_found = [
+  "Constraints say the three lists have the same length, every child index is valid and the walk never loops. The schema draws the lists independently (lengths 0 to 40 each, child indexes -1 to 39), so most generated hidden cases are not trees: lengths differ, indexes point outside the lists, and some nodes are reachable from two parents or loop back to the root.",
+  "The reference copes with such input in a way no short rule describes: the first parent found for a node wins, the walk down the tree stops after a fixed number of steps (4 times the node count plus 8), and the climb up stops after the node count plus 4 steps, so a loop gives an answer that depends on those limits. A solution that follows the stated contract can disagree with it on a generated case.",
+  "The statement is themed (`marks`, `cells`, `walk`) and its Input gives no types or ranges for `a` and `b` (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`, `INP-UNDEFINED-PARAM`).",
+]
+corrections = [
+  "No file was changed. Same family and same open decision as `ember-diameter`: valid-tree generation or a curated-only hidden set, or writing the step limits into the statement. Question written to the blockers log.",
+]
+proposed_difficulty = "medium"
+educational_value = "Lowest common ancestor by a parent map and a climb, once the input is a real tree."
+blocked_reason = "Decision needed from Brighton: generated hidden cases are not valid trees, and the reference's behaviour on them depends on step limits that cannot be written as a short rule. Same decision as ember-diameter."
+verification = "No gate run: no file changed. See the blockers log."
