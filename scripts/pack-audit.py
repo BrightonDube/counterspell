@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import re
 import subprocess
 import tomllib
@@ -21,16 +22,24 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 PACKS = ROOT / "packs"
 PRIV = str(Path.home() / "code" / "counterspell-packs-private")
-REF = "origin/main"
+# Private ref to read. Defaults to origin/main. Set PACK_AUDIT_PRIVATE_REF to audit a branch, so that
+# corrected packs are re-read from their new private half.
+REF = os.environ.get("PACK_AUDIT_PRIVATE_REF", "origin/main")
 JS_SAFE = 2**53 - 1
 
+# STM-08 (Brighton, 7 Dec 2026 22:15): themed wording is flagged anywhere in the contract text
+# (Task, Input, Output, Notes, Constraints), the scenario paragraph included. The `# Title` line is
+# not scanned: a themed title or name is allowed, and the reviewer judges whether a kept word is
+# explained in plain terms.
 THEMED = ["marks?", "runes?", "boughs?", "arcs?", "folios?", "wards?", "rites?",
-          "tall(?:y|ies)", "favou?rs?", "grilles?"]
-THEME_ADJ = ["sigils?", "embers?", "lanterns?", "cauldrons?", "vaults?", "ledgers?", "spells?"]
+          "tall(?:y|ies)", "favou?rs?", "grilles?",
+          "sigils?", "embers?", "lanterns?", "cauldrons?", "vaults?", "ledgers?", "spells?",
+          "petitioners?", "treasur(?:e|es|y)", "scrolls?", "hex(?:es)?", "incantations?",
+          "curses?", "relics?", "tombs?", "crypts?", "candles?", "wraiths?", "witch(?:es)?"]
 THEMED_RE = re.compile(r"\b(" + "|".join(THEMED) + r")\b", re.I)
-ADJ_RE = re.compile(r"\b(" + "|".join(THEME_ADJ) + r")\b", re.I)
 
 HEADINGS = ["Task", "Input", "Output", "Examples", "Constraints"]
+HEADINGS_V2 = ["Task", "Input", "Output", "Notes", "Examples", "Constraints"]
 
 
 def git_show(path: str) -> str | None:
@@ -188,7 +197,7 @@ def audit_pack(slug: str, priv: dict[str, set[str]], catalogue) -> dict:
     first = problem.splitlines()[0] if problem else ""
     if first != f"# {meta['title']}":
         flag("STM-TITLE", "first line is not the title", "defect")
-    if list(secs.keys()) != HEADINGS:
+    if list(secs.keys()) not in (HEADINGS, HEADINGS_V2):
         flag("STM-HEADINGS", f"headings are {list(secs.keys())}", "defect")
     if "\\`" in problem:
         flag("MD-ESCAPED-BACKTICK", "escaped backtick renders literally", "defect")
@@ -203,6 +212,7 @@ def audit_pack(slug: str, priv: dict[str, set[str]], catalogue) -> dict:
     out_s = secs.get("Output", "")
     ex = secs.get("Examples", "")
     con = secs.get("Constraints", "")
+    notes = secs.get("Notes", "")
 
     # ---- signature in Task
     call = None
@@ -290,11 +300,9 @@ def audit_pack(slug: str, priv: dict[str, set[str]], catalogue) -> dict:
             flag("SMP-OUTSIDE", f"sample {i} violates schema ({bad})", "defect")
 
     # ---- theme density
-    body = "\n".join([task, inp, out_s, con])
+    body = "\n".join([task, inp, out_s, notes, con])
     themed = [m.group(0).lower() for m in THEMED_RE.finditer(body)]
-    adj = [m.group(0).lower() for m in ADJ_RE.finditer(body)]
     rec["themed_terms"] = dict(Counter(themed))
-    rec["theme_adjacent_terms"] = dict(Counter(adj))
     if themed:
         flag("LANG-THEMED-JARGON", f"themed terms in the contract text: {sorted(set(themed))}", "major" if len(themed) >= 3 else "triage")
     words = len(re.findall(r"\w+", body)) or 1

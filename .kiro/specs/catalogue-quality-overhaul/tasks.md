@@ -87,7 +87,7 @@ All tasks: `counterspell-grimoire`. Each adds its codes to `codes.rs` (and the `
 - [ ] **T15 [P] `MET-10`, `MET-11`, `MET-12`, `TAX-01`** (`meta.rs`)
   - Subtitle rules; safe integer range and bit-width; accumulator warning; retired and unknown taxonomy. Add `[[retired_concepts]]` parsing to `catalogue.toml` handling.
 - [ ] **T16 [P] `STM-08`, `STM-09`** (`statement.rs`, `packs/style.toml`)
-  - Themed-jargon warning from `packs/style.toml`; word and sentence-length warnings. The list starts with the ten words in the brief and `sigil`, `ember` as adjectives only.
+  - Themed-jargon warning from `packs/style.toml`; word and sentence-length warnings. The list starts with the ten words in the brief and the wider list in `scripts/pack-audit.py` (sigils, embers, lanterns, vault, petitioners and similar). Since 7 Dec 2026 22:15 it flags themed wording anywhere in the contract text, the Task/scenario paragraph included; only the `# Title` line is exempt. `scripts/pack-audit.py` already does this. Format v2's optional `## Notes` heading is accepted by the validator (done in T22 part 1); the empty-Notes check (`STM-10`) is still open.
 - [ ] **T17 [S] `DUP-01`** (`contract.rs`)
   - Normalised contract fingerprint (parameter types, return type, schema bounds). Warn when another pack matches and concepts overlap. `--all` mode only.
 - [ ] **T18 [S] `DES-01`** (`design.rs`)

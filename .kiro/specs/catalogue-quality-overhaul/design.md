@@ -113,7 +113,7 @@ All are errors unless marked. Codes are added to `codes.rs` with tests first (TD
 | `STM-05` | No escaped backtick (`` \` ``) and no unbalanced backtick per line. |
 | `STM-06` | Every number in `## Input` and `## Constraints` that is 2 or more appears in the schema, and every schema bound appears in the statement. (A bound written as `2^k` or `10^k` is evaluated.) |
 | `STM-07` | "whole number" does not appear when the schema allows a negative value. |
-| `STM-08` (warning) | The contract text uses a word from the themed-jargon list. The list is data in `packs/style.toml`, with an allow-list for words that are real technical terms in context. |
+| `STM-08` (warning) | Themed wording appears anywhere in the contract text: Task (the scenario paragraph included, no exemption), Input, Output, Notes and Constraints. The `# Title` line is not scanned, so a themed title or name is allowed; a themed word kept elsewhere must be explained in plain terms, and the reviewer judges that. The list (marks, runes, rites, wards, boughs, arcs, folios, tallies, favours, grilles, vault, petitioners, sigils, embers, lanterns, and similar) is data in `packs/style.toml`, with an allow-list for words that are real technical terms in context. Brighton, 7 Dec 2026 22:15. |
 | `STM-09` (warning) | The contract text is under a floor of 60 words, or any sentence is over 40 words. |
 | `STM-10` | A `## Notes` section, if present, comes between `Output` and `Examples` and is not empty. |
 | `MET-10` | `subtitle`, if present, is 3 to 60 characters, plain text, and not equal to the title. |
