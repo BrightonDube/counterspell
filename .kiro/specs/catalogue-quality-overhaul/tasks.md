@@ -22,7 +22,7 @@ Conventions for every task:
 
 ## Progress counters (updated by hand at the end of each batch; the tracker is the source)
 
-Total 205 · reviewed 8 · corrected 0 · verified 0 · blocked 0
+Total 205 · reviewed 0 · corrected 8 · verified 0 · blocked 0
 
 ---
 
@@ -87,7 +87,7 @@ All tasks: `counterspell-grimoire`. Each adds its codes to `codes.rs` (and the `
 - [ ] **T15 [P] `MET-10`, `MET-11`, `MET-12`, `TAX-01`** (`meta.rs`)
   - Subtitle rules; safe integer range and bit-width; accumulator warning; retired and unknown taxonomy. Add `[[retired_concepts]]` parsing to `catalogue.toml` handling.
 - [ ] **T16 [P] `STM-08`, `STM-09`** (`statement.rs`, `packs/style.toml`)
-  - Themed-jargon warning from `packs/style.toml`; word and sentence-length warnings. The list starts with the ten words in the brief and the wider list in `scripts/pack-audit.py` (sigils, embers, lanterns, vault, petitioners and similar). Since 7 Dec 2026 22:15 it flags themed wording anywhere in the contract text, the Task/scenario paragraph included; only the `# Title` line is exempt. `scripts/pack-audit.py` already does this. Format v2's optional `## Notes` heading is accepted by the validator (done in T22 part 1); the empty-Notes check (`STM-10`) is still open.
+  - Themed-jargon warning from `packs/style.toml`; word and sentence-length warnings. The list starts with the ten words in the brief and the wider list in `scripts/pack-audit.py` (sigils, embers, lanterns, vault, petitioners and similar). Since 7 Dec 2026 22:15 it flags themed wording anywhere in the contract text, the Task/scenario paragraph included; only the `# Title` line and text in backticks (function and parameter names) are exempt. `scripts/pack-audit.py` already does this. Format v2's optional `## Notes` heading is accepted by the validator (done in T22 part 1); the empty-Notes check (`STM-10`) is still open.
 - [ ] **T17 [S] `DUP-01`** (`contract.rs`)
   - Normalised contract fingerprint (parameter types, return type, schema bounds). Warn when another pack matches and concepts overlap. `--all` mode only.
 - [ ] **T18 [S] `DES-01`** (`design.rs`)
@@ -117,7 +117,7 @@ Known findings to verify (do not assume): `alloc-rite`, `min-add`, `bead-run`, `
 - [x] **T21 [HUMAN] [GATE] Q1 and Q3 answered, branch named, sandbox ready** before any batch. Done 7 Dec 2026. The first real container run is part of T22 and proves the local daemon.
 - [x] **T21b [S] [SUPERVISED] Tone checkpoint.** Answered 7 Dec 2026 22:11 SAST: voice kept (story 1 to 2 sentences, then the exact job, every rule written), traps out of public examples, `graphs` track added via T45. See `brighton-decisions.md`. Rewrite `alloc-rite`, `bst-ward` and `ebb-road` in statement format v2 and show Brighton the three statements. Do not start the other 202 until he approves the voice. Stop and wait for his answer.
 - [ ] **T21c [S] [SUPERVISED] `scripts/pack-approve-batch.sh`.** Brighton runs it; agents never do (hooks block them). It takes a batch name, recomputes each pack's hash with `pack-assemble.sh`, refuses unless clean validator, sandbox, oracle and review reports exist for that exact hash, writes the records into the private tree, and prints the commit command. Test with fixture trees and a fake report folder. Document the exact command in `docs/catalogue-operations.md`.
-- [ ] **T22 Batch 01 (10 packs, hard defects first)** · [ ] **T23 Batch 02** · [ ] **T24 Batch 03** · [ ] **T25 Batch 04** · [ ] **T26 Batch 05**
+- [ ] **T22 Batch 01 (10 packs, hard defects first)** (part 1 done 7 Dec 2026: `digit-rite`, `kindred-path`, `bit-count`, `bit-isolate`, `ember-partition`, `rune-brackets`, `slice-count`, `tally-frames` corrected; `sigil-board` and `retry-dedup` remain) · [ ] **T23 Batch 02** · [ ] **T24 Batch 03** · [ ] **T25 Batch 04** · [ ] **T26 Batch 05**
 - [ ] **T27 Batch 06** · [ ] **T28 Batch 07** · [ ] **T29 Batch 08** · [ ] **T30 Batch 09** · [ ] **T31 Batch 10**
 - [ ] **T32 Batch 11** · [ ] **T33 Batch 12** · [ ] **T34 Batch 13** · [ ] **T35 Batch 14** · [ ] **T36 Batch 15**
 - [ ] **T37 Batch 16** · [ ] **T38 Batch 17** · [ ] **T39 Batch 18** · [ ] **T40 Batch 19** · [ ] **T41 Batch 20**

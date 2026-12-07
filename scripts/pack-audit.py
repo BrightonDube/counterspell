@@ -301,7 +301,9 @@ def audit_pack(slug: str, priv: dict[str, set[str]], catalogue) -> dict:
 
     # ---- theme density
     body = "\n".join([task, inp, out_s, notes, con])
-    themed = [m.group(0).lower() for m in THEMED_RE.finditer(body)]
+    # Text in backticks is code: a function or parameter name is part of the signature and cannot be
+    # renamed without breaking every earlier solution, so it is not scanned. Prose is.
+    themed = [m.group(0).lower() for m in THEMED_RE.finditer(re.sub(r"`[^`\n]*`", " ", body))]
     rec["themed_terms"] = dict(Counter(themed))
     if themed:
         flag("LANG-THEMED-JARGON", f"themed terms in the contract text: {sorted(set(themed))}", "major" if len(themed) >= 3 else "triage")

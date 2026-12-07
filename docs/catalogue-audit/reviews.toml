@@ -56,6 +56,7 @@ corrections = [
   "The Notes now say that `n` does not fit in 32 bits (Java `long`, C++ `long long`) and that JavaScript `&` and `>>` cut a number to 32 bits, so a JavaScript solution should use `%` and `Math.floor(n / 2)` on the whole number.",
   "Statement in format v2 in plain language, each example with its binary form. Hints in plain language. `pack_version` 1 to 2.",
   "Samples, hidden cases, reference, generator and ghost programs unchanged (checked by diff). Difficulty stays easy. One ghost explanation was wrong (it said the top of the range holds a single set bit; the top of the range has 53) and was corrected.",
+  "The audit still lists JS-BITWISE-HAZARD for this pack. That is intended: the contract keeps 2^53 - 1 and the Notes document the 32-bit trap. It also lists DUP-SAME-CONTRACT with the other bit pack; the two tasks (count the 1 bits, find the lowest 1 bit) are different and share only a signature.",
 ]
 proposed_difficulty = "easy"
 educational_value = "Counting set bits with shifts and masks or repeated division. JavaScript bitwise operators work on 32 bits, so a 53-bit input needs a division-based approach there."
@@ -75,6 +76,7 @@ corrections = [
   "Output now describes the value (a power of two, or `0` for `0`) without the formula. Rung 3 of the hints still shows the idea for Python, Java and C++, as the last step of the ladder.",
   "JavaScript fixture rewritten with arithmetic only and proved against the reference on the samples, the generated inputs and every curated hidden input.",
   "`difficulty` medium to easy. Statement in format v2, plain language. `pack_version` 1 to 2. Samples, hidden cases, reference and generator unchanged (checked by diff). Ghost explanations reworded.",
+  "The audit still lists JS-BITWISE-HAZARD for this pack. That is intended: the contract keeps 2^53 - 1 and the Notes document the 32-bit trap. It also lists DUP-SAME-CONTRACT with the other bit pack; the two tasks (count the 1 bits, find the lowest 1 bit) are different and share only a signature.",
 ]
 proposed_difficulty = "easy"
 educational_value = "Lowest-set-bit extraction. Valuable if the learner works out why the trick works and why a 32-bit operator is not enough."
