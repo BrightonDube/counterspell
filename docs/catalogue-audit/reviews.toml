@@ -98,17 +98,21 @@ educational_value = "Counting unlabelled equal-sum partitions with backtracking 
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [rune-brackets]
-review_status = "reviewed"
+review_status = "corrected"
 change_class = "behavioural"
 defects_found = [
-  "One hidden case (hidden.toml index 11) has 41 characters. The schema and Constraints allow at most 40.",
-  "Three names refer to one problem: slug `rune-brackets`, title `The Rune Inscription` and function `nested_runes`. The parameter is named `inscription`.",
-  "The scenario uses 'sound pairs', 'runes' and 'inscription' for matched bracket pairs and a string, the terms learners search for.",
+  "One hidden case was one character over the schema and Constraints limit of 40. Verified by counting.",
+  "Three names for one problem: slug `rune-brackets`, title `The Rune Inscription`, function `nested_runes` (parameter `inscription`).",
+  "The scenario replaced the words bracket and string with themed words.",
 ]
-corrections = []
-proposed_difficulty = "medium"
+corrections = [
+  "The over-long case was replaced with a valid hand-derived case at the limit. The old pair is retired in `retired-values.toml`, with a rotation record for version 2 (generated hidden cases are drawn from the seeded tail only after a rotation).",
+  "Title is now `The Rune Brackets`, to match the slug. The function name and parameter name stay as they are, because they are part of the signature that learners' code and starter code use. The statement says what `inscription` is.",
+  "Statement in plain language: balanced brackets, nesting rule, empty string, Notes. Hints in plain language. `pack_version` 1 to 2. Samples and reference unchanged. The difficulty stays easy. Ghost explanations reworded.",
+]
+proposed_difficulty = "easy"
 educational_value = "The stack for matching nested delimiters of three kinds."
-verification = "public half read; hidden-case schema check by script. Reference not read. Sandbox not run."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [slice-count]
 review_status = "reviewed"

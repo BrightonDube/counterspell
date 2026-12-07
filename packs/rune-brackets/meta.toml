@@ -1,5 +1,5 @@
 slug = "rune-brackets"
-title = "The Rune Inscription"
+title = "The Rune Brackets"
 status = "published"
 difficulty = "easy"
 track = "strings"
@@ -7,7 +7,7 @@ concepts = ["strings", "stacks", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "nested_runes"
 returns = "int"
 comparator = "exact"

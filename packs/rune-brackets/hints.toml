@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Keep the runes still open on a stack; a closing rune must match the one on top."
+text = "Keep the opening brackets that are still waiting on a stack. A closing bracket must match the one on top."
 
 [[hint]]
 rung = 2
-text = "Push each opening rune. On a closing rune the stack must not be empty and its top must be that rune's opener — anything else fails at once."
+text = "Push each opening bracket. When you see a closing bracket, the stack must not be empty and its top must be the matching opener. If not, return `0` at once."
 
 [[hint]]
 rung = 3
-text = "```\nopen: push; close: pop or fail\n  when the top is not its opener\nsound = the stack ends empty\n```"
+text = "```\nopening bracket: push it\nclosing bracket: pop, or return 0 if the top is not its opener\nbalanced = the stack ends empty\n```"
 
 [[hint]]
 rung = 4
-text = "After the last rune, anything still waiting for its closer means the inscription does not hold — the stack must end empty."
+text = "After the last character, any opening bracket still waiting means the string is not balanced. The stack must end empty."

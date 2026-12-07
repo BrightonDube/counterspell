@@ -1,8 +1,8 @@
 ## Idea
-A lintel is scratched with three kinds of bracket runes, and the carving holds only when every closing rune meets the opener still waiting beneath it.
+A string of three kinds of brackets is balanced only when every closing bracket meets the opening bracket still waiting beneath it.
 
 ## Why it is original
-The lintel-rune scenario and its wording were written for this pack. The examples and constraints are new and small enough to check by hand.
+The wording was written for this pack. The examples and constraints are new and small enough to check by hand.
 
 ## Patterns used
 The classic last-in, first-out check for nested brackets — a stack of openers.
