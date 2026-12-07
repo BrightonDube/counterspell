@@ -7,11 +7,11 @@ concepts = ["arrays", "linked-chains", "merging", "two-pointers"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "merge_glow"
 returns = "list[int]"
 comparator = "exact"
-complexity_note = "O(n+m) merge and O(n+m) output space."
+complexity_note = "One pass over both chains: O(n + m) time and O(n + m) space for the output."
 
 [[params]]
 name = "amarks"

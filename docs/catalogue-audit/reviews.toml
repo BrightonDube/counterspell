@@ -340,3 +340,20 @@ proposed_difficulty = "easy"
 proposed_concepts = ["intervals", "arrays"]
 educational_value = "Coverage by a flag list and a longest-run scan: a first step in working with ranges."
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[merge-glow]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`lantern chains`, `marks`, `glow`) and defined a chain only by pointing at \"the single-chain packs\", so it could not be read alone. Input gave no types or ranges (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`, `CON-SCHEMA-ONLY`).",
+  "Constraints said that the lists of a chain have the same length, every link is a real cell and each walk ends at `-1`. The schema draws all four lists independently, so most generated hidden cases break all three. The reference then follows an exact method (a walk ends at a link that is not a cell of both lists, the first chain wins ties, and the total output is capped at `len(amarks) + len(bmarks) + 1` so loops stop). Solutions that follow only the tidy contract can disagree with it on generated cases.",
+  "The generated cases cannot be made tidy without a generator change (a judging change that needs Brighton's decision; the same family as `ember-diameter`). The statement now describes the reference's exact method for untidy lists, as `kindred-path` does, and keeps the plain contract for tidy ones.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task (a chain as two lists), Input with types and ranges for all four lists, Output, Notes (walk start, ignored cells, equal numbers, and the exact method for untidy lists), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["linked-chains", "merging", "two-pointers"]
+educational_value = "Merging two sorted sequences by following links, with attention to ends and ties."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
