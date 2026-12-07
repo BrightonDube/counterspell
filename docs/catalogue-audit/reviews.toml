@@ -253,3 +253,22 @@ proposed_difficulty = "hard"
 educational_value = "Counting shortest paths with Dijkstra and a count ledger is a good hard exercise once the cost rule is positive and the route definition is exact."
 blocked_reason = "Decision needed from Brighton: costs of 0 make the number of cheapest routes ill-defined. Either costs become at least 1 (schema and generator change) or routes are defined as paths without repeated nodes (reference and hidden values change). Both could change which existing solutions pass."
 verification = "No gate run: no file changed. See the blockers log."
+
+[coin-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement used `rite`, `toll` and `kinds` in place of plain terms and gave no type or range for `coins` or `target` in Input (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "Hint 2 showed the exact input of a curated hidden case and a known ghost (the greedy trap), with its answer. That put a hidden case in public text. The hint now uses a different instance that appears in no hidden case or ghost.",
+  "The statement did not say that a kind can be used many times or not at all, or that the total must be exact. The `-1` rule was stated only in one clause.",
+  "Two of the private `why` notes on hidden cases were unfinished thoughts (\"check\"). They are now plain notes. No hidden input or expected value changed.",
+  "`HID-EQUALS-SAMPLE`: one curated hidden case repeats a sample input. Left as it is (see the question in the blockers log). `DUP-SAME-CONTRACT` is a signature match only.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output (zero and `-1`), Notes (unlimited coins, exact total), Examples with a plain reason each, Constraints.",
+  "Hints rewritten in plain language and the hidden-case instance removed from hint 2. `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden inputs and expected values, generator and reference are unchanged (checked by diff; only two `why` notes differ). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["arrays", "dynamic-programming"]
+educational_value = "Unbounded minimum coin change by dynamic programming, with the greedy-fails lesson."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
