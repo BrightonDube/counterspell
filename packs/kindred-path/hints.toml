@@ -1,10 +1,10 @@
 [[hint]]
 rung = 1
-text = "Carry the running total to each node; the answer turns on only at a leaf."
+text = "Keep a running total as you go down from the root. Add a node's number when you step onto that node."
 
 [[hint]]
 rung = 2
-text = "A partial path is not enough — check `left` and `right` both absent before comparing the total."
+text = "Compare the total with `target` only at a leaf, which is a node with no left child and no right child. A node with only one child is not a leaf."
 
 [[hint]]
 rung = 3
@@ -12,4 +12,4 @@ text = "```\nwork = [(0, vals[0])]\nat node i: lo == -1 and hi == -1 and total =
 
 [[hint]]
 rung = 4
-text = "Return `0` when no leaf total matches."
+text = "Return `0` when no leaf path adds up to `target`."

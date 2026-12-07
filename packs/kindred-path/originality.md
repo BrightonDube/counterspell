@@ -2,7 +2,7 @@
 Root-to-leaf sums over index arrays keep the running-total discipline inside a small signature.
 
 ## Why it is original
-The kindred wording, the leaf-only rule and the examples were written for this pack.
+The wording, the leaf-only rule and the examples were written for this pack.
 
 ## Patterns used
 Descent carrying a running total to leaf checks.

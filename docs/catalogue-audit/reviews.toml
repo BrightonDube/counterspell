@@ -24,18 +24,24 @@ educational_value = "Digit extraction with % and //, and a divisibility test tha
 verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [kindred-path]
-review_status = "reviewed"
+review_status = "corrected"
 change_class = "editorial"
 defects_found = [
-  "Example 1 passes three lists and states the target in prose (`for target = 22`). The function takes four arguments, so the call as written is invalid and no tool can match the example to authored sample 1.",
-  "Input says a child index that does not point at a real cell counts as no child. Constraints say every index is -1 or valid. The schema allows -1 to 39 for every length, so it enforces neither.",
-  "The array encoding of the tree (parallel `left` and `right` index arrays, root at index 0, unreachable cells ignored) is described only in prose, and node values are called `marks`.",
-  "Constraints claim 'the walk from 0 never loops back', which the schema cannot enforce. Whether hidden cases contain cycles is not yet checked.",
+  "Example 1 passed three lists and gave the target in prose, so the call was invalid. The explanation next to it (`5 + 4 + 11 + 2`) was also wrong: node 3 (value 11) is a leaf, and the path that reaches 22 is `5 + 4 + 13`. Both checked by hand against the authored sample and the reference.",
+  "Input said a child index that does not point at a real cell counts as no child. Constraints said every index is -1 or valid. The schema allows -1 to 39 for every length. The reference treats any index outside `0..len(vals)-1` as no child and a missing slot (a shorter `left` or `right`) as no child. Of the 12 generated hidden inputs, 8 contain an out-of-range child index and only 4 have three lists of equal length, so the old promise of equal lengths and valid indexes was false for the hidden set.",
+  "The tree encoding was described only in prose and node values were called marks.",
+  "Constraints claim the walk from node 0 never loops back. The schema cannot enforce it. Checked all curated hidden cases, known-ghost inputs and samples and all 12 generated hidden inputs: none has a loop reachable from node 0, so the claim is kept as a stated assumption.",
 ]
-corrections = []
+corrections = [
+  "Statement rewritten in format v2 in plain language with the encoding defined (parallel `vals`, `left`, `right`, node 0 is the root, leaf means no child, path sum includes root and leaf). The Notes now state the real rules: unequal list lengths and out-of-range child indexes both mean no child; a node with one child is not a leaf.",
+  "Example 1 is now a valid call with the correct explanation (`5 + 4 + 13`). Examples 2 and 3 got plain reasons.",
+  "Hints rewritten in plain language. `pack_version` 1 to 2.",
+  "Samples, hidden cases, generator, reference and ghost programs are unchanged (checked by diff). Ghost explanations reworded.",
+  "Open question for later: generated hidden inputs for array-encoded tree and graph packs are drawn independently per list, so they are not proper trees. The statement now describes the real rules for the shapes that occur. A generator that produces valid trees would be a judging change and is recorded in the blockers log.",
+]
 proposed_difficulty = "medium"
 educational_value = "Root-to-leaf DFS or recursion on an array-encoded binary tree with a running sum."
-verification = "public half read. Private half not read. Sandbox not run."
+verification = "Gates passed (7 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok on the generated inputs plus the curated hidden inputs; secret scan clean. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [bit-count]
 review_status = "reviewed"
