@@ -9,6 +9,8 @@ import { parseStatement, type StatementBlock } from './statement';
 export interface DedupeFlags {
   hasConstraints: boolean;
   hasSamples: boolean;
+  /** The problem title. A leading statement heading equal to it is dropped, because the page shows it once. */
+  title?: string;
 }
 
 function headingText(block: StatementBlock & { kind: 'heading' }): string {
@@ -22,6 +24,7 @@ function headingText(block: StatementBlock & { kind: 'heading' }): string {
 /**
  * Removes the Constraints section when `hasConstraints` and the Examples section when `hasSamples`.
  * A section is its heading plus every block up to the next heading of the same or a higher level.
+ * A first block that is a heading equal to `title` is also removed (catalogue-quality-overhaul CQO-15).
  */
 export function dedupeStatement(
   blocks: readonly StatementBlock[],
@@ -29,7 +32,16 @@ export function dedupeStatement(
 ): StatementBlock[] {
   const out: StatementBlock[] = [];
   let skipLevel: number | null = null;
-  for (const block of blocks) {
+  const title = flags.title?.trim().toLowerCase();
+  for (const [index, block] of blocks.entries()) {
+    if (
+      index === 0 &&
+      title &&
+      block.kind === 'heading' &&
+      headingText(block) === title
+    ) {
+      continue;
+    }
     if (block.kind === 'heading') {
       if (skipLevel !== null && block.level <= skipLevel) skipLevel = null;
       if (skipLevel === null) {
@@ -121,7 +133,11 @@ export function spellView(problem: ProblemDetail): SpellView {
   if (!hasSamples)
     examplesFallback = statementHasExamples(parsed) ? 'statement' : 'none';
   return {
-    blocks: dedupeStatement(parsed, { hasConstraints, hasSamples }),
+    blocks: dedupeStatement(parsed, {
+      hasConstraints,
+      hasSamples,
+      title: problem.title
+    }),
     samples,
     constraints: problem.constraints,
     signature: signatureLine(problem.signature),
