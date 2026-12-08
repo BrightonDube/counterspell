@@ -1,21 +1,30 @@
 # The Split Ward
 
 ## Task
-The lexicon holds word entries and `s` is a rune string with no separators. Call `can_segment(words, s)` and return `1` when `s` can be cut fully into dictionary entries and `0` when some rune run is left over.
+You are given a dictionary and a string `s`. The dictionary is a list of words written in one string, with a comma between words. You can cut `s` into pieces from left to right. Every piece must be a word from the dictionary, and the pieces must use up all of `s`.
+
+Write `can_segment(words, s)`. Return `1` if `s` can be cut this way. Return `0` if it cannot.
 
 ## Input
-`words` holds the dictionary as one string: word entries separated by commas, all lowercase `a`-`z`. Empty entries (a comma next to a comma, or a comma at an end) are not words and are ignored. Entries may repeat and each repetition counts on its own.
-
-`s` is lowercase `a`-`z`; the empty string segments trivially into no entries. Entries may be reused any number of times.
+- `words` (string): the dictionary. Words are lowercase letters `a` to `z`, with a comma between them. It may be empty. At most `40` characters.
+- `s` (string): the text to cut. Lowercase letters `a` to `z` only. It may be empty. At most `12` characters.
 
 ## Output
-`1` when `s` segments fully into dictionary entries, `0` otherwise.
+`1` if `s` can be cut into dictionary words, otherwise `0`.
+
+## Notes
+- A word may be used as many times as you like.
+- An empty piece in `words` (two commas in a row, or a comma at the start or end) is not a word. Ignore it.
+- A word may be listed more than once. This does not change the answer.
+- An empty `s` needs no words, so the answer is `1`, even when the dictionary is empty.
+- Cutting from the left with the first word that fits can lead to a dead end. A different word at the same place may work.
 
 ## Examples
-- `can_segment("cat,dog", "catdog")` returns `1`.
-- `can_segment("cat,dog", "catbird")` returns `0` — `bird` is missing.
-- `can_segment("cat,dog", "")` returns `1` — nothing to cut.
+- `can_segment("cat,dog", "catdog")` returns `1` — `catdog` is the word `cat` followed by the word `dog`.
+- `can_segment("cat,dog", "catbird")` returns `0` — after `cat`, the text `bird` is left, and `bird` is not a word.
+- `can_segment("cat,dog", "")` returns `1` — the empty string needs no words.
 
 ## Constraints
-- `0 <= len(words) <= 40`, `0 <= len(s) <= 24`
-- `words` uses `a`-`z` and `,`; `s` uses `a`-`z`
+- `0 <= len(words) <= 40`
+- `0 <= len(s) <= 12`
+- `words` uses only the letters `a` to `z` and commas. `s` uses only the letters `a` to `z`.
