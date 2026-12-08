@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The rack is sorted, so one look at the middle mark tells you which half can hold the target."
+text = "The list is sorted. If you look at the middle item, you can tell which half of the list can hold `target`, and you can throw the other half away."
 
 [[hint]]
 rung = 2
-text = "Keep `lo` and `hi` bounds; each step halves the candidates. A miss ends with `lo == hi`."
+text = "Keep two bounds, `lo` and `hi`. Each step cuts the part that is left in half. This is called binary search. When `lo` reaches `hi`, nothing is left to check."
 
 [[hint]]
 rung = 3
-text = "```\nlo, hi = 0, len(embers)\nwhile lo < hi:\n    mid = (lo + hi) // 2\n```"
+text = "```\nlo = 0; hi = len(embers)\nwhile lo < hi: mid = (lo + hi) // 2; if embers[mid] < target then lo = mid + 1, otherwise hi = mid\n```"
 
 [[hint]]
 rung = 4
-text = "After the loop, `lo` is where the target would sit; return it only when `lo` is in range and `embers[lo]` equals the target."
+text = "After the loop, `lo` is the place where `target` would be. Check that `lo` is inside the list and that `embers[lo]` equals `target`. If both are true, return `lo`. Otherwise `target` is not there, so return the not-found answer."
