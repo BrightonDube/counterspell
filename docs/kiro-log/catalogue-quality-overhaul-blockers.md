@@ -247,3 +247,11 @@ The two packs are unchanged.
 - **valley-low:** The statement promises a rotated sorted list. The schema allows arbitrary distinct arrays, and the reference uses binary search that can return a value other than the minimum on such arrays. Decide whether to generate rotations or to define a general list contract.
 
 The pack is unchanged.
+
+### Batch 17: ember-split, diagonal-total and longest-run-length
+
+- **longest-run-length:** The proposed version bump causes the production-style sandbox import to encounter an already retired test case. The new draft passes public and four-language fixture checks but cannot pass the retired-case gate. A separate review of retirement metadata is needed; the draft is saved locally and pack files are unchanged.
+- **diagonal-total:** The proposed version bump causes the production-style sandbox import to encounter an already retired test case. The new draft passes public and four-language fixture checks but cannot pass the retired-case gate. A separate review of retirement metadata is needed; the draft is saved locally and pack files are unchanged.
+- **ember-split:** The statement counts unordered splits of distinct positions. The schema permits zero marks. For mixed zero and positive marks, the reference can stop before accounting for all assignments of later zeros, and its count can differ from the stated rule. Resolve the reference count or explicitly exclude mixed zero marks before editing.
+
+All three packs are unchanged.

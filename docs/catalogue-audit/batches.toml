@@ -229,3 +229,15 @@ packs = [
   "cover-pick",
   "deepest-lex",
 ]
+
+# Batch 17: seven editorial corrections; three blocked packs unchanged.
+[batch.batch-17]
+packs = [
+  "ember-words",
+  "frame-rite",
+  "grille-ways",
+  "header-check",
+  "lantern-ledger",
+  "leak-check",
+  "lexicon-shrink",
+]

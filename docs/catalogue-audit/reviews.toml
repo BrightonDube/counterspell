@@ -2176,3 +2176,80 @@ change_class = "none"
 defects_found = ["The statement promises a rotated sorted list. The schema allows arbitrary distinct arrays, and the reference uses binary search that can return a value other than the minimum on such arrays."]
 blocked_reason = "BLOCKED-contract: Decide whether to generate rotations or to define a general list contract. No pack files changed."
 verification = "Confirmed against the statement, input schema and reference."
+
+[ember-words]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified full coverage, reusable words, empty text and empty entries."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Word segmentation with dynamic programming."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[frame-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained the next-use eviction rule and counted misses through each example."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Simulating optimal page replacement."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[grille-ways]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified that dimensions count cells, not moves, and explained empty grids."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting right-and-down paths."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[header-check]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Presented each validation rule and inclusive bound clearly."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Validating a fixed-width numeric record."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[lantern-ledger]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Separated the opening reading from inspections after each entry."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting target values in a running total."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[leak-check]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified that only distinct IDs in both lists count, regardless of position."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Computing the size of a set intersection."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[lexicon-shrink]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Distinguished proper prefixes from identical repeated words."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Filtering words with prefix comparisons."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[longest-run-length]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The proposed version bump causes the production-style sandbox import to encounter an already retired test case. The new draft passes public and four-language fixture checks but cannot pass the retired-case gate."]
+blocked_reason = "BLOCKED-test-retirement: A separate review of retirement metadata is needed; the draft is saved locally and pack files are unchanged. No pack files changed."
+verification = "Assembled validator and four-language fixtures passed; S10 refused a retired test case."
+
+[diagonal-total]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The proposed version bump causes the production-style sandbox import to encounter an already retired test case. The new draft passes public and four-language fixture checks but cannot pass the retired-case gate."]
+blocked_reason = "BLOCKED-test-retirement: A separate review of retirement metadata is needed; the draft is saved locally and pack files are unchanged. No pack files changed."
+verification = "Assembled validator and four-language fixtures passed; S10 refused a retired test case."
+
+[ember-split]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The statement counts unordered splits of distinct positions. The schema permits zero marks. For mixed zero and positive marks, the reference can stop before accounting for all assignments of later zeros, and its count can differ from the stated rule."]
+blocked_reason = "BLOCKED-contract: Resolve the reference count or explicitly exclude mixed zero marks before editing. No pack files changed."
+verification = "Confirmed against the statement, input schema and reference."
