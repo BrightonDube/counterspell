@@ -7,11 +7,11 @@ concepts = ["arrays", "linked-chains", "two-pointers", "merging"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "reorder_embers"
 returns = "list[int]"
 comparator = "exact"
-complexity_note = "O(n) walk, split and interleave with O(n) space."
+complexity_note = "One walk of at most n + 1 steps, then a split and an interleave: O(n) time and O(n) space."
 
 [[params]]
 name = "marks"
