@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Each sender keeps its own high-water mark — a message at or under it replays."
+text = "Each sender has its own highest nonce so far. Compare a message only with earlier messages from the same sender."
 
 [[hint]]
 rung = 2
-text = "Keep a map sender -> highest nonce; a row is a replay when nonce <= the stored mark."
+text = "Keep a record for each sender: the highest nonce seen from that sender so far. A sender with no earlier message has no record yet."
 
 [[hint]]
 rung = 3
-text = "```\nhigh = {}\nfor s, n in msgs: if n <= high.get(s, -1): replays += 1 else: high[s] = n\n```"
+text = "Go through the messages in order. If the sender has a record and the nonce is not above it, count the message. Otherwise, store this nonce as the sender's record."
 
 [[hint]]
 rung = 4
-text = "Different senders never share counters; equal nonces always replay."
+text = "A nonce equal to the record counts as a repeat. A message from another sender never changes a sender's record."
