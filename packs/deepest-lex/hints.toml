@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Split `words` on commas, ignore empty pieces, and keep the longest entry length seen."
+text = "Split the string at the commas to get the words."
 
 [[hint]]
 rung = 2
-text = "The whole `words` string is not the answer — the commas are separators, not runes."
+text = "Ignore the empty pieces. They are not words."
 
 [[hint]]
 rung = 3
-text = "```\nreturn max((len(w) for w in words.split(\",\") if w), default=0)\n```"
+text = "Go through the words and keep the largest length you have seen so far."
 
 [[hint]]
 rung = 4
-text = "Return the largest entry length found."
+text = "Initialize the best length before scanning any letters. If you scan without splitting, also compare the final run after reaching the end."
