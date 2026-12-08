@@ -1715,3 +1715,11 @@ defects_found = ["The second sample incorrectly says that only one specific lett
 corrections = ["Explained the shared subsequence rule and all three examples in everyday language.", "Fixed the prefix indexing in the hint ladder and bumped the pack version without touching sample values, fixtures or the private pack."]
 educational_value = "Comparing shorter prefixes to find a longest shared subsequence."
 verification = "Assembled validator passed. All three sample outputs agreed with direct subsequence enumeration. Four-language fixtures passed on 24 inputs per language with repeat agreement; sandbox S10 and S11 passed, and secret and hint scans were clean. Kiro reviewed the statement and hints and found no blocking issue. The independent batch oracle (T51) has not run."
+
+[grid-nook]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Reachability, cell types, and diagonal exclusion were not stated plainly; last hint repeated the goal."]
+corrections = ["Rewrote the statement in plain language, explained each sample and replaced the hint ladder. Bumped pack version without changing sample data, schema, fixtures or private contents."]
+educational_value = "Charting cells reachable from a start in four directions."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."

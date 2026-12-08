@@ -1,18 +1,23 @@
 # The Grid Nook
 
 ## Task
-A nook is a patch of open cells joined edge to edge. A grille of `1` open and `0` bricked cells reaches the keeper; call `nook_size(grid)` and return the size of the nook holding the top-left cell.
+A grid is made of cells. A cell is open (`1`) or blocked (`0`). Two open cells are joined when they are next to each other, above, below, left or right. A nook is a group of open cells that are joined together. Write `nook_size(grid)` and return how many cells are in the nook that contains the top-left cell.
 
 ## Input
-`grid` holds the cells in rows. Only up, down, left and right join cells. A bricked top-left cell gives nook size `0`.
+- `grid` (list of lists of integers): the rows of the grid. Every row has the same length. Each cell is `0` or `1`. There are 1 to 5 rows and 1 to 5 columns.
 
 ## Output
-The number of open cells reachable from the top-left through open neighbours.
+An integer: the number of cells in the nook that contains the top-left cell. It is `0` when the top-left cell is blocked.
+
+## Notes
+- Cells that touch only at a corner are not joined.
+- Count each cell once.
 
 ## Examples
-- `nook_size([[1, 1], [0, 1]])` returns `3`.
-- `nook_size([[0, 1], [1, 1]])` returns `0` — the start is bricked.
-- `nook_size([[1]])` returns `1`.
+- `nook_size([[1, 1], [0, 1]])` returns `3` ΓÇö the top row is open and the bottom-right cell is open below it. The bottom-left cell is blocked and is not counted.
+- `nook_size([[0, 1], [1, 1]])` returns `0` ΓÇö the top-left cell is blocked.
+- `nook_size([[1]])` returns `1` ΓÇö the grid is one open cell.
 
 ## Constraints
-- `1 <= rows, cols <= 5`; every cell is `0` or `1`
+- `1 <= rows, cols <= 5`
+- Every cell is `0` or `1`.
