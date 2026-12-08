@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A word survives when no other distinct word has it as a proper prefix; count only distinct words."
+text = "A word survives when no other, different word starts with it."
 
 [[hint]]
 rung = 2
-text = "Repeated entries name one word — deduplicate before comparing."
+text = "Repeated entries are the same word. Remove the repeats first, and ignore empty entries."
 
 [[hint]]
 rung = 3
-text = "```\nws = set(w for w in words.split(\",\") if w)\nreturn sum(1 for w in ws if not any(o != w and o.startswith(w) for o in ws))\n```"
+text = "For each different word, check every other different word. If another one starts with this word, this one does not survive."
 
 [[hint]]
 rung = 4
-text = "Return the survivor count."
+text = "If you sort the distinct words, a word can be removed when the very next word starts with it. All longer words with the same prefix appear beside it."
