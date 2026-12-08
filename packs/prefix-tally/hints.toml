@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Split `words` on commas, drop empty entries, and count each entry that starts with `prefix`."
+text = "Split the string at the commas to get the words."
 
 [[hint]]
 rung = 2
-text = "An empty `prefix` is a prefix of every entry — do not special-case it to zero."
+text = "Ignore the empty pieces. They are not words."
 
 [[hint]]
 rung = 3
-text = "```\nentries = [w for w in words.split(\",\") if w]\nreturn sum(1 for w in entries if w.startswith(prefix))\n```"
+text = "For each word, check whether it begins with the prefix. Add one to the count each time it does."
 
 [[hint]]
 rung = 4
-text = "Return the tally once every entry is checked."
+text = "An empty prefix begins every word, so do not treat it as a special case that gives zero. A word equal to the prefix also counts."
