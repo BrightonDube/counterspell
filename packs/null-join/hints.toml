@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The join has two conditions: keys equal AND the key is a real one."
+text = "Compare every row of `a` with every row of `b`. When does a pair of rows count?"
 
 [[hint]]
 rung = 2
-text = "Marked rows are absent for joining — `-1 == -1` still does not pair."
+text = "Compare the first number in each row, but skip keys that represent a missing value."
 
 [[hint]]
 rung = 3
-text = "```\ncount += x[0] == y[0] and x[0] != -1\n```"
+text = "The second number of a row never matters for the match."
 
 [[hint]]
 rung = 4
-text = "Return the joined-pair count."
+text = "For a faster count, tally each valid key in the second list. For each valid key in the first list, add its entire tally."
