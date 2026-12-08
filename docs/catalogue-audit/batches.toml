@@ -284,3 +284,13 @@ packs = [
   "deadline-dial",
   "drain-order",
 ]
+
+# Batch 21: final five pack reviews; five editorial corrections.
+[batch.batch-21]
+packs = [
+  "meld-cost",
+  "mod-toll",
+  "sentry-gap",
+  "ward-spread",
+  "word-ward",
+]

@@ -2491,3 +2491,43 @@ defects_found = ["Documented the ignored unpaired final value and the two sortin
 corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
 educational_value = "Lexicographic sorting of two-field records."
 verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[meld-cost]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained that each merge charges the combined size and that the result can be merged again."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Greedy minimum-cost merging."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample and edge checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[mod-toll]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained nonnegative modulo for negative totals, including languages that return negative remainders."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Normalizing a remainder."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample and edge checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[sentry-gap]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined distinct marker placements, the empty placement, and impossible requests."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting spaced selections; a generalization of ward-spread."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample and edge checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[ward-spread]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined marker placements, adjacent positions and no-placement cases."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting selections with one mandatory gap; a special case of sentry-gap."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample and edge checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[word-ward]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Removed a misleading repetition rule for a yes-or-no test and distinguished exact word membership from prefix matching."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Exact membership after splitting input."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample and edge checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
