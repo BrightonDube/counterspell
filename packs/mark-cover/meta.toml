@@ -7,11 +7,11 @@ concepts = ["matrices", "merging", "edge-cases", "counting"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "cover_length"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(spans log spans + covered) merged-stretch walk."
+complexity_note = "Mark each covered number in a list of 101 flags, then count them: O(spans * span length) time and O(1) extra space."
 
 [[params]]
 name = "spans"

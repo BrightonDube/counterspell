@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Sort by start; a new stretch opens only when a seal begins past the running end — marks sharing an edge count once."
+text = "Think about which whole numbers are covered, instead of how long each span is. A number covered by two spans is still just one number."
 
 [[hint]]
 rung = 2
-text = "A seal at `[2, 2]` right after `[0, 1]` opens a new stretch: mark `2` was bare."
+text = "Make a list with one yes-or-no value for each whole number from `0` to `100`, all set to \"not covered\" at the start. Mark every number that a span covers."
 
 [[hint]]
 rung = 3
-text = "```\nsort by start\ncovered = sum over merged runs of end-start+1\n```"
+text = "```\ncovered = one false value for each number from 0 to 100\nfor each span [a, b]: for each number i from a to b: covered[i] = true\nreturn the number of true values\n```"
 
 [[hint]]
 rung = 4
-text = "Return the covered mark count."
+text = "A span covers both of its ends, so it covers `b - a + 1` numbers. If `a > b`, the loop from `a` to `b` does not run, so nothing is marked."

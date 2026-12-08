@@ -1113,3 +1113,21 @@ corrections = [
 proposed_difficulty = "hard"
 educational_value = "The longest balanced run of brackets with a stack of positions."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[mark-cover]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`wax seals`, `lintel`, `marks`) and Input gave no type for `spans` (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "Constraints said `a <= b` for every span. The schema draws the two numbers independently, so generated cases include spans with `a > b`. The reference marks the numbers from `a` to `b` and so covers nothing for such a span. That rule is short, so the Notes now say it.",
+  "Hint 2 described a gap between `[0, 1]` and `[2, 2]` that does not exist in this pack (whole numbers next to each other are all covered). It was replaced.",
+  "`DUP-SAME-CONTRACT` is a signature match with several interval packs; the tasks differ (count the covered numbers here).",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output, Notes (counted once, both ends, spans next to each other, `a > b`), Examples with a plain reason each, Constraints that match the schema. The false Constraint `a <= b` is removed.",
+  "Hints rewritten in plain language and corrected. `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["intervals", "counting"]
+educational_value = "Counting the numbers covered by overlapping spans without counting any twice."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
