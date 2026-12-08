@@ -8,7 +8,7 @@ text = "Remember each item's length once you have it, so you do not work it out 
 
 [[hint]]
 rung = 3
-text = "```\nlength(u) = 1 + the largest length(w) over every rule [u, w]   (just 1 if there is none)\nif a rule leads back to an item you are still working on, return 0\nreturn the largest length(u)\n```"
+text = "```\nlength(u) = 1 + the largest length(w) over every rule [u, w]   (just 1 if there is none)\nif a rule leads back to an item you are still working on, the WHOLE answer is 0: stop everything, or pass a loop flag up\nreturn the largest length(u)\n```"
 
 [[hint]]
 rung = 4
