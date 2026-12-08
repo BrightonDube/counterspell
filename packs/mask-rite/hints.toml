@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Every mask 0..2^n-1 names a lighting; add weights where the bit stands and count masks under the cap."
+text = "For each item you can include it or leave it out. Different positions are different items, even when the weights match."
 
 [[hint]]
 rung = 2
-text = "Bit i tests with `(mask >> i) & 1` — the bit index picks the candle, not its value."
+text = "Work through the positions in order. Keep track of the current total and branch on whether to take the next item."
 
 [[hint]]
 rung = 3
-text = "```\nfor mask in range(1 << n):\n  s = sum(w[i] for i where mask>>i & 1)\n  count += s <= cap\n```"
+text = "If the running total exceeds the limit, discard that branch. Adding a later item cannot make the sum smaller."
 
 [[hint]]
 rung = 4
-text = "Return the fitting-lighting count."
+text = "When you reach the end of a branch that fits, count it. If the same position and total recur, you can reuse the number of ways to finish from there."
