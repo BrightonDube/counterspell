@@ -1603,3 +1603,19 @@ proposed_difficulty = "easy"
 proposed_concepts = ["arrays", "simulation", "sorting"]
 educational_value = "Working out waiting times for jobs that are done one at a time, in order of arrival."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[calm-spell]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`chant`, `spell`, `crack`, `runes`) and Input did not give the type or the length limit (`INP-UNDEFINED-PARAM`, `LANG-THEMED-JARGON`).",
+  "The statement did not say that two `#` next to each other leave an empty part of length `0`.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (a part is defined once): Task, Input with type and range, Output, Notes (where a part ends, empty parts, ties), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 3 ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["strings", "scanning"]
+educational_value = "Finding the longest piece between separators with one pass and a running length."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

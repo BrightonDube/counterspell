@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A spell ends wherever a `#` lands; count the stretch since the last crack."
+text = "Walk through the string one character at a time. Keep a number for the length of the part you are in now. A `#` ends the part, so the length goes back to 0."
 
 [[hint]]
 rung = 2
-text = "Walk the runes, grow the current stretch on `a` or `b`, and reset it to `0` on `#`."
+text = "For `a` or `b`, add 1 to the current length. For `#`, set the current length to 0. Also keep the best length you have seen so far, and update it whenever the current length is larger."
 
 [[hint]]
 rung = 3
-text = "```\ncur = 0 on '#'\ncur += 1 otherwise\nbest = max(best, cur)\n```"
+text = "```\nif the character is '#': current = 0, else: current = current + 1\nbest = max(best, current)\n```"
 
 [[hint]]
 rung = 4
-text = "A chant of only cracks keeps every stretch at `0`, and so does an empty chant."
+text = "Return `best`, not `current`. The longest part may be before a `#` and the string may end with a `#`. A string with no letters never raises `best` above 0."

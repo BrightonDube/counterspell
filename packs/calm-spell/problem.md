@@ -1,19 +1,26 @@
 # The Calm Spell
 
 ## Task
-A chant is written in the runes `a`, `b` and `#`. Every `#` is a crack that splits the chant into spells. Call `longest_calm(chant)` and return the length of the longest spell — the longest stretch with no `#` inside.
+You are given a string made of the characters `a`, `b` and `#`. The `#` characters cut the string into parts. A part is a stretch of `a` and `b` letters with no `#` inside it.
+
+Write `longest_calm(chant)`. Return the length of the longest part.
 
 ## Input
-A string of `a`, `b` and `#` runes. It may be empty.
+- `chant` (string): only the characters `a`, `b` and `#`. It may be empty. At most `40` characters.
 
 ## Output
-Return the length of the longest stretch without a `#`, or `0` when no stretch exists.
+An integer: the number of characters in the longest part. It is `0` when there is no letter at all, for example when the string is empty or only has `#` characters.
+
+## Notes
+- A part ends at a `#`, or at the end of the string. A new part starts after the `#`.
+- Two `#` characters next to each other have an empty part between them. An empty part has length `0`.
+- If two parts are equally long, the answer is that length.
 
 ## Examples
-- `longest_calm("ab##ba")` returns `2`. The `ab` and `ba` spells are both two runes long.
-- `longest_calm("###")` returns `0`. Cracks and nothing else.
-- `longest_calm("ababa")` returns `5`. No crack ever lands.
+- `longest_calm("ab##ba")` returns `2` — the parts are `ab`, an empty part and `ba`. The longest has `2` letters.
+- `longest_calm("###")` returns `0` — there are no letters, so every part is empty.
+- `longest_calm("ababa")` returns `5` — there is no `#`, so the whole string is one part of `5` letters.
 
 ## Constraints
-- The chant has at most 40 runes.
-- Only the runes `a`, `b` and `#` appear.
+- `0 <= len(chant) <= 40`
+- Only the characters `a`, `b` and `#` appear.
