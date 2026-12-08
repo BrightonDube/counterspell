@@ -8,7 +8,7 @@ text = "To check, walk the graph from one end of the edge, using every other edg
 
 [[hint]]
 rung = 3
-text = "```\ncount = 0\nfor each valid edge: remove it; if its two nodes can no longer reach each other, add 1 to count\nreturn count\n```"
+text = "```\ncount = 0\nfor each valid edge: remove it, test if its two nodes can still reach each other (add 1 to count if not), then put the edge back\nreturn count\n```"
 
 [[hint]]
 rung = 4
