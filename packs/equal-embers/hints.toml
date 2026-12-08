@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Two symbols balance one another — treat each mark as a step that raises or lowers one running total."
+text = "Give the two values opposite scores. A balanced part then has a total score of zero."
 
 [[hint]]
 rung = 2
-text = "Two spans have equal counts between them when the running balance at their ends matches; remember where each balance was first reached."
+text = "Keep a running total. If the same total appears at two positions, the values between those positions have added nothing overall."
 
 [[hint]]
 rung = 3
-text = "```\nmap each balance to its first position\nwalk once, updating the balance\na repeated balance marks a balanced span\n```"
+text = "```\nrecord a zero balance before the first item\nfor each item, update the balance\nif seen, compare the distance to its first position; otherwise record it\n```"
 
 [[hint]]
 rung = 4
-text = "Store only the earliest index at each balance; a later visit measures the span from that first visit, which is what makes it the longest."
+text = "Keep the earliest position for each balance. It gives the longest matching part ending at the current position."
