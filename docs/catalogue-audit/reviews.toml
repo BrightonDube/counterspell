@@ -1653,3 +1653,20 @@ proposed_difficulty = "easy"
 proposed_concepts = ["arrays", "frequency-maps"]
 educational_value = "Counting how often each number appears and choosing the most common one, with a tie rule."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[cluster-step]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`clustering rite`, `hearth`, `mark`, `short for the rest`) and Input did not say what a label is, that a label is the position of a centre, or that extra or missing labels are possible (`CON-SCHEMA-ONLY`, `LANG-THEMED-JARGON`).",
+  "The statement did not say that a point without a label, a label `-1` or a label that is not a position in `centroids` counts as moved, that extra labels are ignored, or that every point counts as moved when there are no centres.",
+  "The tie rule said `lower hearth number`, which is ambiguous (position in the list or position on the line).",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (point, centre and label defined once): Task, Input with type and range for all three parameters, Output, Notes (distance, tie goes to the earlier centre in the list, missing and extra labels, label -1, no centres), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 3 ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["arrays", "math", "simulation"]
+educational_value = "Assigning each point to its nearest centre with a fixed tie rule and counting the points that changed."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
