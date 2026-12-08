@@ -7,11 +7,11 @@ concepts = ["databases", "deduplication", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "depend_rite"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(rows) dependency check."
+complexity_note = "One pass with a map from each `x` to its `y`: O(n) time and O(n) space."
 
 [[params]]
 name = "rows"
