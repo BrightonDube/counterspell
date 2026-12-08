@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A slice runs min(q, remaining); arrivals landing during it queue ahead of the spender's return."
+text = "Keep a clock and a queue of waiting jobs. Each turn, take the job at the front and run it for at most `q` ticks."
 
 [[hint]]
 rung = 2
-text = "Loop: enqueue every arrival up to the clock; pop the front; advance by min(q, rem); enqueue new arrivals; re-queue the spender last."
+text = "Before taking a job, add every job that has arrived by the clock time to the back of the queue. If the queue is empty, move the clock forward to the next arrival."
 
 [[hint]]
 rung = 3
-text = "```\nwhile done < n:\n  enqueue arrivals(a <= t); if empty: t = next a\n  pop; t += min(q, rem); enqueue arrivals; requeue if rem\n```"
+text = "After a job runs, first add the jobs that have arrived by the new clock time. Then put the job you just ran back at the end of the queue if it still needs ticks."
 
 [[hint]]
 rung = 4
-text = "Return the finish-tick sum."
+text = "When a job reaches the front with no work left, or uses its last tick, add the current clock time to your total without requeuing it."
