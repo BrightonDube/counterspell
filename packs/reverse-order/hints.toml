@@ -8,7 +8,7 @@ text = "The last cell you visit is not always the last cell in the list. Follow 
 
 [[hint]]
 rung = 3
-text = "```\norder = []; i = 0\nwhile i is a position in nxt: order.append(marks[i]); i = nxt[i]\nreturn order reversed\n```"
+text = "```\norder = []; i = 0\nwhile i is a position in nxt: add marks[i] only if i < len(marks); then i = nxt[i]\nreturn order reversed\n```"
 
 [[hint]]
 rung = 4

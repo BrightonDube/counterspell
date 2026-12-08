@@ -1251,11 +1251,12 @@ defects_found = [
 corrections = [
   "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output, Notes (only reached cells, the last cell is found by the links, stop rule, loop cap of `len(nxt) + 1` cells, a cell with no number, empty `nxt`), Examples with a plain reason each traced by hand, Constraints that match the schema. The three false Constraint lines are removed; the real rule is in the Notes.",
   "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+  "Review fix (#193, 8 Dec 2026): hint 3 adds `marks[i]` only when `i < len(marks)` and always follows `nxt[i]`, as the Notes and the reference do. Text only; reference, samples, hidden cases and generator are unchanged.",
 ]
 proposed_difficulty = "medium"
 proposed_concepts = ["arrays", "linked-chains"]
 educational_value = "Following links through two lists and reversing the visited order."
-verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+verification = "Gates passed (8 Dec 2026, re-run after the #193 review text fix): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [ring-width]
 review_status = "corrected"
