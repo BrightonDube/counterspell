@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Two rune kinds are allowed; the pane fails the moment a third kind enters."
+text = "Checking every substring works at these sizes: count its different letters and keep the longest one that has at most two."
 
 [[hint]]
 rung = 2
-text = "Slide a window: grow the right end counting rune kinds, and whenever a third kind appears move the left end until one kind leaves the window."
+text = "A faster idea: keep a window with a left end and a right end, and a count of each letter inside it."
 
 [[hint]]
 rung = 3
-text = "```\nwhile distinct > 2:\n  drop pane[left]\n  left += 1\n```"
+text = "Move the right end forward one letter at a time. When the window holds three different letters, move the left end forward until one of them is gone."
 
 [[hint]]
 rung = 4
-text = "A strip that already uses at most two kinds returns its full length, and the empty strip returns `0`."
+text = "After each step the window is allowed, so compare its length with the best so far. An empty string has no window."
