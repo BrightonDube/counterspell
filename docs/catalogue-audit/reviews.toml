@@ -784,3 +784,20 @@ corrections = [
 proposed_difficulty = "medium"
 educational_value = "A sliding window maximum, with a strict comparison and a window that excludes the current item."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[ebb-road]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`arcs`, `tolls`, `rings`) and gave no type, range or meaning for `weights` in Input (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`, `CON-SCHEMA-ONLY`).",
+  "Two rules the reference follows were never stated: an edge with an end outside `0` to `n - 1` is ignored, and when `edges` and `weights` differ in length only the first `min(len)` pairs are used. The schema draws all three inputs independently, so generated hidden cases use both rules.",
+  "The statement did not define a negative cycle, or say that a cycle that cannot be reached, or cannot reach node `n - 1`, does not matter.",
+]
+corrections = [
+  "Statement rewritten in format v2 following `docs/catalogue-audit/tone-samples.md` (approved voice): Task, Input with types and ranges, Output (the two special values defined), Notes (ignored edges, length mismatch, edge to itself, zero-sum loop, unreachable cycle), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language (`ring` becomes negative cycle). `complexity_note` reworded. `pack_version` stays at 2: `meta.toml` already said 2 and version 2 has never been imported. Samples, hidden cases, generator and reference are unchanged (checked by diff). The five ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["graphs", "shortest-paths"]
+educational_value = "Shortest paths with negative edge weights and negative-cycle detection (Bellman-Ford)."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
