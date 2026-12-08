@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The last piece has length 1, 2 or 3 — the count sums the three shorter rows."
+text = "Sort the possible arrangements by the size of their final piece. Removing that piece leaves a shorter row."
 
 [[hint]]
 rung = 2
-text = "Seed d[0] = 1; every shorter index that reaches i adds its count."
+text = "For every allowed final piece, add the count for the remaining length if that length is nonnegative."
 
 [[hint]]
 rung = 3
-text = "```\nd[0] = 1\nfor i in 1..length: d[i] = d[i-1] + d[i-2] + d[i-3] (missing indices count 0)\nreturn d[length]\n```"
+text = "Build a table `d` where `d[i]` is the number of ways for length `i`. Set `d[0]` to one way. Fill in the table from small lengths to large ones."
 
 [[hint]]
 rung = 4
-text = "Return the layout count."
+text = "A row shorter than zero has no ways. For lengths below `3`, ignore the shorter rows that do not exist."
