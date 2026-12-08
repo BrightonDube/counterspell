@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Walk from index `0` carrying each node's depth; the answer is the deepest depth seen."
+text = "Walk down from node `0` and remember how deep each node is. Count the root as depth `1`. The answer is the largest depth you see."
 
 [[hint]]
 rung = 2
-text = "An empty `vals` means height `0`; a lone root means height `1` — count nodes, not edges."
+text = "An empty `vals` gives `0`. A tree with only the root gives `1`. Count nodes, not edges."
 
 [[hint]]
 rung = 3
-text = "```\nstack = [(0, 1)]\npop (i, d); best = max(best, d)\npush children with d + 1\n```"
+text = "```\nstack = [(0, 1)]\nwhile stack: pop (i, d); best = max(best, d)\n    push the children of i with depth d + 1\n```"
 
 [[hint]]
 rung = 4
-text = "Return the best depth after the stack empties."
+text = "Before you use a child index, check that it is in `0` to `len(vals) - 1` and that the list is long enough. Skip a node you have already visited. Return the largest depth when the stack is empty."

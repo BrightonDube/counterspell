@@ -556,3 +556,19 @@ corrections = [
 proposed_difficulty = "easy"
 educational_value = "Filtering a list by a value and counting what is left."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[canopy-height]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was thin and used `mark` and `walk` without definitions. Input gave no types or ranges for the three lists (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "Input said the three lists have the same length and Constraints said every child index is valid and the walk never loops. The schema draws the lists independently, so generated hidden cases break all three. The reference copes with a short method that is easy to state (an index outside the list means no child, a short list means no child past its end, each node is visited once, the right child is taken first). The statement now states it, as for `bst-ward`.",
+  "`DUP-SAME-CONTRACT` is a signature match with the other array-encoded tree packs; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task (tree, root, leaf and height defined), Input with types and ranges, Output (empty tree `0`, root only `1`, nodes not edges), Notes (reachable nodes only, bad child index, short lists, and the exact method for nodes reached more than one way), Examples with a plain reason each, Constraints that match the schema. The two Constraints lines the generator does not keep are removed.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded where they used jargon.",
+]
+proposed_difficulty = "easy"
+educational_value = "Tree height with a stack, and guarding against indexes that point outside the lists."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

@@ -7,11 +7,11 @@ concepts = ["trees", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "tree_height"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n) walk and O(n) space for the visit marks."
+complexity_note = "One walk over the reachable nodes: O(n) time and O(n) space for the stack and the set of visited nodes."
 
 [[params]]
 name = "vals"
