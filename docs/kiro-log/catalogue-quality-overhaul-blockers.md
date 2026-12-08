@@ -222,3 +222,7 @@ Written 6 Dec 2026, answers recorded 7 Dec 2026. Brighton answers here (or in ch
 ### Batch 12: even-offering (contract)
 
 The schema accepts more groups than items and the reference returns the largest item, but the statement requires each group to be nonempty. Decide whether to constrain the input or document unused groups. The pack is unchanged.
+
+### Batch 13: lock-order and nth-tail (contracts)
+
+Lock Order permits task lengths that do not cover the input exactly; the reference slices partial tasks and ignores leftovers. Nth From The Tail permits invalid links and cycles in its schema; the reference can return a mark where no tail exists. Both packs are unchanged.

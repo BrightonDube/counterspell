@@ -177,3 +177,16 @@ packs = [
   "harvest-tally",
   "kth-ember",
 ]
+
+# Batch 13: eight editorial corrections; lock-order and nth-tail await contract decisions.
+[batch.batch-13]
+packs = [
+  "lantern-streaks",
+  "median-ward",
+  "min-varied",
+  "next-lantern",
+  "next-rune",
+  "nook-cells",
+  "null-join",
+  "null-marks",
+]

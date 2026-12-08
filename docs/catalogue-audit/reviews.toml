@@ -1864,3 +1864,81 @@ change_class = "none"
 defects_found = ["The schema permits more groups than items; the statement requires each group to be nonempty. The reference returns the maximum item instead of treating that input as invalid."]
 blocked_reason = "BLOCKED-contract: decide whether to restrict group counts to the list length or document unused groups. No pack files changed."
 verification = "Confirmed against the current public schema, statement and reference; did not change behavior."
+
+[lantern-streaks]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The required run starts at the last position, not anywhere in the list."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Counting a trailing run by scanning backward."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[median-ward]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The twice-median result was not explained using both middle positions."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Finding the median of odd and even lists."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[min-varied]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The hint omitted recording the best length; the role of d was unclear."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Finding the minimum substring with a sliding window."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[next-lantern]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The distance and strictly-greater comparison needed examples."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Finding the next greater element with a stack."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[next-rune]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The wording suggested repeat words could alter a distinct count."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Matching prefixes and collecting distinct following letters."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[nook-cells]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The single-cell route and blocked endpoints needed explicit rules."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Counting right-and-down grid paths."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[null-join]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The join rules did not clearly distinguish keys from values and explain repeats."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Counting matching pairs using key frequencies."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[null-marks]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The missing-value marker needed to be tied to the second field."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Filtering rows by a missing-value sentinel."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[lock-order]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The statement requires the task lengths to add up to the number of entries; the schema accepts other lengths and the reference truncates or ignores entries."]
+blocked_reason = "BLOCKED-contract: decide whether to constrain task lengths or document truncation and unused entries. No pack files changed."
+verification = "Confirmed against the public schema, statement and reference."
+
+[nth-tail]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The schema permits inconsistent array lengths, out-of-range links and loops, but the task promises a finite chain. The reference can return a mark for a loop with no tail."]
+blocked_reason = "BLOCKED-contract: decide how to handle invalid links and cycles. No pack files changed."
+verification = "Confirmed against the public schema, statement and reference."
