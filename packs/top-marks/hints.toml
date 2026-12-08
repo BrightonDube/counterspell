@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Order the marks strongest first, then take only what the quota allows."
+text = "To find the highest scores, put the list in order."
 
 [[hint]]
 rung = 2
-text = "Sort descending and sum the first min(k, len) entries."
+text = "Sort the scores from highest to lowest. The `k` highest are at the front."
 
 [[hint]]
 rung = 3
-text = "```\nreturn sum(sorted(scores, reverse=True)[:k])\n```"
+text = "Add up the first `k` scores of the sorted list. If there are fewer than `k`, add all of them."
 
 [[hint]]
 rung = 4
-text = "A negative mark can still make the cut — sorting handles it."
+text = "Do not leave out negative scores. You always take the `k` highest, even if some of them are negative."
