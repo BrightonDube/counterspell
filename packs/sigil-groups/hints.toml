@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Markings that look different can still share a sigil — ask what each marking's digits add to."
+text = "Numbers that look different can have the same digit sum. What does each number's digits add up to?"
 
 [[hint]]
 rung = 2
-text = "Give each marking a signature key from its digits, then group the markings by that key and measure the groups."
+text = "Work out the digit sum of each number. Two numbers are in the same group when their digit sums are equal."
 
 [[hint]]
 rung = 3
-text = "```\nfor each marking\n  key it by its digit sum\nkeep the largest tally of any key\n```"
+text = "Keep a count for each digit sum, for example in a map, and add one each time a number has that digit sum."
 
 [[hint]]
 rung = 4
-text = "Tally each digit-sum key in a map while scanning; the answer is the highest tally reached."
+text = "Track the largest group size each time you increment a count. Start with no group counted, so empty input needs no special search."
