@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A line serves whoever waited longest — first in, first out."
+text = "A line serves the person who has waited longest, which is the one at the front."
 
 [[hint]]
 rung = 2
-text = "Collect every mark a `0` actually serves; a `0` on an empty line records nothing."
+text = "Keep two lists: the line, and the numbers served so far."
 
 [[hint]]
 rung = 3
-text = "```\non mark: join; on zero:\n  move the front to served\nanswer = the served list\n```"
+text = "For a positive step, add it to the back of the line. For a `0`, if the line has anyone in it, move the front number to the served list."
 
 [[hint]]
 rung = 4
-text = "The marks still waiting at the end never appear — only what was truly served."
+text = "If you use a list for the line, a separate front index can advance after each serve. This avoids shifting the rest of the list."
