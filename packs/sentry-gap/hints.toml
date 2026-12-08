@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Place a sentry, then force `gap` empty posts before the next; or skip this post."
+text = "Think of placing the markers from left to right. After one marker, the next one cannot be placed until the required empty posts have passed."
 
 [[hint]]
 rung = 2
-text = "Zero sentries is always one layout — the gap governs only pairs."
+text = "At each post you have two choices: put a marker here and skip past the empty posts that must follow it, or leave this post empty and move on by one."
 
 [[hint]]
 rung = 3
-text = "```\ndef f(c, s):\n  if s == 0: return 1\n  return 0 if c <= 0 else f(c-gap-1,s-1)+f(c-1,s)\n```"
+text = "When no markers are left to place, you have found one valid layout. If you run out of posts while markers are still left, that path counts for nothing."
 
 [[hint]]
 rung = 4
-text = "Return the layout count."
+text = "Reuse the result whenever two paths reach the same number of positions and markers left. This avoids repeating work."
