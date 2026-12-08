@@ -199,6 +199,18 @@ class HintLeakCheckTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("demo-b rung 1 hidden-input\n", out)
 
+    def test_the_rest_of_a_longer_number_does_not_count_as_another_argument(self):
+        world = World(self)
+        world.add("demo-a", [5], ["The total here is -23."], hidden=[([-2, 3], 7)])
+        code, out, _ = world.run()
+        self.assertEqual(code, 0)
+        self.assertNotIn("rung 1 hidden-input", out)
+        world2 = World(self)
+        world2.add("demo-b", [5], ["Start at -2 and move 3."], hidden=[([-2, 3], 7)])
+        code, out, _ = world2.run()
+        self.assertEqual(code, 1)
+        self.assertIn("demo-b rung 1 hidden-input\n", out)
+
     def test_a_hint_entry_that_is_not_a_table_is_a_file_error(self):
         world = World(self)
         world.add("demo-a", [41], ["Nudge."])

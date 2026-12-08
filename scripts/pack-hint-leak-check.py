@@ -96,6 +96,12 @@ def blank_first_token(text, value):
         found = packed.find(squeezed)
         if found >= 0:
             first, last = positions[found], positions[found + len(squeezed) - 1]
+            # Blank the whole word the match sits in, so the rest of it (the `3` of `-23` after
+            # matching `-2`) cannot count as another argument.
+            while first > 0 and low[first - 1].isalnum() and low[first].isalnum():
+                first -= 1
+            while last + 1 < len(low) and low[last + 1].isalnum() and low[last].isalnum():
+                last += 1
             return text[:first] + " " * (last + 1 - first) + text[last + 1:]
     return None
 
