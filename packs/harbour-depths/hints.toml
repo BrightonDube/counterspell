@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The widest pair is tempting, but a taller lower post can beat a wider gap."
+text = "The widest pair may not win if one of its posts is short. You can compare every pair for a first solution."
 
 [[hint]]
 rung = 2
-text = "Start with the two end posts, then move whichever post is lower inward."
+text = "For a faster solution, start at the two ends. If you keep the shorter post but move the taller post inward, the width shrinks and the water level cannot rise."
 
 [[hint]]
 rung = 3
-text = "```\nhold the end posts; while\napart: measure the water,\nmove the lower post inward\n```"
+text = "```\nmeasure the current pair and save the best result\nmove the shorter post inward (either one if tied)\nrepeat while the positions are different\n```"
 
 [[hint]]
 rung = 4
-text = "Keep one finger on each end. The lower post bounds the water, so stepping it inward is the only move that can improve on it; record the best measure seen."
+text = "Each move rules out all closer pairs using the shorter post: none can hold more than the pair you just measured."

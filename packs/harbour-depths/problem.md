@@ -1,16 +1,19 @@
 # The Harbour Depths
 
 ## Task
-A harbour wall is a row of posts with heights. Water held between two posts fills to the lower post's height across the gap between them. Call `deepest_water(heights)` and return the most water any pair of posts can hold, as an integer: the lower post's height times the number of gaps between them. A row with fewer than two posts holds none.
+Write `deepest_water(heights)` to choose two posts that hold the most water. For posts at positions `left` and `right`, multiply the shorter height by `right - left`. Ignore the heights of any posts between them.
 
 ## Input
-A list of post heights in row order.
+- `heights` (list of integers): post heights from left to right.
 
 ## Output
-Return the greatest held water as an integer.
+Return the greatest amount as an integer. Return `0` if there are fewer than two posts.
 
 ## Examples
-`deepest_water([1, 3, 2, 4])` returns `6`. The posts of height `3` and `4` stand two gaps apart; the lower height `3` times `2` gives `6`.
+- `deepest_water([1, 3, 2, 4])` returns `6`. The posts of height `3` and `4` are two positions apart, so they hold `3 * 2` units.
+- `deepest_water([5, 5])` returns `5`. The posts are one position apart.
+- `deepest_water([2, 1, 1, 2])` returns `6`. The end posts are three positions apart and both have height `2`.
 
 ## Constraints
-The row has at most 40 posts. Each height is from `0` to `9`.
+- `0 <= len(heights) <= 40`
+- `0 <= heights[i] <= 9`
