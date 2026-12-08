@@ -1164,3 +1164,22 @@ corrections = [
 proposed_difficulty = "medium"
 educational_value = "Checking that a tree is symmetric by walking pairs of nodes that must match."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[lit-combos]
+review_status = "corrected"
+change_class = "behavioural"
+defects_found = [
+  "The statement was themed (`toll`, `kinds`, `lit`) and thin. Input gave no type for `coins`, and the bound `60` was only in the schema (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say that two items of `coins` with the same value are two different kinds. The reference counts them as different (one pass per item), so a solution that merges equal values would disagree on generated cases. The Notes now state the rule and give a worked example (kinds `[1, 1]`, toll `1`).",
+  "`HID-EQUALS-SAMPLE`: 2 curated hidden cases repeated a sample input. Fixed on 8 Dec 2026 by Brighton's decision (see the corrections). `DUP-SAME-CONTRACT` is a signature match with `coin-rite`; the tasks differ (count the mixes versus the fewest coins).",
+  "Difficulty is `hard`, but the task is one standard table with small limits. The rubric would call it `medium`. The recorded value is a proposal; `meta.toml` keeps `hard`.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task (mix defined), Input with type and range, Output (`0` and the empty mix), Notes (order does not matter, same value means a different kind, many or none, exact total), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, generator and reference are unchanged (checked by diff); the hidden set changed (see the next line). The three ghost explanations were reworded.",
+  "Hidden refresh by Brighton's 8 Dec decision: 2 curated hidden cases replaced with new hand-derived valid cases, same count. Expected values were worked out by hand and confirmed only in the sandbox (the S10 fill checks each against the reference). The old values are retired with `[[retired]]` and a `[[rotated]]` record for pack version 2 in the private tree. The generated hidden cases are drawn again after a rotation record, so the whole hidden set changed.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["dynamic-programming", "counting"]
+educational_value = "Counting combinations with a table, with the loop order that avoids counting the same mix in different orders."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
