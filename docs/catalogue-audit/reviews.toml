@@ -1096,3 +1096,20 @@ proposed_difficulty = "easy"
 proposed_concepts = ["graphs", "counting"]
 educational_value = "Finding the nodes of a graph that no edge touches."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[longest-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`inscription`, `runes`, `sound passage`) and Input gave no name or type for `inscription` (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`).",
+  "The definition of a sound passage was one long sentence. It did not say that the block must be next to each other, that it can start anywhere, or that its length is even.",
+  "`DUP-SAME-CONTRACT` is a signature match with `deepest-ember` and `min-add`; the tasks differ.",
+  "Difficulty is `hard`; the task is the longest balanced block of brackets, which needs a stack or a two-pass count and has a well-known trap. That fits `hard`, so no change is proposed.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (balanced block defined in one short sentence): Task, Input with type and range, Output, Notes (even length, next to each other, any start, whole string need not be balanced), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "hard"
+educational_value = "The longest balanced run of brackets with a stack of positions."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
