@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Add each coin into a running remainder, then normalise once: a negative remainder needs m added back."
+text = "Add up all the values first. A running total works well."
 
 [[hint]]
 rung = 2
-text = "`total % m` is enough in Python, but the sign fix `(r + m) % m` keeps every language honest."
+text = "Then take the remainder of the total when it is divided by `m`."
 
 [[hint]]
 rung = 3
-text = "```\nr = 0\nfor v in values: r += v\nreturn (r % m + m) % m\n```"
+text = "In some languages the remainder of a negative number is negative. The answer must always be at least zero."
 
 [[hint]]
 rung = 4
-text = "Return the toll in 0..m-1."
+text = "If your language gives a negative remainder, add the divisor to bring it into the required range."
