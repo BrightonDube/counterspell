@@ -1,18 +1,23 @@
 # The Shared Stem
 
 ## Task
-The lexicon holds word entries. Call `common_stem(words)` and return the length of the longest run of leading runes every entry shares.
+You are given some words written as one string, with a comma between the words. The stem of a set of words is the beginning that all of them share. Write `common_stem(words)` and return the length of the longest stem that every word shares.
 
 ## Input
-`words` holds the dictionary as one string: word entries separated by commas, all lowercase `a`-`z`. Empty entries (a comma next to a comma, or a comma at an end) are not words and are ignored. Entries may repeat and each repetition counts on its own.
+- `words` (string): words separated by commas. Only the letters `a` to `z` and commas. It may be empty. At most `40` characters.
 
 ## Output
-The length of the shared leading rune run; `0` when the dictionary is empty or the entries share nothing.
+An integer: the length of the longest beginning that every word shares. It is `0` when there are no words, or when the words share nothing at the start.
+
+## Notes
+- An empty entry (two commas in a row, or a comma at either end) is not a word and is ignored.
+- A word can repeat. Repeats do not change the answer.
+- If there is only one word, the shared beginning is the whole word.
 
 ## Examples
-- `common_stem("cart,car,cargo")` returns `3` — every entry begins `car`.
-- `common_stem("cat,dog")` returns `0`.
-- `common_stem("")` returns `0`.
+- `common_stem("cart,car,cargo")` returns `3`. All three words begin with `car`. After that the letters differ (`t`, the end of `car`, and `g`).
+- `common_stem("cat,dog")` returns `0`. `c` and `d` are different, so nothing is shared.
+- `common_stem("")` returns `0`. There are no words.
 
 ## Constraints
 - `0 <= len(words) <= 40`
