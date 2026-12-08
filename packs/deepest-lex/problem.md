@@ -1,4 +1,4 @@
-# The Deepest Lex
+# The Longest Word
 
 ## Task
 You are given some words written as one string, with a comma between the words. Write `longest_word(words)` and return the number of letters in the longest word.
