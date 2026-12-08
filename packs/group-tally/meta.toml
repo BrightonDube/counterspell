@@ -7,11 +7,11 @@ concepts = ["databases", "grouping", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "group_tally"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(rows) grouped tally."
+complexity_note = "One pass that adds each value to its key's total, then the largest total: O(n) time and O(n) space."
 
 [[params]]
 name = "rows"
