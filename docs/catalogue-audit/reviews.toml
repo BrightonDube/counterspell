@@ -1148,3 +1148,19 @@ corrections = [
 proposed_difficulty = "medium"
 educational_value = "Counting the repairs that make a bracket string balanced, with a running count."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[mirror-bough]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`bough`, `folded along the root`, `marks`) and its Task described a mirror in one run-on sentence. Input gave no types or ranges for the three lists (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "Input said the three lists have the same length and Constraints said every child index is valid and the walk never loops. The schema draws the lists independently, so generated hidden cases break all three. The reference follows a method that is short enough to state exactly (an index outside the list means no child, a pair is handled once, the last pair added is taken first, and it returns `1` after `8 * len(vals) + 17` steps). The step limit can matter for a list with shared or looping nodes, so the Notes give the method step by step, as for `bst-ward`.",
+  "`DUP-SAME-CONTRACT` is a signature match with the other array-encoded tree packs; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task (mirror tree defined), Input with types and ranges, Output (empty tree and root-only tree), Notes (reachable nodes only, bad child index, short lists, the root's number is not compared, and the seven-step exact method), Examples with a plain reason each, Constraints that match the schema. The three Constraints lines the generator does not keep are removed.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+educational_value = "Checking that a tree is symmetric by walking pairs of nodes that must match."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
