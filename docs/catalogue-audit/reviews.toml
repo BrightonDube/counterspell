@@ -2253,3 +2253,83 @@ change_class = "none"
 defects_found = ["The statement counts unordered splits of distinct positions. The schema permits zero marks. For mixed zero and positive marks, the reference can stop before accounting for all assignments of later zeros, and its count can differ from the stated rule."]
 blocked_reason = "BLOCKED-contract: Resolve the reference count or explicitly exclude mixed zero marks before editing. No pack files changed."
 verification = "Confirmed against the statement, input schema and reference."
+
+[meld-slate]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified sorted inputs, different lengths and preserving duplicate values."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Merging nondecreasing sequences."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[mirror-signal]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined mirrored pairs and the unpaired middle character."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Comparing positions from opposite ends."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[miss-count]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined cache slot, tag, miss and tag replacement for the toy simulator."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Simulating a one-tag-per-slot cache."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[norm-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified that each share is rounded separately and total zero is handled before division."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Integer rounding and normalized shares."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[pack-shelf]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified the weight budget, item usage limit and capacity table direction."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Solving a small zero-one knapsack."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[prefix-tally]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained that repeated words count, empty entries do not, and the empty prefix matches every word."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting prefixes in comma-separated text."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[quad-mark]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained the axis case and the mapping from signs to quadrants."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Classifying a point by coordinate signs."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[quorum-votes]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Preserved the strict numeric threshold for independently supplied counts, including votes greater than membership."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Checking a strict majority with integers."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[rank-gain]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified positions, score multipliers and a requested depth beyond the list length."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Computing a weighted sum over an available prefix."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[rect-span]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified separately normalizing each axis and the zero-area case."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Computing overlap of axis-aligned rectangles."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."

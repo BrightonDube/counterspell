@@ -241,3 +241,18 @@ packs = [
   "leak-check",
   "lexicon-shrink",
 ]
+
+# Batch 18: ten editorial corrections.
+[batch.batch-18]
+packs = [
+  "meld-slate",
+  "mirror-signal",
+  "miss-count",
+  "norm-rite",
+  "pack-shelf",
+  "prefix-tally",
+  "quad-mark",
+  "quorum-votes",
+  "rank-gain",
+  "rect-span",
+]
