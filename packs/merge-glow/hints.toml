@@ -8,8 +8,8 @@ text = "When one chain runs out, output the rest of the other chain, one cell af
 
 [[hint]]
 rung = 3
-text = "```\nwhile i != -1 and j != -1:\n    if am[i] <= bm[j]: out.append(am[i]); i = an[i]\n    else: out.append(bm[j]); j = bn[j]\n```"
+text = "```\nwhile cell i is usable and cell j is usable:\n    if am[i] <= bm[j]: out.append(am[i]); i = an[i]\n    else: out.append(bm[j]); j = bn[j]\n```"
 
 [[hint]]
 rung = 4
-text = "Start a chain at cell `0`, or at `-1` when its lists are empty. Read the Notes for the extra checks a test that is not tidy needs."
+text = "Start a chain at cell `0`, or at `-1` when its links list is empty. Before you read a cell, check that it is usable: `0 <= k`, `k < len(marks)` and `k < len(links)`. A cell that is not usable means that chain has no current cell, and you read nothing from it. Read the Notes for the exact steps."

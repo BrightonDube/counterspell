@@ -8,7 +8,7 @@ text = "For every question, take only the first `k` numbers of the list and coun
 
 [[hint]]
 rung = 3
-text = "```\nfor each question [k, v]\n  count how many of marks[0..k-1] equal v\n```"
+text = "```\nfor each question [k, v]\n  end = min(k, len(marks))\n  count how many of marks[0 .. end - 1] equal v\n```\nCount the indexes from `0` up to but not including `end`. When `k` is larger than `len(marks)`, `end` is `len(marks)`, so you stop at the end of the list."
 
 [[hint]]
 rung = 4

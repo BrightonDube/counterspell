@@ -4,7 +4,7 @@ text = "Check the positions one by one, starting at `0`. The first position that
 
 [[hint]]
 rung = 2
-text = "If every position from `0` to `100` is covered, the answer is `101`. Make sure your loop stops there and does not read past the end of a list."
+text = "If every position that a range can name is covered, the answer is the position just after the highest one allowed (see the Constraints). Make sure your loop stops there and does not read past the end of a list."
 
 [[hint]]
 rung = 3
