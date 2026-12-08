@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Take jobs in deadline order and hold their durations in a max-heap."
+text = "You do not have to do every job. It helps to do jobs with early deadlines first."
 
 [[hint]]
 rung = 2
-text = "When the running time passes a deadline, drop the longest held job — it may be the one just added."
+text = "Go through the jobs in order of deadline. Add each one to your schedule and keep a running total of the time used."
 
 [[hint]]
 rung = 3
-text = "```\nheld = []\ntime = 0\nfor d, t in sorted(jobs): time += t; push -t; if time > d: time += heappop(held)\n```"
+text = "If the running total goes past the current job's deadline, remove the longest job you have scheduled so far. It may be the job you just added."
 
 [[hint]]
 rung = 4
-text = "Return the heap's size."
+text = "Removing the longest job frees the most time. A heap that holds the durations gives you the longest one quickly. At the end, the jobs still in the heap are the answer, so count them."
