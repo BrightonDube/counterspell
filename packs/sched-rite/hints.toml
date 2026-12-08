@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Build the precedence graph; a cycle means some rite must precede itself."
+text = "Think of each task as a point and each rule `[a, b]` as an arrow from `a` to `b`. The rules can be followed when you can never follow arrows and arrive back where you started."
 
 [[hint]]
 rung = 2
-text = "DFS with a visiting mark — re-entering a visiting node is a cycle."
+text = "Try marking tasks in three states: unseen, in progress, and finished. Start a new walk from each task you have not reached."
 
 [[hint]]
 rung = 3
-text = "```\ndfs(u): mark u visiting; for v in adj[u]:\n  visiting v -> cycle; unvisited v -> dfs(v)\nmark u done\n```"
+text = "An arrow back to an in-progress task closes a cycle. An arrow to a finished task does not."
 
 [[hint]]
 rung = 4
-text = "Return 1 acyclic, 0 cyclic."
+text = "Mark a task finished only after following all of its outgoing arrows. A self-rule immediately leads back to the current task."
