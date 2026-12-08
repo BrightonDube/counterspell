@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A drop can only be seen by looking at two neighbouring hours."
+text = "A drop can only be seen by comparing two neighbouring hours."
 
 [[hint]]
 rung = 2
-text = "Compare each reading with the one before it and stop at the first hour that reads lower."
+text = "Start with the second reading, since only readings after the first have a previous reading."
 
 [[hint]]
 rung = 3
-text = "```\nfor each hour after the first\n  if it reads lower than the hour before\n    return its position\n```"
+text = "Stop at the first reading that is lower than the one before it, and return its position."
 
 [[hint]]
 rung = 4
-text = "Walk forward and compare each reading to the previous one; a strictly smaller reading is the answer, and no such hour means the sentinel."
+text = "If you reach the end without finding one, return the value the Output section gives for no drop."
