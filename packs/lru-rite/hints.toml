@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "LRU differs from FIFO on a hit: the touched page becomes the freshest, not the oldest."
+text = "Track which page was used longest ago. When a page is found in memory it is used again right now, so it is no longer the oldest."
 
 [[hint]]
 rung = 2
-text = "Keep an ordered list — on a hit move the page to the back; on a miss evict the front when full."
+text = "Keep the pages in memory in a list, ordered from least recently used at the front to most recently used at the back."
 
 [[hint]]
 rung = 3
-text = "```\nfolio = []\nfor p in pages:\n  if p in folio: move to back; else: evict front if full; append\n```"
+text = "For each arriving page: if it is in the list, move it to the back. If it is not, count a miss, remove the front page first when the list already holds `f` pages, and then add the page at the back."
 
 [[hint]]
 rung = 4
-text = "Return the fault count."
+text = "Only a miss adds to the count. A page that is found in the list never counts, even though it moves."
