@@ -23,7 +23,7 @@ An integer: the number of leaves among the nodes that you can reach from node `0
 ## Examples
 - `count_leaves([5, 3, 7], [1, -1, -1], [2, -1, -1])` returns `2` — node `0` has two children. Nodes `1` and `2` have none, so they are the leaves.
 - `count_leaves([], [], [])` returns `0` — there are no nodes.
-- `count_leaves([9, 8, 7, 1], [1, -1, -1, -1], [2, 3, -1, -1])` returns `2` — nodes `1` and `2` are leaves. Node `3` is not counted, because no link leads to it.
+- `count_leaves([9, 8, 7, 1], [1, -1, -1, -1], [2, 3, -1, -1])` returns `2` — node `0` links to nodes `1` and `2`, and node `1` links to node `3`. Nodes `2` and `3` have no children, so they are the leaves. Node `1` is not a leaf, because it has a child.
 
 ## Constraints
 - `0 <= len(vals) <= 40`, `0 <= len(left) <= 40` and `0 <= len(right) <= 40`
