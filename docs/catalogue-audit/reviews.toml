@@ -651,3 +651,19 @@ corrections = [
 proposed_difficulty = "medium"
 educational_value = "Using the sign of a cross product to find the turn direction, with exact integer arithmetic."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[count-below]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`ledger`, `toll marks`) and Input gave no types or ranges for `marks` or `toll` (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`).",
+  "Hint 2 used the undefined term `lower-bound walk`.",
+  "The statement did not say that an item equal to `toll` is not counted, or that the answer is a count and not a position.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with types and ranges, Output, Notes (strictly smaller, repeats, a count not a position), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language (binary search explained). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+educational_value = "Counting items below a value in a sorted list, and the first step towards binary search."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
