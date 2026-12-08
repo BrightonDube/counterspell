@@ -7,11 +7,11 @@ concepts = ["matrices", "counting", "nested-loops", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "nest_pairs"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n²) pair check."
+complexity_note = "Two nested loops over the pairs of spans: O(n^2) time and O(1) extra space."
 
 [[params]]
 name = "spans"

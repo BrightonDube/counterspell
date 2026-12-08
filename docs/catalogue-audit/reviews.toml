@@ -1183,3 +1183,21 @@ proposed_difficulty = "medium"
 proposed_concepts = ["dynamic-programming", "counting"]
 educational_value = "Counting combinations with a table, with the loop order that avoids counting the same mix in different orders."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[nest-count]
+review_status = "corrected"
+change_class = "behavioural"
+defects_found = [
+  "The statement was themed (`seal`, `nests`, `lintel`) and Input gave no type for `spans`; the limit of two numbers per pair was only in the schema (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "Constraints said `a <= b` for every span. The schema draws the two numbers independently, so generated cases include spans with `a > b`. The reference applies the two strict comparisons to the numbers as written, so no extra rule is needed; the Notes now say so.",
+  "`HID-EQUALS-SAMPLE`: 2 curated hidden cases repeated a sample input. Fixed on 8 Dec 2026 by Brighton's decision (see the corrections). `DUP-SAME-CONTRACT` is a signature match only.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task (nesting defined with both strict comparisons), Input with type and range, Output, Notes (strict, counted once, equal spans, numbers as written), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, generator and reference are unchanged (checked by diff); the hidden set changed (see the next line). The three ghost explanations were reworded.",
+  "Hidden refresh by Brighton's 8 Dec decision: 2 curated hidden cases replaced with new hand-derived valid cases, same count. Expected values were worked out by hand and confirmed only in the sandbox (the S10 fill checks each against the reference). The old values are retired with `[[retired]]` and a `[[rotated]]` record for pack version 2 in the private tree. The generated hidden cases are drawn again after a rotation record, so the whole hidden set changed.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["intervals", "counting"]
+educational_value = "Checking every pair with two strict comparisons, and counting each pair once."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
