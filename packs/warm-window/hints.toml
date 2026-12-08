@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Only windows of exactly `width` readings count; shorter leftovers at the end are not windows."
+text = "A window is exactly `width` numbers in a row. First check how many numbers the list has. If it has fewer than `width`, no window fits, so return 0."
 
 [[hint]]
 rung = 2
-text = "Slide the window one step at a time: add the reading that enters and subtract the one that leaves."
+text = "Add up the first window. Then move the window one place to the right: the next number joins the window and the first number of the old window leaves. You can fix the total with one addition and one subtraction instead of adding the whole window again."
 
 [[hint]]
 rung = 3
-text = "```\ntotal += in - out\nbest = max(best, total)\n```"
+text = "```\ntotal = sum of the first width numbers; best = total\nfor each next position: total = total + number that joins - number that leaves; best = max(best, total)\n```"
 
 [[hint]]
 rung = 4
-text = "When fewer than `width` readings exist there is no complete window, so the answer is `0`."
+text = "Do not forget the last window, the one that ends at the last number in the list. Return `best` when you have moved the window all the way along."

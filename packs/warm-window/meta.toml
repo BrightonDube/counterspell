@@ -7,11 +7,11 @@ concepts = ["arrays", "sliding-window", "scanning"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "warmest_window"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n) time for one pass sliding the window sum and O(1) extra space."
+complexity_note = "Moving the window one place at a time, adding the number that joins and subtracting the number that leaves: O(len(readings)) time and O(1) extra space."
 
 [[params]]
 name = "readings"
