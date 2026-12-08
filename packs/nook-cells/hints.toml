@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Blocked cells carry 0 ways — they kill every path through them."
+text = "Count the routes to every cell, not just the last one. The routes to a cell come from the cell above it and the cell to its left."
 
 [[hint]]
 rung = 2
-text = "A blocked start or end zeroes the whole nook."
+text = "A blocked cell cannot be stood on, so it has no routes. If the start is blocked, nothing after it can be reached."
 
 [[hint]]
 rung = 3
-text = "```\nd[i][j] = 0 if grid[i][j] == 0\nelse (i==0 and j==0 ? 1 : d[i-1][j] + d[i][j-1])\nreturn d[-1][-1]\n```"
+text = "The start cell has one route when it is open. Any other open cell has the routes to the cell above plus the routes to the cell on its left. A missing neighbour counts as none."
 
 [[hint]]
 rung = 4
-text = "Return the crossing count."
+text = "Fill the table row by row so the neighbours are ready. The answer is the number in the bottom-right cell."
