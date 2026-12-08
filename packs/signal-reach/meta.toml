@@ -7,11 +7,11 @@ concepts = ["graphs", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "reach_count"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n + arcs) flood from node zero."
+complexity_note = "One walk from node `0` that visits each node and each edge once: O(n + len(edges)) time and space."
 
 [[params]]
 name = "edges"
