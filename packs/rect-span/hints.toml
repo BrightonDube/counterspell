@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Overlap on each axis is `min(hi) - max(lo)` — clamp negatives to zero before multiplying."
+text = "The overlap of two rectangles is a rectangle. Work out its width and its height one axis at a time."
 
 [[hint]]
 rung = 2
-text = "Corners can arrive swapped: normalise with min/max on each pair first."
+text = "First put each pair of coordinates in order, so that the lower one comes first: do this for `x` and for `y` of each rectangle."
 
 [[hint]]
 rung = 3
-text = "```\nw = max(0, min(ax2, bx2) - max(ax1, bx1))\nh = max(0, min(ay2, by2) - max(ay1, by1))\nreturn w * h\n```"
+text = "On one axis, the overlap runs from the larger of the two lower edges to the smaller of the two upper edges. Its length is the difference, but never less than zero."
 
 [[hint]]
 rung = 4
-text = "Return the shared area; touching gives 0."
+text = "Multiply the width of the overlap by its height. If either is zero, the area is zero, so rectangles that only touch get zero."
