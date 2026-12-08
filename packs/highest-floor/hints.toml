@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Find the first step above `reach`; the step just before it is the answer — if one exists."
+text = "The list is sorted, so the items that are not more than `reach` come first. The answer is the last of them. Find where that group ends."
 
 [[hint]]
 rung = 2
-text = "An upper-bound walk skips steps at most the reach and folds onto higher ones; `lo` ends past the last fitting step."
+text = "Use binary search. Keep two bounds, `lo` and `hi`. If the middle item is not more than `reach`, the group goes at least up to it, so move `lo` past it. Otherwise move `hi` down to it. When the loop ends, `lo` is the number of items that fit."
 
 [[hint]]
 rung = 3
-text = "```\nif steps[mid] <= reach:\n    lo = mid + 1\nelse: hi = mid\n```"
+text = "```\nlo = 0; hi = len(steps)\nwhile lo < hi: mid = (lo + hi) // 2; if steps[mid] <= reach then lo = mid + 1, otherwise hi = mid\n```"
 
 [[hint]]
 rung = 4
-text = "Return `steps[lo - 1]` when `lo > 0`, else `-1`."
+text = "If `lo` is more than `0`, the answer is the item just before position `lo`. If `lo` is `0`, no item fits, so return the none answer from the Output section."

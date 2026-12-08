@@ -929,3 +929,19 @@ corrections = [
 proposed_difficulty = "medium"
 educational_value = "A sliding window over positive numbers with a limit on the sum."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[highest-floor]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`stairwell`, `steps marked`, `reach`) and Input gave no names or types for `steps` or `reach` (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`).",
+  "The statement did not say that an item equal to `reach` is allowed, or that the answer is the number and not its position.",
+  "Hint 2 used the undefined term `upper-bound walk`.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with types and ranges, Output (including `-1` and the empty list), Notes (equal to `reach` is allowed, a number not a position, `-1` means none), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language (binary search explained, no undefined terms). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+educational_value = "Finding the last item at or below a limit in a sorted list with binary search."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

@@ -1,21 +1,28 @@
 # The Highest Floor
 
 ## Task
-A stairwell's steps are marked from lowest to highest, repeats allowed. Call `highest_floor(steps, reach)` and return the mark of the tallest step no higher than `reach`, or `-1` when every step lies above it.
+You are given a list of numbers sorted from smallest to largest, and a number `reach`. Find the biggest number in the list that is not more than `reach`.
+
+Write `highest_floor(steps, reach)`. Return that number. If every number in the list is bigger than `reach`, return `-1`.
 
 ## Input
-A list of step marks sorted ascending (ties allowed), and the reach to fit under. The list may be empty.
+- `steps` (list of integers): the numbers, sorted from smallest to largest. Equal numbers may repeat. It may be empty. At most `40` items. `0 <= steps[i] <= 99`.
+- `reach` (integer): the limit. `0 <= reach <= 99`.
 
 ## Output
-The greatest mark `<= reach`, or `-1` when no step qualifies.
+An integer: the biggest item of `steps` that is less than or equal to `reach`. It is `-1` when there is no such item. An empty list gives `-1`.
+
+## Notes
+- "Not more than `reach`" means an item equal to `reach` is allowed.
+- You return the number itself, not its position in the list.
+- `-1` means "none". It can never be an item of the list, because every item is at least `0`.
 
 ## Examples
-- `highest_floor([1, 3, 3, 7, 9], 6)` returns `3`.
-- `highest_floor([5, 7, 9], 4)` returns `-1`.
-- `highest_floor([5, 7, 9], 9)` returns `9`.
+- `highest_floor([1, 3, 3, 7, 9], 6)` returns `3` — the items `1`, `3` and `3` are not more than `6`. The biggest of them is `3`.
+- `highest_floor([5, 7, 9], 4)` returns `-1` — every item is more than `4`.
+- `highest_floor([5, 7, 9], 9)` returns `9` — the item `9` equals `reach`, which is allowed.
 
 ## Constraints
 - `0 <= len(steps) <= 40`
-- marks are integers, `0 <= mark <= 99`
-- `steps` is sorted ascending (ties allowed)
-- `reach` is an integer, `0 <= reach <= 99`
+- `0 <= steps[i] <= 99`, and `steps` is sorted from smallest to largest
+- `0 <= reach <= 99`
