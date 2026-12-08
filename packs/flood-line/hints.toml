@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Water at a post is set by the tallest wall on its left and the tallest wall on its right."
+text = "For one position, which of its two surrounding walls sets the water level?"
 
 [[hint]]
 rung = 2
-text = "The lower of the two bounds decides — so whichever end is shorter is already bound by the other side's tallest wall."
+text = "Count the post itself in both searches for the tallest post. Then the water depth is never negative."
 
 [[hint]]
 rung = 3
-text = "```\nfingers on both ends, bound\nremembered each side; pour\nat the shorter end each time\n```"
+text = "```\nfind each position's tallest height from the left\nrepeat from the right\nsum the smaller bound minus the post height at each position\n```"
 
 [[hint]]
 rung = 4
-text = "Walk both ends inward, remembering the tallest seen on each side; always pour at the shorter end, adding its bound minus its own height, and step that end inward."
+text = "You can avoid storing both lists by moving inward from both ends. Track the maximum seen on each side. Advance whichever side has the lower maximum, since the other side is already tall enough."
