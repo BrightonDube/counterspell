@@ -1466,3 +1466,19 @@ proposed_difficulty = "easy"
 proposed_concepts = ["counting", "arrays"]
 educational_value = "Counting the items that pass a limit when two lists are matched by position."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[toll-hop]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`keeper`, `arcs`, `toll`, `road`, `hop cap`) and Input did not name `weights` or give the ranges of the node numbers, the prices, `n` and `k` (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say that the answer covers routes of `k` edges or fewer, that `n = 1` gives `0`, that `n = 0` gives `-1`, or that edges and prices are matched by position and an edge with an end outside `0` to `n - 1` is ignored.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (route and cost defined): Task, Input with name, type and range for all four parameters, Output, Notes (fewest-edge route may be dearer, `n = 0` and `n = 1`, lists matched by position, outside ends ignored), Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["graphs", "dynamic-programming"]
+educational_value = "Finding the cheapest route when the number of edges is limited, by keeping a cost for each edge count."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
