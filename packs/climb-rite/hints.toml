@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The last pace covers one ledge or two — the count is the sum of both finishes."
+text = "Think about the last move. It was either `1` step or `2` steps. So the ways to reach step `n` are the ways to reach step `n - 1` plus the ways to reach step `n - 2`."
 
 [[hint]]
 rung = 2
-text = "Start with 1 way for an empty stair and 1 way for a single ledge."
+text = "Start with the small cases. A staircase of `0` steps has `1` way. A staircase of `1` step has `1` way."
 
 [[hint]]
 rung = 3
-text = "```\na = 1; b = 1\nrepeat steps-1 times: a, b = b, a + b\nreturn b\n```"
+text = "```\na = 1; b = 1\nrepeat steps - 1 times: a, b = b, a + b\nreturn b\n```"
 
 [[hint]]
 rung = 4
-text = "Return the pace-order count."
+text = "Handle `steps = 0` first and return `1`. Then keep only the last two counts as you go up, and return the latest one."
