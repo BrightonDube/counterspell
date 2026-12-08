@@ -1,16 +1,29 @@
 # The Closest Quota
 
 ## Task
-A rite needs a quota, and a sorted column of ember marks is offered in pairs: any two distinct marks may be weighed together. Call `nearest_pair(marks, quota)` and return the sum of two marks nearest the quota, as an integer. When two sums sit equally near, return the smaller sum. A column with fewer than two marks returns `0`.
+You are given a list of numbers sorted from smallest to largest, and a target number. Pick any two items from the list and add them. The two items must be in two different positions, but their values can be equal.
+
+Write `nearest_pair(marks, quota)`. Return the sum that is closest to `quota`. If two different sums are equally close, return the smaller sum. If the list has fewer than two items, return `0`.
 
 ## Input
-A list of marks ordered smallest first, then the quota the rite needs.
+- `marks` (list of integers): the numbers, sorted from smallest to largest. Equal numbers may repeat. It may be empty. At most `40` items. `0 <= marks[i] <= 50`.
+- `quota` (integer): the target. `0 <= quota <= 100`.
 
 ## Output
-Return the sum of two marks nearest the quota, as an integer; ties return the smaller sum.
+An integer: the sum of two items that is closest to `quota`. It is `0` when `marks` has fewer than two items.
+
+## Notes
+- A sum is closer when `abs(sum - quota)` is smaller. A sum above the target and a sum below it can both be the closest.
+- If two different sums have the same distance from `quota`, return the smaller sum.
+- You return a sum, not the two items and not the target.
+- A sum of `0` can be a real answer, for example when the pair is `0` and `0`.
 
 ## Examples
-`nearest_pair([1, 3, 5, 8], 10)` returns `9`. The pairs sum to `4`, `6`, `9`, `8`, `11` and `13`; `9` and `11` sit equally near the quota, and the tie returns the smaller.
+- `nearest_pair([1, 3, 5, 8], 10)` returns `9` — the pair sums are `4`, `6`, `9`, `8`, `11` and `13`. The sums `9` and `11` are both `1` away from `10`. The smaller one, `9`, is returned.
+- `nearest_pair([2, 4], 9)` returns `6` — there is only one pair, `2 + 4`, so the answer is `6`.
+- `nearest_pair([7], 3)` returns `0` — a list with one item has no pair.
 
 ## Constraints
-The column has at most 40 marks, ordered smallest first. Each mark is from `0` to `50`, and the quota is from `0` to `100`.
+- `0 <= len(marks) <= 40`
+- `0 <= marks[i] <= 50`, and `marks` is sorted from smallest to largest
+- `0 <= quota <= 100`
