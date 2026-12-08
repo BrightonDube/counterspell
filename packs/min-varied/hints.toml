@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A fragment must be contiguous; it cannot skip over runes it does not want."
+text = "A fragment must be unbroken: you cannot skip letters inside it. Think about which fragments could have all three letters."
 
 [[hint]]
 rung = 2
-text = "Grow the right end until all three runes are inside, then shrink the left end while all three remain — that shrink is where the shortest fragments hide."
+text = "Use two markers, a left one and a right one. Move the right marker forward until the part between them has all three letters, then move the left marker forward while it still does."
 
 [[hint]]
 rung = 3
-text = "```\nexpand right until covered\nshrink left while covered\nbest = min(best, right - left + 1)\n```"
+text = "Keep a count of `a`, `b` and `c` inside the markers, so you know when all three are present. Record the length each time they are, and keep the smallest."
 
 [[hint]]
 rung = 4
-text = "If `a`, `b` or `c` never appears at all, no fragment can hold all three, so return `0`."
+text = "If the smallest length is never recorded, no fragment works, so return the value the Output section gives for that case."
