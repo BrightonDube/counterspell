@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The best share is the largest reachable sum at most half the total — the other keeper holds the rest."
+text = "Call the two group sums A and B. A + B is the total of all the numbers. If A is the smaller one, the difference is total - 2 × A. So look for a group sum A that is as close as possible to half the total without going over it."
 
 [[hint]]
 rung = 2
-text = "Walk each capacity downward so a mark is never spent twice."
+text = "Build a table of the sums you can make. `table[s]` is true when some of the numbers add up to exactly `s`. Start with only `table[0]` true, because the empty group has sum 0. Handle the numbers one at a time. For each number, go through the sums from half the total down to that number. Going down stops you using one number twice."
 
 [[hint]]
 rung = 3
-text = "```\nd[0] = true\nfor m: for i from half down to m: d[i] |= d[i-m]\nanswer = total - 2*best\n```"
+text = "```\nfor each number n: for s from half down to n: if table[s - n] is true, set table[s] to true\nbest = the largest s up to half with table[s] true\n```"
 
 [[hint]]
 rung = 4
-text = "Return the smallest share difference."
+text = "Return the total minus 2 × best. For an empty list the total is 0 and only `table[0]` exists, so the answer is 0. Do not just sort the numbers and deal them out one by one: that can miss the best split."
