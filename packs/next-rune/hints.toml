@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "For each entry that strictly extends `prefix`, record the rune right after the prefix end; count the distinct runes."
+text = "Look at each word that starts with the prefix and is longer than it. Which one letter comes right after the prefix?"
 
 [[hint]]
 rung = 2
-text = "An entry equal to `prefix` is a word, not a completion — it adds no rune."
+text = "Collect those letters in a set, so a letter that appears many times is counted once."
 
 [[hint]]
 rung = 3
-text = "```\nnxts = set()\nfor w in words.split(\",\"): if w and w.startswith(prefix) and len(w) > len(prefix): nxts.add(w[len(prefix)])\nreturn len(nxts)\n```"
+text = "A word equal to the prefix has no next letter. Empty entries between commas are not words."
 
 [[hint]]
 rung = 4
-text = "Return the size of the rune set."
+text = "Split the string at the commas, check each entry as above, and return how many different letters you collected."
