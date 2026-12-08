@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "At each middle mark build two direction vectors; the cross product's sign names the turn."
+text = "At each point that has a point before and after it, write down two steps: the step into the point, `u`, and the step out of it, `v`. Each step is a pair `(dx, dy)`."
 
 [[hint]]
 rung = 2
-text = "Positive cross = left, negative = right, zero = straight or a fold-back."
+text = "Compute `u.x * v.y - u.y * v.x`. A positive number means a left turn. A negative number means a right turn. Zero means straight on, a U-turn, or a step with no direction."
 
 [[hint]]
 rung = 3
-text = "```\nu = p[i] - p[i-1]; v = p[i+1] - p[i]\nif u.x * v.y - u.y * v.x > 0: count += 1\n```"
+text = "```\nu = p[i] - p[i-1]; v = p[i+1] - p[i]\nif u.x * v.y - u.y * v.x > 0: count = count + 1\n```"
 
 [[hint]]
 rung = 4
-text = "Return the left-turn count."
+text = "Only the points at positions `1` to `len(points) - 2` can turn. Return `0` when there are fewer than three points. Count left turns only."
