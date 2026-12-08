@@ -7,11 +7,11 @@ concepts = ["arrays", "two-pointers", "partitioning", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "remaining_candles"
 returns = "int"
 comparator = "exact"
-complexity_note = "The reference keeps a write spot for each surviving candle and reports where it lands. It runs in O(n) time and O(1) extra space."
+complexity_note = "The reference reads each item once and counts the ones that differ from `cursed`: O(n) time and O(1) extra space."
 
 [[params]]
 name = "marks"

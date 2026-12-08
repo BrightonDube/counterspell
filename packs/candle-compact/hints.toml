@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Only the marks that differ from the cursed sigil get to stay."
+text = "Look at each item once. An item stays when it is not equal to `cursed`."
 
 [[hint]]
 rung = 2
-text = "Keep a write spot for the next surviving candle and walk the row once."
+text = "Keep a counter that starts at `0`. Add `1` each time you see an item that is different from `cursed`."
 
 [[hint]]
 rung = 3
-text = "```\nwrite each surviving mark\nat the next free spot;\nreport where it lands\n```"
+text = "```\nkept = 0\nfor each item in marks: if item is not cursed: kept = kept + 1\nreturn kept\n```"
 
 [[hint]]
 rung = 4
-text = "Walk the row with a write cursor; every mark that differs from the cursed sigil takes the next free spot, and the cursor's final position is the count."
+text = "Count the items that differ from `cursed`, and return that count. An empty list gives `0`. If `cursed` is not in the list, the count is the length of the list."
