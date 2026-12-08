@@ -269,3 +269,18 @@ packs = [
   "tide-table",
   "token-scope",
 ]
+
+# Batch 20: ten editorial corrections.
+[batch.batch-20]
+packs = [
+  "token-window",
+  "top-marks",
+  "triage-mark",
+  "twin-stems",
+  "vector-clock",
+  "wall-span",
+  "wild-lexicon",
+  "wrap-rite",
+  "deadline-dial",
+  "drain-order",
+]

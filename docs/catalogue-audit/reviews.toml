@@ -2411,3 +2411,83 @@ change_class = "none"
 defects_found = ["The schema allows thirty values and negative numbers. For an unreachable target the reference enumerates choices without memoization, with no bound better than exponential on valid inputs."]
 blocked_reason = "BLOCKED-reference-runtime: Use a bounded sum-reachability method and revalidate the judge before claiming the allowed range is supported. No pack files changed."
 verification = "Confirmed by comparing the schema and reference control flow; did not execute the exponential worst case."
+
+[token-window]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified how the window is shortened for short input and how a zero-width window is handled."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Sliding counters."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[top-marks]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained ties and why a negative score still counts if it is selected."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Sorting then summing a bounded prefix."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[triage-mark]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Replaced themed urgency with plain priority numbers; distinguished an index from a value."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "A stable minimum-index scan."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[twin-stems]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Resolved conflicting text about repeated entries in favor of distinct nonempty words."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Distinct proper-prefix relationships."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[vector-clock]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Documented the reference comparison over shared positions, including different list lengths."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Comparing two coordinates across each shared position."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[wall-span]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined rectangle area and explained ties and the remaining stack at end of input."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Finding a maximum rectangle with a monotonic stack."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[wild-lexicon]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified whole-word matching, deduplication, and valid empty pattern states."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Wildcard matching with a table of prefix matches."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[wrap-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Distinguished insertion order from recency; repeat arrivals do not reorder marks."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "FIFO eviction with duplicate detection."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[deadline-dial]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Documented the ignored unpaired final value and the finish-by deadline boundary."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Deadline-ordered greedy scheduling with a heap."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[drain-order]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Documented the ignored unpaired final value and the two sorting keys."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Lexicographic sorting of two-field records."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
