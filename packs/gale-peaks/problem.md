@@ -1,20 +1,21 @@
 # The Gale Peaks
 
 ## Task
-A storm watch records wind readings one per hour. Every `width` consecutive hours form a gust window. Call `gale_peaks(readings, width)` and return, in order, the highest reading of each gust window — one peak per window.
+Write `gale_peaks(readings, width)` to find the maximum of every group of `width` consecutive readings. Start with the first full group, then move its start one position at a time.
 
 ## Input
-A list of readings and a window width. Each reading is at most `99`, and the width is at least `1`.
+- `readings` (list of integers): the readings in order.
+- `width` (integer): the number of readings per group.
 
 ## Output
-Return a list with the peak of every window of `width` consecutive hours, in order. Return an empty list when fewer than `width` readings exist.
+Return the maxima in group order. If the list contains fewer than `width` readings, return an empty list.
 
 ## Examples
-- `gale_peaks([2, 1, 3, 4], 2)` returns `[2, 3, 4]`. The windows are `[2, 1]`, `[1, 3]` and `[3, 4]`.
-- `gale_peaks([1, 2], 3)` returns `[]`. Two readings cannot fill a window of three.
-- `gale_peaks([5], 1)` returns `[5]`. One reading is one window of one.
+- `gale_peaks([2, 1, 3, 4], 2)` returns `[2, 3, 4]`. The groups are `[2, 1]`, `[1, 3]` and `[3, 4]`.
+- `gale_peaks([1, 2], 3)` returns `[]`. There are too few readings for a full group.
+- `gale_peaks([5], 1)` returns `[5]`. The only reading is the maximum of its own group.
 
 ## Constraints
-- The log holds at most 40 readings.
-- Each reading is at most `99`.
-- The width is between `1` and `40`.
+- `0 <= len(readings) <= 40`
+- `0 <= readings[i] <= 99`
+- `1 <= width <= 40`

@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Recomputing `max` inside every window works, but a leaving peak can be forgotten."
+text = "Try finding the maximum of each full group. When you move the group by one place, only one value leaves and one enters."
 
 [[hint]]
 rung = 2
-text = "Keep candidate indices in a deque: drop entries the new reading tops, and drop any index that falls out of the window — the front is always the peak."
+text = "For a faster scan, keep candidate indices in a deque, a queue you can add to or remove from at either end. Discard an older candidate when a newer reading is at least as large."
 
 [[hint]]
 rung = 3
-text = "```\nwhile dq and a[dq[-1]] <= v: pop\npop front if dq[0] <= i - w\npeak = a[dq[0]]\n```"
+text = "```\nremove expired indices from the front\nremove smaller or equal candidates from the back; append this index\nwhen the group is full, record the reading at the front\n```"
 
 [[hint]]
 rung = 4
-text = "Report a peak only once the window is full — after index `width - 1` — and none when `width` beats the log length."
+text = "Store indices rather than values so you know when a candidate expires. The remaining values are in decreasing order, so the front is the maximum."
