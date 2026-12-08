@@ -7,11 +7,11 @@ concepts = ["graphs", "counting", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "isle_count"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n + arcs) repeated flood."
+complexity_note = "Build neighbour lists, then visit each group once: O(n + edges) time and O(n + edges) space."
 
 [[params]]
 name = "edges"
