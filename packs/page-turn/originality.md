@@ -1,5 +1,5 @@
 ## Idea
-FIFO page faults — the folio forgets what arrived first, not what was used last.
+Use a bounded queue to model eviction by load order, even when a loaded page is used again.
 
 ## Why it is original
 The folio wording, the oldest-first rule and the case set were written for this pack.

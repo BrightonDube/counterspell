@@ -1,5 +1,5 @@
 ## Idea
-Round-robin completion-time total — arrivals land ahead of the spender's return.
+Simulate a clock and ready queue when jobs can enter during another job’s time slice.
 
 ## Why it is original
 The slice wording, the join-ahead rule and the case set were written for this pack.

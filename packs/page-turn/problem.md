@@ -17,7 +17,7 @@ An integer from `0` to `len(pages)`: the number of arrivals whose page was not i
 
 ## Examples
 - `page_turn([0, 1, 2, 0, 3, 1], 2)` returns `6`. Memory holds two pages. `0` and `1` are loaded. `2` pushes out `0`, then `0` pushes out `1`, then `3` pushes out `2`, then `1` pushes out `0`. Every arrival is a miss.
-- `page_turn([0, 1, 0, 1], 2)` returns `2`. `0` and `1` are misses. The next `0` and `1` are already in memory.
+- `page_turn([2, 6, 2, 5, 2], 2)` returns `4`. The second use of page `2` is a hit, but it was still loaded first. Loading page `5` removes it. The final `2` is a miss.
 - `page_turn([], 3)` returns `0`. No pages arrive.
 
 ## Constraints

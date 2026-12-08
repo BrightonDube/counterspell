@@ -5,7 +5,7 @@ A network has `n` nodes, numbered `0` to `n - 1`. A link joins two nodes and can
 
 ## Input
 - `n` (integer): the number of nodes. `0 <= n <= 15`.
-- `links` (list of pairs of integers): each `[a, b]` is a link between node `a` and node `b`. It may be empty. At most `24` items.
+- `links` (list of pairs of integers): each `[a, b]` is a link between node `a` and node `b`. Ignore a link if either endpoint is not in the network. The list may be empty. At most `24` items.
 
 ## Output
 An integer: the number of nodes, not counting node `0`, that can be reached from node `0`. It is `0` when no other node can be reached.
@@ -19,7 +19,7 @@ An integer: the number of nodes, not counting node `0`, that can be reached from
 ## Examples
 - `route_count(4, [[0, 1], [1, 2]])` returns `2`. Nodes `1` and `2` can be reached from node `0`. Node `3` has no link.
 - `route_count(3, [])` returns `0`. There are no links, so nothing can be reached.
-- `route_count(1, [])` returns `0`. There is only node `0`, which is not counted.
+- `route_count(3, [[0, 7], [1, 0]])` returns `1`. Node `7` is outside the network, so the first link is ignored. The second link lets you reach node `1`.
 
 ## Constraints
 - `0 <= n <= 15`

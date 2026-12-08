@@ -1,8 +1,8 @@
 ## Idea
-Prime counting up to a cap — sieve territory with small-bound edge cases.
+Teach inclusive counting: report the number of primes up to a limit, not whether the limit itself is prime.
 
 ## Why it is original
-The ward wording, the inclusive-cap rule and the boundary cases were written for this pack.
+The sieve is a standard technique, and this exercise does not claim to invent it. This pack uses its own wording, inclusive counting contract, range and boundary examples to teach the difference between testing one number and counting many.
 
 ## Patterns used
 Sieve of Eratosthenes, or trial division per candidate.

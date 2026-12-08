@@ -18,6 +18,7 @@ You are given rules about tasks. A rule `[a, b]` means task `a` must be finished
 - `sched_rite([[1, 2], [2, 3]])` returns `1`. Task `1` comes before `2`, and `2` before `3`. That is a valid order.
 - `sched_rite([[1, 2], [2, 1]])` returns `0`. Task `1` must come before `2` and task `2` before `1`. Each waits for the other.
 - `sched_rite([])` returns `1`. There are no rules, so any order works.
+- `sched_rite([[4, 4]])` returns `0`. Task `4` would have to finish before it could start.
 
 ## Constraints
 - `0 <= len(pairs) <= 24` rows of `[a, b]` with `0 <= a, b <= 12`
