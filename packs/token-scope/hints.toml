@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Two conditions, both must hold: every required scope granted, and now strictly before expiry."
+text = "Check two conditions independently: time and whether all required codes appear. Both conditions must pass."
 
 [[hint]]
 rung = 2
-text = "A token dying at tick t is dead at t — now < expiry, not now <= expiry."
+text = "The first check is the time: `now` must be strictly less than `expiry`."
 
 [[hint]]
 rung = 3
-text = "```\nalive = now < expiry\ncovered = all(s in granted for s in required)\nreturn 1 if alive and covered else 0\n```"
+text = "The second check is the codes: for each required code, ask whether it is in `granted`. All of them must be."
 
 [[hint]]
 rung = 4
-text = "Negative expiry is already dead; empty requirements pass when the token lives."
+text = "Empty requirements pass the code check, but never waive the separate time check."
