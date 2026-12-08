@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Walk the queue once, keeping the best index seen."
+text = "Go through the list once and remember the position of the lowest number you have seen so far."
 
 [[hint]]
 rung = 2
-text = "Replace the best only when a mark is strictly smaller — a tie keeps the earlier index."
+text = "At the start there is no best position yet. Take the first number as the best, then compare the later ones."
 
 [[hint]]
 rung = 3
-text = "```\nbest = -1\nfor i, p in enumerate(prios): if best < 0 or p < prios[best]: best = i\nreturn best\n```"
+text = "Replace the best position only when a number is strictly lower than the best one."
 
 [[hint]]
 rung = 4
-text = "Return the best index or -1."
+text = "A number that is equal to the best must not replace it, so that the earliest position stays. An empty list has no position to return, so check for it first."
