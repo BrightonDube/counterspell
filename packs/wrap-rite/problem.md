@@ -11,7 +11,7 @@ A ring holds at most `b` marks. Marks arrive one at a time. If the arriving mark
 An integer: the number of evictions, which is the number of arrivals that are not in the ring when the ring is full.
 
 ## Notes
-- The ring starts empty. There is no eviction until it is full.
+- The ring starts empty. There is no eviction until it is full. A new mark placed in a free slot does not count, even though it was not already in the ring.
 - A mark that is already in the ring does not change the order. It does not become newer.
 - The mark that is removed is the one that was added earliest.
 
