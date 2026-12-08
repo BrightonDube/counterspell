@@ -24,6 +24,7 @@ Written 6 Dec 2026, answers recorded 7 Dec 2026. Brighton answers here (or in ch
 | ID | Question | Blocks |
 |---|---|---|
 | (none) | Tone and Track were answered on 7 Dec 2026 at 22:11 SAST; see below. | |
+| `double-book` difficulty | Flagged for Brighton: review round 2 major, the Notes give the full method while the label is hard. Difficulty unchanged by Brighton's ruling. | Nothing |
 
 ## Answered by Brighton on 7 Dec 2026, 22:11 SAST (t321u, also in `.kiro/steering/brighton-decisions.md`)
 

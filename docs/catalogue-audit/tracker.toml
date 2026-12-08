@@ -1179,7 +1179,7 @@ review_status = "corrected"
 change_class = "editorial"
 proposed_difficulty = "medium"
 proposed_concepts = ["intervals", "sweep-line"]
-defects_found = ["The statement was themed (`wax seals`, `marks`, `keepers`, `holds`) and the Task sentence was hard to follow. The Output said only \"the most seals alive at one mark\" (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).", "Constraints said `a <= b` for every span. The schema draws the two numbers independently, so generated hidden cases contain spans with `a > b`. The reference does not ignore such a span: its end event comes before its start event, so it lowers the running total in between. A solution that follows the tidy contract can disagree with the reference there. The exact event method is short, so the statement now states it.", "`DUP-SAME-CONTRACT` is a signature match with several interval packs; the tasks differ.", "Difficulty is `hard`, but the task is a sorted event sweep with small limits. The rubric would call it `medium`. The recorded value is a proposal; `meta.toml` keeps `hard`."]
+defects_found = ["The statement was themed (`wax seals`, `marks`, `keepers`, `holds`) and the Task sentence was hard to follow. The Output said only \"the most seals alive at one mark\" (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).", "Constraints said `a <= b` for every span. The schema draws the two numbers independently, so generated hidden cases contain spans with `a > b`. The reference does not ignore such a span: its end event comes before its start event, so it lowers the running total in between. A solution that follows the tidy contract can disagree with the reference there. The exact event method is short, so the statement now states it.", "`DUP-SAME-CONTRACT` is a signature match with several interval packs; the tasks differ.", "Difficulty is `hard`, but the task is a sorted event sweep with small limits. The rubric would call it `medium`. The recorded value is a proposal; `meta.toml` keeps `hard`.", "Flagged for Brighton: review round 2 major, the Notes give the full method while the label is hard. Difficulty unchanged by Brighton's ruling."]
 corrections = ["Statement rewritten in format v2 in plain language as a room-booking task: Task, Input with type and range, Output, Notes (a shared time collides, the four-step event method, the `a > b` case), Examples with a plain reason each, Constraints that match the schema. The false Constraint `a <= b` is removed.", "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded."]
 educational_value = "The event sweep for the maximum overlap of intervals, and the rule for which event goes first at a tie."
 similar_to = []
@@ -2670,7 +2670,7 @@ private_reference = true
 private_incorrect_programs = 4
 hidden_cases = 12
 known_ghosts = 3
-statement_chars = 2109
+statement_chars = 2202
 contract_words = 325
 examples_in_statement = 3
 examples_unverified = 0

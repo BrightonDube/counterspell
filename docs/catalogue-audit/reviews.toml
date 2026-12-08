@@ -758,7 +758,7 @@ defects_found = [
   "The statement was themed (`wax seals`, `marks`, `keepers`, `holds`) and the Task sentence was hard to follow. The Output said only \"the most seals alive at one mark\" (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
   "Constraints said `a <= b` for every span. The schema draws the two numbers independently, so generated hidden cases contain spans with `a > b`. The reference does not ignore such a span: its end event comes before its start event, so it lowers the running total in between. A solution that follows the tidy contract can disagree with the reference there. The exact event method is short, so the statement now states it.",
   "`DUP-SAME-CONTRACT` is a signature match with several interval packs; the tasks differ.",
-  "Difficulty is `hard`, but the task is a sorted event sweep with small limits. The rubric would call it `medium`. The recorded value is a proposal; `meta.toml` keeps `hard`.",
+  "Difficulty is `hard`, but the task is a sorted event sweep with small limits. The rubric would call it `medium`. The recorded value is a proposal; `meta.toml` keeps `hard`.",  "Flagged for Brighton: review round 2 major, the Notes give the full method while the label is hard. Difficulty unchanged by Brighton's ruling.",
 ]
 corrections = [
   "Statement rewritten in format v2 in plain language as a room-booking task: Task, Input with type and range, Output, Notes (a shared time collides, the four-step event method, the `a > b` case), Examples with a plain reason each, Constraints that match the schema. The false Constraint `a <= b` is removed.",
