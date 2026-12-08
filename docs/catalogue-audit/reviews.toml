@@ -1942,3 +1942,80 @@ change_class = "none"
 defects_found = ["The schema permits inconsistent array lengths, out-of-range links and loops, but the task promises a finite chain. The reference can return a mark for a loop with no tail."]
 blocked_reason = "BLOCKED-contract: decide how to handle invalid links and cycles. No pack files changed."
 verification = "Confirmed against the public schema, statement and reference."
+
+[page-turn]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified what counts as a miss and that hits do not affect eviction order."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Simulating FIFO page eviction."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[prime-ward]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined primality and clarified the inclusive limit."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting primes with a sieve."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[quantum-tick]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified arrivals at slice boundaries, stable ordering, and when zero-length jobs finish."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Simulating round-robin scheduling."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[quiet-hours]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained overlapping stretches, inclusive limits, and short lists."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting fixed-width windows."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[route-count]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Documented ignored endpoints and empty networks, matching the judge."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting nodes reachable from a source."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[sched-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Made directed cycles and self-rules explicit."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Checking for cycles in a dependency graph."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[serving-order]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified empty-line behaviour and what appears in the result."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Simulating a FIFO service queue."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[peak-torch]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The public contract promises a single strict peak with rising and falling sides; the schema also accepts flat lists and multiple peaks. The halving search does not define an obvious general answer."]
+blocked_reason = "BLOCKED-contract: Decide whether to restrict inputs to valid mountains or define a general peak rule. No pack files changed."
+verification = "Confirmed against the statement, input schema and reference."
+
+[rate-gate]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The exercise promises nondecreasing ticks. The schema accepts decreasing ticks, and the reference applies negative elapsed time to its counter."]
+blocked_reason = "BLOCKED-contract: Decide whether to restrict input order or define out-of-order event behaviour. No pack files changed."
+verification = "Confirmed against the statement, input schema and reference."
+
+[relay-gap]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The statement requires each start to precede or equal its end. The schema accepts reversed endpoints, and the reference does not reject them."]
+blocked_reason = "BLOCKED-contract: Decide whether to exclude or define reversed spans. No pack files changed."
+verification = "Confirmed against the statement, input schema and reference."

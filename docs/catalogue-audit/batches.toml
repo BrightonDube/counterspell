@@ -190,3 +190,15 @@ packs = [
   "null-join",
   "null-marks",
 ]
+
+# Batch 14: seven editorial corrections; three contract blockers unchanged.
+[batch.batch-14]
+packs = [
+  "page-turn",
+  "prime-ward",
+  "quantum-tick",
+  "quiet-hours",
+  "route-count",
+  "sched-rite",
+  "serving-order",
+]

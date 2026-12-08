@@ -226,3 +226,11 @@ The schema accepts more groups than items and the reference returns the largest 
 ### Batch 13: lock-order and nth-tail (contracts)
 
 Lock Order permits task lengths that do not cover the input exactly; the reference slices partial tasks and ignores leftovers. Nth From The Tail permits invalid links and cycles in its schema; the reference can return a mark where no tail exists. Both packs are unchanged.
+
+### Batch 14: peak-torch, rate-gate and relay-gap (contracts)
+
+- **peak-torch:** The public contract promises a single strict peak with rising and falling sides; the schema also accepts flat lists and multiple peaks. The halving search does not define an obvious general answer. Decide whether to restrict inputs to valid mountains or define a general peak rule.
+- **rate-gate:** The exercise promises nondecreasing ticks. The schema accepts decreasing ticks, and the reference applies negative elapsed time to its counter. Decide whether to restrict input order or define out-of-order event behaviour.
+- **relay-gap:** The statement requires each start to precede or equal its end. The schema accepts reversed endpoints, and the reference does not reject them. Decide whether to exclude or define reversed spans.
+
+The three packs are unchanged.
