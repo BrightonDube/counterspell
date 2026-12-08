@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A marking echoes only if you have seen it before — count markings, not echoes."
+text = "For each different number, ask how many times it appears in the list."
 
 [[hint]]
 rung = 2
-text = "Tally every marking, then count the tallies that reach the echo threshold."
+text = "Count how often each number appears. A map from number to count does this in one pass."
 
 [[hint]]
 rung = 3
-text = "```\ntally each marking\nfor each tally\n  count it when it repeats\n```"
+text = "After counting, look at each different number once. Add one to the answer when its count is at least two."
 
 [[hint]]
 rung = 4
-text = "After tallying, each distinct marking adds to the answer exactly once when its tally is at least the echo threshold of two."
+text = "A one-pass alternative: increase the answer when a count reaches the repeat threshold for the first time, not on subsequent occurrences."
