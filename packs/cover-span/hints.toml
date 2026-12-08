@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "From the first bare mark, among seals that can start covering it, take the one reaching furthest."
+text = "Start with the smallest number that is not covered yet. At first that is `0`. Among the spans that start at or before it, think about which one is the best to pick."
 
 [[hint]]
 rung = 2
-text = "Coverage is contiguous — a seal starting past the first bare mark leaves a hole."
+text = "If no span starts at or before the first number that is not covered, there is a gap, so the answer is `-1`."
 
 [[hint]]
 rung = 3
-text = "```\nfront=0; i=0\nwhile front<=t: best = max b over spans with a<=front\nif none: -1; else n+=1; front=best+1\n```"
+text = "```\nfront = 0; count = 0\nwhile front <= t: best = the largest b among spans with a <= front; if there is none or best < front, return -1\n    count = count + 1; front = best + 1; after the loop, return count\n```"
 
 [[hint]]
 rung = 4
-text = "Return the fewest seals, or -1."
+text = "Each time, pick the span that reaches furthest. Stop as soon as the span you picked reaches `t` or more. A span with `a > b` covers nothing."

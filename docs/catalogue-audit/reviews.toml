@@ -667,3 +667,20 @@ corrections = [
 proposed_difficulty = "easy"
 educational_value = "Counting items below a value in a sorted list, and the first step towards binary search."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[cover-span]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`wax seals`, `marks`, `lintel`) and one sentence in the Task was broken (\"each next seal must reach `front` or earlier...\"). It named a `front` that was never defined (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say that both ends of a span count, that spans may overlap or reach past `t`, or what a gap means.",
+  "The schema draws the two numbers of a span independently, so a generated span can have `a > b`. Such a span can never help (its end is before its start), so the reference gives the same answer as if it were absent. The statement now says so. Checked by reading the reference.",
+  "`DUP-SAME-CONTRACT` is a signature match with `idle-stretch`; the tasks differ (fewest spans to cover a range versus the first uncovered position).",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output, Notes (both ends count, overlap, gap, `a > b`, count not the spans), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+educational_value = "The greedy choice for covering a range with the fewest spans, and spotting a gap."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
