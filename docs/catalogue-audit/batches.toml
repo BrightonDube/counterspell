@@ -150,3 +150,16 @@ packs = [
   "count-pairs",
   "dot-rite",
 ]
+
+# Batch 11: eight editorial corrections; both linked-list packs await a contract decision.
+[batch.batch-11]
+packs = [
+  "ember-echo",
+  "grid-nook",
+  "grille-paths",
+  "hop-limit",
+  "key-last",
+  "lru-rite",
+  "mask-rite",
+  "nonce-ward",
+]

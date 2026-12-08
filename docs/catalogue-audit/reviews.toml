@@ -1747,3 +1747,41 @@ defects_found = ["The types, the meaning of last, and valid zero values were not
 corrections = ["Rewrote the statement in plain language, explained each sample and replaced the hint ladder. Bumped pack version without changing sample data, schema, fixtures or private contents."]
 educational_value = "Tracking the last matching row in a sequence of updates."
 verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[loop-entry]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The schema accepts links outside the list, but the statement does not define them. The reference interprets an out-of-range exit as a loop (or returns the out-of-range index) rather than an end.", "The hint ladder omits the empty-input guard."]
+blocked_reason = "BLOCKED-contract: decide whether to constrain links to valid indices or to treat an out-of-range link as an end. No pack files changed."
+verification = "Confirmed against the current input schema and reference. No contract change applied."
+
+[loop-flag]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The schema accepts links outside the list, but the statement does not define them. The reference interprets an out-of-range exit as a loop (or returns the out-of-range index) rather than an end.", "The hint ladder omits the empty-input guard."]
+blocked_reason = "BLOCKED-contract: decide whether to constrain links to valid indices or to treat an out-of-range link as an end. No pack files changed."
+verification = "Confirmed against the current input schema and reference. No contract change applied."
+
+[lru-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The cache eviction rule and access order were obscured by theme; the last hint repeated the goal."]
+corrections = ["Rewrote the statement and hint ladder, explained all examples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Keeping resident pages in order of their most recent use."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct example checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[mask-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The task did not say that positions with equal weights are distinct, and hints used unexplained bitmask notation."]
+corrections = ["Rewrote the statement and hint ladder, explained all examples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Counting choices by including or skipping each position."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct example checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[nonce-ward]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The task did not define nonce and left the first record implicit."]
+corrections = ["Rewrote the statement and hint ladder, explained all examples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Tracking a separate running maximum for each sender."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct example checks, and secret and hint scans passed. Independent batch oracle not run."

@@ -212,3 +212,9 @@ Written 6 Dec 2026, answers recorded 7 Dec 2026. Brighton answers here (or in ch
 - **cluster-step:** the old tie rule said "lower hearth number", which can mean list position or position on the line. The reference breaks ties by list position; the statement now says so. Missing, extra, `-1` and out-of-range labels, and an empty list of centres, are in the Notes.
 - **Difficulty proposals** (recorded in `reviews.toml`, `meta.toml` unchanged): `vault-split` `hard` to `medium`. The other nine keep their labels.
 - **Hint-leak check:** no hidden-input, hidden-expected or non-trivial sample hits remain in the ten packs; the small-value hits (loop starts and `0` rules) state rules.
+
+## Findings from T32 (Batch 11, 8 Dec 2026; 8 corrected, 2 blocked)
+
+- Eight editorial corrections, with no changes to fixture outputs, input schemas or private references. All eight passed assembled validation, seeded sandbox checks, four-language fixtures, direct sample checks, and secret and hint-leak scans. The independent oracle and full separate batch review remain outstanding.
+- **loop-entry** and **loop-flag** are blocked by a contract mismatch. The statement forbids links outside the list, but the schema accepts them and the reference treats an out-of-range exit as a loop (or returns an index outside the list). Recommend restricting the generator and input domain to valid indices or defining out-of-range links as an immediate end. Do not change the statement alone; any fix needs consistent schema, implementations and tests. These two packs were not changed.
+- Batch 12 may proceed while those two packs wait.
