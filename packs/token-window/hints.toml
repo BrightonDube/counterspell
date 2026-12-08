@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Count the mark in the first window, then slide: lose the left edge, gain the right."
+text = "Count how many times `mark` appears in the first window. Then think about how the count changes when the window moves one step."
 
 [[hint]]
 rung = 2
-text = "Clamp the window to the stream first — w = min(w, len(tokens))."
+text = "When the window moves, one number leaves on the left and one number joins on the right. Add one if the new number is `mark`, and subtract one if the old number was."
 
 [[hint]]
 rung = 3
-text = "```\nw = min(w, len(tokens)); cur = sum(t == mark for t in tokens[:w]); best = cur\nfor i in range(w, len(tokens)):\n    cur += (tokens[i] == mark) - (tokens[i - w] == mark); best = max(best, cur)\n```"
+text = "Keep the largest count you have seen so far after each step."
 
 [[hint]]
 rung = 4
-text = "A window of 0 or an empty stream both answer 0."
+text = "First make `w` no larger than the length of the list. If `w` is zero or the list is empty, there is nothing to count."
