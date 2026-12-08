@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Split `words` on commas and compare each entry to `word` for an exact match."
+text = "Split the string at the commas to get the entries."
 
 [[hint]]
 rung = 2
-text = "A prefix of an entry is not the entry — the whole string must be equal."
+text = "Ignore the empty entries. They are not words."
 
 [[hint]]
 rung = 3
-text = "```\nreturn 1 if word in [w for w in words.split(\",\") if w] else 0\n```"
+text = "Compare each entry with `word` as a whole. The two strings must be exactly equal."
 
 [[hint]]
 rung = 4
-text = "Return `1` on the first exact match, `0` after the scan."
+text = "Stop after the first exact match. If none of the nonempty entries matches, return the result for a missing word."
