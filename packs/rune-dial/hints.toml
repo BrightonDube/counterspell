@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Hold the low half in a max-heap and the high half in a min-heap; move marks until they differ by at most one."
+text = "After each number, think about all the numbers that have arrived so far, in sorted order."
 
 [[hint]]
 rung = 2
-text = "While the counts are even the answer is the two tops added; on odd counts it is twice the larger side's top."
+text = "Find the middle index from the length. For even lengths use both positions on either side of the midpoint; add their values without averaging."
 
 [[hint]]
 rung = 3
-text = "```\npush lo (-v); move lo top to hi; if hi > lo move back\nout.append(-lo[0] + hi[0] if even else -2 * lo[0])\n```"
+text = "At these sizes you can sort the numbers so far each time. A faster way keeps two heaps: a max-heap for the lower half and a min-heap for the upper half."
 
 [[hint]]
 rung = 4
-text = "Return the running doubled medians."
+text = "Keep the two halves within one number of each other, with the extra number in the lower half. Then the answer is twice the top of the lower half for an odd count, or the two tops added for an even count."
