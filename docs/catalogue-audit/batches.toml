@@ -202,3 +202,16 @@ packs = [
   "sched-rite",
   "serving-order",
 ]
+
+# Batch 15: eight editorial corrections; two linked-list contract blockers unchanged.
+[batch.batch-15]
+packs = [
+  "shared-stem",
+  "sigil-dedup",
+  "sigil-groups",
+  "sorted-embers",
+  "split-rite",
+  "three-rune-windows",
+  "thrifty-pane",
+  "toll-stairs",
+]

@@ -234,3 +234,10 @@ Lock Order permits task lengths that do not cover the input exactly; the referen
 - **relay-gap:** The statement requires each start to precede or equal its end. The schema accepts reversed endpoints, and the reference does not reject them. Decide whether to exclude or define reversed spans.
 
 The three packs are unchanged.
+
+### Batch 15: shared-link and tail-mark (contracts)
+
+- **shared-link:** The statement promises valid heads and links and no loops. The schema permits invalid heads, invalid link indices and cycles; the reference stops walks at invalid indices or repeated nodes. Decide whether to constrain linked lists or define those cases consistently with the other linked-list packs.
+- **tail-mark:** The statement requires arrays of equal length and a terminating chain. The schema permits unequal lengths, invalid links and cycles. The reference caps iterations and can return a mark without a tail. Decide how to handle invalid linked-list structures.
+
+The two packs are unchanged.

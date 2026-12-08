@@ -2019,3 +2019,81 @@ change_class = "none"
 defects_found = ["The statement requires each start to precede or equal its end. The schema accepts reversed endpoints, and the reference does not reject them."]
 blocked_reason = "BLOCKED-contract: Decide whether to exclude or define reversed spans. No pack files changed."
 verification = "Confirmed against the statement, input schema and reference."
+
+[shared-stem]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified empty entries and the single-word case."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Finding a common prefix."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[sigil-dedup]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified that repeats count once, and covered an empty list."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting runs in a sorted list."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[sigil-groups]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined digit sum and explained how duplicates contribute."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Grouping by a derived key."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[sorted-embers]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained repeated squares and corrected the pointer stopping rule."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Two-pointer sorted transformations."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[split-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified strict majority and documented how invalid endpoints and missing link positions are ignored."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Checking component sizes in an undirected graph."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[three-rune-windows]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified that equal-text substrings at different positions count separately."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting substrings with all required symbols."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[thrifty-pane]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Made the substring boundaries, distinct-letter rule, and sliding window clear."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Maintaining a window with at most two distinct values."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[toll-stairs]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained the starting toll and one-stair case, matching the reference."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Minimum-cost paths with one- or two-step moves."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[shared-link]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The statement promises valid heads and links and no loops. The schema permits invalid heads, invalid link indices and cycles; the reference stops walks at invalid indices or repeated nodes."]
+blocked_reason = "BLOCKED-contract: Decide whether to constrain linked lists or define those cases consistently with the other linked-list packs. No pack files changed."
+verification = "Confirmed against the statement, input schema and reference."
+
+[tail-mark]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The statement requires arrays of equal length and a terminating chain. The schema permits unequal lengths, invalid links and cycles. The reference caps iterations and can return a mark without a tail."]
+blocked_reason = "BLOCKED-contract: Decide how to handle invalid linked-list structures. No pack files changed."
+verification = "Confirmed against the statement, input schema and reference."
