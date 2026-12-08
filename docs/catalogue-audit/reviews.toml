@@ -1739,3 +1739,11 @@ defects_found = ["The meaning of ttl and the empty graph were unclear; the origi
 corrections = ["Rewrote the statement in plain language, explained each sample and replaced the hint ladder. Bumped pack version without changing sample data, schema, fixtures or private contents."]
 educational_value = "Counting nodes within a maximum distance using breadth-first search."
 verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[key-last]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The types, the meaning of last, and valid zero values were not explained."]
+corrections = ["Rewrote the statement in plain language, explained each sample and replaced the hint ladder. Bumped pack version without changing sample data, schema, fixtures or private contents."]
+educational_value = "Tracking the last matching row in a sequence of updates."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
