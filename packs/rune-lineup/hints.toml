@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Place candles one at a time; a candle may follow only a different mark."
+text = "Place the candles one at a time, from left to right."
 
 [[hint]]
 rung = 2
-text = "Candles are distinct — swap two equal-marked candles and it is a new order."
+text = "A candle may be placed next only if its mark is different from the mark of the candle just before it."
 
 [[hint]]
 rung = 3
-text = "```\ndef go(prev, left):\n  if not left: return 1\n  return sum(go(m, left - {i}) for i, m in enumerate(left) if m != prev)\n```"
+text = "Keep track of the candles not placed yet, and the mark of the last candle placed. For each unplaced candle that is allowed, count the rows that can be finished after placing it."
 
 [[hint]]
 rung = 4
-text = "Return the count."
+text = "When no candles are left, you have made one valid row. Candles with equal marks are separate choices, so do not treat them as the same."
