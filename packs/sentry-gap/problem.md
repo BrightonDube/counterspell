@@ -1,11 +1,11 @@
 # The Sentry Gap
 
 ## Task
-A row has `cells` posts in a row. You must put `sentries` identical markers on different posts, so that there are at least `gap` empty posts between any two markers. Write `sentry_ways(cells, markers, gap)` and return how many different layouts there are.
+There are `cells` posts in a row. You must put `sentries` identical markers on different posts, so that there are at least `gap` empty posts between any two markers. Write `sentry_ways(cells, sentries, gap)` and return how many different layouts there are.
 
 ## Input
 - `cells` (integer): the number of posts. `0 <= cells <= 20`.
-- `sentries` (integer): the number of markers to place. `0 <= markers <= 20`.
+- `sentries` (integer): the number of markers to place. `0 <= sentries <= 20`.
 - `gap` (integer): the fewest empty posts required between two markers. `0 <= gap <= 10`.
 
 ## Output
@@ -22,4 +22,4 @@ An integer: the number of different layouts that meet the gap rule. It is `0` wh
 - `sentry_ways(3, 0, 1)` returns `1` — no markers are placed, so there is exactly one layout.
 
 ## Constraints
-- `0 <= cells <= 20`, `0 <= markers <= 20`, `0 <= gap <= 10`
+- `0 <= cells <= 20`, `0 <= sentries <= 20`, `0 <= gap <= 10`
