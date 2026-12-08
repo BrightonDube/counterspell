@@ -151,3 +151,12 @@ Written 6 Dec 2026, answers recorded 7 Dec 2026. Brighton answers here (or in ch
 - **drift-alarm:** `KNG-04` refuses the word `smallest` in a ghost explanation, even when it only says which reading is compared. It was reworded to `lowest`. Authors of later batches should avoid `smallest`, `minimum` and `global` in ghost text.
 - **cycle-ward, ember-isles** (graph packs): edges with an end outside `0` to `n - 1` are skipped by the reference. The statement now says so. Not blocked.
 - **Hint-leak check:** no hidden-input, hidden-expected or non-trivial sample hits remain in the ten packs; the small-value hits state rules.
+
+## Findings from T27 (Batch 06, 8 Dec 2026; 10 corrected, 0 blocked)
+
+- **Batch 06** was ember-slate (moved from Batch 05, see above), first-clear, gap-blocks, glow-sum, grille-toll, group-tally, harvest-quota, highest-floor, join-span, leaf-lanterns.
+- **Three hidden refreshes** by Brighton's 8 Dec decision: `ember-slate` (1 case), `gap-blocks` (2) and `grille-toll` (2). Each replaced case is hand-derived, keeps the count, and the old value is retired with a `[[rotated]]` record for version 2. The three packs' retired values went into one private commit (`retired-values.toml` is one shared file), then each pack's `hidden.toml` in its own commit.
+- **gap-blocks** (same family as `double-book`): spans with `a > b` are generated, and the reference's sorted merge still applies to them. The Notes now give the five-step method. Also, the old statement said a "bare mark" splits `[0, 1]` and `[2, 3]`, which treated spans as whole-number cells. The reference treats a span as a stretch of the number line, so those two share no point. The Notes now say that plainly. Not blocked.
+- **glow-sum and leaf-lanterns** (array-encoded trees): each reachable node is counted once and an out-of-range child index means no child, so the answer does not depend on visiting order. The real rule is short and the Notes state it. Not blocked.
+- **grille-toll:** every down-or-right path has the same number of cells, so the answer is either that number or `-1`. The statement does not point this out, because it would give away the difficulty of the pack; recorded here for the duplicate review (T43).
+- **Hint-leak check:** no hidden-input, hidden-expected or non-trivial sample hits in the ten packs.

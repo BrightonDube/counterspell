@@ -76,3 +76,18 @@ packs = [
   "ember-index",
   "ember-isles",
 ]
+
+# Batch 06: the ten below were corrected (none blocked).
+[batch.batch-06]
+packs = [
+  "ember-slate",
+  "first-clear",
+  "gap-blocks",
+  "glow-sum",
+  "grille-toll",
+  "group-tally",
+  "harvest-quota",
+  "highest-floor",
+  "join-span",
+  "leaf-lanterns",
+]
