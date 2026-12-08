@@ -1,5 +1,5 @@
 ## Idea
-Reachability count on an undirected link graph — a breadth walk from the source tower.
+Count reachable nodes in an undirected network while ignoring out-of-range links.
 
 ## Why it is original
 The tower wording, the exclusion of the source and the case set were written for this pack.

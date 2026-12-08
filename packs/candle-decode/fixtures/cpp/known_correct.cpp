@@ -1,5 +1,5 @@
 // Test-only known-correct C++ fixture for candle-decode.
-long long decode_ways(std::string glyphs) {
+long long candle_cuts(std::string glyphs) {
     long long n = (long long) glyphs.size();
     if (n == 0) {
         return 1;
@@ -22,5 +22,5 @@ long long decode_ways(std::string glyphs) {
 
 
 JSONValue counterspell_call(const std::vector<JSONValue>& args) {
-    return to_json(decode_ways(from_json<std::string>(args[0])));
+    return to_json(candle_cuts(from_json<std::string>(args[0])));
 }

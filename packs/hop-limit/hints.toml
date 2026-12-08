@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A packet crossing a link spends one life — depth in the walk is the cost."
+text = "Every link costs the same. Think of all the nodes you can reach in the same number of hops as a group."
 
 [[hint]]
 rung = 2
-text = "BFS from 0 keeping each tower's depth; only expand towers whose depth is below ttl."
+text = "If there is no starting node, return the count for an empty set. Otherwise build neighbour lists in both directions, skipping links whose ends are outside the network."
 
 [[hint]]
 rung = 3
-text = "```\ndist = {0: 0}; q = [0]\nwhile q: u = q.pop(0)\n  for v in adj[u]: if v not in dist and dist[u] < ttl: dist[v] = dist[u]+1; q.append(v)\n```"
+text = "Start at the source. Visit nodes in increasing distance with a queue and record the distance when you first add each node. Do not expand the nodes at the hop limit."
 
 [[hint]]
 rung = 4
-text = "Return len(dist) - 1 — the source tower is not counted."
+text = "Return the number of visited nodes other than the source. Recording each node once handles repeated links and links from a node to itself."

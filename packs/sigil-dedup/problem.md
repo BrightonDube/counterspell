@@ -1,16 +1,23 @@
 # The Sigil Tally
 
 ## Task
-The warden tallies sigil marks in a long column, always smallest first, so equal marks sit side by side. Call `distinct_sigils(marks)` and return how many different marks the column holds, as an integer. An empty column holds none.
+You are given a list of numbers that is sorted from smallest to largest, so equal numbers are next to each other. Write `distinct_sigils(marks)` and return how many different numbers the list contains.
 
 ## Input
-A list of marks. Marks arrive sorted, smallest first, and equal marks sit together.
+- `marks` (list of integers): sorted from smallest to largest. It may be empty. At most `40` items. Each is from `0` to `99`.
 
 ## Output
-Return the number of different marks as an integer.
+An integer: the number of different values in the list. It is `0` for an empty list.
+
+## Notes
+- A number that appears several times is counted once.
+- Equal numbers are always next to each other, because the list is sorted.
 
 ## Examples
-`distinct_sigils([1, 1, 2, 3, 3])` returns `3`. The column carries the marks `1`, `2` and `3`.
+- `distinct_sigils([1, 1, 2, 3, 3])` returns `3`. The different numbers are `1`, `2` and `3`.
+- `distinct_sigils([4, 4, 4, 4])` returns `1`. Every number is `4`, so there is one different number.
+- `distinct_sigils([2, 5, 7])` returns `3`. All three numbers are different.
 
 ## Constraints
-The list has at most 40 marks, ordered smallest first. Each mark is from `0` to `99`.
+- `0 <= len(marks) <= 40`, sorted smallest first
+- `0 <= marks[i] <= 99`

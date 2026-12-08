@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Total the strip, floor each mark's hundred-share, and measure what the floors dropped."
+text = "Start by checking the total. The rounding calculation only applies if there is something to divide."
 
 [[hint]]
 rung = 2
-text = "With total S the residue is 100 - sum((x * 100) // S)."
+text = "For each number, work out its share by rounding `number * 100 / total` down to a whole number."
 
 [[hint]]
 rung = 3
-text = "```\ns = sum(v)\nreturn 0 if s <= 0 else 100 - sum((x * 100) // s for x in v)\n```"
+text = "Add the shares together. The answer is `100` minus that sum."
 
 [[hint]]
 rung = 4
-text = "Guard the empty or zero strip before dividing — a dead total has no shares."
+text = "Check the total before you divide. A total that is not positive means there are no shares, so use the value the Output section gives."

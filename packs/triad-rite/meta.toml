@@ -7,11 +7,11 @@ concepts = ["arrays", "two-pointers", "pairs", "nested-loops", "deduplication"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "triads_at_quota"
 returns = "int"
 comparator = "exact"
-complexity_note = "The reference fixes each mark in turn and walks an opposing pair over the rest, counting whole runs when the two ends share a mark. It runs in O(n²) time and O(1) extra space."
+complexity_note = "Fix one number, then move two markers inward from both ends of the rest, counting runs of equal numbers together: O(n²) time and O(1) extra space. Three nested loops also pass at 40 numbers: O(n³)."
 
 [[params]]
 name = "marks"

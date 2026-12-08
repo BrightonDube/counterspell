@@ -120,3 +120,177 @@ packs = [
   "rune-toll",
   "shelf-toll",
 ]
+
+# Batch 09: all ten were corrected (editorial). None was blocked.
+[batch.batch-09]
+packs = [
+  "sigil-bridge",
+  "signal-reach",
+  "signal-span",
+  "split-ward",
+  "stack-sigils",
+  "toll-count",
+  "toll-hop",
+  "triad-rite",
+  "twin-tides",
+  "twin-walls",
+]
+
+# Batch 10: all ten were corrected (nine editorial, `candle-decode` behavioural: one hidden case refreshed). None was blocked.
+[batch.batch-10]
+packs = [
+  "vault-split",
+  "warm-window",
+  "bead-run",
+  "burst-rite",
+  "calm-spell",
+  "candle-decode",
+  "candle-frequency",
+  "cluster-step",
+  "count-pairs",
+  "dot-rite",
+]
+
+# Batch 11: eight editorial corrections; both linked-list packs await a contract decision.
+[batch.batch-11]
+packs = [
+  "ember-echo",
+  "grid-nook",
+  "grille-paths",
+  "hop-limit",
+  "key-last",
+  "lru-rite",
+  "mask-rite",
+  "nonce-ward",
+]
+
+# Batch 12: nine editorial corrections; even-offering awaits a contract decision.
+[batch.batch-12]
+packs = [
+  "ember-braid",
+  "ember-drift",
+  "ember-floor",
+  "equal-embers",
+  "flood-line",
+  "gale-peaks",
+  "harbour-depths",
+  "harvest-tally",
+  "kth-ember",
+]
+
+# Batch 13: eight editorial corrections; lock-order and nth-tail await contract decisions.
+[batch.batch-13]
+packs = [
+  "lantern-streaks",
+  "median-ward",
+  "min-varied",
+  "next-lantern",
+  "next-rune",
+  "nook-cells",
+  "null-join",
+  "null-marks",
+]
+
+# Batch 14: seven editorial corrections; three contract blockers unchanged.
+[batch.batch-14]
+packs = [
+  "page-turn",
+  "prime-ward",
+  "quantum-tick",
+  "quiet-hours",
+  "route-count",
+  "sched-rite",
+  "serving-order",
+]
+
+# Batch 15: eight editorial corrections; two linked-list contract blockers unchanged.
+[batch.batch-15]
+packs = [
+  "shared-stem",
+  "sigil-dedup",
+  "sigil-groups",
+  "sorted-embers",
+  "split-rite",
+  "three-rune-windows",
+  "thrifty-pane",
+  "toll-stairs",
+]
+
+# Batch 16: nine editorial corrections; one rotation contract blocker unchanged.
+[batch.batch-16]
+packs = [
+  "twin-echoes",
+  "undo-ritual",
+  "ward-rows",
+  "warden-sums",
+  "alloc-rite",
+  "candle-choices",
+  "chunk-toll",
+  "cover-pick",
+  "deepest-lex",
+]
+
+# Batch 17: seven editorial corrections; three blocked packs unchanged.
+[batch.batch-17]
+packs = [
+  "ember-words",
+  "frame-rite",
+  "grille-ways",
+  "header-check",
+  "lantern-ledger",
+  "leak-check",
+  "lexicon-shrink",
+]
+
+# Batch 18: ten editorial corrections.
+[batch.batch-18]
+packs = [
+  "meld-slate",
+  "mirror-signal",
+  "miss-count",
+  "norm-rite",
+  "pack-shelf",
+  "prefix-tally",
+  "quad-mark",
+  "quorum-votes",
+  "rank-gain",
+  "rect-span",
+]
+
+# Batch 19: eight editorial corrections; two reference runtime blockers unchanged.
+[batch.batch-19]
+packs = [
+  "rune-dial",
+  "rune-lineup",
+  "scrawl-edit",
+  "serial-check",
+  "stale-tally",
+  "stem-harvest",
+  "tide-table",
+  "token-scope",
+]
+
+# Batch 20: ten editorial corrections.
+[batch.batch-20]
+packs = [
+  "token-window",
+  "top-marks",
+  "triage-mark",
+  "twin-stems",
+  "vector-clock",
+  "wall-span",
+  "wild-lexicon",
+  "wrap-rite",
+  "deadline-dial",
+  "drain-order",
+]
+
+# Batch 21: final five pack reviews; five editorial corrections.
+[batch.batch-21]
+packs = [
+  "meld-cost",
+  "mod-toll",
+  "sentry-gap",
+  "ward-spread",
+  "word-ward",
+]

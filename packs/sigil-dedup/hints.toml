@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Because the column is sorted, a mark repeats only beside itself."
+text = "In a sorted list, equal numbers sit right next to each other."
 
 [[hint]]
 rung = 2
-text = "Walk the column once and count a mark only when it differs from the mark just before it."
+text = "So a number is new exactly when it differs from the number just before it."
 
 [[hint]]
 rung = 3
-text = "```\nkeep the last mark seen\ncount a mark when it differs\n  from the last seen\n```"
+text = "Count a value whenever it begins a new run. The first item, if present, always begins a run."
 
 [[hint]]
 rung = 4
-text = "Start the count at nothing and remember the previous mark; whenever the current mark is new, count it and remember it."
+text = "You can use a marker outside the allowed range as the initial previous value, so the same loop handles both the first item and an empty list."

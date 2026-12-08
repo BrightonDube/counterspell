@@ -7,11 +7,11 @@ concepts = ["graphs", "heaps", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "hop_toll"
 returns = "int"
 comparator = "exact"
-complexity_note = "State-expanded Dijkstra over (node, hops)."
+complexity_note = "A shortest-path search (Dijkstra) over pairs of (node, edges used so far): about O(k × (n + len(edges)) × log) time. Repeating the update over all edges k times (a cost table per edge count) also passes: O(k × len(edges))."
 
 [[params]]
 name = "edges"

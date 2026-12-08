@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Start a flood at node 0 through arcs in both directions; count the visited."
+text = "Start at node `0`. Find every node you can get to by following edges, in either direction."
 
 [[hint]]
 rung = 2
-text = "Node 0 counts even with no arcs; repeated arcs and self-loops add nothing."
+text = "Keep a list of the nodes you have already visited, so you never count one twice. Take a node, then visit each of its neighbours that is new."
 
 [[hint]]
 rung = 3
-text = "```\nbuild adjacency lists;\nstack = [0]; mark visited and count as you pop\n```"
+text = "```\nvisited = {0}; to_do = [0]\nwhile to_do: take a node; add each neighbour that is not in visited to visited and to_do\nreturn the size of visited\n```"
 
 [[hint]]
 rung = 4
-text = "Return the reachable count."
+text = "Node `0` always counts, even with no edges. If `n` is `0`, there is no node `0`. Ignore any edge with an end outside `0` to `n - 1`."

@@ -1,14 +1,14 @@
 ## Idea
-Path counting through a blocked nook — the additive table with dead cells.
+Count routes through a grid when a route can spend one allowance to enter a blocked cell.
 
 ## Why it is original
-The nook wording, the open/blocked marks and the blocked-end rule were written for this pack.
+This is a follow-up to the ordinary obstacle-grid exercise, not a second name for it. Two routes reaching the same cell may have different options left. This version uses its own examples to show why the route count needs two states.
 
 ## Patterns used
-Two-axis additive table with zeroed cells.
+A table indexed by cell and whether the allowance was used. The grid bounds and open endpoints make all results exact small integers.
 
 ## Checklist answers
-The wording is my own (AU-1). The function takes a `list[list[int]]` and returns `int` (AU-2). Constraints match the schema (AU-3). The examples stay one line each (AU-4). Hidden cases cover blocked starts, blocked ends, mazes and forced lanes (AU-5, AU-6). Three ghosts carry hand-traced values (AU-7). Four hint rungs follow the ladder (AU-8, AU-9). The complexity note states O(rows × cols) (AU-10). Reviewer items were read and met (AU-11).
+The input stays a rectangular binary matrix. The endpoints must be open. The examples show an optional crossing, a route needing too many crossings, and a blocked endpoint. Test-only fixtures cover Python, JavaScript, Java, and C++. The independent check enumerates sequences of moves instead of building a table.
 
 ## Third-party text avoided
-No third-party problem statement was opened or quoted while drafting.
+The current wording and examples were written for this release candidate. Grid path counting is a standard technique.

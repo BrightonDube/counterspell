@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Both tables are already ordered, so the next height is always one of two places."
+text = "Both lists are already sorted. So the next number of the result is always the first number that is left in one of the two lists."
 
 [[hint]]
 rung = 2
-text = "Keep a finger on each table and copy whichever height is smaller."
+text = "Keep one marker on each list. Look at the two numbers the markers point to. Copy the smaller one into the result, and move that marker forward by one."
 
 [[hint]]
 rung = 3
-text = "```\nwhile both tables have entries\n  copy the smaller head\nappend what remains\n```"
+text = "```\nwhile both lists have numbers left: copy the smaller of the two current numbers, and move that list's marker\nthen copy everything that is left in either list\n```"
 
 [[hint]]
 rung = 4
-text = "Walk one cursor per table, always copying the smaller head into the answer; when one table empties, append whatever the other still holds."
+text = "When one list runs out, the other may still have numbers. They are all larger than what you have copied, so add them in order. Do not stop when the shorter list ends."

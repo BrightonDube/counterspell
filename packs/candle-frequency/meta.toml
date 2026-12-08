@@ -7,11 +7,11 @@ concepts = ["arrays", "frequency-maps", "scanning"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "top_burn"
 returns = "int"
 comparator = "exact"
-complexity_note = "The reference tallies each size in one pass, then keeps the smallest size at the top count. It runs in O(n) time and O(k) extra space for k distinct sizes."
+complexity_note = "Count each number in one pass, then pick the number with the highest count and the smaller value on a tie: O(len(sizes)) time and O(k) extra space for k different numbers."
 
 [[params]]
 name = "sizes"

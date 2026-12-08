@@ -1,21 +1,23 @@
 # Mirror Signal
 
 ## Task
-At the Mirror Gate, two wardens read opposite ends of a strip of runes. They need to know how many paired runes disagree.
-
-Write `mirror_signal(signal)` to return the number of mismatched pairs as an integer. Pair the first rune with the last, the second with the second-to-last, and continue inward. Count each mismatched pair once and ignore any unpaired middle rune.
+You are given a string. Pair the first letter with the last letter, the second letter with the second-to-last, and keep going toward the middle. Write `mirror_signal(signal)` and return how many pairs have two different letters. If the string has an odd length, the middle letter has no partner and is ignored.
 
 ## Input
-A string `signal` containing the lowercase rune letters `k`, `m` and `v`.
+- `signal` (string): only the letters `k`, `m` and `v`. It may be empty. At most `48` letters.
 
 ## Output
-Return the number of pairs whose runes differ. A signal with fewer than two runes has no pairs, so return zero.
+An integer: the number of pairs whose two letters are different. It is `0` when the string has fewer than two letters.
+
+## Notes
+- Each pair is counted once.
+- A string with one letter, or none, has no pairs.
 
 ## Examples
-`mirror_signal("kmmmv")` returns `1`.
-
-The outer pair has different runes. The next pair matches.
-The middle rune has no partner, so only the outer pair counts.
+- `mirror_signal("kmmmv")` returns `1`. The outer pair is `k` and `v`, which differ. The next pair is `m` and `m`, which match. The middle `m` has no partner.
+- `mirror_signal("kmvmk")` returns `0`. The outer pair is `k` and `k`, and the next pair is `m` and `m`. Both match. The middle `v` has no partner.
+- `mirror_signal("vmkm")` returns `2`. The pairs are `v` with `m`, and `m` with `k`. Both pairs differ.
 
 ## Constraints
-The signal is between 0 and 48 runes long, inclusive. Every rune is `k`, `m` or `v`.
+- `0 <= len(signal) <= 48`
+- Every letter is `k`, `m` or `v`.

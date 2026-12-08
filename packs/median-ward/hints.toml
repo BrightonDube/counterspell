@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Order the marks and read the middle — two middles sum on even counts."
+text = "The median depends on the order of the numbers. What should you do to the list first?"
 
 [[hint]]
 rung = 2
-text = "Doubling keeps the answer whole: even counts add the two middle marks."
+text = "After sorting, divide the length by two and round down to locate the middle index. When the length is even, also use the index immediately before it."
 
 [[hint]]
 rung = 3
-text = "```\nm = sorted(marks)\nn = len(m)\nreturn 0 if n == 0 else (2 * m[n // 2] if n % 2 else m[n // 2 - 1] + m[n // 2])\n```"
+text = "Odd count: double the middle number. Even count: add the two middle numbers, because twice a number halfway between two others is their sum."
 
 [[hint]]
 rung = 4
-text = "Return the doubled pivot."
+text = "Handle the empty list before you read any position, so the code does not read past the end."

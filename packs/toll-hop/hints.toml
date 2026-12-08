@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Track the best toll per (node, hops used) — the cap makes plain distances lie."
+text = "Do not look for the cheapest route first. Ask a smaller question: what is the cheapest cost to reach each node using at most 1 edge, then at most 2 edges, and so on up to `k`?"
 
 [[hint]]
 rung = 2
-text = "A dearer direct arc can beat a cheap detour when the hops run out."
+text = "A cheap route may use too many edges, so keep a separate cost for each number of edges. Work out the costs for `h` edges from the costs for `h - 1` edges."
 
 [[hint]]
 rung = 3
-text = "```\ndist[node][hops]; heap of (toll, node, hops)\nrelax while hops < k\nreturn min over hops at n-1\n```"
+text = "```\ncost[h][v] = cheapest cost to reach node v with at most h edges; cost[0][0] = 0, every other cost starts as unreached\nfor h from 1 to k: start from cost[h - 1]; for each edge (a, b, price), in both directions, try cost[h - 1][a] + price for cost[h][b]\nreturn cost[k][n - 1], or -1 if it is unreached\n```"
 
 [[hint]]
 rung = 4
-text = "Return the capped cheapest toll, or -1."
+text = "Ignore any edge with an end outside `0` to `n - 1`, and any edge or price that has no partner at the same position. Check the Notes for the cases `n = 0` and `n = 1`."

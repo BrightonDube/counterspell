@@ -7,11 +7,11 @@ concepts = ["graphs", "edge-cases", "recursion"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "bridge_count"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n + arcs) low-link walk over the multigraph."
+complexity_note = "One depth-first walk that records how far back each part of the graph can reach: O(n + len(edges)) time and space. Removing each edge and re-checking also passes at these sizes: O(len(edges) × (n + len(edges)))."
 
 [[params]]
 name = "edges"

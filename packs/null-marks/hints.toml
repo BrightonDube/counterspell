@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Only the value column carries the mark — a key of -1 is a different thing."
+text = "Each row has two numbers. Which one tells you whether the row has a value?"
 
 [[hint]]
 rung = 2
-text = "Count rows where the second field equals -1."
+text = "Only the second field matters. Compare it with the missing-value marker in the task."
 
 [[hint]]
 rung = 3
-text = "```\ncount = 0\nfor k, v in rows: if v == -1: count += 1\n```"
+text = "Go through the rows and add one to a counter for each row with no value. The first number does not matter."
 
 [[hint]]
 rung = 4
-text = "Return the marked-row count."
+text = "A row with a missing key still counts if its value is missing, and does not count if its value is present."

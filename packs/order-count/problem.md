@@ -15,7 +15,7 @@ An integer: the number of different rows that follow every rule. It is `0` when 
 ## Notes
 - If the same rule appears more than once, it counts once.
 - A rule with a number outside `0` to `n - 1` is ignored.
-- A rule `[a, a]` asks for an item to come before itself. That can never hold, so the answer is `0`.
+- A rule `[a, a]` whose number is from `0` to `n - 1` asks for an item to come before itself. That can never hold, so the answer is `0`. If `a` is outside that range, the rule is ignored, like any other rule with a number outside it.
 - If the rules go in a circle (for example `0` before `1`, and `1` before `0`), no row works, so the answer is `0`.
 - With `n = 0` there is one row, the empty one, so the answer is `1`.
 

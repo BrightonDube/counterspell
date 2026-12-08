@@ -1213,11 +1213,12 @@ defects_found = [
 corrections = [
   "Statement rewritten in format v2 in plain language (items, rules, rows): Task, Input with type and range, Output, Notes (repeated rule, ignored out-of-range rule, `[a, a]`, circle, `n = 0`), Examples with a plain reason each, Constraints that match the schema.",
   "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+  "Review fix (#193, 8 Dec 2026): the Notes now say that the `[a, a]` rule applies only to a rule whose number is from `0` to `n - 1`; a rule with a number outside that range is ignored first, as the reference does. Text only; reference, samples, hidden cases and generator are unchanged.",
 ]
 proposed_difficulty = "medium"
 proposed_concepts = ["graphs", "counting", "backtracking"]
 educational_value = "A counting search over valid orders, with a row built one item at a time."
-verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+verification = "Gates passed (8 Dec 2026, re-run after the #193 review text fix): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [reorder-embers]
 review_status = "corrected"
@@ -1250,11 +1251,12 @@ defects_found = [
 corrections = [
   "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output, Notes (only reached cells, the last cell is found by the links, stop rule, loop cap of `len(nxt) + 1` cells, a cell with no number, empty `nxt`), Examples with a plain reason each traced by hand, Constraints that match the schema. The three false Constraint lines are removed; the real rule is in the Notes.",
   "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+  "Review fix (#193, 8 Dec 2026): hint 3 adds `marks[i]` only when `i < len(marks)` and always follows `nxt[i]`, as the Notes and the reference do. Text only; reference, samples, hidden cases and generator are unchanged.",
 ]
 proposed_difficulty = "medium"
 proposed_concepts = ["arrays", "linked-chains"]
 educational_value = "Following links through two lists and reversing the visited order."
-verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+verification = "Gates passed (8 Dec 2026, re-run after the #193 review text fix): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [ring-width]
 review_status = "corrected"
@@ -1313,11 +1315,12 @@ defects_found = [
 corrections = [
   "Statement rewritten in format v2 in plain language (chain defined): Task, Input with type and range, Output, Notes (repeated rule, ignored out-of-range rule, `[a, a]`, a circle anywhere, items no rule mentions), Examples with a plain reason each, Constraints that match the schema.",
   "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+  "Review fixes (#193, 8 Dec 2026): the Notes now say that the `[a, a]` rule applies only to a rule whose number is from `0` to `n - 1`; hint 3 now says that finding a loop makes the WHOLE answer `0` (stop everything or pass a loop flag up). Text only; reference, samples, hidden cases and generator are unchanged.",
 ]
 proposed_difficulty = "medium"
 proposed_concepts = ["graphs", "recursion"]
 educational_value = "The longest chain in a set of rules, found with a depth-first walk that remembers its results and detects circles."
-verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+verification = "Gates passed (8 Dec 2026, re-run after the #193 review text fix): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
 
 [rune-toll]
 review_status = "corrected"
@@ -1365,3 +1368,1166 @@ proposed_difficulty = "easy"
 proposed_concepts = ["dynamic-programming", "matrices"]
 educational_value = "Finding the best path through a grid with a table of best totals."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`. Hidden refresh by Brighton's 8 Dec decision."
+
+[sigil-bridge]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`arc`, `isle`, `web`, `sigil`) and Input gave no types or ranges for `edges` and `n` (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say that a self-loop or an edge with an end outside `0` to `n - 1` is ignored, or that each item of `edges` is its own edge.",
+  "`DUP-SAME-CONTRACT` is a signature match with `cycle-ward`, `ember-isles`, `lone-nodes`, `order-count` and other edge-list graph packs; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (bridge defined once): Task, Input with type and range, Output, Notes (each item is its own edge, doubled edges are not bridges, self-loops and outside ends are ignored, unconnected graphs allowed), Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language and pointing to the remove-and-check method (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["graphs", "recursion"]
+educational_value = "Finding the edges whose removal cuts a graph apart."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[signal-reach]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`arc`, `web`, `stand on`) and Input gave no types or ranges for `edges` and `n` (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say that an edge with an end outside `0` to `n - 1` is ignored, or that the answer is `0` when `n` is `0`.",
+  "`DUP-SAME-CONTRACT` is a signature match with `cycle-ward`, `lone-nodes`, `order-count`, `sigil-bridge` and other edge-list graph packs; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output, Notes (both directions, node `0` always counts, repeated and self edges change nothing, outside ends are ignored), Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["graphs"]
+educational_value = "Counting the nodes a walk from one node can reach."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[signal-span]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`arc`, `hops arc to arc`, `touch`) and Input gave no types or ranges for `edges` and `n` (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The statement did not define a hop, did not say that the fewest hops to a node is used, or that an edge with an end outside `0` to `n - 1` is ignored and `n = 0` gives `0`.",
+  "`DUP-SAME-CONTRACT` is a signature match with `cycle-ward`, `lone-nodes`, `sigil-bridge`, `signal-reach` and other edge-list graph packs; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (hop defined): Task, Input with type and range, Output, Notes (both directions, fewest hops, unreachable nodes not counted, repeated and self edges change nothing, outside ends are ignored), Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["graphs", "queues"]
+educational_value = "Finding the fewest steps from one node to every other node in a graph."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[split-ward]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`lexicon`, `rune string`, `rune run`, `dictionary entries`) and the Input section did not give `s` as a limit that matches the schema (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "Constraints said `len(s) <= 24`, but the schema allows at most 12 characters (`CON-STATEMENT-ONLY`). The statement now says 12.",
+  "The statement did not say that a word can be used many times, that the first word that fits can lead to a dead end, or that an empty `s` gives `1` even for an empty dictionary.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range (the limit on `s` is now 12, as in the schema), Output, Notes (words reused, empty pieces ignored, repeated words, empty `s`, dead ends), Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["strings", "dynamic-programming"]
+educational_value = "Deciding whether a string can be cut into dictionary words with a table of reachable positions."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[stack-sigils]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`acolyte`, `marks`, `sigil stack`, `lifts`, `bare`) and Input did not name the parameter `ops` (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`).",
+  "The statement did not say that the stack starts empty or that a `0` on an empty stack does nothing in a Notes section.",
+  "`DUP-SAME-CONTRACT` is a signature match with `cauldron-queue`; the tasks differ (the top of a stack here; the number of people served from a line there).",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (stack defined): Task, Input with name, type and range, Output, Notes (starts empty, a `0` on an empty stack does nothing), Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["stacks", "simulation"]
+educational_value = "Following add and remove steps on a stack."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[toll-count]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`keeper`, `arcs`, `toll`, `cap`) and Input did not name `weights` or give the ranges of its numbers, the node numbers or `t` (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`, `CON-SCHEMA-ONLY`).",
+  "The statement said extra entries are ignored but did not say which ones, or that the node numbers never change the answer.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with name, type and range for all three parameters, Output, Notes (inclusive cap, matching by position, lists of different lengths), Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["counting", "arrays"]
+educational_value = "Counting the items that pass a limit when two lists are matched by position."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[toll-hop]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`keeper`, `arcs`, `toll`, `road`, `hop cap`) and Input did not name `weights` or give the ranges of the node numbers, the prices, `n` and `k` (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say that the answer covers routes of `k` edges or fewer, that `n = 1` gives `0`, that `n = 0` gives `-1`, or that edges and prices are matched by position and an edge with an end outside `0` to `n - 1` is ignored.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (route and cost defined): Task, Input with name, type and range for all four parameters, Output, Notes (fewest-edge route may be dearer, `n = 0` and `n = 1`, lists matched by position, outside ends ignored), Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["graphs", "dynamic-programming"]
+educational_value = "Finding the cheapest route when the number of edges is limited, by keeping a cost for each edge count."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[triad-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`rite`, `candles`, `marks`, `column`, `index-distinct`) and Input did not name `marks` or `quota` as parameters or give their types and ranges (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`).",
+  "The statement had one example while the pack has three samples, and it did not say plainly that groups are told apart by position, not by value.",
+  "Difficulty is `hard`, but `len(marks) <= 40` lets three nested loops pass. The rubric caps a task that brute force solves at `medium`, usually `easy`. Recorded as `proposed_difficulty`; `meta.toml` keeps `hard` (a difficulty change is Brighton's call).",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (triad defined by position): Task, Input with name, type and range for both parameters, Output, Notes (told apart by position, order inside a group does not matter), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The two ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["arrays", "two-pointers", "counting"]
+educational_value = "Counting groups of three that reach a sum in a sorted list, with equal numbers handled by position."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[twin-tides]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`tide tables`, `water heights`) and Input did not name `first` or `second` as parameters or give their types and ranges (`INP-UNDEFINED-PARAM`). The statement had one example while the pack has three samples.",
+  "The statement did not say that equal numbers are all kept or that the result is a new list.",
+  "`DUP-SAME-CONTRACT` is a signature match with `shared-sigils`; the tasks differ (merging here; the other pack takes numbers present in both lists).",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with name, type and range for both parameters, Output, Notes (all numbers kept, a new list is returned), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The two ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["arrays", "two-pointers", "merging"]
+educational_value = "Merging two sorted lists with one marker on each."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[twin-walls]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`web`, `camps`, `arc`, `lone web`) and Input gave no types or ranges for `edges` and `n` (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say that an edge with an end outside `0` to `n - 1` is ignored, and its self-loop sentence did not say that the node must be in range.",
+  "`DUP-SAME-CONTRACT` is a signature match with `cycle-ward`, `lone-nodes`, `sigil-bridge`, `signal-reach` and other edge-list graph packs; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (the two groups defined once): Task, Input with type and range, Output, Notes (both directions, repeated edges, self-edges, outside ends ignored, unconnected graphs, `n = 0`), Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["graphs"]
+educational_value = "Checking whether a graph can be split into two groups with a two-colour walk."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[vault-split]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`vault`, `keepers`, `marks`) and thin: Input gave no types or ranges and Output did not say that a group may be empty (`CON-SCHEMA-ONLY`, `LANG-THEMED-JARGON`, `LANG-THIN`).",
+  "The statement did not say that every number goes into exactly one group, that equal numbers are separate items, or that an empty list gives `0`.",
+  "The difficulty is `hard`, but `len(marks) <= 24` and the task is a standard sums table; the rubric fits `medium`. Recorded as a proposal only.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output, Notes (every number in exactly one group, a group may be empty, equal numbers are separate, empty list), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 3 ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["arrays", "dynamic-programming", "subset-sum"]
+educational_value = "Splitting numbers into two groups with the closest sums, with a table of reachable sums."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[warm-window]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`keeper`, `hearth`, `glow`) and Input did not name `readings` and `width` as parameters or give their types and ranges (`INP-UNDEFINED-PARAM`). It also said a reading is `at most 99` without a lower bound.",
+  "The statement did not say that a window must lie fully inside the list or that a window total of `0` is still the answer when a window fits.",
+  "`DUP-SAME-CONTRACT` is a signature match with other list-and-number packs; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with name, type and range for both parameters, Output, Notes (only full windows count, any start position, a total of 0 is still an answer), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 3 ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["arrays", "sliding-window"]
+educational_value = "Moving a fixed-width window along a list and updating its total with one addition and one subtraction."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[bead-run]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`strand`, `beads`, `runes`) and Input did not give the type or the length limit in the Input section (`INP-UNDEFINED-PARAM`, `LANG-THEMED-JARGON`).",
+  "The statement did not explain that a run must be unbroken or that equal runs give the same answer.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (a run is defined once): Task, Input with type and range, Output, Notes (a run is unbroken, ties, one letter), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 3 ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["strings", "scanning"]
+educational_value = "Finding the longest run of one letter with one pass and a running count."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[burst-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`rite`, `engine`, `burst`, `rests`) and Input and Output used the word `rows` without defining it; it did not say where the machine starts (`CON-SCHEMA-ONLY`, `LANG-THEMED-JARGON`).",
+  "The statement did not say that a job of length `0` ends the moment it starts, or that the machine starts at time `0`.",
+  "The hint pseudo-code in rung 3 was a one-line formula that did not match the method in rung 2.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (job, arrival and length defined once): Task, Input with type and range, Output, Notes (earliest arrival first, the listed order breaks ties, start time, idle machine, length 0), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 3 ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["arrays", "simulation", "sorting"]
+educational_value = "Working out waiting times for jobs that are done one at a time, in order of arrival."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[calm-spell]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`chant`, `spell`, `crack`, `runes`) and Input did not give the type or the length limit (`INP-UNDEFINED-PARAM`, `LANG-THEMED-JARGON`).",
+  "The statement did not say that two `#` next to each other leave an empty part of length `0`.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (a part is defined once): Task, Input with type and range, Output, Notes (where a part ends, empty parts, ties), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 3 ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["strings", "scanning"]
+educational_value = "Finding the longest piece between separators with one pass and a running length."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[candle-decode]
+review_status = "corrected"
+change_class = "behavioural"
+defects_found = [
+  "The statement was themed (`glyph`, `line`, `stuck on a 0`) and thin. It did not say what a piece is, that a piece cannot start with `0`, or that `1|2` and `12` are different cuts (`CON-STATEMENT-ONLY`).",
+  "One hidden case equalled a sample input (`HID-EQUALS-SAMPLE`).",
+  "Hints rungs 1 to 3 quoted the full input of a hidden case (`hidden-input`).",
+  "Review round 1, originality major: the function name matched the title of a well-known public problem, and samples 2 and 3 and one hidden case were that problem's published examples.",
+  "Hint 3 read `glyphs[i]` for a table entry that counts a prefix of length `i`, so the pseudo-code was off by one (PR #194 review).",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (a piece is defined once): Task, Input with type and range, Output, Notes (empty string, no piece starts with 0, two-digit range, different cuts), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 3 ghost explanations were reworded.",
+  "Hidden refresh by Brighton's 8 Dec decision: the hidden case that equalled a sample input was replaced by a new hand-derived valid case (same count). The old value is retired and a `[[rotated]]` record for version 2 was added in the private tree. The generated hidden cases are drawn again after the rotation record. The hints no longer quote a hidden input. The generated hidden cases are unchanged.",
+  "Made original by the 8 Dec default ruling, Brighton may override: the function is now `candle_cuts` and the title `The Candle Cuts`, renamed in the contract, statement, hints, reference, ghost programs and the four-language fixtures. Samples 2 and 3 are new hand-derived plain examples with a true one-line reason each. The leading-zero rule stays in the Notes only. The hidden case that matched a published example was replaced by a new hand-derived case (same count). The old value is retired and a `[[rotated]]` record for version 3 was added in the private tree. `pack_version` 2 to 3 because the contract name changed.",
+  "Hint 3 now reads `glyphs[i - 1]` and `glyphs[i - 2 .. i - 1]` (zero-based) for `ways[i]`, with the guard `i >= 2`. The fence stays at 3 lines.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["strings", "dynamic-programming", "counting"]
+educational_value = "Counting the ways to cut a digit string into allowed pieces with a table that looks back one or two digits."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[candle-frequency]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`vault ledger`, `burn size`, `inspected`) and Input did not name `sizes` as the parameter (`INP-UNDEFINED-PARAM`, `LANG-THEMED-JARGON`). The statement had one example while the pack has three samples.",
+  "The tie rule was a single clause in the Task and the Examples did not show it.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with name, type and range, Output (the number, not its count), Notes (counting, the tie rule), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 2 ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["arrays", "frequency-maps"]
+educational_value = "Counting how often each number appears and choosing the most common one, with a tie rule."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[cluster-step]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`clustering rite`, `hearth`, `mark`, `short for the rest`) and Input did not say what a label is, that a label is the position of a centre, or that extra or missing labels are possible (`CON-SCHEMA-ONLY`, `LANG-THEMED-JARGON`).",
+  "The statement did not say that a point without a label, a label `-1` or a label that is not a position in `centroids` counts as moved, that extra labels are ignored, or that every point counts as moved when there are no centres.",
+  "The tie rule said `lower hearth number`, which is ambiguous (position in the list or position on the line).",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (point, centre and label defined once): Task, Input with type and range for all three parameters, Output, Notes (distance, tie goes to the earlier centre in the list, missing and extra labels, label -1, no centres), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 3 ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["arrays", "math", "simulation"]
+educational_value = "Assigning each point to its nearest centre with a fixed tie rule and counting the points that changed."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[count-pairs]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement had one example while the pack has three samples, and Input did not name `values` and `target` or give their types (`INP-UNDEFINED-PARAM`).",
+  "The statement did not say that a position is never paired with itself, that each pair is counted once, or that negative numbers are allowed.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with name, type and range for both parameters, Output, Notes (pairs of positions, each pair counted once, no pairing with itself, negative numbers), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 5 to 6. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 2 ghost explanations were reworded.",
+  "`pack_version` goes from 5 to 6 because the importer refuses changed content at the same version (`VersionNotBumped`). The slug has retired values, so the private tree gets a `[[rotated]]` record for version 6. No hidden case changed; the record only lets the importer accept the new version. Brighton may overrule.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["arrays", "pairs", "nested-loops"]
+educational_value = "Counting pairs of positions whose values add up to a target with two nested loops."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[dot-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`tally scrolls`, `mark`, `dot rite`) and Input and Output did not define a sparse list or say what a missing position means (`CON-SCHEMA-ONLY`, `LANG-THEMED-JARGON`).",
+  "The statement did not say that entries are unsorted, that a repeated position keeps its last entry, or that values can be negative.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (a position and a value defined once): Task, Input with type and range for both parameters, Output, Notes (unsorted, the last entry of a repeated position counts, positions in only one list add nothing, negative and zero values), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 3 ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["arrays", "hash-maps", "math"]
+educational_value = "Matching entries of two lists by position with a dictionary and summing the products."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[ember-echo]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The second sample incorrectly says that only one specific letter can match.", "The prefix recurrence hint reads past the end of a prefix.", "Input, output and hints rely on vague themed language."]
+corrections = ["Explained the shared subsequence rule and all three examples in everyday language.", "Fixed the prefix indexing in the hint ladder and bumped the pack version without touching sample values, fixtures or the private pack."]
+educational_value = "Comparing shorter prefixes to find a longest shared subsequence."
+verification = "Assembled validator passed. All three sample outputs agreed with direct subsequence enumeration. Four-language fixtures passed on 24 inputs per language with repeat agreement; sandbox S10 and S11 passed, and secret and hint scans were clean. Kiro reviewed the statement and hints and found no blocking issue. The independent batch oracle (T51) has not run."
+
+[grid-nook]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Reachability, cell types, and diagonal exclusion were not stated plainly; last hint repeated the goal."]
+corrections = ["Rewrote the statement in plain language, explained each sample and replaced the hint ladder. Bumped pack version without changing sample data, schema, fixtures or private contents."]
+educational_value = "Charting cells reachable from a start in four directions."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[grille-paths]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The start and end rules, route identity and one-cell case were not explicit; later hints were vague."]
+corrections = ["Rewrote the statement in plain language, explained each sample and replaced the hint ladder. Bumped pack version without changing sample data, schema, fixtures or private contents."]
+educational_value = "Counting right-or-down paths from smaller subproblems."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[hop-limit]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The meaning of ttl and the empty graph were unclear; the original hint omitted building the links."]
+corrections = ["Rewrote the statement in plain language, explained each sample and replaced the hint ladder. Bumped pack version without changing sample data, schema, fixtures or private contents."]
+educational_value = "Counting nodes within a maximum distance using breadth-first search."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[key-last]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The types, the meaning of last, and valid zero values were not explained."]
+corrections = ["Rewrote the statement in plain language, explained each sample and replaced the hint ladder. Bumped pack version without changing sample data, schema, fixtures or private contents."]
+educational_value = "Tracking the last matching row in a sequence of updates."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[loop-entry]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The schema accepts links outside the list, but the statement does not define them. The reference interprets an out-of-range exit as a loop (or returns the out-of-range index) rather than an end.", "The hint ladder omits the empty-input guard."]
+blocked_reason = "BLOCKED-contract: decide whether to constrain links to valid indices or to treat an out-of-range link as an end. No pack files changed."
+verification = "Confirmed against the current input schema and reference. No contract change applied."
+
+[loop-flag]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The schema accepts links outside the list, but the statement does not define them. The reference interprets an out-of-range exit as a loop (or returns the out-of-range index) rather than an end.", "The hint ladder omits the empty-input guard."]
+blocked_reason = "BLOCKED-contract: decide whether to constrain links to valid indices or to treat an out-of-range link as an end. No pack files changed."
+verification = "Confirmed against the current input schema and reference. No contract change applied."
+
+[lru-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The cache eviction rule and access order were obscured by theme; the last hint repeated the goal."]
+corrections = ["Rewrote the statement and hint ladder, explained all examples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Keeping resident pages in order of their most recent use."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct example checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[mask-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The task did not say that positions with equal weights are distinct, and hints used unexplained bitmask notation."]
+corrections = ["Rewrote the statement and hint ladder, explained all examples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Counting choices by including or skipping each position."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct example checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[nonce-ward]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The task did not define nonce and left the first record implicit."]
+corrections = ["Rewrote the statement and hint ladder, explained all examples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Tracking a separate running maximum for each sender."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct example checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[ember-braid]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Two examples described an order that did not match the result."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Checking whether two source strings interleave in order."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[ember-drift]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Only one sample was explained and the hints repeated the theme."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Stable partitioning with a simple scan."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[ember-floor]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Negative values and short inputs were not clearly explained."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Sorting to select and sum the smallest values."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[equal-embers]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The main example was confusing and the hint omitted the starting balance."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Finding balanced spans from repeated prefix totals."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[flood-line]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The water-depth rule and examples were incomplete."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Using left and right maximum heights to find trapped water."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[gale-peaks]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The limits and index updates were incomplete."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Tracking sliding-window maxima with a deque."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[harbour-depths]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The width rule and elimination argument were not explicit."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Using two pointers to maximize the amount between a pair of posts."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[harvest-tally]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The statement did not clearly say that pair order is irrelevant."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Counting cross-row pairs using a running total."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[kth-ember]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The public task omitted the already implemented answer for rank zero."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Converting between one-based ranks and zero-based indices."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[even-offering]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The schema permits more groups than items; the statement requires each group to be nonempty. The reference returns the maximum item instead of treating that input as invalid."]
+blocked_reason = "BLOCKED-contract: decide whether to restrict group counts to the list length or document unused groups. No pack files changed."
+verification = "Confirmed against the current public schema, statement and reference; did not change behavior."
+
+[lantern-streaks]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The required run starts at the last position, not anywhere in the list."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Counting a trailing run by scanning backward."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[median-ward]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The twice-median result was not explained using both middle positions."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Finding the median of odd and even lists."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[min-varied]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The hint omitted recording the best length; the role of d was unclear."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Finding the minimum substring with a sliding window."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[next-lantern]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The distance and strictly-greater comparison needed examples."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Finding the next greater element with a stack."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[next-rune]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The wording suggested repeat words could alter a distinct count."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Matching prefixes and collecting distinct following letters."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[nook-cells]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The single-cell route and blocked endpoints needed explicit rules."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Counting right-and-down grid paths."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[null-join]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The join rules did not clearly distinguish keys from values and explain repeats."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Counting matching pairs using key frequencies."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[null-marks]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The missing-value marker needed to be tied to the second field."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Filtering rows by a missing-value sentinel."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[lock-order]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The statement requires the task lengths to add up to the number of entries; the schema accepts other lengths and the reference truncates or ignores entries."]
+blocked_reason = "BLOCKED-contract: decide whether to constrain task lengths or document truncation and unused entries. No pack files changed."
+verification = "Confirmed against the public schema, statement and reference."
+
+[nth-tail]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The schema permits inconsistent array lengths, out-of-range links and loops, but the task promises a finite chain. The reference can return a mark for a loop with no tail."]
+blocked_reason = "BLOCKED-contract: decide how to handle invalid links and cycles. No pack files changed."
+verification = "Confirmed against the public schema, statement and reference."
+
+[page-turn]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified what counts as a miss and that hits do not affect eviction order."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Simulating FIFO page eviction."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[prime-ward]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined primality and clarified the inclusive limit."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting primes with a sieve."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[quantum-tick]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified arrivals at slice boundaries, stable ordering, and when zero-length jobs finish."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Simulating round-robin scheduling."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[quiet-hours]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained overlapping stretches, inclusive limits, and short lists."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting fixed-width windows."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[route-count]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Documented ignored endpoints and empty networks, matching the judge."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting nodes reachable from a source."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[sched-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Made directed cycles and self-rules explicit."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Checking for cycles in a dependency graph."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[serving-order]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified empty-line behaviour and what appears in the result."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Simulating a FIFO service queue."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[peak-torch]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The public contract promises a single strict peak with rising and falling sides; the schema also accepts flat lists and multiple peaks. The halving search does not define an obvious general answer."]
+blocked_reason = "BLOCKED-contract: Decide whether to restrict inputs to valid mountains or define a general peak rule. No pack files changed."
+verification = "Confirmed against the statement, input schema and reference."
+
+[rate-gate]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The exercise promises nondecreasing ticks. The schema accepts decreasing ticks, and the reference applies negative elapsed time to its counter."]
+blocked_reason = "BLOCKED-contract: Decide whether to restrict input order or define out-of-order event behaviour. No pack files changed."
+verification = "Confirmed against the statement, input schema and reference."
+
+[relay-gap]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The statement requires each start to precede or equal its end. The schema accepts reversed endpoints, and the reference does not reject them."]
+blocked_reason = "BLOCKED-contract: Decide whether to exclude or define reversed spans. No pack files changed."
+verification = "Confirmed against the statement, input schema and reference."
+
+[shared-stem]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified empty entries and the single-word case."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Finding a common prefix."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[sigil-dedup]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified that repeats count once, and covered an empty list."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting runs in a sorted list."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[sigil-groups]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined digit sum and explained how duplicates contribute."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Grouping by a derived key."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[sorted-embers]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained repeated squares and corrected the pointer stopping rule."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Two-pointer sorted transformations."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[split-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified strict majority and documented how invalid endpoints and missing link positions are ignored."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Checking component sizes in an undirected graph."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[three-rune-windows]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified that equal-text substrings at different positions count separately."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting substrings with all required symbols."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[thrifty-pane]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Made the substring boundaries, distinct-letter rule, and sliding window clear."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Maintaining a window with at most two distinct values."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[toll-stairs]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained the starting toll and one-stair case, matching the reference."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Minimum-cost paths with one- or two-step moves."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[shared-link]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The statement promises valid heads and links and no loops. The schema permits invalid heads, invalid link indices and cycles; the reference stops walks at invalid indices or repeated nodes."]
+blocked_reason = "BLOCKED-contract: Decide whether to constrain linked lists or define those cases consistently with the other linked-list packs. No pack files changed."
+verification = "Confirmed against the statement, input schema and reference."
+
+[tail-mark]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The statement requires arrays of equal length and a terminating chain. The schema permits unequal lengths, invalid links and cycles. The reference caps iterations and can return a mark without a tail."]
+blocked_reason = "BLOCKED-contract: Decide how to handle invalid linked-list structures. No pack files changed."
+verification = "Confirmed against the statement, input schema and reference."
+
+[twin-echoes]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Distinguished repeat occurrences from distinct repeated values."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting frequencies and threshold crossings."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[undo-ritual]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained that deletion on empty text is ignored and cannot affect later typing."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Using a stack to model backspace."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[ward-rows]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained why order matters and why the empty row contributes one way."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting ordered tilings with dynamic programming."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[warden-sums]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified nonempty runs, positional counting and handling negative readings."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting target sums using prefix frequencies."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[alloc-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified first-fit scanning, skipped requests and zero-size requests."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Simulating sequential requests against free space."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[candle-choices]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified unordered selections, impossible choices and the empty selection."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting combinations with a recurrence."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[chunk-toll]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained the effective width, cost and exact prefix bounds."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Finding the lowest-cost partition of a sequence."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[cover-pick]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified the first-in-list tie rule and ignoring bits beyond the last tower."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Simulating greedy set coverage."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[deepest-lex]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified empty entries, repeated words and the final word."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Scanning comma-separated text for a maximum."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[valley-low]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The statement promises a rotated sorted list. The schema allows arbitrary distinct arrays, and the reference uses binary search that can return a value other than the minimum on such arrays."]
+blocked_reason = "BLOCKED-contract: Decide whether to generate rotations or to define a general list contract. No pack files changed."
+verification = "Confirmed against the statement, input schema and reference."
+
+[ember-words]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified full coverage, reusable words, empty text and empty entries."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Word segmentation with dynamic programming."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[frame-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained the next-use eviction rule and counted misses through each example."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Simulating optimal page replacement."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[grille-ways]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified that dimensions count cells, not moves, and explained empty grids."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting right-and-down paths."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[header-check]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Presented each validation rule and inclusive bound clearly."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Validating a fixed-width numeric record."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[lantern-ledger]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Separated the opening reading from inspections after each entry."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting target values in a running total."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[leak-check]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified that only distinct IDs in both lists count, regardless of position."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Computing the size of a set intersection."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[lexicon-shrink]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Distinguished proper prefixes from identical repeated words."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Filtering words with prefix comparisons."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[longest-run-length]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The proposed version bump causes the production-style sandbox import to encounter an already retired test case. The new draft passes public and four-language fixture checks but cannot pass the retired-case gate."]
+blocked_reason = "BLOCKED-test-retirement: A separate review of retirement metadata is needed; the draft is saved locally and pack files are unchanged. No pack files changed."
+verification = "Assembled validator and four-language fixtures passed; S10 refused a retired test case."
+
+[diagonal-total]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The proposed version bump causes the production-style sandbox import to encounter an already retired test case. The new draft passes public and four-language fixture checks but cannot pass the retired-case gate."]
+blocked_reason = "BLOCKED-test-retirement: A separate review of retirement metadata is needed; the draft is saved locally and pack files are unchanged. No pack files changed."
+verification = "Assembled validator and four-language fixtures passed; S10 refused a retired test case."
+
+[ember-split]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The statement counts unordered splits of distinct positions. The schema permits zero marks. For mixed zero and positive marks, the reference can stop before accounting for all assignments of later zeros, and its count can differ from the stated rule."]
+blocked_reason = "BLOCKED-contract: Resolve the reference count or explicitly exclude mixed zero marks before editing. No pack files changed."
+verification = "Confirmed against the statement, input schema and reference."
+
+[meld-slate]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified sorted inputs, different lengths and preserving duplicate values."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Merging nondecreasing sequences."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[mirror-signal]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined mirrored pairs and the unpaired middle character."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Comparing positions from opposite ends."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[miss-count]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined cache slot, tag, miss and tag replacement for the toy simulator."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Simulating a one-tag-per-slot cache."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[norm-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified that each share is rounded separately and total zero is handled before division."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Integer rounding and normalized shares."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[pack-shelf]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified the weight budget, item usage limit and capacity table direction."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Solving a small zero-one knapsack."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[prefix-tally]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained that repeated words count, empty entries do not, and the empty prefix matches every word."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting prefixes in comma-separated text."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[quad-mark]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained the axis case and the mapping from signs to quadrants."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Classifying a point by coordinate signs."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[quorum-votes]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Preserved the strict numeric threshold for independently supplied counts, including votes greater than membership."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Checking a strict majority with integers."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[rank-gain]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified positions, score multipliers and a requested depth beyond the list length."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Computing a weighted sum over an available prefix."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[rect-span]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified separately normalizing each axis and the zero-area case."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Computing overlap of axis-aligned rectangles."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[rune-dial]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained the doubled running median and how to handle even counts."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Tracking a median as values arrive."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[rune-lineup]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified distinct positions with equal marks and the empty lineup."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Backtracking over distinguishable items."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[scrawl-edit]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined replacement, deletion and insertion including empty strings."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Computing edit distance."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[serial-check]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined unbroken task blocks and the empty schedule."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Detecting repeated nonconsecutive blocks."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[stale-tally]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified that only positions shared by both arrays are compared, matching the judge."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Comparing paired values by position."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[stem-harvest]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined proper prefixes, removed the contradiction about repeats, and explained the depth."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Finding the longest known prefix of a word."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[tide-table]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Made the strict drop and zero-based result explicit."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Scanning adjacent readings for a first match."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[token-scope]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified the expiry boundary and all-required membership in the toy check."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Checking set membership and a numeric deadline."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[rune-gap]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The schema allows thirty values including zeros. The reference enumerates both choices per position without memoization; thirty zero values leave both branches open throughout."]
+blocked_reason = "BLOCKED-reference-runtime: Use a bounded counting method and revalidate the judge before claiming the allowed range is supported. No pack files changed."
+verification = "Confirmed by comparing the schema and reference control flow; did not execute the exponential worst case."
+
+[summon-rite]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The schema allows thirty values and negative numbers. For an unreachable target the reference enumerates choices without memoization, with no bound better than exponential on valid inputs."]
+blocked_reason = "BLOCKED-reference-runtime: Use a bounded sum-reachability method and revalidate the judge before claiming the allowed range is supported. No pack files changed."
+verification = "Confirmed by comparing the schema and reference control flow; did not execute the exponential worst case."
+
+[token-window]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified how the window is shortened for short input and how a zero-width window is handled."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Sliding counters."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[top-marks]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained ties and why a negative score still counts if it is selected."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Sorting then summing a bounded prefix."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[triage-mark]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Replaced themed urgency with plain priority numbers; distinguished an index from a value."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "A stable minimum-index scan."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[twin-stems]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Resolved conflicting text about repeated entries in favor of distinct nonempty words."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Distinct proper-prefix relationships."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[vector-clock]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Documented the reference comparison over shared positions, including different list lengths."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Comparing two coordinates across each shared position."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[wall-span]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined rectangle area and explained ties and the remaining stack at end of input."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Finding a maximum rectangle with a monotonic stack."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[wild-lexicon]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified whole-word matching, deduplication, and valid empty pattern states."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Wildcard matching with a table of prefix matches."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[wrap-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Distinguished insertion order from recency; repeat arrivals do not reorder marks."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "FIFO eviction with duplicate detection."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[deadline-dial]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Documented the ignored unpaired final value and the finish-by deadline boundary."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Deadline-ordered greedy scheduling with a heap."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[drain-order]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Documented the ignored unpaired final value and the two sorting keys."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Lexicographic sorting of two-field records."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[meld-cost]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained that each merge charges the combined size and that the result can be merged again."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Greedy minimum-cost merging."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample and edge checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[mod-toll]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained nonnegative modulo for negative totals, including languages that return negative remainders."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Normalizing a remainder."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample and edge checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[sentry-gap]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined distinct marker placements, the empty placement, and impossible requests."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting spaced selections; a generalization of ward-spread."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample and edge checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[ward-spread]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined marker placements, adjacent positions and no-placement cases."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting selections with one mandatory gap; a special case of sentry-gap."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample and edge checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[word-ward]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Removed a misleading repetition rule for a yes-or-no test and distinguished exact word membership from prefix matching."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Exact membership after splitting input."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample and edge checks, and secret and hint scans passed. Independent batch oracle and separate review pending."

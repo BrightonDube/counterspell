@@ -1,17 +1,19 @@
 # The Equal Embers
 
 ## Task
-A hearth holds ember marks in a row, each a `1` or a `2`. A span is *balanced* when it holds as many ones as twos. Call `balanced_span(embers)` and return the length of the longest balanced span, as an integer. An empty hearth holds no balanced span and returns `0`.
+Write `balanced_span(embers)` to find the longest consecutive part of the list with an equal number of ones and twos. A consecutive part cannot skip any positions.
 
 ## Input
-A list of ember marks, each `1` or `2`.
+- `embers` (list of integers): every value is `1` or `2`.
 
 ## Output
-Return the length of the longest contiguous span with equal ones and twos, as an integer.
+Return the length of the longest balanced part. Return `0` if there is none, including when the list is empty.
 
 ## Examples
-`balanced_span([1, 2, 1, 1, 2])` returns `4`.
-The last four marks hold two ones and two twos; the whole row is unbalanced because a third one sits at the start.
+- `balanced_span([1, 2, 1, 1, 2])` returns `4`. The last four items contain two ones and two twos. The whole list has one extra one.
+- `balanced_span([1, 1, 1])` returns `0`. No part contains a two.
+- `balanced_span([2, 1])` returns `2`. The whole list contains one of each.
 
 ## Constraints
-The list has at most 40 marks. Each mark is `1` or `2`.
+- `0 <= len(embers) <= 40`
+- Each value is `1` or `2`.

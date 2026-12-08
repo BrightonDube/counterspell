@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Track which entry positions are reachable for each pattern position; `*` keeps the previous pattern position reachable and also opens the next one."
+text = "Split the string at the commas, ignore the empty entries, and remove repeated words. Then test each word on its own."
 
 [[hint]]
 rung = 2
-text = "A `*` may match the empty run — a pattern of only `*` matches every entry."
+text = "To test one word, think about which parts of the word the first part of the pattern can match."
 
 [[hint]]
 rung = 3
-text = "```\ndp[0][0] = True\nstar: dp[i][j] = dp[i][j - 1] or dp[i - 1][j]\nelse: dp[i][j] = p[j - 1] == w[i - 1] and dp[i - 1][j - 1]\n```"
+text = "Make a table where `d[i][j]` says whether the first `i` letters of the word match the first `j` characters of the pattern. A `*` can match nothing, which keeps the same word position, or it can take one more letter."
 
 [[hint]]
 rung = 4
-text = "Count the distinct entries whose match table ends true."
+text = "The empty prefix of a word matches an empty pattern prefix or one made entirely of stars. Empty entries still are not words. A nonempty word never matches an empty pattern. Read the result for the whole word and the whole pattern."

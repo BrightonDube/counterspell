@@ -7,7 +7,7 @@ concepts = ["systems", "caching", "queues", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 3
 function = "page_turn"
 returns = "int"
 comparator = "exact"
@@ -35,8 +35,8 @@ input = [[0, 1, 2, 0, 3, 1], 2]
 expected = 6
 
 [[samples]]
-input = [[0, 1, 0, 1], 2]
-expected = 2
+input = [[2, 6, 2, 5, 2], 2]
+expected = 4
 
 [[samples]]
 input = [[], 3]

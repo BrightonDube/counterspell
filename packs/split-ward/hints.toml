@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Track which positions of `s` are reachable: position 0 always is; position p is reachable when some entry ends there from a reachable start."
+text = "Work along `s` from the left. For each position in `s`, keep a yes or no: can the text before this position be cut into dictionary words?"
 
 [[hint]]
 rung = 2
-text = "Entries may repeat freely — the same entry can close many gaps."
+text = "Position 0 is always yes, because nothing is before it. From a yes position, try every word. If the word matches `s` starting there, the position at the end of the word is a yes too."
 
 [[hint]]
 rung = 3
-text = "```\nok = [True] + [False] * len(s)\nfor i in range(len(s) + 1): if ok[i]: for w in ws: if s.startswith(w, i): ok[i + len(w)] = True\nreturn 1 if ok[-1] else 0\n```"
+text = "```\nok = yes at position 0, no at every other position\nfor each position i that is yes: for each word w that matches `s` at i, set position i + len(w) to yes\nreturn 1 if the last position is yes, otherwise 0\n```"
 
 [[hint]]
 rung = 4
-text = "Answer `1` when the last position is reachable."
+text = "A word can be used many times, and the first word that fits may lead to a dead end, so try every word at every yes position. Ignore empty pieces between commas."

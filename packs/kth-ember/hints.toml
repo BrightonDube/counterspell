@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Order the marks, then read index `k - 1`."
+text = "Put the values in order without removing duplicates."
 
 [[hint]]
 rung = 2
-text = "Repeats keep ranks — never deduplicate; a short pile answers `-1`."
+text = "Rank starts at one, but list indices start at zero. Subtract one from the rank to get the index."
 
 [[hint]]
 rung = 3
-text = "```\nmarks = sorted(marks)\nreturn marks[k - 1] if 0 < k <= len(marks) else -1\n```"
+text = "```\nif the rank is invalid, return the missing-rank value\nsort the values\nread the corresponding zero-based index\n```"
 
 [[hint]]
 rung = 4
-text = "Return the mark or -1."
+text = "Check validity before indexing. In Python, a negative index can read from the end instead of reporting an invalid rank."

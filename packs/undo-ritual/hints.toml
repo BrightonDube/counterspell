@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Written runes behave like a stack — the last one standing is the one a `#` erases."
+text = "The last letter written is the first one a `#` removes. Which structure works that way?"
 
 [[hint]]
 rung = 2
-text = "Append runes; on `#` drop the last written rune if any is still standing."
+text = "Keep a stack of letters. Add each letter to the top. For a `#`, remove the top letter if there is one."
 
 [[hint]]
 rung = 3
-text = "```\non rune: append; on #:\n  drop the last if present\nanswer = what stands\n```"
+text = "Handle the delete character separately and check that the stack is nonempty before popping. Never put the delete character itself on the stack."
 
 [[hint]]
 rung = 4
-text = "Join the surviving runes at the end — a `#` on an empty page changes nothing."
+text = "At the end, join the letters in the stack from bottom to top to make the answer."

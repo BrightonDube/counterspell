@@ -1,17 +1,17 @@
 slug = "ember-words"
 title = "The Ember Words"
 status = "published"
-difficulty = "hard"
+difficulty = "medium"
 track = "strings"
-concepts = ["greedy", "recursion", "strings", "edge-cases"]
+concepts = ["recursion", "strings", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 3
 function = "word_break"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(len × embers) prefix reachability."
+complexity_note = "Prefix reachability checks each position against the allowed words and their lengths."
 
 [[params]]
 name = "text"
@@ -40,4 +40,8 @@ expected = 0
 
 [[samples]]
 input = ["aab", "a,ab"]
+expected = 1
+
+[[samples]]
+input = ["defg", "de,def,fg"]
 expected = 1

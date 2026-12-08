@@ -1,18 +1,23 @@
 # The Scrawl Edit
 
 ## Task
-A scrawl is mended one letter at a time — swap a glyph, drop one, or insert one. Call `edit_toll(first, second)` and return the fewest mends that turn the first scrawl into the second.
+You may change a string by one letter at a time. A change is one of these: replace one letter with another letter, delete one letter, or insert one letter. Write `edit_toll(first, second)` and return the fewest changes needed to turn `first` into `second`.
 
 ## Input
-`first` and `second` are the two scrawls, letters `a-z`.
+- `first` (string): only the letters `a` to `z`. It may be empty. At most `20` letters.
+- `second` (string): only the letters `a` to `z`. It may be empty. At most `20` letters.
 
 ## Output
-The fewest mends; equal scrawls need none.
+An integer: the fewest changes needed. It is `0` when the strings are equal.
+
+## Notes
+- Each of the three kinds of change counts as one.
+- Turning an empty string into another string takes one insert for each letter. Turning a string into an empty one takes one delete for each letter.
 
 ## Examples
-- `edit_toll("flame", "frame")` returns `1` — swap `l` for `r`.
-- `edit_toll("ember", "embers")` returns `1` — insert the `s`.
-- `edit_toll("kitten", "sitting")` returns `3`.
+- `edit_toll("flame", "frame")` returns `1`. Replace `l` with `r`.
+- `edit_toll("ember", "embers")` returns `1`. Insert `s` at the end.
+- `edit_toll("fable", "tablets")` returns `3`. Replace `f` with `t`, then add `t` and `s` at the end. Two insertions alone cannot remove the original `f`.
 
 ## Constraints
 - `0 <= len(first), len(second) <= 20`

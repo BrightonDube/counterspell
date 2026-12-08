@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "At each open cell the answer is the route count right plus the route count down."
+text = "Any route that has not reached the goal starts by moving either right or down."
 
 [[hint]]
 rung = 2
-text = "A bricked cell admits no route — return zero there and out of bounds."
+text = "An off-grid position or a blocked cell gives no routes. Once you reach an open goal cell, there is exactly one way to finish: stay there."
 
 [[hint]]
 rung = 3
-text = "```\ndef f(r, c):\n  if off-grid or grid[r][c] == 0: return 0\n  return 1 if last cell else f(r,c+1)+f(r+1,c)\n```"
+text = "Write a function that takes a position. After checking those base cases, add the outputs for the cell to the right and the cell below."
 
 [[hint]]
 rung = 4
-text = "Return the route count."
+text = "Start the function at the top-left. For larger grids, remember the result for each position so you do not compute it again."

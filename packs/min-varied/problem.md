@@ -1,19 +1,23 @@
 # The Varied Fragment
 
 ## Task
-A frieze is carved with the runes `a`, `b`, `c` and `d`. A fragment is varied when it holds at least one `a`, one `b` and one `c`. Call `shortest_varied(inscription)` and return the length of the shortest varied fragment, or `0` when no fragment holds all three.
+You are given a string made of the letters `a`, `b`, `c` and `d`. A fragment is a part of the string made of letters that are next to each other. Write `shortest_varied(inscription)` and return the length of the shortest fragment that contains at least one `a`, one `b` and one `c`. Return `0` if no fragment does.
 
 ## Input
-A string of `a`, `b`, `c` and `d` runes. It may be empty.
+- `inscription` (string): only the letters `a`, `b`, `c` and `d`. It may be empty. At most `40` letters.
 
 ## Output
-Return the length of the shortest contiguous fragment containing all of `a`, `b` and `c`, or `0` when none exists.
+An integer: the length of the shortest fragment that contains `a`, `b` and `c`, or `0` if there is none.
+
+## Notes
+- A fragment may contain `d`. It counts toward the length but does not satisfy any of the three required letters.
+- A fragment may contain more than one of each letter.
 
 ## Examples
-- `shortest_varied("abc")` returns `3`. The whole inscription is the only varied fragment.
-- `shortest_varied("aabbc")` returns `4`. The `abbc` fragment is the shortest that covers all three runes.
-- `shortest_varied("ddd")` returns `0`. No `a`, `b` or `c` ever appears.
+- `shortest_varied("abc")` returns `3` ΓÇö the whole string is the only fragment that has all three letters.
+- `shortest_varied("aabbc")` returns `4` ΓÇö the fragment `abbc` has all three letters. Shorter fragments such as `bbc` and `abb` each miss one letter.
+- `shortest_varied("ddd")` returns `0` ΓÇö there is no `a`, `b` or `c`.
 
 ## Constraints
-- The inscription has at most 40 runes.
-- Only the runes `a`, `b`, `c` and `d` appear.
+- `0 <= len(inscription) <= 40`
+- Every letter is `a`, `b`, `c` or `d`.

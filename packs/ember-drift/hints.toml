@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The lit embers must keep their order, so swapping ends for ends will not do."
+text = "Which values can you copy straight into the result without waiting to see the rest of the list?"
 
 [[hint]]
 rung = 2
-text = "Keep a write spot for the next lit ember and walk every mark once."
+text = "Read from left to right and collect the nonzero values. Keep count of the zeros you skip."
 
 [[hint]]
 rung = 3
-text = "```\nwrite each lit mark at the\n  next free spot; then\nfill the tail with dark\n```"
+text = "```\nfor each value: append it if nonzero; otherwise count it\nappend the zeros after the scan\n```"
 
 [[hint]]
 rung = 4
-text = "Build the answer with a write cursor that only accepts lit marks, counting dark marks as they pass; append one dark mark for each dark mark counted."
+text = "Check that the result is as long as the input. If all values are zero, you still need to return every one of them."

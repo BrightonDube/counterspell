@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Turn each scroll into position -> mark, then visit only the shared positions."
+text = "You only need the positions that appear in both lists. First turn each list into a lookup from position to value, so you can find the value for a position quickly."
 
 [[hint]]
 rung = 2
-text = "A dict per scroll does it: later rows overwrite earlier ones, then sum products over shared keys."
+text = "Use a dictionary for each list. Go through the entries in order and store each value under its position. If a position comes again, store the new value over the old one, so the last entry is the one that counts."
 
 [[hint]]
 rung = 3
-text = "```\nda = {p: m for p, m in a}\nreturn sum(da[p] * db[p] for p in da if p in db)\n```"
+text = "```\nfor each position in the first dictionary:\n  if the second dictionary also has it: total = total + (first value × second value)\n```"
 
 [[hint]]
 rung = 4
-text = "Rows are not promised sorted or unique — the dict handles both."
+text = "Do not multiply the lists entry by entry in the order they are written. The lists can be in a different order, have different lengths, or repeat a position. Match entries by position. An empty list gives a total of 0."

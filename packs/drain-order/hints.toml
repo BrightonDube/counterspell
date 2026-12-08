@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Pair urgency with id, then order the pairs by urgency first and id second."
+text = "Group the flat list into pairs: urgency and id."
 
 [[hint]]
 rung = 2
-text = "An equal urgency does not keep arrival order — the lower id pops first."
+text = "Order the pairs by urgency first. Lower urgency comes first."
 
 [[hint]]
 rung = 3
-text = "```\npairs = zip(events[0::2], events[1::2])\nreturn [i for _, i in sorted(pairs)]\n```"
+text = "When two pairs have the same urgency, order them by id. The lower id comes first."
 
 [[hint]]
 rung = 4
-text = "Return the drained id list."
+text = "After sorting, take the id from each pair, in order, to make the answer."

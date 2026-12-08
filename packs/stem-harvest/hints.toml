@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "For each distinct word, find the longest other word that is a proper prefix of it; add that word's length."
+text = "Split the string at the commas, ignore empty entries, and remove repeated words."
 
 [[hint]]
 rung = 2
-text = "Deduplicate first — a repeated entry still sits at one depth."
+text = "For one word, look at every other word. Which of them are a prefix of it, meaning the word starts with them?"
 
 [[hint]]
 rung = 3
-text = "```\nws = set(w for w in words.split(\",\") if w)\nreturn sum(max((len(o) for o in ws if o != w and w.startswith(o)), default=0) for w in ws)\n```"
+text = "Of those prefix words, take the longest one and use its length as the depth of the word. If there are none, the depth is zero."
 
 [[hint]]
 rung = 4
-text = "Return the depth total."
+text = "Add up the depths of all the different words. A word is never compared with itself."

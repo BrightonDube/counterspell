@@ -1,21 +1,26 @@
-// Test-only known-correct Java fixture for nook-cells.
 public class Solution {
     public static long nook_ways(long[][] grid) {
-        int h = grid.length;
-        int w = grid[0].length;
-        long[][] d = new long[h][w];
-        for (int i = 0; i < h; i += 1) {
-            for (int j = 0; j < w; j += 1) {
-                if (grid[i][j] == 0) {
-                    continue;
-                }
-                if (i == 0 && j == 0) {
-                    d[i][j] = 1;
+        int h = grid.length, w = grid[0].length;
+        if (grid[0][0] == 0 || grid[h - 1][w - 1] == 0) return 0;
+        long[] unused = new long[w];
+        long[] used = new long[w];
+        for (int y = 0; y < h; ++y) {
+            long lu = 0, lv = 0;
+            for (int x = 0; x < w; ++x) {
+                long u = unused[x] + lu, v = used[x] + lv;
+                if (y == 0 && x == 0) {
+                    unused[x] = 1;
+                } else if (grid[y][x] == 1) {
+                    unused[x] = u;
+                    used[x] = v;
                 } else {
-                    d[i][j] = (i > 0 ? d[i - 1][j] : 0) + (j > 0 ? d[i][j - 1] : 0);
+                    unused[x] = 0;
+                    used[x] = u;
                 }
+                lu = unused[x];
+                lv = used[x];
             }
         }
-        return d[h - 1][w - 1];
+        return unused[w - 1] + used[w - 1];
     }
 }

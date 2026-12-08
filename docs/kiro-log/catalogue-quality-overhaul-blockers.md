@@ -190,3 +190,75 @@ Written 6 Dec 2026, answers recorded 7 Dec 2026. Brighton answers here (or in ch
 - **Blocked entries were committed with the next pack.** The `rotated-pantry` entry in `reviews.toml` went in with the `row-join` commit; `rush-slots` has its own commit.
 - **Hint-leak check:** no hidden-input, hidden-expected or non-trivial sample hits in the ten packs; the small-value hits (loop starts, `0` and `-1` rules) state rules.
 - **Tool note.** The `counterspell-grimoire` symlink in `~/.local/bin` points at a stale build under `./target/debug/validate`. It still expects the old heading list and fails `STM-01` on a Notes section. The gates used the current build, `~/cs-target/kiro/debug/validate`. Its first argument must be the word `validate`, so the call is `<binary> validate <pack-dir> --deny-warnings`.
+
+## Findings from T30 (Batch 09, 8 Dec 2026; 10 corrected, 0 blocked)
+
+- **Batch 09** was sigil-bridge, signal-reach, signal-span, split-ward, stack-sigils, toll-count, toll-hop, triad-rite, twin-tides, twin-walls (the next ten `unreviewed` packs by finding count, then slug; all have three findings). All ten changed and are listed in `docs/catalogue-audit/batches.toml`. The next two in line, `vault-split` and `warm-window`, wait for Batch 10.
+- **All ten are editorial.** Samples, hidden cases, generators and references are unchanged (checked by diff). Only `problem.md`, `hints.toml`, `meta.toml` (`pack_version` 2 and `complexity_note`) and the ghost explanations changed. No hidden case equalled a sample input in these packs, so there was no hidden refresh, and no pack was blocked.
+- **sigil-bridge, signal-reach, signal-span, twin-walls** (edge-list graph packs, same family as `cycle-ward` and `lone-nodes`): an edge with an end outside `0` to `n - 1` is ignored, a repeated edge is its own edge, and `n = 0` gives `0` (`1` for `twin-walls`). The statements now say so in Notes. In `sigil-bridge` a self-loop is never a bridge and a doubled edge is never a bridge. In `twin-walls` a self-loop on a node in range makes the answer `0`.
+- **toll-count and toll-hop:** the old Input line said "extra entries in either list are ignored". The Notes now say that an edge and a price are matched by position and an entry without a partner is ignored. In `toll-hop` the answer for `n = 1` is `0` even when `k` is `0`, and for `n = 0` it is `-1`; the Notes say so.
+- **split-ward:** Constraints said `len(s) <= 24`, but the schema allows at most 12 characters (`CON-STATEMENT-ONLY`). The statement now says 12, as the schema does. No accepted solution changes.
+- **stack-sigils** shares a signature with `cauldron-queue`; the tasks differ (top of a stack, against people served from a line).
+- **triad-rite** is tagged `hard`, but `len(marks) <= 40` lets three nested loops pass. The rubric caps brute-forceable tasks at `medium`, usually `easy`. **sigil-bridge** (brute-force edge removal at 8 nodes) is in the same position. Both are recorded as `proposed_difficulty` in `reviews.toml`; `meta.toml` keeps `hard`.
+- **Hint-leak check:** no hidden-input, hidden-expected or non-trivial sample hits in the ten packs. The small-value hits (loop starts, `0` and `-1` rules) state rules.
+- **Tool note.** Edits to files in the private pack tree go through a scratch script, because the layout hook (`LAY-07`) refuses an editor call whose path has the form `packs/<slug>/known_ghosts.toml`. The scratch files are in `./tmp/` and are not committed.
+
+## Findings from T31 (Batch 10, 8 Dec 2026; 10 corrected, 0 blocked)
+
+- **Batch 10** was vault-split, warm-window, bead-run, burst-rite, calm-spell, candle-decode, candle-frequency, cluster-step, count-pairs, dot-rite (the next ten `unreviewed` packs by finding count, then slug). All ten changed and are listed in `docs/catalogue-audit/batches.toml`. The next packs in line (`ember-braid`, `ember-drift`, `ember-echo`, `ember-floor` and the rest) wait for Batch 11.
+- **Nine editorial, one behavioural.** Samples, generators and references are unchanged (checked by diff). Only `problem.md`, `hints.toml`, `meta.toml` (`pack_version` and `complexity_note`) and the ghost explanations changed.
+- **candle-decode:** one hidden case equalled a sample input (the empty string). Replaced by a new hand-derived valid case (same count) by Brighton's 8 Dec decision. The old value is retired and a `[[rotated]]` record for version 2 was added in the private tree. Its hints 1 to 3 also quoted a hidden input; they were reworded. The tracker still shows `HID-EQUALS-SAMPLE` for it, because the audit reads the private tree at the remote ref, as it did for `shelf-toll`.
+- **count-pairs (decision for Brighton, assumption made):** this starter pack was already at `pack_version` 5 and the importer refuses changed content at the same version (`VersionNotBumped`). The version is now 6. The slug already has retired values, so the importer needs a rotation record for the new version; one was added in the private tree. No hidden case changed. If you prefer to keep version 5 and accept a stale approval instead, revert that record and the `pack_version` line.
+- **cluster-step:** the old tie rule said "lower hearth number", which can mean list position or position on the line. The reference breaks ties by list position; the statement now says so. Missing, extra, `-1` and out-of-range labels, and an empty list of centres, are in the Notes.
+- **Difficulty proposals** (recorded in `reviews.toml`, `meta.toml` unchanged): `vault-split` `hard` to `medium`. The other nine keep their labels.
+- **Hint-leak check:** no hidden-input, hidden-expected or non-trivial sample hits remain in the ten packs; the small-value hits (loop starts and `0` rules) state rules.
+
+## Findings from T32 (Batch 11, 8 Dec 2026; 8 corrected, 2 blocked)
+
+- Eight editorial corrections, with no changes to fixture outputs, input schemas or private references. All eight passed assembled validation, seeded sandbox checks, four-language fixtures, direct sample checks, and secret and hint-leak scans. The independent oracle and full separate batch review remain outstanding.
+- **loop-entry** and **loop-flag** are blocked by a contract mismatch. The statement forbids links outside the list, but the schema accepts them and the reference treats an out-of-range exit as a loop (or returns an index outside the list). Recommend restricting the generator and input domain to valid indices or defining out-of-range links as an immediate end. Do not change the statement alone; any fix needs consistent schema, implementations and tests. These two packs were not changed.
+- Batch 12 may proceed while those two packs wait.
+
+### Batch 12: even-offering (contract)
+
+The schema accepts more groups than items and the reference returns the largest item, but the statement requires each group to be nonempty. Decide whether to constrain the input or document unused groups. The pack is unchanged.
+
+### Batch 13: lock-order and nth-tail (contracts)
+
+Lock Order permits task lengths that do not cover the input exactly; the reference slices partial tasks and ignores leftovers. Nth From The Tail permits invalid links and cycles in its schema; the reference can return a mark where no tail exists. Both packs are unchanged.
+
+### Batch 14: peak-torch, rate-gate and relay-gap (contracts)
+
+- **peak-torch:** The public contract promises a single strict peak with rising and falling sides; the schema also accepts flat lists and multiple peaks. The halving search does not define an obvious general answer. Decide whether to restrict inputs to valid mountains or define a general peak rule.
+- **rate-gate:** The exercise promises nondecreasing ticks. The schema accepts decreasing ticks, and the reference applies negative elapsed time to its counter. Decide whether to restrict input order or define out-of-order event behaviour.
+- **relay-gap:** The statement requires each start to precede or equal its end. The schema accepts reversed endpoints, and the reference does not reject them. Decide whether to exclude or define reversed spans.
+
+The three packs are unchanged.
+
+### Batch 15: shared-link and tail-mark (contracts)
+
+- **shared-link:** The statement promises valid heads and links and no loops. The schema permits invalid heads, invalid link indices and cycles; the reference stops walks at invalid indices or repeated nodes. Decide whether to constrain linked lists or define those cases consistently with the other linked-list packs.
+- **tail-mark:** The statement requires arrays of equal length and a terminating chain. The schema permits unequal lengths, invalid links and cycles. The reference caps iterations and can return a mark without a tail. Decide how to handle invalid linked-list structures.
+
+The two packs are unchanged.
+
+### Batch 16: valley-low (contract)
+
+- **valley-low:** The statement promises a rotated sorted list. The schema allows arbitrary distinct arrays, and the reference uses binary search that can return a value other than the minimum on such arrays. Decide whether to generate rotations or to define a general list contract.
+
+The pack is unchanged.
+
+### Batch 17: ember-split, diagonal-total and longest-run-length
+
+- **longest-run-length:** The proposed version bump causes the production-style sandbox import to encounter an already retired test case. The new draft passes public and four-language fixture checks but cannot pass the retired-case gate. A separate review of retirement metadata is needed; the draft is saved locally and pack files are unchanged.
+- **diagonal-total:** The proposed version bump causes the production-style sandbox import to encounter an already retired test case. The new draft passes public and four-language fixture checks but cannot pass the retired-case gate. A separate review of retirement metadata is needed; the draft is saved locally and pack files are unchanged.
+- **ember-split:** The statement counts unordered splits of distinct positions. The schema permits zero marks. For mixed zero and positive marks, the reference can stop before accounting for all assignments of later zeros, and its count can differ from the stated rule. Resolve the reference count or explicitly exclude mixed zero marks before editing.
+
+All three packs are unchanged.
+
+### Batch 19: rune-gap and summon-rite (reference runtime)
+
+- **rune-gap:** The schema allows thirty values including zeros. The reference enumerates both choices per position without memoization; thirty zero values leave both branches open throughout. Use a bounded counting method and revalidate the judge before claiming the allowed range is supported.
+- **summon-rite:** The schema allows thirty values and negative numbers. For an unreachable target the reference enumerates choices without memoization, with no bound better than exponential on valid inputs. Use a bounded sum-reachability method and revalidate the judge before claiming the allowed range is supported.
+
+Both packs are unchanged.

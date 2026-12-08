@@ -1,8 +1,8 @@
 ## Idea
-Precedence-graph acyclicity — the serialisability check behind schedules.
+Decide whether directed prerequisites contain a cycle. A self-rule is the smallest possible cycle.
 
 ## Why it is original
-The binding-rule wording, the cycle verdict and the graph cases were written for this pack.
+Directed cycle detection is a standard graph technique. This pack supplies its own task-prerequisite wording, examples and bounded inputs to teach why a cycle makes an ordering impossible.
 
 ## Patterns used
 DFS with a visiting colour, or topological peeling.

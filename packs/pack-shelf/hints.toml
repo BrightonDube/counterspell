@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "For each keepsake, a capacity either skips it or pays its weight and keeps it."
+text = "For each item you have two choices: leave it, or take it and use up its weight."
 
 [[hint]]
 rung = 2
-text = "Walk capacities high-to-low so no keepsake is counted twice."
+text = "Keep a table where `d[w]` is the best worth you can get using at most weight `w`. Start with every entry at zero."
 
 [[hint]]
 rung = 3
-text = "```\nd[cap+1] of zeros\nfor (w,v) in items: for i from cap down to w: d[i] = max(d[i], d[i-w]+v)\n```"
+text = "For each item, go through the weights from `cap` down to the item's weight. Set `d[w]` to the larger of its current value and `d[w - weight] + worth`."
 
 [[hint]]
 rung = 4
-text = "Return the best worth."
+text = "Process capacities from high to low so each update reads values from before the current item was added. Read the entry for the full capacity at the end."

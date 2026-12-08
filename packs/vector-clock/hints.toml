@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Compare componentwise — track whether a ever fell behind and whether it ever ran ahead."
+text = "Compare only the positions that exist in both lists. Ask at each position whether a is smaller or larger."
 
 [[hint]]
 rung = 2
-text = "One pass: flag less when a[i] < b[i], flag more when a[i] > b[i]. Both flags mean concurrent."
+text = "Keep two flags: one for whether `a` was smaller anywhere, and one for whether `a` was larger anywhere."
 
 [[hint]]
 rung = 3
-text = "```\nless = any(x < y for x, y in zip(a, b))\nmore = any(x > y for x, y in zip(a, b))\n```"
+text = "If both flags are set, neither list is before the other. If only one flag is set, one list is before the other. If neither is set, all compared counters match."
 
 [[hint]]
 rung = 4
-text = "less+more -> 2; less only -> -1; more only -> 1; neither -> 0."
+text = "Use the two flags to choose the corresponding outcome from the Output rules."

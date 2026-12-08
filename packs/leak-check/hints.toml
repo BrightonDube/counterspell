@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A leaked id is one present on both scrolls — duplicates count once."
+text = "Think about membership in both groups, not comparing list positions."
 
 [[hint]]
 rung = 2
-text = "Build a set of the train ids, then count the test ids that land inside it."
+text = "Put the IDs of one list into a set. A set holds each ID once, so repeats do not matter."
 
 [[hint]]
 rung = 3
-text = "```\nreturn len(set(train) & set(test))\n```"
+text = "Intersect the two sets and count the values in the intersection. If you only make one set, be sure not to count repeated matches from the other list."
 
 [[hint]]
 rung = 4
-text = "Counting aligned pairs instead of ids is the leak to avoid — order means nothing here."
+text = "An empty list has no common IDs with any other list, even if the other list contains repeats."

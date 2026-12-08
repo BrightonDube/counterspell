@@ -1,17 +1,23 @@
 # Twin Echoes
 
 ## Task
-The vault walls echo markings. Call `repeating_echoes(echoes)` and return how many distinct markings echo at least twice, as an integer. A marking that repeats still counts once, no matter how often it echoes. An empty list echoes nothing and returns `0`.
+You are given a list of numbers. Write `repeating_echoes(echoes)` and return how many different numbers appear in the list at least twice.
 
 ## Input
-A list of markings. Each marking is from `0` to `50`.
+- `echoes` (list of integers): the numbers. It may be empty. At most `40` items. Each is from `0` to `50`.
 
 ## Output
-Return the number of distinct markings that appear at least twice, as an integer.
+An integer: the number of different values that appear two or more times. It is `0` for an empty list.
+
+## Notes
+- Each value is counted once, however many times it repeats.
+- A value that appears only once is not counted.
 
 ## Examples
-`repeating_echoes([4, 1, 4, 2, 1])` returns `2`.
-Marking `4` echoes and marking `1` echoes. Marking `2` does not, so the count is two.
+- `repeating_echoes([4, 1, 4, 2, 1])` returns `2`. `4` appears twice and `1` appears twice. `2` appears once, so it is not counted.
+- `repeating_echoes([3, 3, 3])` returns `1`. `3` appears three times, but it is counted once.
+- `repeating_echoes([1, 2, 3])` returns `0`. Every number appears only once.
 
 ## Constraints
-The list has at most 40 markings. Each marking is from `0` to `50`.
+- `0 <= len(echoes) <= 40`
+- `0 <= echoes[i] <= 50`

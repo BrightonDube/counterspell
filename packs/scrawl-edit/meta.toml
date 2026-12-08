@@ -7,7 +7,7 @@ concepts = ["strings", "edge-cases", "recursion"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 3
 function = "edit_toll"
 returns = "int"
 comparator = "exact"
@@ -39,5 +39,5 @@ input = ["ember", "embers"]
 expected = 1
 
 [[samples]]
-input = ["kitten", "sitting"]
+input = ["fable", "tablets"]
 expected = 3

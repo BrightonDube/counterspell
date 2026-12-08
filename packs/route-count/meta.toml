@@ -7,7 +7,7 @@ concepts = ["graphs", "edge-cases", "counting", "systems"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 3
 function = "route_count"
 returns = "int"
 comparator = "exact"
@@ -39,5 +39,5 @@ input = [3, []]
 expected = 0
 
 [[samples]]
-input = [1, []]
-expected = 0
+input = [3, [[0, 7], [1, 0]]]
+expected = 1

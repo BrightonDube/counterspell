@@ -1,18 +1,25 @@
 # The Key Last
 
 ## Task
-A ledger keeps every write — the last row for a key is the value that stands. Call `key_last(rows, k)` and return the value of the last row carrying key `k`; an absent key answers `-1`.
+You are given a list of rows. Each row is a pair `[key, value]`. Write `key_last(rows, k)` and return the value in the last row whose key is `k`. If no row has the key `k`, return `-1`.
 
 ## Input
-`rows` lists `[key, value]` pairs with fields `0..30`; `k` runs `0..30`.
+- `rows` (list of pairs of integers): each `[key, value]` is one row. It may be empty. At most `20` rows. `0 <= key <= 30` and `0 <= value <= 30`.
+- `k` (integer): the key to look for. `0 <= k <= 30`.
 
 ## Output
-The latest value for `k`, or `-1` when `k` never appears.
+An integer: the value of the last row with the key `k`, or `-1` if no row has that key.
+
+## Notes
+- "Last" means the row that comes latest in the list, not the row with the largest value.
+- A value can be `0`. A `0` is a real value. Only a missing key gives `-1`.
 
 ## Examples
-- `key_last([[1, 5], [2, 7], [1, 9]], 1)` returns `9` — the second write stands.
-- `key_last([[1, 5], [2, 7], [1, 9]], 3)` returns `-1`.
-- `key_last([], 1)` returns `-1`.
+- `key_last([[1, 5], [2, 7], [1, 9]], 1)` returns `9`: rows 1 and 3 both have key `1`. The third row comes later, so its value `9` is returned.
+- `key_last([[1, 5], [2, 7], [1, 9]], 3)` returns `-1`: no row has key `3`.
+- `key_last([], 1)` returns `-1`: there are no rows.
 
 ## Constraints
-- `0 <= len(rows) <= 20` rows of `[key, value]` with `0 <= key, value <= 30`; `0 <= k <= 30`
+- `0 <= len(rows) <= 20`
+- `0 <= key <= 30` and `0 <= value <= 30` in every row
+- `0 <= k <= 30`

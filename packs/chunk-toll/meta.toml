@@ -3,15 +3,15 @@ title = "The Chunk Toll"
 status = "published"
 difficulty = "hard"
 track = "arrays"
-concepts = ["arrays", "math", "greedy", "edge-cases", "ai"]
+concepts = ["arrays", "prefixes", "math", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 3
 function = "chunk_toll"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(len tokens * w) prefix DP."
+complexity_note = "Dynamic programming on prefixes: keep the cheapest cost for each prefix. Time O(n * w), space O(n)."
 
 [[params]]
 name = "tokens"

@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Sort by arrival first — same arrivals keep the listed order, the engine waits through gaps."
+text = "The jobs are not always listed in order of arrival. First put them in order of arrival. If two jobs have the same arrival, keep the order they were listed in."
 
 [[hint]]
 rung = 2
-text = "Keep a clock: start = max(clock, arrival), then clock = start + burst and wait += start - arrival."
+text = "Keep a number `clock` for the time the machine is free. It starts at 0. For each job in order, its start time is the larger of `clock` and its arrival. Its waiting time is start minus arrival."
 
 [[hint]]
 rung = 3
-text = "```\njobs.sort(key=lambda j: j[0])\nclock = 0\nfor a, b in jobs: clock += b - min(0, a - clock)\n```"
+text = "```\nstart = max(clock, arrival); total = total + (start - arrival)\nclock = start + length\n```"
 
 [[hint]]
 rung = 4
-text = "Return the total wait."
+text = "The clock can jump forward when a job arrives after the machine is free. Do not just add the lengths together. Return `total` after the last job. An empty list gives 0."

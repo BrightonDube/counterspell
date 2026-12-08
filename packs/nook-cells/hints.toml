@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Blocked cells carry 0 ways — they kill every path through them."
+text = "Two routes can reach the same cell with different options left. What do you need to remember about each route?"
 
 [[hint]]
 rung = 2
-text = "A blocked start or end zeroes the whole nook."
+text = "Count separately the routes that have not used the allowance and the routes that have used it. A cell receives routes from above or from the left."
 
 [[hint]]
 rung = 3
-text = "```\nd[i][j] = 0 if grid[i][j] == 0\nelse (i==0 and j==0 ? 1 : d[i-1][j] + d[i][j-1])\nreturn d[-1][-1]\n```"
+text = "At an open cell, keep each incoming count in its group. At a blocked cell, keep only the routes that have not used the allowance, and put them in the used group."
 
 [[hint]]
 rung = 4
-text = "Return the crossing count."
+text = "Start with one route and the allowance unused. If the start or finish is blocked, return zero. Otherwise add both groups at the finish."

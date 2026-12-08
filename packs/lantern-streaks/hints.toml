@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Ask where the streak must end before you start counting."
+text = "Only the end of the list matters. Which lantern should you look at first?"
 
 [[hint]]
 rung = 2
-text = "Walk the row from the last lantern toward the first and stop when the streak breaks."
+text = "Start at the last lantern and move toward the first one, counting lit lanterns."
 
 [[hint]]
 rung = 3
-text = "```\nstart with an empty count\nwalk marks from the last\n  stop on dark, else add one\n```"
+text = "Stop counting at the first dark lantern, or when you run out of lanterns."
 
 [[hint]]
 rung = 4
-text = "Count backward from the final mark and add one per lit lantern; the first dark mark or the start of the list ends the run."
+text = "An empty list, or a list that ends in a dark lantern, has nothing to count. Make sure your loop handles both without an error."

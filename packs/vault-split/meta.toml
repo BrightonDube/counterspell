@@ -7,11 +7,11 @@ concepts = ["greedy", "edge-cases", "recursion", "counting"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "split_diff"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(len × sum) reachable table, best under half."
+complexity_note = "A table of reachable group sums up to half the total, updated once per number: O(len(marks) × total) time and O(total) space."
 
 [[params]]
 name = "marks"

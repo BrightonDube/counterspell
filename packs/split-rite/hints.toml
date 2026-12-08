@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Down entries are positions in the links list — build the surviving graph first, then walk it."
+text = "Only use a link whose position is not marked down and whose endpoints are both valid towers."
 
 [[hint]]
 rung = 2
-text = "Union each surviving link; then group towers by root and compare each group's size against n / 2."
+text = "Group the towers. Towers joined by working links, directly or through others, are in the same isle. Walk out from each tower you have not visited yet, or use a union-find."
 
 [[hint]]
 rung = 3
-text = "```\nkeep = [l for i, l in enumerate(links) if i not in set(down)]\n# union-find or BFS over keep\nsize > n - size  <=>  isle binds\n```"
+text = "Count how many towers each isle holds. A tower with no working link is an isle of its own."
 
 [[hint]]
 rung = 4
-text = "An isle binds only when its size strictly exceeds half of all towers — a perfect split binds none."
+text = "Test whether twice the size of an isle is greater than the total number of towers. At most one isle can meet that condition."

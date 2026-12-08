@@ -7,11 +7,11 @@ concepts = ["arrays", "math", "edge-cases", "ai"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "cluster_step"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(points * centroids) reassignment count."
+complexity_note = "For each point, compare its distance with every centre: O(len(points) × len(centroids)) time and O(1) extra space."
 
 [[params]]
 name = "points"

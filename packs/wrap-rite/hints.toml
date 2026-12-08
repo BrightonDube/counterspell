@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "An eviction only happens when a new mark meets a full ring — repeats and warm rings cost nothing."
+text = "Keep the marks in the ring in the order they were added, oldest first."
 
 [[hint]]
 rung = 2
-text = "Track residency oldest-first: miss + full ring → evict front, append, count."
+text = "When a mark arrives that is already in the ring, do nothing."
 
 [[hint]]
 rung = 3
-text = "```\nring = []\nfor m in marks:\n  if m not in ring: evict front if full; ring.append(m)\n```"
+text = "When a mark arrives that is not in the ring, check whether the ring already holds `b` marks. If it does, remove the oldest one and count one eviction. Then add the new mark at the end."
 
 [[hint]]
 rung = 4
-text = "Return the overwrite count."
+text = "A mark that is found in the ring does not move. Until the ring is full, adding a mark never evicts anything."

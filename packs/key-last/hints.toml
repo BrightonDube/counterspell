@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Walk in order and let each hit overwrite — the latest write survives."
+text = "The last match is about position in the list, not how large the value is."
 
 [[hint]]
 rung = 2
-text = "An absent key never writes; the answer is the -1 mark."
+text = "Go from the first row to the last. Keep one answer and replace it whenever the row has the key you want."
 
 [[hint]]
 rung = 3
-text = "```\nhit = -1\nfor key, v in rows: if key == k: hit = v\nreturn hit\n```"
+text = "Start with the missing-key result from the task. Compare the key of each row, not its value."
 
 [[hint]]
 rung = 4
-text = "Return the standing value, or -1."
+text = "Alternatively, scan from the end so you can stop at the first matching row you encounter."

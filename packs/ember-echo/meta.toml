@@ -7,7 +7,7 @@ concepts = ["strings", "recursion", "edge-cases", "counting"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 3
 function = "echo_len"
 returns = "int"
 comparator = "exact"
@@ -31,8 +31,8 @@ items = [
 ]
 
 [[samples]]
-input = ["abcde", "ace"]
-expected = 3
+input = ["mural", "burial"]
+expected = 4
 
 [[samples]]
 input = ["rune", "ember"]

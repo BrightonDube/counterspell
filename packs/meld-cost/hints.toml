@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Keep a heap of pile sizes; each step meld the two smallest and push the fused pile back."
+text = "Each meld makes a bigger pile, and the size of that pile is paid again in the next meld it joins. So small piles should be melded early."
 
 [[hint]]
 rung = 2
-text = "The fused pile melds on — its size counts in later costs too."
+text = "At each step, the cheapest meld is the one that joins the two smallest piles."
 
 [[hint]]
 rung = 3
-text = "```\nimport heapq; heapq.heapify(sizes); cost = 0\nwhile len(sizes) > 1: a, b = heapq.heappop(sizes), heapq.heappop(sizes); cost += a + b; heapq.heappush(sizes, a + b)\n```"
+text = "Keep the piles in a structure that lets you take out the smallest one quickly, such as a heap. Take out the two smallest, add their sizes to the total cost, and put the new pile back."
 
 [[hint]]
 rung = 4
-text = "Return the total cost."
+text = "A minimum heap gives you the smallest pile each time. Put the combined pile back after charging its size."

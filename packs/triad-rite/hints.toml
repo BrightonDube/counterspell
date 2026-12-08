@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Fix one candle and the rite becomes a pair rite on the candles after it."
+text = "Pick the first number of a group by its position `i`. Then you need two numbers after position `i` that add up to `quota` minus that number."
 
 [[hint]]
 rung = 2
-text = "For each fixed mark, weigh the ends of what remains and step toward the missing sum."
+text = "The list is sorted, so look for the two numbers with one marker at each end of the part that is left. If their sum is too small, move the left marker right. If it is too big, move the right marker left."
 
 [[hint]]
 rung = 3
-text = "```\nfor each mark, walk the ends\nof the rest; on a hit count\nrun times run of the ends\n```"
+text = "```\nfor each position i: need = quota - marks[i]; left = i + 1; right = the last position\nwhile left < right: too small, move left; too big, move right; equal, count the groups and move on\n```"
 
 [[hint]]
 rung = 4
-text = "Fix mark i, then walk left and right inward; when the pair hits the missing sum, count how many copies of each end mark stand there and multiply — unless both ends share one mark, where every pairing inside the run counts."
+text = "Equal numbers are the tricky part. If the two end numbers differ, count (copies at the left end) × (copies at the right end). If they are the same number, every pair of positions in that stretch counts. Positions make groups different, not values."

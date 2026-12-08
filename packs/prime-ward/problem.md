@@ -1,18 +1,22 @@
 # The Prime Ward
 
 ## Task
-A ward holds every prime number up to its cap. Call `prime_ward(n)` and return how many primes sit at or below `n`.
+A prime number is a whole number of at least `2` that has no divisor except `1` and itself. Write `prime_ward(n)` and return how many prime numbers are at most `n`.
 
 ## Input
-`n` is a whole number from `0` to `200000`.
+- `n` (integer): the limit. `0 <= n <= 200000`.
 
 ## Output
-The count of primes `p` with `2 <= p <= n`.
+An integer: the number of primes `p` with `2 <= p <= n`. It is `0` when `n` is below `2`.
+
+## Notes
+- `0` and `1` are not prime.
+- `2` is the smallest prime.
 
 ## Examples
-- `prime_ward(10)` returns `4` — `2, 3, 5, 7`.
-- `prime_ward(2)` returns `1`.
-- `prime_ward(1)` returns `0`.
+- `prime_ward(10)` returns `4`. The primes up to `10` are `2`, `3`, `5` and `7`.
+- `prime_ward(2)` returns `1`. `2` is prime.
+- `prime_ward(1)` returns `0`. `1` is not prime, so there are none.
 
 ## Constraints
 - `0 <= n <= 200000`

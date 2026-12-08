@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Colour each node one of two camps as you flood it; a neighbour already holding the same colour is a clash."
+text = "Think of the two groups as two colours. You need to give every node a colour so that the two ends of every edge have different colours."
 
 [[hint]]
 rung = 2
-text = "Restart the flood for every unvisited node — a split web can still split."
+text = "Start at a node and give it the first colour. Give all of its neighbours the other colour, then their new neighbours the first colour again, and so on."
 
 [[hint]]
 rung = 3
-text = "```\ncolour = [None]*n\nflood, assigning 1-colour[x] to new neighbours\nclash -> 0\n```"
+text = "```\ncolour = no colour for every node; for each node with no colour: give it colour 0, then walk outward, giving each new neighbour the other colour\nif a neighbour already has the same colour as the node you came from, return 0\nreturn 1 at the end\n```"
 
 [[hint]]
 rung = 4
-text = "Return `1` or `0`."
+text = "Some nodes may not be joined to the first one, so start again from every node that still has no colour. An edge from a node to itself can never work. Ignore edges with an end outside `0` to `n - 1`."

@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Every block can star as the canvas height — the question is how wide a run it can stretch across."
+text = "For any run of blocks, the canvas height is the height of its shortest block. The area is that height times the length of the run."
 
 [[hint]]
 rung = 2
-text = "Each block's best canvas ends at the first shorter block on either side, and a rising stack finds those edges in one pass."
+text = "At these sizes you can try every start and end and take the largest area. A faster idea: treat each block as the shortest block, and ask how far to the left and right it can stretch."
 
 [[hint]]
 rung = 3
-text = "```\npush while rising; a shorter\n  block resolves pops with\n  height times span\n```"
+text = "A block can stretch until it meets a block that is shorter than it, on each side. A stack of rising blocks finds these edges in one pass."
 
 [[hint]]
 rung = 4
-text = "Work once with a stack of rising blocks; when a shorter block arrives, each popped block knows its left and right bound."
+text = "Use a stack of indices with nondecreasing heights. When a shorter block arrives, each taller block popped from the stack can span from just after the new stack top to just before the new block. Resolve remaining positive heights at the end."

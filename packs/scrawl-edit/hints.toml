@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Equal letters mend free; otherwise the cheapest of drop-one, add-one or swap-one."
+text = "Instead of changing the whole string at once, compare prefixes. Matching final letters can be kept at no additional cost."
 
 [[hint]]
 rung = 2
-text = "The borders cost their length — mending an empty scrawl is all inserts."
+text = "If they differ, you can replace one letter, delete one letter from `first`, or insert one letter into `first`. Try all three and take the cheapest."
 
 [[hint]]
 rung = 3
-text = "```\nd[i][j] = min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+cost)\nreturn d[n][m]\n```"
+text = "Let `d[i][j]` be the fewest changes to turn the first `i` letters of `first` into the first `j` letters of `second`. Fill the table from small `i` and `j` to large."
 
 [[hint]]
 rung = 4
-text = "Return the mend count."
+text = "The edges of the table are the lengths: turning `i` letters into nothing takes `i` deletes, and turning nothing into `j` letters takes `j` inserts. The answer is the last cell."

@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "For each point, find the hearth index with the smallest distance — ties favour the lower index."
+text = "Handle one point at a time. For each point, find which centre is nearest. Then compare that centre's position in the list with the point's old label."
 
 [[hint]]
 rung = 2
-text = "abs(point - c) compared in order: keep the first index that wins so ties break low."
+text = "To find the nearest centre, compare the distance from the point to every centre. The distance is the difference of the two numbers without its sign. Go through the centres in order and only replace your choice when a centre is strictly nearer. Then a tie keeps the first centre."
 
 [[hint]]
 rung = 3
-text = "```\nbest = min(range(len(centroids)), key=lambda j: (abs(p - centroids[j]), j))\n# count when i >= len(labels) or labels[i] != best\n```"
+text = "```\nnearest = the first centre with the smallest distance to the point\nif the point has no label, or its label is not nearest: moved = moved + 1\n```"
 
 [[hint]]
 rung = 4
-text = "No hearths at all means every mark counts as moved; a missing label means the same."
+text = "Check two special cases before you look inside the lists. If there are no centres, every point moved. If a point has no label because `labels` is too short, that point moved too."

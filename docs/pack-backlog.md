@@ -285,7 +285,7 @@ Ten packs on linear DP: climb rites, toll stairs, calm gaps, ward rows, ring hau
 | calm-gaps | The Calm Gaps | easy | arrays |
 | ward-rows | The Ward Rows | easy | arrays |
 | ring-haul | The Ring Haul | medium | arrays |
-| candle-decode | The Candle Decode | medium | strings |
+| candle-decode | The Candle Cuts | medium | strings |
 | ember-slate | The Ember Slate | medium | arrays |
 | coin-rite | The Coin Rite | medium | arrays |
 | ember-words | The Ember Words | hard | strings |

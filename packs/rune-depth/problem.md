@@ -17,7 +17,7 @@ An integer: the number of items in the longest chain. It is `0` when `n` is `0`,
 ## Notes
 - If the same rule appears more than once, it counts once.
 - A rule with a number outside `0` to `n - 1` is ignored.
-- A rule `[a, a]` asks for an item to come before itself. That can never hold, so the answer is `0`.
+- A rule `[a, a]` whose number is from `0` to `n - 1` asks for an item to come before itself. That can never hold, so the answer is `0`. If `a` is outside that range, the rule is ignored, like any other rule with a number outside it.
 - If the rules go in a circle anywhere (for example `0` before `1`, and `1` before `0`), the answer is `0`, even if some other items form a long chain.
 - Items that no rule mentions are chains of one item.
 

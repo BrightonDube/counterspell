@@ -1,5 +1,5 @@
 slug = "lru-rite"
-title = "The Lru Rite"
+title = "The LRU Rite"
 status = "published"
 difficulty = "medium"
 track = "arrays"
@@ -7,7 +7,7 @@ concepts = ["systems", "caching", "simulation"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 3
 function = "lru_rite"
 returns = "int"
 comparator = "exact"
@@ -35,8 +35,8 @@ input = [[0, 1, 2, 0], 2]
 expected = 4
 
 [[samples]]
-input = [[0, 1, 0, 1], 2]
-expected = 2
+input = [[4, 8, 4, 9, 4], 2]
+expected = 3
 
 [[samples]]
 input = [[], 3]

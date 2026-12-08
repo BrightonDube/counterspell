@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Each glyph extends alone when it is not 0; the pair ending there extends too when it reads 10..26."
+text = "Think about the last piece of a cut. It is either the last digit alone, or the last two digits together. Count the ways for each choice and add the two counts."
 
 [[hint]]
 rung = 2
-text = "A leading or stranded 0 zeroes the run — pairs like 10 and 20 are the only zero pairs that survive."
+text = "Let `ways[i]` be the number of ways to cut the first `i` digits. Set `ways[0]` to 1. The last digit alone works when it is not `0`: add `ways[i - 1]`. The last two digits work when they make a number from ten to twenty-six: add `ways[i - 2]`."
 
 [[hint]]
 rung = 3
-text = "```\nd[0] = 1\nd[i] += d[i-1] if glyph != '0'\nd[i] += d[i-2] if 10 <= pair <= 26\n```"
+text = "```\nways[i] = 0\nif glyphs[i - 1] is not '0': ways[i] = ways[i] + ways[i - 1]\nif i >= 2 and glyphs[i - 2 .. i - 1] makes a number from ten to twenty-six: ways[i] = ways[i] + ways[i - 2]\n```\nHere `glyphs` counts from zero, so the last digit of the first `i` digits is `glyphs[i - 1]`."
 
 [[hint]]
 rung = 4
-text = "Return the decoding count."
+text = "A `0` can only be used as the second digit of a pair, so a `0` with no allowed pair makes that cut impossible. Only look at two digits when `i` is at least 2. Return `ways[n]` for a string of `n` digits. An empty string returns the starting value of `ways[0]`."

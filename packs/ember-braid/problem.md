@@ -1,18 +1,22 @@
 # The Ember Braid
 
 ## Task
-Two ember strands braid into one line when their letters interleave in order — each strand's letters must appear in the scrawl in their own sequence. Call `braid_ways(text, first, second)` and return `1` when the scrawl is exactly a braid of the two strands.
+Write `braid_ways(text, first, second)` to check whether `text` can be made by taking letters from `first` and `second`. At each step, take the next unused letter from either string. You must use every letter exactly once and keep the order of letters within each source string.
 
 ## Input
-`text` is the braided scrawl; `first` and `second` are the strands. Every letter is `a-z`.
+- `text` (string): the result to check.
+- `first` (string): the first source.
+- `second` (string): the second source.
 
 ## Output
-`1` when the braid holds exactly, `0` otherwise — including any length mismatch.
+Return `1` if the result is possible, or `0` otherwise. A length mismatch always returns `0`.
 
 ## Examples
-- `braid_ways("aabbcc", "abc", "abc")` returns `1`.
-- `braid_ways("aab", "a", "ab")` returns `1` — `a|ab` or `aa|b`.
-- `braid_ways("ab", "b", "a")` returns `1` — `b` then `a`.
+- `braid_ways("aabbcc", "abc", "abc")` returns `1`. Take one `a` from each source, then one `b` from each, then one `c` from each.
+- `braid_ways("aab", "a", "ab")` returns `1`. Take the first `a` from `first`, then take both letters of `second`.
+- `braid_ways("ab", "b", "a")` returns `1`. Take `a` from `second`, then `b` from `first`.
 
 ## Constraints
-- `0 <= len(text) <= 12`; `0 <= len(first), len(second) <= 6`
+- `0 <= len(text) <= 12`
+- `0 <= len(first), len(second) <= 6`
+- All letters are lowercase ASCII from `a` to `z`.

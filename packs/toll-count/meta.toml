@@ -7,11 +7,11 @@ concepts = ["graphs", "counting", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "toll_count"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(arcs) capped count."
+complexity_note = "One pass over the positions that exist in both lists: O(min(len(edges), len(weights))) time and O(1) extra space."
 
 [[params]]
 name = "edges"

@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "From each lantern, look forward for the first one strictly taller — equal height does not count."
+text = "For one lantern, look at the lanterns after it, one by one, until you find one that is strictly taller. Equal height does not count."
 
 [[hint]]
 rung = 2
-text = "Walk back to front keeping a stack of indices whose heights rise; each lantern pops what it towers over."
+text = "That works at these sizes. To avoid scanning again and again, go from the last lantern to the first, and keep a stack of positions to the right that could still be someone's answer."
 
 [[hint]]
 rung = 3
-text = "```\nwalk right to left\npop while top is not taller\nanswer = top - index or 0\n```"
+text = "For each lantern, remove from the top of the stack every position whose height is not taller than this lantern. The position left on top, if any, is the nearest taller lantern. Then push this lantern's own position."
 
 [[hint]]
 rung = 4
-text = "Whatever survives on the stack after popping is the nearest taller lantern — its index minus yours is the distance."
+text = "The distance is the top position minus this lantern's position. If the stack is empty, use the value the Output section gives."

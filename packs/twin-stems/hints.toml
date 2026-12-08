@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Keep only distinct words, then for each pair check whether the shorter is a proper prefix of the longer."
+text = "Split the string at the commas, ignore the empty entries, and remove repeated words."
 
 [[hint]]
 rung = 2
-text = "Identical entries are not a pair — the prefix must be strictly shorter."
+text = "Look at every pair of different words. Decide which of the two is shorter."
 
 [[hint]]
 rung = 3
-text = "```\nws = sorted(set(w for w in words.split(\",\") if w))\nfor i, a in enumerate(ws): for b in ws[i + 1:]: ans += b.startswith(a) and a != b\nreturn ans\n```"
+text = "The pair counts when the longer word starts with the shorter one."
 
 [[hint]]
 rung = 4
-text = "Return the pair tally."
+text = "Count each pair once, not twice. Two words that are the same are the same word, so they never form a pair."

@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The mark chooses its slot by mark % c, but what stays is the tag mark // c."
+text = "For each number, work out its slot and its tag with `%` and `//`."
 
 [[hint]]
 rung = 2
-text = "Keep one tag per slot; a hit needs the stored tag to equal the arriving tag."
+text = "Keep one stored tag for each slot. A slot that is empty has no tag yet."
 
 [[hint]]
 rung = 3
-text = "```\nslots = [-1] * c\nfor m in marks: line, tag = m % c, m // c\n  miss += slots[line] != tag; slots[line] = tag\n```"
+text = "If the stored tag in the slot equals the new tag, it is a hit. Otherwise it is a miss: add one to the count and store the new tag."
 
 [[hint]]
 rung = 4
-text = "Return the miss count."
+text = "Represent an empty slot with a marker that is distinct from every valid tag. This distinguishes a never-used slot from a stored tag at the bottom of the valid range."

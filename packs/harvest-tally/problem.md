@@ -1,17 +1,19 @@
 # The Harvest Tally
 
 ## Task
-Granary rows hold sacks, and `rows` lists the sack count of each row. The feast pairs every sack with every sack from a different row. Call `cross_pairs(rows)` and return the number of distinct cross-row sack pairs, as an integer. The tally may be very large. A granary with at most one row returns `0`.
+Write `cross_pairs(rows)` to count how many pairs of individual sacks come from different rows. The order of the two sacks does not matter, so count each pair once.
 
 ## Input
-A list of sack counts, one per row.
+- `rows` (list of integers): the number of sacks in each row.
 
 ## Output
-Return the number of distinct sack pairs drawn from different rows, as an integer.
+Return the count as an integer. A list with fewer than two rows returns `0`.
 
 ## Examples
-`cross_pairs([2, 3])` returns `6`.
-Each of the `2` sacks in the first row pairs with each of the `3` in the second.
+- `cross_pairs([2, 3])` returns `6`. Each of the two sacks in the first row can pair with each of the three in the second.
+- `cross_pairs([1, 1, 1])` returns `3`. Each pair of rows contributes one pair of sacks.
+- `cross_pairs([4, 0, 4])` returns `16`. Only the first and last rows contribute: four sacks times four sacks.
 
 ## Constraints
-The list has at most 200 rows. Each count is from `0` to `500`.
+- `0 <= len(rows) <= 200`
+- `0 <= rows[i] <= 500`

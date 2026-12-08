@@ -1,19 +1,23 @@
 # The Thrifty Pane
 
 ## Task
-A glazier cuts panes from a strip lettered with the runes `a`, `b` and `c`. A pane is thrifty when it shows at most two different runes. Call `longest_thrifty(pane)` and return the length of the longest thrifty pane.
+You are given a string that contains only the letters `a`, `b` and `c`. A substring is a part of the string made of letters that are next to each other. A substring is thrifty when it contains at most two different letters. Write `longest_thrifty(pane)` and return the length of the longest thrifty substring.
 
 ## Input
-A string of `a`, `b` and `c` runes. It may be empty.
+- `pane` (string): only the letters `a`, `b` and `c`. It may be empty. At most `40` letters.
 
 ## Output
-Return the length of the longest contiguous pane that uses at most two rune kinds.
+An integer: the length of the longest substring with at most two different letters. It is `0` for an empty string.
+
+## Notes
+- A substring with only one kind of letter is thrifty.
+- The substring has to be unbroken. You may not skip letters.
 
 ## Examples
-- `longest_thrifty("aabcc")` returns `3`. Both `aab` and `bcc` use two kinds; the whole strip uses three.
-- `longest_thrifty("aaa")` returns `3`. One kind is always thrifty.
-- `longest_thrifty("abcabc")` returns `2`. Every three-rune pane shows all three kinds.
+- `longest_thrifty("aabcc")` returns `3`. Both `aab` and `bcc` have two different letters. The whole string has three, so it is too long.
+- `longest_thrifty("aaa")` returns `3`. One kind of letter is always allowed, so the whole string works.
+- `longest_thrifty("abcabc")` returns `2`. Every three letters in a row show all three kinds, so the longest allowed substring has two letters.
 
 ## Constraints
-- The strip has at most 40 runes.
-- Only the runes `a`, `b` and `c` appear.
+- `0 <= len(pane) <= 40`
+- Only the letters `a`, `b` and `c` appear.

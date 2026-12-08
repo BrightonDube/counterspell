@@ -7,11 +7,11 @@ concepts = ["strings", "prefixes", "edge-cases", "tries"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "can_segment"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n * w) reachability steps over at most w entries."
+complexity_note = "A table with one entry per position of `s`, trying every word at each position: O(len(s) × number of words × word length) time and O(len(s)) space."
 
 [[params]]
 name = "words"

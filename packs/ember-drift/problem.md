@@ -1,16 +1,19 @@
 # The Ember Drift
 
 ## Task
-A shelf of ember marks carries `0` where an ember has gone dark. Call `drift_dark(marks)` and return the marks rearranged so every dark ember drifts to the end while the lit embers keep their order. An empty shelf returns an empty list.
+Write `drift_dark(marks)` to move every zero to the end of the list. Keep the nonzero numbers in their original relative order.
 
 ## Input
-A list of ember marks. `0` marks a dark ember; any other mark is lit.
+- `marks` (list of integers): the numbers to rearrange.
 
 ## Output
-Return the rearranged list: every lit mark first, in their original order, then every dark mark.
+Return the rearranged list. It has the same length and the same values as the input. An empty input returns an empty list.
 
 ## Examples
-`drift_dark([1, 0, 2, 0, 3])` returns `[1, 2, 3, 0, 0]`. The lit embers `1`, `2` and `3` keep their order; both dark embers drift to the end.
+- `drift_dark([1, 0, 2, 0, 3])` returns `[1, 2, 3, 0, 0]`. The nonzero numbers stay in order and both zeros move to the end.
+- `drift_dark([0, 0])` returns `[0, 0]`. There are no nonzero numbers to move ahead of the zeros.
+- `drift_dark([4, 5])` returns `[4, 5]`. There are no zeros to move.
 
 ## Constraints
-The list has at most 40 marks. Each mark is from `0` to `9`.
+- `0 <= len(marks) <= 40`
+- `0 <= marks[i] <= 9`

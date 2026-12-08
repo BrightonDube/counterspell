@@ -1,13 +1,13 @@
 slug = "warden-sums"
 title = "The Warden's Sums"
 status = "published"
-difficulty = "hard"
+difficulty = "medium"
 track = "arrays"
 concepts = ["arrays", "prefixes", "frequency-maps", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 3
 function = "ritual_spans"
 returns = "int"
 comparator = "exact"

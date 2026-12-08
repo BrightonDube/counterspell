@@ -1,5 +1,5 @@
 slug = "deepest-lex"
-title = "The Deepest Lex"
+title = "The Longest Word"
 status = "published"
 difficulty = "easy"
 track = "strings"
@@ -7,11 +7,11 @@ concepts = ["strings", "edge-cases", "counting"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 3
 function = "longest_word"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n) scan over the dictionary with O(1) extra space."
+complexity_note = "O(n) scan of the comma-separated string with O(1) extra space."
 
 [[params]]
 name = "words"

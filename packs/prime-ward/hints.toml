@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Mark every multiple of each prime from `p*p` upward — the unmarked numbers are the ward."
+text = "Testing every number up to `n` by trying divisors gets slow when `n` is large. Cross off numbers you know are not prime instead."
 
 [[hint]]
 rung = 2
-text = "Under 2 the ward is empty; 2 itself is prime."
+text = "Start with every number from `2` to `n` marked as possibly prime. Take the smallest number still marked: it is prime. Cross off its multiples."
 
 [[hint]]
 rung = 3
-text = "```\nsieve = all True\nfor p in 2..sqrt(n): if sieve[p]: clear multiples of p\ncount Trues in 2..n\n```"
+text = "You only need to do this for numbers whose square is at most `n`, and you can start crossing off at the square of each prime."
 
 [[hint]]
 rung = 4
-text = "Return the prime count."
+text = "Count the numbers still marked at the end. If `n` is below `2`, there is nothing to mark."

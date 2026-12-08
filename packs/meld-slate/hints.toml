@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Hold a finger on each front; take the smaller mark each step, then drain what is left."
+text = "Both lists are sorted, so the smallest number not yet used is at the front of one of them."
 
 [[hint]]
 rung = 2
-text = "Equal marks melt from either front — both copies land in the outflow."
+text = "Keep a position in each list. Compare the two front numbers and take the smaller one."
 
 [[hint]]
 rung = 3
-text = "```\ni = j = 0\nwhile i < len(a) and j < len(b): out.append(a[i] if a[i] <= b[j] else b[j]); step the side taken\nout += a[i:] + b[j:]\n```"
+text = "Move forward in the list you took from, and repeat. If the two front numbers are equal, take either one: both end up in the answer."
 
 [[hint]]
 rung = 4
-text = "Return the melded list."
+text = "When one list runs out, add everything that is left of the other list to the end."
