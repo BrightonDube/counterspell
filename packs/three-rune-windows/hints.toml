@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Every pane that starts at the same place and reaches past its first complete end is complete — count them in one step."
+text = "Count substrings by position, not by their text. The same letters at two different places count twice."
 
 [[hint]]
 rung = 2
-text = "For each start, find the earliest end that holds all three runes; everything from that end to the band's edge completes a pane, then move to the next start."
+text = "Fix a start position. The complete substrings from that start are those that end at or after the earliest end that holds all three letters."
 
 [[hint]]
 rung = 3
-text = "```\nfor each left:\n  find earliest covering right\n  total += n - right\n```"
+text = "So for each start, find that earliest end, and add the number of positions from it to the end of the string."
 
 [[hint]]
 rung = 4
-text = "A band missing any of the three runes completes zero panes."
+text = "A start that can never reach all three letters adds nothing. A string that lacks one of the letters has no complete substring."
