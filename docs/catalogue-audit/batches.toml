@@ -215,3 +215,17 @@ packs = [
   "thrifty-pane",
   "toll-stairs",
 ]
+
+# Batch 16: nine editorial corrections; one rotation contract blocker unchanged.
+[batch.batch-16]
+packs = [
+  "twin-echoes",
+  "undo-ritual",
+  "ward-rows",
+  "warden-sums",
+  "alloc-rite",
+  "candle-choices",
+  "chunk-toll",
+  "cover-pick",
+  "deepest-lex",
+]

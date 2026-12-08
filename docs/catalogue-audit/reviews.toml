@@ -2097,3 +2097,82 @@ change_class = "none"
 defects_found = ["The statement requires arrays of equal length and a terminating chain. The schema permits unequal lengths, invalid links and cycles. The reference caps iterations and can return a mark without a tail."]
 blocked_reason = "BLOCKED-contract: Decide how to handle invalid linked-list structures. No pack files changed."
 verification = "Confirmed against the statement, input schema and reference."
+
+[twin-echoes]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Distinguished repeat occurrences from distinct repeated values."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting frequencies and threshold crossings."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[undo-ritual]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained that deletion on empty text is ignored and cannot affect later typing."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Using a stack to model backspace."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[ward-rows]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained why order matters and why the empty row contributes one way."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting ordered tilings with dynamic programming."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[warden-sums]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified nonempty runs, positional counting and handling negative readings."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting target sums using prefix frequencies."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[alloc-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified first-fit scanning, skipped requests and zero-size requests."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Simulating sequential requests against free space."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[candle-choices]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified unordered selections, impossible choices and the empty selection."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Counting combinations with a recurrence."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[chunk-toll]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained the effective width, cost and exact prefix bounds."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Finding the lowest-cost partition of a sequence."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[cover-pick]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified the first-in-list tie rule and ignoring bits beyond the last tower."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Simulating greedy set coverage."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[deepest-lex]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified empty entries, repeated words and the final word."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Scanning comma-separated text for a maximum."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[valley-low]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The statement promises a rotated sorted list. The schema allows arbitrary distinct arrays, and the reference uses binary search that can return a value other than the minimum on such arrays."]
+blocked_reason = "BLOCKED-contract: Decide whether to generate rotations or to define a general list contract. No pack files changed."
+verification = "Confirmed against the statement, input schema and reference."

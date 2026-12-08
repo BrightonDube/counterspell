@@ -241,3 +241,9 @@ The three packs are unchanged.
 - **tail-mark:** The statement requires arrays of equal length and a terminating chain. The schema permits unequal lengths, invalid links and cycles. The reference caps iterations and can return a mark without a tail. Decide how to handle invalid linked-list structures.
 
 The two packs are unchanged.
+
+### Batch 16: valley-low (contract)
+
+- **valley-low:** The statement promises a rotated sorted list. The schema allows arbitrary distinct arrays, and the reference uses binary search that can return a value other than the minimum on such arrays. Decide whether to generate rotations or to define a general list contract.
+
+The pack is unchanged.
