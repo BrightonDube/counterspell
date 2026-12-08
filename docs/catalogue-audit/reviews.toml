@@ -1723,3 +1723,11 @@ defects_found = ["Reachability, cell types, and diagonal exclusion were not stat
 corrections = ["Rewrote the statement in plain language, explained each sample and replaced the hint ladder. Bumped pack version without changing sample data, schema, fixtures or private contents."]
 educational_value = "Charting cells reachable from a start in four directions."
 verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[grille-paths]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The start and end rules, route identity and one-cell case were not explicit; later hints were vague."]
+corrections = ["Rewrote the statement in plain language, explained each sample and replaced the hint ladder. Bumped pack version without changing sample data, schema, fixtures or private contents."]
+educational_value = "Counting right-or-down paths from smaller subproblems."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
