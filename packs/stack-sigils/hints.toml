@@ -4,7 +4,7 @@ text = "Think of a pile of cards. A number above `0` puts a card on top of the p
 
 [[hint]]
 rung = 2
-text = "Go through `ops` once, from left to right, and keep the pile in a list. For a number, add it to the end of the list. For a `0`, remove the last item of the list."
+text = "Go through `ops` once, from left to right, and keep the pile in a list. For a number, add it to the end of the list. For a `0`, remove the last item of the list, but only if the list has an item. If the list is empty, do nothing."
 
 [[hint]]
 rung = 3
