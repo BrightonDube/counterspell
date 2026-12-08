@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Each cell's cheapest toll is its own price plus the cheaper feeder — above or left."
+text = "Work out the cheapest cost to reach each cell. A cell can only be entered from the cell above it or the cell to its left, so its cheapest cost is its own cost plus the smaller of those two."
 
 [[hint]]
 rung = 2
-text = "The first row and column have only one feeder each."
+text = "The first row and the first column have only one cell that can lead into them. The top-left cell has none, so its cheapest cost is just its own cost."
 
 [[hint]]
 rung = 3
-text = "```\nd[0][0] = grid[0][0]\nd[i][j] = grid[i][j] + min(d[i-1][j] if i, d[i][j-1] if j)\nreturn d[-1][-1]\n```"
+text = "```\nd[0][0] = grid[0][0]\nd[i][j] = grid[i][j] + the smaller of d[i-1][j] (if there is a row above) and d[i][j-1] (if there is a cell to the left)\n```"
 
 [[hint]]
 rung = 4
-text = "Return the cheapest toll."
+text = "Fill `d` row by row, from the top-left. Return the value in the bottom-right cell of `d`."
