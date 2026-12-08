@@ -8,7 +8,7 @@ text = "Count a serving only when a `0` comes while at least one person is waiti
 
 [[hint]]
 rung = 3
-text = "```\nwaiting = 0; served = 0\nfor each event in ops:\n    if event > 0: waiting = waiting + 1\n    otherwise, if waiting > 0: waiting = waiting - 1 and served = served + 1\nafter the loop ends: return served\n```"
+text = "```\nwaiting = 0; served = 0\nfor each event in ops: if event > 0, waiting = waiting + 1; otherwise, if waiting > 0: waiting = waiting - 1 and served = served + 1\nafter the loop ends: return served\n```"
 
 [[hint]]
 rung = 4
