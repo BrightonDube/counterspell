@@ -18,9 +18,9 @@ An integer: the number of nodes, not counting node `0`, that can be reached by c
 - Node `0` is never counted. If `n` is zero, return `0` because there is no starting node.
 
 ## Examples
-- `hop_limit(5, [[0, 1], [1, 2], [2, 3], [3, 4]], 2)` returns `2` ΓÇö nodes `1` and `2` are 1 and 2 links from node `0`. Nodes `3` and `4` are 3 and 4 links away, which is too far.
-- `hop_limit(4, [[0, 1], [0, 2], [0, 3]], 1)` returns `3` ΓÇö all three other nodes are one link from node `0`.
-- `hop_limit(5, [[0, 1], [1, 2], [2, 3], [3, 4]], 0)` returns `0` ΓÇö with `ttl` of `0` the message cannot cross any link.
+- `hop_limit(5, [[0, 1], [1, 2], [2, 3], [3, 4]], 2)` returns `2`: nodes `1` and `2` are 1 and 2 links from node `0`. Nodes `3` and `4` are 3 and 4 links away, which is too far.
+- `hop_limit(4, [[0, 1], [0, 2], [0, 3]], 1)` returns `3`: all three other nodes are one link from node `0`.
+- `hop_limit(5, [[0, 1], [1, 2], [2, 3], [3, 4]], 0)` returns `0`: with `ttl` of `0` the message cannot cross any link.
 
 ## Constraints
 - `0 <= n <= 15`

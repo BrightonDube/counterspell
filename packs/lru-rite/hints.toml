@@ -1,6 +1,6 @@
 [[hint]]
 rung = 1
-text = "Track which page was used longest ago. When a page is found in memory it is used again right now, so it is no longer the oldest."
+text = "If memory is full, what information tells you which page should leave?"
 
 [[hint]]
 rung = 2
@@ -8,7 +8,7 @@ text = "Keep the pages in memory in a list, ordered from least recently used at 
 
 [[hint]]
 rung = 3
-text = "For each arriving page: if it is in the list, move it to the back. If it is not, count a miss, remove the front page first when the list already holds `f` pages, and then add the page at the back."
+text = "On a hit, move the page to the back of the list. On a miss, count it. If the list is full, remove its first page before adding the new one at the back."
 
 [[hint]]
 rung = 4

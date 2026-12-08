@@ -1,4 +1,4 @@
-# The Lru Rite
+# The LRU Rite
 
 ## Task
 A memory holds at most `f` pages. Pages arrive one at a time. If the arriving page is already in memory, nothing is loaded. If it is not, that is a miss: the page is loaded, and if memory is already full, the page that was used least recently is removed first. "LRU" means "least recently used". Write `lru_rite(pages, f)` and return the number of misses.
@@ -16,9 +16,9 @@ An integer from `0` to `len(pages)`: the number of arrivals whose page was not i
 - A page that was removed and arrives again is a miss again.
 
 ## Examples
-- `lru_rite([0, 1, 2, 0], 2)` returns `4` ΓÇö pages `0` and `1` are misses and fill memory. Page `2` is a miss, and `0` was used longest ago, so `0` is removed. Page `0` arrives again and is a miss.
-- `lru_rite([0, 1, 0, 1], 2)` returns `2` ΓÇö pages `0` and `1` are misses. The next `0` and `1` are already in memory.
-- `lru_rite([], 3)` returns `0` ΓÇö no pages arrive.
+- `lru_rite([0, 1, 2, 0], 2)` returns `4`: pages `0` and `1` are misses and fill memory. Page `2` is a miss, and `0` was used longest ago, so `0` is removed. Page `0` arrives again and is a miss.
+- `lru_rite([0, 1, 0, 1], 2)` returns `2`: pages `0` and `1` are misses. The next `0` and `1` are already in memory.
+- `lru_rite([], 3)` returns `0`: no pages arrive.
 
 ## Constraints
 - `0 <= len(pages) <= 24`

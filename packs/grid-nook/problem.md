@@ -14,9 +14,9 @@ An integer: the number of cells in the nook that contains the top-left cell. It 
 - Count each cell once.
 
 ## Examples
-- `nook_size([[1, 1], [0, 1]])` returns `3` ΓÇö the top row is open and the bottom-right cell is open below it. The bottom-left cell is blocked and is not counted.
-- `nook_size([[0, 1], [1, 1]])` returns `0` ΓÇö the top-left cell is blocked.
-- `nook_size([[1]])` returns `1` ΓÇö the grid is one open cell.
+- `nook_size([[1, 1], [0, 1]])` returns `3`: the top row is open and the bottom-right cell is open below it. The bottom-left cell is blocked and is not counted.
+- `nook_size([[0, 1], [1, 1]])` returns `0`: the top-left cell is blocked.
+- `nook_size([[1]])` returns `1`: the grid is one open cell.
 
 ## Constraints
 - `1 <= rows, cols <= 5`

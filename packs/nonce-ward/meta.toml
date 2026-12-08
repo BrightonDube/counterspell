@@ -1,13 +1,13 @@
 slug = "nonce-ward"
 title = "The Nonce Ward"
 status = "published"
-difficulty = "hard"
+difficulty = "medium"
 track = "matrices"
 concepts = ["streaming", "edge-cases", "counting", "systems"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 2
+pack_version = 3
 function = "nonce_ward"
 returns = "int"
 comparator = "exact"

@@ -1,13 +1,13 @@
 slug = "mask-rite"
 title = "The Mask Rite"
 status = "published"
-difficulty = "hard"
+difficulty = "medium"
 track = "math"
 concepts = ["bits", "counting", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 2
+pack_version = 3
 function = "mask_rite"
 returns = "int"
 comparator = "exact"

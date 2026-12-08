@@ -15,9 +15,9 @@ An integer: the number of messages whose nonce is at most the highest nonce an e
 - The first message from a sender is never a repeat, even if its nonce is `0`.
 
 ## Examples
-- `nonce_ward([[0, 1], [0, 2], [0, 2]])` returns `1` ΓÇö sender `0` sends `1`, then `2`, then `2` again. The last `2` is not higher than the highest so far, so it is a repeat.
-- `nonce_ward([[0, 1], [1, 1], [0, 2]])` returns `0` ΓÇö sender `1` has its own record, so its nonce `1` is not a repeat. Sender `0` goes from `1` to `2`, which is higher.
-- `nonce_ward([[0, 3], [0, 1]])` returns `1` ΓÇö after `3`, the nonce `1` is lower than the highest so far, so it is a repeat.
+- `nonce_ward([[0, 1], [0, 2], [0, 2]])` returns `1`: sender `0` sends `1`, then `2`, then `2` again. The last `2` is not higher than the highest so far, so it is a repeat.
+- `nonce_ward([[0, 1], [1, 1], [0, 2]])` returns `0`: sender `1` has its own record, so its nonce `1` is not a repeat. Sender `0` goes from `1` to `2`, which is higher.
+- `nonce_ward([[0, 3], [0, 1]])` returns `1`: after `3`, the nonce `1` is lower than the highest so far, so it is a repeat.
 
 ## Constraints
 - `0 <= len(msgs) <= 40`

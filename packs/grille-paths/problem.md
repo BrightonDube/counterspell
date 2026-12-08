@@ -16,9 +16,9 @@ An integer: the number of different routes from the top-left cell to the bottom-
 - If the grid is one open cell, the start and the end are the same cell. That is one route with no moves.
 
 ## Examples
-- `path_count([[1, 1], [1, 1]])` returns `2` ΓÇö the routes are right then down, and down then right.
-- `path_count([[1, 0], [1, 1]])` returns `1` ΓÇö the top-right cell is blocked, so the only route is down then right.
-- `path_count([[0, 1], [1, 1]])` returns `0` ΓÇö the start cell is blocked.
+- `path_count([[1, 1], [1, 1]])` returns `2`: the routes are right then down, and down then right.
+- `path_count([[1, 0], [1, 1]])` returns `1`: the top-right cell is blocked, so the only route is down then right.
+- `path_count([[0, 1], [1, 1]])` returns `0`: the start cell is blocked.
 
 ## Constraints
 - `1 <= rows, cols <= 5`
