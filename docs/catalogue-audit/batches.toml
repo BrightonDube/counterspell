@@ -61,3 +61,18 @@ packs = [
   "count-below",
   "cover-span",
 ]
+
+# Batch 05: the ten below were corrected (none blocked).
+[batch.batch-05]
+packs = [
+  "cycle-ward",
+  "deepest-ember",
+  "depend-rite",
+  "double-book",
+  "drift-alarm",
+  "ebb-road",
+  "ember-edges",
+  "ember-grid",
+  "ember-index",
+  "ember-isles",
+]
