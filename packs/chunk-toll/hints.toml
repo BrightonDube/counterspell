@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "dp[i] is the cheapest toll covering the first i tokens."
+text = "Work from the start of the list. What is the cheapest cost to cut only the first `i` items?"
 
 [[hint]]
 rung = 2
-text = "Each cut ends a chunk: dp[i] = min over j in [i-w, i) of dp[j] + base + spread(tokens[j..i])."
+text = "For the first `i` items, the final chunk runs from index `j` through index `i - 1`. Choose `j` so the chunk does not exceed the width limit."
 
 [[hint]]
 rung = 3
-text = "```\nw = max(w, 1)\ndp = [0] + [10**18] * n\nfor i in 1..n: for j in max(0, i-w)..i-1: dp[i] = min(dp[i], dp[j] + base + max(tokens[j:i]) - min(tokens[j:i]))\n```"
+text = "The cheapest cost for the first `i` items is the smallest over all allowed `j` of: the cheapest cost for the first `j` items plus the cost of the last chunk."
 
 [[hint]]
 rung = 4
-text = "An empty stream pays nothing; a forbidden width still cuts singles."
+text = "Start with the cost for the empty prefix. Use the effective width from the task, then fill the table in increasing order and read the entry for the full list."
