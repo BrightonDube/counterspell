@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "First fit: scan slots in order, take the first with room, shrink it — do not restore."
+text = "Go through the requests in order. For each one, look at the blocks from the first to the last."
 
 [[hint]]
 rung = 2
-text = "A request of 0 always finds a home — every slot fits it, including size-0 slots."
+text = "Maintain the current free space in each block. A granted request updates that block and does not affect any of the others."
 
 [[hint]]
 rung = 3
-text = "```\nfor r in reqs:\n  for i, b in enumerate(blocks):\n    if b >= r: blocks[i] -= r; granted += 1; break\n```"
+text = "After granting a request, stop scanning blocks for that request. After a rejection, start the next request from the beginning as usual."
 
 [[hint]]
 rung = 4
-text = "Return the granted count."
+text = "Compare with at least, not strictly more than, the requested space. With no blocks there is never a place to grant a request."
