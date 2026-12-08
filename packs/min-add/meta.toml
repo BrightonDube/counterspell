@@ -7,11 +7,11 @@ concepts = ["strings", "stacks", "counting", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "fewest_inserts"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n) time for one pass over the runes and O(1) extra space for the two counts."
+complexity_note = "One pass over the characters with two counters: O(n) time and O(1) extra space."
 
 [[params]]
 name = "inscription"
