@@ -750,3 +750,21 @@ corrections = [
 proposed_difficulty = "easy"
 educational_value = "Checking that one key maps to one value with a dictionary."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[double-book]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`wax seals`, `marks`, `keepers`, `holds`) and the Task sentence was hard to follow. The Output said only \"the most seals alive at one mark\" (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "Constraints said `a <= b` for every span. The schema draws the two numbers independently, so generated hidden cases contain spans with `a > b`. The reference does not ignore such a span: its end event comes before its start event, so it lowers the running total in between. A solution that follows the tidy contract can disagree with the reference there. The exact event method is short, so the statement now states it.",
+  "`DUP-SAME-CONTRACT` is a signature match with several interval packs; the tasks differ.",
+  "Difficulty is `hard`, but the task is a sorted event sweep with small limits. The rubric would call it `medium`. The recorded value is a proposal; `meta.toml` keeps `hard`.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language as a room-booking task: Task, Input with type and range, Output, Notes (a shared time collides, the four-step event method, the `a > b` case), Examples with a plain reason each, Constraints that match the schema. The false Constraint `a <= b` is removed.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["intervals", "sweep-line"]
+educational_value = "The event sweep for the maximum overlap of intervals, and the rule for which event goes first at a tie."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

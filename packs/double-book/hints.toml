@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Sweep marks: a start adds a keeper, an end frees one — but a start at mark m collides with a hold ending at m."
+text = "The fewest rooms you need equals the largest number of bookings that are active at the same time."
 
 [[hint]]
 rung = 2
-text = "Apply starts before ends at the same mark; the peak count is the answer."
+text = "Turn each booking into two events: one when it starts and one when it ends. Walk through the events in time order and keep a running count of rooms in use. The Notes say which event goes first when two events have the same time."
 
 [[hint]]
 rung = 3
-text = "```\nevents: (a,+1), (b,-1); sort by mark, starts first\nbest = max running sum\n```"
+text = "```\nevents = (a, +1) and (b, -1) for each booking, sorted by time with starts first\ntotal = 0; best = 0\nfor each event: total = total + change; best = max(best, total)\n```"
 
 [[hint]]
 rung = 4
-text = "Return the keeper count."
+text = "Start `best` at `0` so that an empty list gives `0`. Return `best` after the last event."
