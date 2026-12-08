@@ -7,11 +7,11 @@ concepts = ["recursion", "counting", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "decode_ways"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(len) prefix counts over one- and two-glyph steps."
+complexity_note = "One table of cut counts, filled left to right and looking back one or two digits: O(len(glyphs)) time and space."
 
 [[params]]
 name = "glyphs"

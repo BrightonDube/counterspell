@@ -1619,3 +1619,21 @@ proposed_difficulty = "easy"
 proposed_concepts = ["strings", "scanning"]
 educational_value = "Finding the longest piece between separators with one pass and a running length."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[candle-decode]
+review_status = "corrected"
+change_class = "behavioural"
+defects_found = [
+  "The statement was themed (`glyph`, `line`, `stuck on a 0`) and thin. It did not say what a piece is, that a piece cannot start with `0`, or that `1|2` and `12` are different cuts (`CON-STATEMENT-ONLY`).",
+  "One hidden case equalled a sample input (`HID-EQUALS-SAMPLE`).",
+  "Hints rungs 1 to 3 quoted the full input of a hidden case (`hidden-input`).",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (a piece is defined once): Task, Input with type and range, Output, Notes (empty string, no piece starts with 0, two-digit range, different cuts), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 3 ghost explanations were reworded.",
+  "Hidden refresh by Brighton's 8 Dec decision: the hidden case that equalled a sample input was replaced by a new hand-derived valid case (same count). The old value is retired and a `[[rotated]]` record for version 2 was added in the private tree. The generated hidden cases are drawn again after the rotation record. The hints no longer quote a hidden input. The contract, reference and samples are unchanged.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["strings", "dynamic-programming", "counting"]
+educational_value = "Counting the ways to cut a digit string into allowed pieces with a table that looks back one or two digits."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
