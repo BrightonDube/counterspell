@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Every mark is positive, so a run that overflows the quota can only shrink from its left end to fit."
+text = "Every number is positive. If a block adds up to more than `quota`, the only way to bring the sum down is to remove items, and the block stays next to each other if you remove from its left end."
 
 [[hint]]
 rung = 2
-text = "Grow the right end adding marks; while the sum tops the quota, subtract marks leaving at the left. Each settled window is the longest ending at that right."
+text = "Use a window with a left end and a right end. Move the right end forward one item at a time and add that item. While the sum is more than `quota`, remove the item at the left end and move the left end forward."
 
 [[hint]]
 rung = 3
-text = "```\ntotal += marks[right]\nwhile total > quota: total -= marks[left]; left += 1\nbest = max(best, right - left + 1)\n```"
+text = "```\nfor each right: total = total + marks[right]\n    while total > quota: total = total - marks[left]; left = left + 1\n    best = max(best, right - left + 1)\n```"
 
 [[hint]]
 rung = 4
-text = "A mark heavier than the quota can never sit in any run — the window slides past it."
+text = "An item that is bigger than `quota` cannot be in any block, so the window moves past it and becomes empty. Return `best`."

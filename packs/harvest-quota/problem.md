@@ -1,20 +1,29 @@
 # The Harvest Quota
 
 ## Task
-A picker may keep any unbroken run of marked vines, but the run's marks must add to no more than the `quota`. Call `longest_harvest(marks, quota)` and return the length of the longest run the picker may keep.
+You are given a list of positive numbers and a limit called `quota`. Choose a block of numbers that sit next to each other in the list. The numbers in the block must add up to at most `quota`.
+
+Write `longest_harvest(marks, quota)`. Return the largest number of items that such a block can have.
 
 ## Input
-A list of vine marks and a quota. Each mark is at least `1` and at most `9`.
+- `marks` (list of integers): the numbers, in order. It may be empty. At most `40` items. `1 <= marks[i] <= 9`.
+- `quota` (integer): the limit for the sum of the block. `0 <= quota <= 100`.
 
 ## Output
-Return the length of the longest contiguous run whose marks sum to at most `quota`, or `0` when no run fits.
+An integer: the length of the longest block of neighbouring items whose sum is at most `quota`. It is `0` when no single item fits, and also when `marks` is empty.
+
+## Notes
+- The items in the block must be next to each other. You cannot skip items.
+- "At most `quota`" means a block whose sum is exactly `quota` is allowed.
+- Every number is at least `1`, so a longer block always has a bigger sum than a shorter block inside it.
+- The answer is a length, not a sum and not a position.
 
 ## Examples
-- `longest_harvest([2, 1, 3, 1], 5)` returns `3`. The last three vines sum to `5`.
-- `longest_harvest([9], 8)` returns `0`. The only vine is too heavy alone.
-- `longest_harvest([1, 1, 1], 3)` returns `3`. The whole row fits the quota.
+- `longest_harvest([2, 1, 3, 1], 5)` returns `3` — the last three items `1, 3, 1` add up to `5`. No block of `4` items fits, because `2 + 1 + 3 + 1 = 7`.
+- `longest_harvest([9], 8)` returns `0` — the only item is `9`, which is more than `8`, so no block fits.
+- `longest_harvest([1, 1, 1], 3)` returns `3` — the whole list adds up to `3`, which is allowed.
 
 ## Constraints
-- The row holds at most 40 marks.
-- Each mark is between `1` and `9`.
-- The quota is between `0` and `100`.
+- `0 <= len(marks) <= 40`
+- `1 <= marks[i] <= 9`
+- `0 <= quota <= 100`

@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Follow `nxt` from index `0` until it hands you `-1`; count each step."
+text = "Start at index `0`. Look up `nxt[i]` to find the next cell. Count each cell you stand on, until the link is `-1`."
 
 [[hint]]
 rung = 2
-text = "Cells the walk never reaches are not part of the chain — do not count the array's length."
+text = "Do not count the length of the list. Cells that the walk never reaches are not part of the chain."
 
 [[hint]]
 rung = 3
-text = "```\ni, count = 0, 0\nwhile i != -1:\n    count += 1; i = nxt[i]\n```"
+text = "```\ni = 0; count = 0\nwhile i is a position in the list: count = count + 1; i = nxt[i]\n```"
 
 [[hint]]
 rung = 4
-text = "Return the count once `i` is `-1`."
+text = "Check that `i` is between `0` and `len(nxt) - 1` before you read `nxt[i]`. Stop counting at `len(nxt) + 1` cells so that a loop cannot run forever. Return the count."

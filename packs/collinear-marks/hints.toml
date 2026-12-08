@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A point sits on the line when its vector from the first mark crosses the anchor vector to zero — no division needed."
+text = "Call the first two points `(x0, y0)` and `(x1, y1)`. Look at the cases with no line before you do anything else."
 
 [[hint]]
 rung = 2
-text = "Coincident first marks define no direction at all; check for that before measuring."
+text = "You can test whether a point is on the line using only multiplication. No division is needed."
 
 [[hint]]
 rung = 3
-text = "```\ndx = x1 - x0; dy = y1 - y0\non-line iff (x - x0) * dy == (y - y0) * dx\n```"
+text = "```\ndx = x1 - x0; dy = y1 - y0\npoint (x, y) is on the line when (x - x0) * dy == (y - y0) * dx\n```"
 
 [[hint]]
 rung = 4
-text = "Return the on-line count, or -1 when the line is undefined."
+text = "Count every point that passes the test, including the first two. Return `-1` when there are fewer than two points or when the first two points are equal."

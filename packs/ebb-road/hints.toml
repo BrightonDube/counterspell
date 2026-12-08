@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Relax every arc n-1 times; an arc that still relaxes after that sits on or past a negative ring."
+text = "Keep the lowest cost found so far for each node. Go through every edge. When using an edge gives its end node a lower cost, update that node. Repeat this `n - 1` times."
 
 [[hint]]
 rung = 2
-text = "Only rings that reach the target matter — a paying ring off the route is no threat."
+text = "After that, if an edge can still lower a cost, it is on or after a negative cycle. Only a cycle that you can reach from node `0` and that can reach node `n - 1` changes the answer."
 
 [[hint]]
 rung = 3
-text = "```\nrelax n-1 times\nmark nodes still relaxable or marked-reachable, n more passes\nmarked target -> the ring sentinel\n```"
+text = "```\ncost[0] = 0; repeat n - 1 times: for each usable edge (a, b, w) with cost[a] known: cost[b] = min(cost[b], cost[a] + w)\nrepeat n times: mark b if the edge can still lower cost[b], or if a is marked\nif n - 1 is marked: return the endless-gain value, else return cost[n - 1] (or the unreachable value if it is unknown)\n```"
 
 [[hint]]
 rung = 4
-text = "Return the toll, the no-road sentinel, or the ring sentinel."
+text = "Skip any edge that has an end outside `0` to `n - 1`, and use only as many edges as there are weights. Return the unreachable value when `n` is `0`."

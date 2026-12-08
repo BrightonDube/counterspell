@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The answer equals the position where `toll` would first fit — everything before it is strictly smaller."
+text = "The list is sorted, so the items smaller than `toll` are all at the start of the list. The answer is the position of the first item that is not smaller than `toll`."
 
 [[hint]]
 rung = 2
-text = "Run a lower-bound walk: skip marks below the toll, fold onto marks at or past it."
+text = "You can loop over the list and count. To be faster, use binary search: look at the middle item and throw away the half that cannot hold the answer."
 
 [[hint]]
 rung = 3
-text = "```\nif marks[mid] < toll:\n    lo = mid + 1\nelse: hi = mid\n```"
+text = "```\nlo = 0; hi = len(marks)\nwhile lo < hi: mid = (lo + hi) // 2\n    if marks[mid] < toll: lo = mid + 1, otherwise hi = mid\n```"
 
 [[hint]]
 rung = 4
-text = "Return `lo` itself; it already counts the smaller marks."
+text = "When the loop ends, `lo` is the number of items smaller than `toll`. Return `lo`."

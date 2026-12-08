@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A lone branch means exactly one child slot holds a real index — one `-1`, one child."
+text = "For each node you reach, look at its two child slots. The node counts when exactly one of them holds a real child."
 
 [[hint]]
 rung = 2
-text = "Check `left[i] == -1` against `right[i] == -1` with xor-style logic at each visited node."
+text = "Ask two yes-or-no questions: does the node have a left child, and does it have a right child? The node counts when the two answers are different."
 
 [[hint]]
 rung = 3
-text = "```\nlo = left[i] != -1; hi = right[i] != -1\nif lo != hi:\n    count += 1\n```"
+text = "```\nhas_left = left child is a real node; has_right = right child is a real node\nif has_left != has_right: count = count + 1\n```"
 
 [[hint]]
 rung = 4
-text = "Return the count after the walk finishes."
+text = "Walk down from node `0` with a stack and skip nodes you have already visited. A child index outside `0` to `len(vals) - 1` is not a real node. Return `count` when the stack is empty."

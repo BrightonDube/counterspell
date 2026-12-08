@@ -71,12 +71,16 @@ class HintLeakCheckTest(unittest.TestCase):
     def test_a_sample_output_quoted_as_a_token_is_flagged_with_slug_rung_and_kind_only(self):
         world = World(self)
         world.add("demo-a", [41], ["Nudge.", "The answer for the first sample is 41 here.", "Pseudo-code."])
-        code, out, _ = world.run()
+        code, out, err = world.run()
         self.assertEqual(code, 1)
-        self.assertIn("demo-a rung 2 sample-expected\n", out)
-        self.assertNotIn("41 here", out)
-        self.assertNotIn("rung 1", out)
-        self.assertNotIn("rung 3", out)
+        self.assertEqual(
+            out,
+            "demo-a rung 2 sample-expected\n"
+            "checked 1 packs; 1 hits in 1 packs; sample-expected 1, sample-expected-small 0, "
+            "hidden-input 0, hidden-expected 0\n"
+            "1 packs had no private hidden.toml, so only the sample check ran for them\n",
+        )
+        self.assertEqual(err, "")
 
     def test_a_value_inside_a_longer_number_is_not_a_match(self):
         world = World(self)
@@ -181,6 +185,68 @@ class HintLeakCheckTest(unittest.TestCase):
         code, _, err = world.run("--slugs", "nope")
         self.assertEqual(code, 2)
         self.assertNotIn("41", err)
+
+
+    def test_a_value_inside_one_argument_does_not_count_as_another_argument(self):
+        world = World(self)
+        world.add("demo-a", [5], ["Try coins [1, 2]."], hidden=[([[1, 2], 2], 7)])
+        code, out, _ = world.run()
+        self.assertEqual(code, 0)
+        self.assertNotIn("rung 1 hidden-input", out)
+        world2 = World(self)
+        world2.add("demo-b", [5], ["Try coins [1, 2] with the amount 2."], hidden=[([[1, 2], 2], 7)])
+        code, out, _ = world2.run()
+        self.assertEqual(code, 1)
+        self.assertIn("demo-b rung 1 hidden-input\n", out)
+
+    def test_the_rest_of_a_longer_number_does_not_count_as_another_argument(self):
+        world = World(self)
+        world.add("demo-a", [5], ["The total here is -23."], hidden=[([-2, 3], 7)])
+        code, out, _ = world.run()
+        self.assertEqual(code, 0)
+        self.assertNotIn("rung 1 hidden-input", out)
+        world2 = World(self)
+        world2.add("demo-b", [5], ["Start at -2 and move 3."], hidden=[([-2, 3], 7)])
+        code, out, _ = world2.run()
+        self.assertEqual(code, 1)
+        self.assertIn("demo-b rung 1 hidden-input\n", out)
+
+    def test_a_hint_entry_that_is_not_a_table_is_a_file_error(self):
+        world = World(self)
+        world.add("demo-a", [41], ["Nudge."])
+        with open(os.path.join(world.public, "demo-a", "hints.toml"), "w", encoding="utf-8") as handle:
+            handle.write("hint = [42]\n")
+        code, out, err = world.run()
+        self.assertEqual(code, 2)
+        self.assertNotIn("Traceback", err)
+        self.assertNotIn("42", err + out)
+
+    def test_invalid_utf8_is_a_file_error_without_content(self):
+        world = World(self)
+        world.add("demo-a", [41], ["Nudge."])
+        with open(os.path.join(world.public, "demo-a", "hints.toml"), "wb") as handle:
+            handle.write(b"[[hint]]\nrung = 1\ntext = \"\xff\xfe\"\n")
+        code, _, err = world.run()
+        self.assertEqual(code, 2)
+        self.assertNotIn("Traceback", err)
+
+    def test_a_named_pack_with_a_missing_public_file_is_an_error(self):
+        world = World(self)
+        world.add("demo-a", [41], ["Nudge."])
+        os.remove(os.path.join(world.public, "demo-a", "meta.toml"))
+        code, out, _ = world.run()
+        self.assertEqual(code, 0)
+        self.assertIn("checked 0 packs", out)
+        code, _, err = world.run("--slugs", "demo-a")
+        self.assertEqual(code, 2)
+        self.assertNotIn("Traceback", err)
+
+    def test_an_empty_slug_list_is_a_usage_error(self):
+        world = World(self)
+        world.add("demo-a", [41], ["Nudge."])
+        for value in (",", "", " , "):
+            code, _, _ = world.run("--slugs", value)
+            self.assertEqual(code, 2, value)
 
 
 if __name__ == "__main__":

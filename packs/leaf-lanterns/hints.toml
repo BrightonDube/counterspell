@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A leaf has both child slots set to `-1`; walk from index `0` and count them."
+text = "A leaf is a node that has no left child and no right child. Walk down from node `0` and count the leaves you meet."
 
 [[hint]]
 rung = 2
-text = "Only cells the walk reaches belong to the tree — do not measure the arrays' length."
+text = "Only nodes that you reach from node `0` belong to the tree. Do not count over the whole list."
 
 [[hint]]
 rung = 3
-text = "```\nseen = set(); stack = [0]\nwhile stack: i = stack.pop(); check children\nleaf when left[i] == -1 and right[i] == -1\n```"
+text = "```\nstack = [0]; seen = empty set; leaves = 0\nwhile stack: i = stack.pop(); if i is a real node and not in seen: add i to seen\n    if it has no children: leaves = leaves + 1, otherwise push its children\n```"
 
 [[hint]]
 rung = 4
-text = "Return the leaf count once the stack empties."
+text = "Before you use a child index, check that it is in `0` to `len(vals) - 1` and that the list is long enough. A child index that fails the check means no child. Return `leaves` when the stack is empty."

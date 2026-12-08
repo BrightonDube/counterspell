@@ -7,11 +7,11 @@ concepts = ["geometry", "math", "edge-cases", "counting"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "collinear_marks"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(points) cross-product scan."
+complexity_note = "One pass over the points with exact whole-number arithmetic: O(n) time and O(1) extra space."
 
 [[params]]
 name = "points"

@@ -7,11 +7,11 @@ concepts = ["trees", "recursion", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "mirror_check"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n) pair walk and O(n) space."
+complexity_note = "Walk pairs of nodes, each pair at most once: O(n) pairs in a proper tree, with O(n) space."
 
 [[params]]
 name = "vals"

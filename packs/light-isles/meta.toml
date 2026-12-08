@@ -7,11 +7,11 @@ concepts = ["graphs", "counting", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "light_isles"
 returns = "int"
 comparator = "exact"
-complexity_note = "Near O(n + arcs) union over the light arcs."
+complexity_note = "Merge the groups joined by light edges, then count the groups: nearly O(n + edges) time and O(n) space."
 
 [[params]]
 name = "edges"

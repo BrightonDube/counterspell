@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Append `marks[i]` at every step of the walk, not in index order."
+text = "Do not read the lists in index order. Start at cell `0`, add its number, then jump to the cell that its link names."
 
 [[hint]]
 rung = 2
-text = "The walk ends when `nxt[i]` is `-1`; cells it skips never appear."
+text = "The walk ends when the link is `-1` or does not name a cell on the chain. Cells that the walk skips never appear in the result."
 
 [[hint]]
 rung = 3
-text = "```\nout, i = [], 0\nwhile i != -1:\n    out.append(marks[i]); i = nxt[i]\n```"
+text = "```\nout = []; i = 0\nwhile i is a position in nxt: out.append(marks[i]); i = nxt[i]\n```"
 
 [[hint]]
 rung = 4
-text = "An empty chain returns the empty list untouched."
+text = "Check that `i` is between `0` and `len(nxt) - 1` before you read `nxt[i]`, and that `i < len(marks)` before you read `marks[i]`. Count your steps and stop at `len(nxt) + 1` so that a loop cannot run forever. An empty chain returns an empty list."

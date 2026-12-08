@@ -7,11 +7,11 @@ concepts = ["arrays", "sliding-window", "streaming"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "drift_alarms"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n * w) time comparing each reading to its look-back window and O(1) extra space."
+complexity_note = "Each reading is compared with the biggest of the readings in its window: O(n * w) time and O(1) extra space."
 
 [[params]]
 name = "readings"

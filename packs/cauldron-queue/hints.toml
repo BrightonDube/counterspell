@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Marks join at the back and servings leave from the front — the order a line keeps is first in, first out."
+text = "A line works first in, first out. People leave from the front, in the order they joined."
 
 [[hint]]
 rung = 2
-text = "Count a serving only when a `0` lands while a mark is still waiting; a `0` on an empty line serves nothing."
+text = "Count a serving only when a `0` comes while at least one person is waiting."
 
 [[hint]]
 rung = 3
-text = "```\non mark: join; on zero:\n  serve the front if waiting\nanswer = the count\n```"
+text = "```\nwaiting = 0; served = 0\nfor each event in ops: if event > 0, waiting = waiting + 1; otherwise, if waiting > 0: waiting = waiting - 1 and served = served + 1\nafter the loop ends: return served\n```"
 
 [[hint]]
 rung = 4
-text = "The marks themselves do not matter to the count — only whether a `0` found someone still in line."
+text = "You only need to know how many people are waiting, not what their numbers are. A `0` that finds nobody waiting serves nobody and is not counted."

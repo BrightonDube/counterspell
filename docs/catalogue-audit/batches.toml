@@ -46,3 +46,63 @@ packs = [
   "brew-pace",
   "bst-ward",
 ]
+
+# Batch 04: the ten below were corrected (none blocked).
+[batch.batch-04]
+packs = [
+  "candle-compact",
+  "canopy-height",
+  "cauldron-queue",
+  "chain-length",
+  "climb-rite",
+  "closest-quota",
+  "collinear-marks",
+  "corner-turns",
+  "count-below",
+  "cover-span",
+]
+
+# Batch 05: the ten below were corrected (none blocked).
+[batch.batch-05]
+packs = [
+  "cycle-ward",
+  "deepest-ember",
+  "depend-rite",
+  "double-book",
+  "drift-alarm",
+  "ebb-road",
+  "ember-edges",
+  "ember-grid",
+  "ember-index",
+  "ember-isles",
+]
+
+# Batch 06: the ten below were corrected (none blocked).
+[batch.batch-06]
+packs = [
+  "ember-slate",
+  "first-clear",
+  "gap-blocks",
+  "glow-sum",
+  "grille-toll",
+  "group-tally",
+  "harvest-quota",
+  "highest-floor",
+  "join-span",
+  "leaf-lanterns",
+]
+
+# Batch 07: the ten below were corrected (none blocked).
+[batch.batch-07]
+packs = [
+  "light-isles",
+  "lit-combos",
+  "lit-order",
+  "lone-branches",
+  "lone-nodes",
+  "longest-rite",
+  "mark-cover",
+  "min-add",
+  "mirror-bough",
+  "nest-count",
+]

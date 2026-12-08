@@ -7,11 +7,11 @@ concepts = ["recursion", "counting", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "climb_ways"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(steps) running two-variable sum."
+complexity_note = "O(steps) time with two running numbers and O(1) space."
 
 [[params]]
 name = "steps"

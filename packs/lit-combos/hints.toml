@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Walk the kinds outermost — every mix then builds in one canonical order and permutations collapse."
+text = "Make a table `d` where `d[t]` is the number of mixes that add up to `t`. Start with `d[0] = 1`, because the empty mix makes `0`."
 
 [[hint]]
 rung = 2
-text = "For each kind c, every toll t gains the mixes ending with c: d[t] += d[t-c]."
+text = "Go through the kinds one at a time, in the outer loop. For each kind `c`, go through the amounts `t` from `c` up to `target`. The mixes that end with a coin of kind `c` are counted by `d[t - c]`, so add that to `d[t]`."
 
 [[hint]]
 rung = 3
-text = "```\nd[0] = 1\nfor c in coins: for t in c..target: d[t] += d[t-c]\nreturn d[target]\n```"
+text = "```\nd = [0] * (target + 1); d[0] = 1\nfor c in coins: for t in c..target: d[t] = d[t] + d[t - c]\nreturn d[target]\n```"
 
 [[hint]]
 rung = 4
-text = "Return the mix count."
+text = "Because each kind gets its own pass over the table, one order of coins is counted once. Return `d[target]`."

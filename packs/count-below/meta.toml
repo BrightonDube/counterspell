@@ -7,11 +7,11 @@ concepts = ["arrays", "binary-search", "counting"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "count_below"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(log n) lower-bound walk and O(1) space."
+complexity_note = "The reference uses binary search on the sorted list: O(log n) time and O(1) extra space. A plain loop that counts is O(n) and is also fast enough."
 
 [[params]]
 name = "marks"

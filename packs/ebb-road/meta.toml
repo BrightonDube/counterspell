@@ -11,7 +11,7 @@ pack_version = 2
 function = "ebb_toll"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n × arcs) relaxations plus a ring-marking pass."
+complexity_note = "Bellman-Ford style: n - 1 passes over the edges, then a pass that marks nodes affected by a negative cycle: O(n * edges) time and O(n) space."
 
 [[params]]
 name = "edges"

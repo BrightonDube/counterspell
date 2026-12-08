@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Sort by start; a seal starting past the running end opens a new block — at the end it merges."
+text = "Put the spans in order of their start. Then you only need to compare each span with the block you are building, not with every other span."
 
 [[hint]]
 rung = 2
-text = "The running end grows to the furthest end seen inside the block."
+text = "Keep an `end` value: the furthest end of the block you are building. A span that starts after `end` begins a new block. A span that starts at or before `end` joins the block and may push `end` further."
 
 [[hint]]
 rung = 3
-text = "```\nsort by start\nblocks += 1 when a > running_end\nrunning_end = max(running_end, b)\n```"
+text = "```\nsort the spans; blocks = 1; end = end of the first span\nfor each next span [a, b]: if a > end: blocks = blocks + 1 and end = b, otherwise end = max(end, b)\n```"
 
 [[hint]]
 rung = 4
-text = "Return the block count."
+text = "Return `0` before the loop if the list is empty. Return `blocks` after the last span."

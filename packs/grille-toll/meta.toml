@@ -7,11 +7,11 @@ concepts = ["edge-cases", "greedy", "matrices", "counting"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "toll_grid"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(rows × cols) min table over open cells."
+complexity_note = "Fill a table with the fewest cells to reach each open cell: O(rows * cols) time and O(rows * cols) space."
 
 [[params]]
 name = "grid"

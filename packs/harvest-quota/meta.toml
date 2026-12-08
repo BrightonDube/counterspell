@@ -7,11 +7,11 @@ concepts = ["arrays", "sliding-window", "prefixes", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "longest_harvest"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n) time with a two-end window whose sum stays under the quota and O(1) extra space."
+complexity_note = "A window with a left end and a right end that only move forward: O(n) time and O(1) extra space."
 
 [[params]]
 name = "marks"

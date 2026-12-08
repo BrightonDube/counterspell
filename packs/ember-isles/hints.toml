@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Start a fresh flood at every unvisited node; each flood is one isle."
+text = "Start at a node that you have not visited. Visit every node you can reach from it. That whole set of nodes is one group. Then start again at another node you have not visited."
 
 [[hint]]
 rung = 2
-text = "A lone node is an isle of one — do not only count nodes that arcs name."
+text = "Go through every node from `0` to `n - 1`, not only the nodes that appear in `edges`. A node with no edges is a group of one."
 
 [[hint]]
 rung = 3
-text = "```\nfor s in range(n):\n  if not seen[s]: count += 1 and flood\n```"
+text = "```\nseen = [false] * n; count = 0\nfor each node s from 0 to n - 1: if not seen[s]: count = count + 1, then visit every node reachable from s and mark it seen\n```"
 
 [[hint]]
 rung = 4
-text = "Return the isle count."
+text = "Skip any edge that has an end outside `0` to `n - 1`. Build a list of neighbours for each node, with the edge stored in both directions. Return `count`."

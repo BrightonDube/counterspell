@@ -7,11 +7,11 @@ concepts = ["recursion", "counting", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "count_mixes"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(kinds × target) coin-outer counting."
+complexity_note = "A table over the amounts with one pass per kind of coin: O(kinds * target) time and O(target) space."
 
 [[params]]
 name = "coins"

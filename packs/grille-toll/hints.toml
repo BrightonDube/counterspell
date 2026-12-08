@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Each open cell's fewest is one plus the cheaper feeder — unreachable cells stay unreachable."
+text = "Work out, for each open cell, the fewest cells needed to reach it. A cell can only be entered from the cell above or the cell to its left, so use the smaller of those two, plus `1`."
 
 [[hint]]
 rung = 2
-text = "A blocked start or end means no crossing at all."
+text = "A blocked cell can never be reached. A cell whose two entering cells cannot be reached cannot be reached either. Keep a special value, such as a very big number, for cells that cannot be reached."
 
 [[hint]]
 rung = 3
-text = "```\nd[0][0] = 1 if open\nd[i][j] = 1 + min(reachable feeders)\n-1 when the end is unreachable\n```"
+text = "```\nd[0][0] = 1 if that cell is open; every blocked cell stays unreachable\nd[i][j] = 1 + the smaller of d[i-1][j] and d[i][j-1], if at least one of them is reachable\n```"
 
 [[hint]]
 rung = 4
-text = "Return the fewest cells, or -1."
+text = "Return `d` for the bottom-right cell if it is reachable. If it is not reachable, or if the start is blocked, return the no-path answer from the Output section."

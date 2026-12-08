@@ -68,6 +68,44 @@ def has_whole_token(text, value):
         start = end
 
 
+def blank_first_token(text, value):
+    """Like `contains_token`, but returns `text` with the first match replaced by spaces (or None).
+
+    Used for a multi-argument hidden input, so that each argument needs its own match and a value
+    inside one argument never counts as a second argument.
+    """
+    if not value.strip():
+        return None
+    low = text.lower()
+    val = value.lower()
+    start = 0
+    while True:
+        found = low.find(val, start)
+        if found < 0:
+            break
+        end = found + len(val)
+        before_is_word = found > 0 and low[found - 1].isalnum()
+        after_is_word = end < len(low) and low[end].isalnum()
+        if not before_is_word and not after_is_word:
+            return text[:found] + " " * len(val) + text[end:]
+        start = end
+    if any(not ch.isalnum() and not ch.isspace() for ch in val):
+        squeezed = without_spaces(val)
+        positions = [i for i, ch in enumerate(low) if not ch.isspace()]
+        packed = "".join(low[i] for i in positions)
+        found = packed.find(squeezed)
+        if found >= 0:
+            first, last = positions[found], positions[found + len(squeezed) - 1]
+            # Blank the whole word the match sits in, so the rest of it (the `3` of `-23` after
+            # matching `-2`) cannot count as another argument.
+            while first > 0 and low[first - 1].isalnum() and low[first].isalnum():
+                first -= 1
+            while last + 1 < len(low) and low[last + 1].isalnum() and low[last].isalnum():
+                last += 1
+            return text[:first] + " " * (last + 1 - first) + text[last + 1:]
+    return None
+
+
 def contains_token(text, value):
     """The HNT-03 matching rule, mirrored from `contains_token` in hint_leak.rs."""
     if not value.strip():
@@ -110,18 +148,34 @@ def full_input_text_appears(rung_text, case_input):
         return False
     if not isinstance(case_input, list) or not case_input:
         return contains_token(rung_text, value_text(case_input))
-    return all(contains_token(rung_text, value_text(arg)) for arg in case_input)
+    remaining = rung_text
+    # Longest argument first, so a short value cannot use up text that a longer one needs.
+    for arg in sorted(case_input, key=lambda a: len(value_text(a)), reverse=True):
+        remaining = blank_first_token(remaining, value_text(arg))
+        if remaining is None:
+            return False
+    return True
+
+
+class PackReadError(Exception):
+    """A pack file is missing, unreadable or has the wrong shape. The message never holds file content."""
 
 
 def load_toml(path):
     with open(path, "rb") as handle:
-        return tomllib.load(handle)
+        data = handle.read()
+    return tomllib.loads(data.decode("utf-8"))
 
 
 def rungs_of(hints):
     """(rung number, text) pairs. A rung without a number takes its position."""
     result = []
-    for position, hint in enumerate(hints.get("hint", []), start=1):
+    entries = hints.get("hint", [])
+    if not isinstance(entries, list):
+        raise PackReadError("hints.toml: `hint` is not a list of tables")
+    for position, hint in enumerate(entries, start=1):
+        if not isinstance(hint, dict):
+            raise PackReadError("hints.toml: a `hint` entry is not a table")
         rung = hint.get("rung", position)
         text = hint.get("text", "")
         if isinstance(text, str):
@@ -129,12 +183,18 @@ def rungs_of(hints):
     return result
 
 
-def check_pack(slug, public_dir, private_dir):
-    """Returns (hits, had_private). A hit is (rung, kind)."""
+def check_pack(slug, public_dir, private_dir, require_files=False):
+    """Returns (hits, had_private, checked). A hit is (rung, kind).
+
+    A pack without both hints.toml and meta.toml is not checked. When the pack was named with
+    --slugs (`require_files`), that is an error instead.
+    """
     hints_path = os.path.join(public_dir, "hints.toml")
     meta_path = os.path.join(public_dir, "meta.toml")
     if not os.path.isfile(hints_path) or not os.path.isfile(meta_path):
-        return [], False
+        if require_files:
+            raise PackReadError("hints.toml or meta.toml is missing")
+        return [], False, False
     rungs = rungs_of(load_toml(hints_path))
     meta = load_toml(meta_path)
     sample_values = [
@@ -160,7 +220,7 @@ def check_pack(slug, public_dir, private_dir):
             if "expected" in case and not expected_is_trivial(case["expected"]):
                 if contains_token(text, value_text(case["expected"])):
                     hits.add((rung, "hidden-expected"))
-    return sorted(hits), had_private
+    return sorted(hits), had_private, True
 
 
 def main(argv):
@@ -168,7 +228,7 @@ def main(argv):
     parser = argparse.ArgumentParser(description="Flag hints that quote a sample output or a hidden case.")
     parser.add_argument("--packs", default=os.path.join(root, "packs"))
     parser.add_argument("--private-root", default=os.environ.get("COUNTERSPELL_PACKS_PRIVATE_ROOT", ""))
-    parser.add_argument("--slugs", default="")
+    parser.add_argument("--slugs", default=None)
     try:
         args = parser.parse_args(argv)
     except SystemExit as error:
@@ -178,7 +238,12 @@ def main(argv):
         print("pack-hint-leak-check: the packs folder is missing", file=sys.stderr)
         return 2
     private_packs = os.path.join(args.private_root, "packs") if args.private_root else ""
-    wanted = [s for s in args.slugs.split(",") if s] if args.slugs else None
+    wanted = None
+    if args.slugs is not None:
+        wanted = [s.strip() for s in args.slugs.split(",") if s.strip()]
+        if not wanted:
+            print("pack-hint-leak-check: --slugs names no pack", file=sys.stderr)
+            return 2
     slugs = sorted(
         name
         for name in os.listdir(packs_dir)
@@ -194,13 +259,19 @@ def main(argv):
     counts = Counter()
     packs_with_hits = 0
     without_private = 0
+    checked = 0
     for slug in slugs:
         private_dir = os.path.join(private_packs, slug) if private_packs else ""
         try:
-            hits, had_private = check_pack(slug, os.path.join(packs_dir, slug), private_dir)
-        except (OSError, tomllib.TOMLDecodeError, KeyError, TypeError):
+            hits, had_private, was_checked = check_pack(
+                slug, os.path.join(packs_dir, slug), private_dir, require_files=wanted is not None
+            )
+        except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError, KeyError, TypeError, AttributeError, PackReadError):
             print(f"pack-hint-leak-check: could not read {slug}", file=sys.stderr)
             return 2
+        if not was_checked:
+            continue
+        checked += 1
         if not had_private:
             without_private += 1
         for rung, kind in hits:
@@ -210,7 +281,7 @@ def main(argv):
             packs_with_hits += 1
     total = sum(counts.values())
     print(
-        f"checked {len(slugs)} packs; {total} hits in {packs_with_hits} packs; "
+        f"checked {checked} packs; {total} hits in {packs_with_hits} packs; "
         + ", ".join(f"{kind} {counts[kind]}" for kind in KINDS)
     )
     if without_private:

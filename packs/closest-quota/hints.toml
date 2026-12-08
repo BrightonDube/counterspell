@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The column is ordered, so raising the sum means stepping a small mark up, and lowering it means stepping a large mark down."
+text = "The list is sorted. Add the first item and the last item. If the sum is too small, the only way to make it bigger is to move the left end to the right. If it is too big, move the right end to the left."
 
 [[hint]]
 rung = 2
-text = "Weigh the two end marks, then step the end that moves the sum toward the quota."
+text = "Keep two positions, one at each end of the list. Move the one that brings the sum nearer to `quota`. Remember the best sum you have seen."
 
 [[hint]]
 rung = 3
-text = "```\nfingers on both ends; under\nthe quota step small up,\nelse step the large end down\n```"
+text = "```\nleft = 0; right = len(marks) - 1\nwhile left < right: total = marks[left] + marks[right]; keep it if it is the best so far\n    if total < quota: left = left + 1, otherwise right = right - 1\n```"
 
 [[hint]]
 rung = 4
-text = "Keep a finger on each end; when the pair sum falls short of the quota move the left finger up, otherwise move the right finger down, and remember the nearest sum seen, preferring the smaller on ties."
+text = "A sum is closer when `abs(total - quota)` is smaller. When two sums are equally close, keep the smaller one. Return `0` when the list has fewer than two items."

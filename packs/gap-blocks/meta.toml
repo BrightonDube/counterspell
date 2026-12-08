@@ -7,11 +7,11 @@ concepts = ["matrices", "merging", "edge-cases", "counting"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "block_count"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n log n) sorted merge, count runs."
+complexity_note = "Sort the spans, then one pass that counts blocks: O(n log n) time and O(n) space."
 
 [[params]]
 name = "spans"

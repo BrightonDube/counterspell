@@ -1,20 +1,26 @@
 # The Chain Length
 
 ## Task
-A row of lantern links is chained: `nxt[i]` gives the index of the link after `i`, or `-1` at the tail. Call `chain_length(nxt)` and return how many links the walk from index `0` visits.
+A chain is stored as a list of links. Cell `i` of the list says which cell comes next: `nxt[i]` is the index of the next cell, or `-1` if cell `i` is the last one.
+
+Start at cell `0`. Follow the links one by one. Write `chain_length(nxt)` and return how many cells you visit.
 
 ## Input
-`marks` holds each link's mark and `nxt` holds each link's next index. `-1` means the chain ends. The walk always starts at index `0`; cells the walk never reaches do not belong to the chain. The chain always ends — it never loops back.
+- `nxt` (list of integers): `nxt[i]` is the index of the cell after cell `i`, or `-1` if there is none. `-1 <= nxt[i] <= 39`. It may be empty. At most `40` items.
 
 ## Output
-The number of links the walk visits.
+An integer: the number of cells you visit, counting cell `0`. It is `0` when `nxt` is empty.
+
+## Notes
+- Only cells that the walk from cell `0` reaches are counted. Other cells in the list are ignored.
+- Stop when the next index is `-1` or is not a position in the list (`0` to `len(nxt) - 1`).
+- If the links loop back, stop after you have counted `len(nxt) + 1` cells. This stops a loop from going on forever.
 
 ## Examples
-- `chain_length([1, 2, -1])` returns `3`.
-- `chain_length([])` returns `0`.
-- `chain_length([1, -1, 0])` returns `2` — cell 2 is never reached, so it does not count.
+- `chain_length([1, 2, -1])` returns `3` — the walk visits cell `0`, then cell `1`, then cell `2`. Cell `2` has the link `-1`, so the chain ends.
+- `chain_length([])` returns `0` — there are no cells.
+- `chain_length([1, -1, 0])` returns `2` — the walk visits cell `0` and cell `1`, which ends the chain. Cell `2` is never reached, so it is not counted.
 
 ## Constraints
 - `0 <= len(nxt) <= 40`
-- every `nxt[i]` is `-1` or an index into the list
-- the walk from `0` always reaches `-1`
+- `-1 <= nxt[i] <= 39`
