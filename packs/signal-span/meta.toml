@@ -7,11 +7,11 @@ concepts = ["graphs", "counting", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "span_max"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n + arcs) breadth-first layering."
+complexity_note = "A walk that visits nodes in order of distance from node `0` (breadth-first search): O(n + len(edges)) time and space."
 
 [[params]]
 name = "edges"
