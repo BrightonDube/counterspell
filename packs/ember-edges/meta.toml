@@ -7,11 +7,11 @@ concepts = ["arrays", "binary-search", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "ember_edges"
 returns = "list[int]"
 comparator = "exact"
-complexity_note = "Two O(log n) boundary walks, O(1) space."
+complexity_note = "Two binary searches on the sorted list: O(log n) time and O(1) extra space."
 
 [[params]]
 name = "embers"
