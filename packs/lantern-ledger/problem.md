@@ -1,29 +1,26 @@
 # Lantern Ledger
 
 ## Task
-
-An archway lantern in the Grimoire vault has a charge meter. Its ledger lists changes to that meter in the order they happened. The vault keeper makes a mark whenever the meter reads the inspection level after a change.
-
-Call `lantern_ledger(changes, start, level)` and return the number of marks as an integer. Start the meter at `start`. For each entry in `changes`, add it to the meter, then check whether the meter equals `level`.
+A meter starts at the reading `start`. You are given a list `changes`, in the order they happened. For each change, add it to the meter, then check whether the meter now equals `level`. Write `lantern_ledger(changes, start, level)` and return how many times the meter equals `level` after a change.
 
 ## Input
-
-`changes` is a list of integers. `start` is the opening reading and `level` is the inspection level. Both are integers. The meter can move outside the input bounds as changes are added.
+- `changes` (list of integers): the changes, in order. It may be empty. At most `32` items. Each is from `-100` to `100`.
+- `start` (integer): the opening reading of the meter. `-100 <= start <= 100`.
+- `level` (integer): the reading to look for. `-100 <= level <= 100`.
 
 ## Output
+An integer: the number of changes after which the meter reads `level`. It is `0` for an empty list.
 
-Return the integer number of matching readings after entries. The opening reading earns no mark. Repeated matches count separately, even when a change is zero. An empty ledger earns no marks.
+## Notes
+- The opening reading is not checked. Only readings after a change count.
+- The meter can go outside `-100` to `100` as changes are added.
+- Every match counts, even in a row, and a change of `0` can match again.
 
 ## Examples
-
-`lantern_ledger([4, -2, 2, 0, -3], 1, 5)` returns `3`.
-The readings after each entry are `5`, `3`, `5`, `5` and `2`.
-The first, third and fourth entries each earn a mark.
-
-`lantern_ledger([], -2, -2)` returns `0`. The opening reading matches, but the ledger has no entries.
-
-`lantern_ledger([-3, -2, 4, -4], 2, -3)` returns `2`. The second and fourth entries leave the meter at the inspection level.
+- `lantern_ledger([4, -2, 2, 0, -3], 1, 5)` returns `3`. The readings after each change are `5`, `3`, `5`, `5` and `2`. The first, third and fourth equal `5`.
+- `lantern_ledger([], -2, -2)` returns `0`. The opening reading equals the level, but there are no changes, so nothing is counted.
+- `lantern_ledger([-3, -2, 4, -4], 2, -3)` returns `2`. The readings are `-1`, `-3`, `1` and `-3`. The second and fourth equal `-3`.
 
 ## Constraints
-
-The ledger has at most 32 entries. Each change, the opening reading and the inspection level are integers from -100 to 100, inclusive.
+- `0 <= len(changes) <= 32`
+- `-100 <= changes[i], start, level <= 100`
