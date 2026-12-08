@@ -17,7 +17,7 @@ An integer from `0` to `len(pages)`: the number of arrivals whose page was not i
 
 ## Examples
 - `lru_rite([0, 1, 2, 0], 2)` returns `4`: pages `0` and `1` are misses and fill memory. Page `2` is a miss, and `0` was used longest ago, so `0` is removed. Page `0` arrives again and is a miss.
-- `lru_rite([0, 1, 0, 2, 0], 2)` returns `3`: the second use of page `0` is a hit. It makes `0` more recent than `1`, so loading `2` removes `1`. The final `0` is still in memory.
+- `lru_rite([4, 8, 4, 9, 4], 2)` returns `3`: the second use of page `4` is a hit. It makes `4` more recent than `8`, so loading `9` removes `8`. The final `4` is still in memory.
 - `lru_rite([], 3)` returns `0`: no pages arrive.
 
 ## Constraints
