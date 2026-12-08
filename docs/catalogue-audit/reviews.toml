@@ -914,3 +914,18 @@ corrections = [
 proposed_difficulty = "easy"
 educational_value = "Grouping rows by a key with a dictionary and taking the largest group total."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[harvest-quota]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`picker`, `marked vines`, `marks`) and Input gave no names or types for `marks` or `quota` (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`).",
+  "The statement did not say that a block whose sum equals `quota` is allowed, that the items must be next to each other, or that the answer is a length.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with types and ranges, Output, Notes (neighbouring items, equal to the quota is allowed, positive numbers, a length), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+educational_value = "A sliding window over positive numbers with a limit on the sum."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
