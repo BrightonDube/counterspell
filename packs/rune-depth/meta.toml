@@ -7,11 +7,11 @@ concepts = ["graphs", "counting", "recursion", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "rune_depth"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n + arcs) memoised chain walk with a cycle guard."
+complexity_note = "A depth-first walk that remembers each item's chain length: O(n + number of rules) time."
 
 [[params]]
 name = "edges"

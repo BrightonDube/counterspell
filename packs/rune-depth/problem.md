@@ -1,18 +1,32 @@
 # The Rune Depth
 
 ## Task
-Each arc `[a, b]` is an order: `a` must stand before `b`. Call `rune_depth(edges, n)` and return the length of the longest ordered chain the rules force — the longest run where each node must precede the next.
+You have `n` items, numbered `0` to `n - 1`. You also have a list of rules. A rule `[a, b]` means item `a` must come somewhere before item `b`.
+
+A chain is a sequence of items where each item has a rule that makes it come before the next one. For example, the rules `[0, 1]` and `[1, 2]` make the chain `0, 1, 2`. An item on its own is a chain of one item.
+
+Write `rune_depth(edges, n)`. Return the number of items in the longest chain.
 
 ## Input
-`edges` lists the orders as directed pairs `[a, b]` over nodes `0..n-1`; `n` is the node count. Repeated orders rule once; lone nodes count as chains of one.
+- `edges` (list of lists of two integers): the rules. Each `[a, b]` means item `a` must come before item `b`. It may be empty. At most `20` rules, every number from `0` to `8`.
+- `n` (integer): the number of items. `0 <= n <= 8`.
 
 ## Output
-The number of nodes in the longest forced chain, or `0` when the orders cycle or a self-order exists.
+An integer: the number of items in the longest chain. It is `0` when `n` is `0`, and it is `0` when the rules cannot all hold at once (see Notes).
+
+## Notes
+- If the same rule appears more than once, it counts once.
+- A rule with a number outside `0` to `n - 1` is ignored.
+- A rule `[a, a]` asks for an item to come before itself. That can never hold, so the answer is `0`.
+- If the rules go in a circle anywhere (for example `0` before `1`, and `1` before `0`), the answer is `0`, even if some other items form a long chain.
+- Items that no rule mentions are chains of one item.
 
 ## Examples
-- `rune_depth([[0, 1], [1, 2]], 3)` returns `3`.
-- `rune_depth([[0, 1], [0, 2]], 3)` returns `2` — either branch ends the chain.
-- `rune_depth([[0, 1], [1, 0]], 2)` returns `0` — the pair chase each other.
+- `rune_depth([[0, 1], [1, 2]], 3)` returns `3` — the rules make the chain `0, 1, 2`, which has 3 items.
+- `rune_depth([[0, 1], [0, 2]], 3)` returns `2` — the chains are `0, 1` and `0, 2`. Each has 2 items, and no chain is longer.
+- `rune_depth([[0, 1], [1, 0]], 2)` returns `0` — `0` must come before `1` and `1` must come before `0`, so the rules go in a circle.
 
 ## Constraints
-- `0 <= len(edges) <= 20` rows of two endpoints each; `0 <= n <= 8`
+- `0 <= len(edges) <= 20`, and each rule has exactly two numbers
+- every number in a rule is from `0` to `8`
+- `0 <= n <= 8`

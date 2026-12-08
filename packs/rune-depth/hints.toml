@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "From each node the chain runs one deeper than its longest out-order; remember each node's depth."
+text = "Work out, for each item, the length of the longest chain that starts at it. That length is 1 plus the longest chain that starts at any item it must come before."
 
 [[hint]]
 rung = 2
-text = "A node seen twice on one walk means the orders cycle — the whole answer becomes 0."
+text = "Remember each item's length once you have it, so you do not work it out again. If you reach an item that you are still working on, the rules go in a circle."
 
 [[hint]]
 rung = 3
-text = "```\nthree-state guard (fresh/in-progress/done)\ndepth(u) = 1 + max depth over out-neighbours\ncycle or self-order -> 0\n```"
+text = "```\nlength(u) = 1 + the largest length(w) over every rule [u, w]   (just 1 if there is none)\nif a rule leads back to an item you are still working on, return 0\nreturn the largest length(u)\n```"
 
 [[hint]]
 rung = 4
-text = "Return the deepest chain length."
+text = "Ignore rules with a number outside `0` to `n - 1`, and count a repeated rule once. A rule `[a, a]` means return `0`. When `n` is `0`, return `0`."
