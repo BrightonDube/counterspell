@@ -135,3 +135,18 @@ packs = [
   "twin-tides",
   "twin-walls",
 ]
+
+# Batch 10: all ten were corrected (nine editorial, `candle-decode` behavioural: one hidden case refreshed). None was blocked.
+[batch.batch-10]
+packs = [
+  "vault-split",
+  "warm-window",
+  "bead-run",
+  "burst-rite",
+  "calm-spell",
+  "candle-decode",
+  "candle-frequency",
+  "cluster-step",
+  "count-pairs",
+  "dot-rite",
+]
