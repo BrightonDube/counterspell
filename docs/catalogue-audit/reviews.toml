@@ -1670,3 +1670,20 @@ proposed_difficulty = "medium"
 proposed_concepts = ["arrays", "math", "simulation"]
 educational_value = "Assigning each point to its nearest centre with a fixed tie rule and counting the points that changed."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[count-pairs]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement had one example while the pack has three samples, and Input did not name `values` and `target` or give their types (`INP-UNDEFINED-PARAM`).",
+  "The statement did not say that a position is never paired with itself, that each pair is counted once, or that negative numbers are allowed.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with name, type and range for both parameters, Output, Notes (pairs of positions, each pair counted once, no pairing with itself, negative numbers), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 5 to 6. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 2 ghost explanations were reworded.",
+  "`pack_version` goes from 5 to 6 because the importer refuses changed content at the same version (`VersionNotBumped`). The slug has retired values, so the private tree gets a `[[rotated]]` record for version 6. No hidden case changed; the record only lets the importer accept the new version. Brighton may overrule.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["arrays", "pairs", "nested-loops"]
+educational_value = "Counting pairs of positions whose values add up to a target with two nested loops."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
