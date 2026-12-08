@@ -1336,3 +1336,14 @@ proposed_difficulty = "easy"
 proposed_concepts = ["arrays", "counting"]
 educational_value = "Adding up values that are matched by position when two lists may differ in length."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[rush-slots]
+review_status = "blocked"
+change_class = "none"
+defects_found = [
+  "The schema draws the two numbers of each span independently, so generated spans can have `a > b`, while the statement says `a <= b`. The reference still processes such a span: it orders spans by `b`, takes a span when its `a` is greater than the `b` of the last span taken, and a span with `a > b` can lower that running end. A solution built for the tidy contract can disagree with the reference on those inputs.",
+  "The statement is themed (`wax seals`, `bids`, `marks`, `slate`) and its Output is only `the largest count of mark-disjoint seals` (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The only honest way to state the real behaviour for `a > b` is to write out the reference's method step by step. For this pack that method is the intended solution (the earliest-end greedy), so a Note would give the whole answer away. Same objection as in the `double-book` review.",
+]
+blocked_reason = "BLOCKED-generator: generated spans can have `a > b`, and the reference's answer for them is the exact steps of its greedy method, which is the intended solution. Decision needed from Brighton: a valid-structure generator or a curated-only hidden set. No file changed."
+verification = "No pack file changed (8 Dec 2026). Left for the generator decision."
