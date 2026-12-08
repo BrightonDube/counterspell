@@ -120,3 +120,18 @@ packs = [
   "rune-toll",
   "shelf-toll",
 ]
+
+# Batch 09: all ten were corrected (editorial). None was blocked.
+[batch.batch-09]
+packs = [
+  "sigil-bridge",
+  "signal-reach",
+  "signal-span",
+  "split-ward",
+  "stack-sigils",
+  "toll-count",
+  "toll-hop",
+  "triad-rite",
+  "twin-tides",
+  "twin-walls",
+]
