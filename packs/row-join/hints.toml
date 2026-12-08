@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Every matching pair is a joined row — duplicates multiply, they do not merge."
+text = "Count pairs. Every row of `a` pairs with every row of `b` that has the same key. Rows that share a key are not merged."
 
 [[hint]]
 rung = 2
-text = "Bucket each side by key; the join size is the sum of count_a[k] * count_b[k]."
+text = "For one key, the number of pairs is the number of rows of `a` with that key times the number of rows of `b` with that key. Add this up over all keys."
 
 [[hint]]
 rung = 3
-text = "```\nfor row_a in a:\n  for row_b in b:\n    count += row_a[0] == row_b[0]\n```"
+text = "```\ncount = 0\nfor each row_a in a: for each row_b in b: if their keys are equal, add 1 to count\nreturn count\n```"
 
 [[hint]]
 rung = 4
-text = "Return the joined-row count."
+text = "Only the first number of each row is compared. If either table is empty, the answer is `0`."

@@ -1262,7 +1262,7 @@ change_class = "editorial"
 defects_found = [
   "The statement was themed (`ring`, `stored tree`, `fullest level`) and Input gave no types or ranges; the lists were described only as holding marks and child indexes (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
   "Constraints said the three lists have the same length, every child index is `-1` or an index, and the walk never loops back. The schema enforces none of this: the lists are drawn independently, indexes may point outside the list, and links may point back up the tree. The reference treats an outside index as no child, treats a missing entry as no child, and counts a cell once, on the first level where it is reached.",
-  "`DUP-SAME-CONTRACT` is a signature match with `deepest-ember` and `canopy-height`; the tasks differ.",
+  "`DUP-SAME-CONTRACT` is a signature match with `bst-ward`, `canopy-height`, `glow-sum` and other array-encoded tree packs; the tasks differ.",
 ]
 corrections = [
   "Statement rewritten in format v2 in plain language (levels and width defined): Task, Input with type and range, Output, Notes (only reached cells, outside index means no child, shorter lists, a cell reached twice counts once), Examples with a plain reason each, Constraints that match the schema. The three false Constraint lines are removed; the real rule is in the Notes.",
@@ -1271,4 +1271,32 @@ corrections = [
 proposed_difficulty = "medium"
 proposed_concepts = ["trees", "queues"]
 educational_value = "Counting the nodes on each level of a tree stored in lists."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[rotated-pantry]
+review_status = "blocked"
+change_class = "none"
+defects_found = [
+  "The schema draws `stores` as a list of distinct numbers in any order, with no rule that it is a rotation of a sorted list. Generated inputs (the ghost search and the generated sandbox checks) are therefore mostly not rotated sorted lists, and for them the answer is whatever the reference's halving search happens to return. A correct linear search can disagree with it there.",
+  "The statement is themed (`pantry`, `shelf`, `marks`, `supply`) and Input does not describe `stores` or `target` as parameters (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`).",
+  "Its untidy-input behaviour is the exact steps of the halving search, which is the intended solution. A short plain rule would give the method away (the same objection as the `double-book` review), so it is not written.",
+]
+blocked_reason = "BLOCKED-generator: generated inputs are not rotated sorted lists, and the reference's answer on them is the exact steps of its halving search. Decision needed from Brighton: a valid-structure generator or a curated-only hidden set. No file changed."
+verification = "No pack file changed (8 Dec 2026). Left for the generator decision."
+
+[row-join]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`ledgers`, `joined row`, `pairing`) and Input described the rows but gave no names or types for `a` and `b` (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say that only the key is compared, or that rows with the same key are not merged.",
+  "`DUP-SAME-CONTRACT` is a signature match with `join-span`; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output, Notes (only the key is compared, rows are not merged), Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["counting", "hash-maps"]
+educational_value = "Counting matching pairs between two tables, as a database join does."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

@@ -7,11 +7,11 @@ concepts = ["databases", "matrices", "counting", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "row_join"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(a*b) nested-loop join count."
+complexity_note = "A nested loop over every pair of rows: O(len(a) × len(b)) time and O(1) extra space."
 
 [[params]]
 name = "a"
