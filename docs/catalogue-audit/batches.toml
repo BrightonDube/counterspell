@@ -46,3 +46,18 @@ packs = [
   "brew-pace",
   "bst-ward",
 ]
+
+# Batch 04: the ten below were corrected (none blocked).
+[batch.batch-04]
+packs = [
+  "candle-compact",
+  "canopy-height",
+  "cauldron-queue",
+  "chain-length",
+  "climb-rite",
+  "closest-quota",
+  "collinear-marks",
+  "corner-turns",
+  "count-below",
+  "cover-span",
+]
