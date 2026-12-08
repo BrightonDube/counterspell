@@ -22,6 +22,7 @@ You are given a string `text` and a list of words written as one string, with co
 - `word_break("candlelight", "candle,light")` returns `1`. `candle` then `light` covers the whole text.
 - `word_break("catsandog", "cats,dog,sand,and,cat")` returns `0`. The text can begin with `cat` then `sand`, or with `cats` then `and`. Both leave `og`, which is not a word. The word `dog` needs the `d`, which `sand` and `and` have already used.
 - `word_break("aab", "a,ab")` returns `1`. `a` then `ab` covers the whole text.
+- `word_break("defg", "de,def,fg")` returns `1`. Taking the longer `def` leaves `g`, which is not in the list. Choose `de` then `fg` instead.
 
 ## Constraints
 - `0 <= len(text) <= 60`; `0 <= len(lexicon) <= 200` characters; the lexicon uses only lowercase letters and commas

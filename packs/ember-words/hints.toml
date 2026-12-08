@@ -8,7 +8,7 @@ text = "Use a table indexed by prefix length. Mark the empty prefix as possible 
 
 [[hint]]
 rung = 3
-text = "For each `i`, try each word. If the word is the last piece of the first `i` letters, and the part before it can be cut, then `d[i]` is true."
+text = "For each `i`, try each word. If the word is the last piece of the first `i` letters, and the part before it can be cut, mark the first `i` letters as possible."
 
 [[hint]]
 rung = 4
