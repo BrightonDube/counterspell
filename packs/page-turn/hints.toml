@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "FIFO evicts the page that arrived earliest, not the one used longest ago."
+text = "When memory is full, the page to remove is the one that was loaded earliest, not the one used longest ago."
 
 [[hint]]
 rung = 2
-text = "Keep the folio as a queue: on a miss, pop the front when full and append."
+text = "Keep the pages in memory in a list in the order they were loaded. The earliest is at the front."
 
 [[hint]]
 rung = 3
-text = "```\nfolio = []\nfor p in pages:\n  if p not in folio: faults += 1; evict front if full; append\n```"
+text = "For each arriving page: if it is not in the list, count a miss, remove the front page first if the list already holds `f` pages, and then add the page at the back. If it is in the list, change nothing."
 
 [[hint]]
 rung = 4
-text = "Return the fault count."
+text = "For quick lookups, keep a set of loaded pages alongside the queue. Update both whenever a page enters or leaves memory."
