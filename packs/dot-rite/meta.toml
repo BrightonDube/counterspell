@@ -7,11 +7,11 @@ concepts = ["math", "counting", "edge-cases", "ai"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "dot_sparse"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(len a + len b) merge on shared positions."
+complexity_note = "Build a lookup for each list, then check each position of the first in the second: O(len(a) + len(b)) time and space."
 
 [[params]]
 name = "a"
