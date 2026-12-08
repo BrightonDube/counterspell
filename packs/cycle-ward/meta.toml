@@ -7,11 +7,11 @@ concepts = ["graphs", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "cycle_check"
 returns = "int"
 comparator = "exact"
-complexity_note = "Union-find over the arc list, near O(n + arcs)."
+complexity_note = "Union-find over the edges: nearly O(n + edges) time and O(n) space."
 
 [[params]]
 name = "edges"

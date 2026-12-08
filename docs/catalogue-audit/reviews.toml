@@ -701,3 +701,20 @@ corrections = [
 proposed_difficulty = "easy"
 educational_value = "Counting paths with a running pair of numbers: the first step towards dynamic programming."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[cycle-ward]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`ward`, `arc`, `ring`, `web`) and the cycle was described in a long sentence. Input gave no type for `edges`, and the limit of two numbers per pair was only in the schema (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say that an edge with an end outside `0` to `n - 1` is ignored. The schema draws the ends independently of `n`, so generated hidden cases contain such edges and the reference skips them.",
+  "`DUP-SAME-CONTRACT` is a signature match with several graph packs; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task (cycle defined), Input with types and ranges, Output, Notes (two-way edges, edge to itself, repeated edge, ignored edge, unconnected nodes), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["graphs", "union-find"]
+educational_value = "Detecting a cycle in an undirected graph with groups of joined nodes (union-find)."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Union each arc's ends; if they already share a root, a ring exists."
+text = "Think of groups of nodes that are joined together. At the start, every node is alone in its own group."
 
 [[hint]]
 rung = 2
-text = "A self-loop rings itself, and a doubled arc means the second copy joins an already-joined pair."
+text = "Take the edges one by one. If the two ends of an edge are already in the same group, this edge closes a cycle."
 
 [[hint]]
 rung = 3
-text = "```\nparent = range(n)\nfind each arc's two roots\nsame root -> 1, else union\n```"
+text = "```\ngroup = every node alone; for each edge (a, b) with both ends in 0 to n - 1:\n    if a and b are in the same group, return 1; otherwise merge their groups\nreturn 0\n```"
 
 [[hint]]
 rung = 4
-text = "Return `1` or `0`."
+text = "Skip any edge that has an end outside `0` to `n - 1`. An edge from a node to itself ends in its own group, so it is a cycle too. Return `0` when no edge closes a cycle."
