@@ -1,18 +1,24 @@
 # The Wrap Rite
 
 ## Task
-The ring holds `b` marks — a new mark evicts the oldest when the ring is full, while a mark already inside is a no-op. Call `wrap_rite(marks, b)` and return how many arrivals force an eviction.
+A ring holds at most `b` marks. Marks arrive one at a time. If the arriving mark is already in the ring, nothing changes. If it is not, it is added. When the ring is full and a new mark arrives, the mark that was added earliest is removed first. That removal is called an eviction. Write `wrap_rite(marks, b)` and return how many evictions happen.
 
 ## Input
-`marks` lists writes in order (`0` to `30`); `b` is the ring's size (`1` to `8`).
+- `marks` (list of integers): the marks, in the order they arrive. It may be empty. At most `24` items. Each is from `0` to `30`.
+- `b` (integer): how many marks the ring holds. `1 <= b <= 8`.
 
 ## Output
-The overwrite count — misses on a full ring.
+An integer: the number of evictions, which is the number of arrivals that are not in the ring when the ring is full.
+
+## Notes
+- The ring starts empty. There is no eviction until it is full.
+- A mark that is already in the ring does not change the order. It does not become newer.
+- The mark that is removed is the one that was added earliest.
 
 ## Examples
-- `wrap_rite([0, 1, 2, 1, 3], 2)` returns `2` — `2` evicts `0`, `3` evicts `1`.
-- `wrap_rite([0, 1, 0, 1], 2)` returns `0`.
-- `wrap_rite([], 4)` returns `0`.
+- `wrap_rite([0, 1, 2, 1, 3], 2)` returns `2` ; `0` and `1` fill the ring. `2` arrives, the ring is full, and `0` was added first, so it is evicted. `1` is already in the ring. `3` arrives, and `1` is now the oldest, so it is evicted.
+- `wrap_rite([0, 1, 0, 1], 2)` returns `0` ; `0` and `1` fill the ring. The later `0` and `1` are already in the ring, so nothing is evicted.
+- `wrap_rite([], 4)` returns `0` ; no marks arrive.
 
 ## Constraints
 - `0 <= len(marks) <= 24` with `0 <= mark <= 30`, `1 <= b <= 8`
