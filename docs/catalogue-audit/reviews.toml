@@ -1707,3 +1707,11 @@ proposed_difficulty = "easy"
 proposed_concepts = ["arrays", "hash-maps", "math"]
 educational_value = "Matching entries of two lists by position with a dictionary and summing the products."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[ember-echo]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The second sample incorrectly says that only one specific letter can match.", "The prefix recurrence hint reads past the end of a prefix.", "Input, output and hints rely on vague themed language."]
+corrections = ["Explained the shared subsequence rule and all three examples in everyday language.", "Fixed the prefix indexing in the hint ladder and bumped the pack version without touching sample values, fixtures or the private pack."]
+educational_value = "Comparing shorter prefixes to find a longest shared subsequence."
+verification = "Assembled validator passed. All three sample outputs agreed with direct subsequence enumeration. Four-language fixtures passed on 24 inputs per language with repeat agreement; sandbox S10 and S11 passed, and secret and hint scans were clean. Kiro reviewed the statement and hints and found no blocking issue. The independent batch oracle (T51) has not run."

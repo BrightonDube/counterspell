@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "For each pair of prefixes: equal letters extend the echo by one; otherwise keep the better drop."
+text = "Think about smaller versions of the problem: what is the best length using only the first few letters of each string?"
 
 [[hint]]
 rung = 2
-text = "The table borders — any prefix against an empty scrawl — echo nothing."
+text = "Let d[i][j] be the best length for the first i letters of first and the first j letters of second. Fill the row and column for empty prefixes with zero."
 
 [[hint]]
 rung = 3
-text = "```\nd[i][j] = d[i-1][j-1]+1 if first[i]==second[j]\nelse max(d[i-1][j], d[i][j-1])\nreturn d[n][m]\n```"
+text = "For two nonempty prefixes, compare their last letters, not the letters just beyond the prefixes. If they match, extend the best result for both shorter prefixes with that letter. Otherwise, take the better result from dropping the last letter of either prefix."
 
 [[hint]]
 rung = 4
-text = "Return the echo length."
+text = "Fill the table in increasing prefix length so the cell above, the cell to the left, and the diagonal cell are already available. Return the cell for both complete strings."
