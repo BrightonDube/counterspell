@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The toll to rise above stair i is costs[i] plus the cheaper of the two stairs feeding it."
+text = "From any position before the top, you can move one stair or two. Compare the cheapest routes, not just the cheapest next toll."
 
 [[hint]]
 rung = 2
-text = "Carry two bests: the toll reaching the previous stair and the one before it."
+text = "Let the cost to reach a position exclude the toll for that position. Pay the toll of the stair you leave when you advance."
 
 [[hint]]
 rung = 3
-text = "```\nprev2 = 0; prev1 = costs[0]\nfor each later c: prev2, prev1 = prev1, min(prev1, prev2) + c\nreturn min(prev1, prev2)\n```"
+text = "If there are at least two stairs, you can start at either of the first two positions at no cost yet. For each later position, take the cheaper of arriving from one or two stairs back, adding the toll of the stair you leave."
 
 [[hint]]
 rung = 4
-text = "Return the smallest toll to the top."
+text = "The top has no toll. For a one-stair input, there is no second starting stair, so pay the only toll and step off."
