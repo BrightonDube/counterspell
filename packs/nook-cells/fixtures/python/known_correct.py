@@ -1,13 +1,15 @@
 def nook_ways(grid):
-    h = len(grid)
-    w = len(grid[0])
-    d = [[0] * w for _ in range(h)]
-    for i in range(h):
-        for j in range(w):
-            if grid[i][j] == 0:
-                continue
-            if i == 0 and j == 0:
-                d[i][j] = 1
+    if not grid[0][0] or not grid[-1][-1]:
+        return 0
+    width = len(grid[0])
+    row = [(0, 0)] * width
+    for y, line in enumerate(grid):
+        left = (0, 0)
+        for x, open_cell in enumerate(line):
+            if y == 0 and x == 0:
+                row[x] = (1, 0)
             else:
-                d[i][j] = (d[i - 1][j] if i > 0 else 0) + (d[i][j - 1] if j > 0 else 0)
-    return d[-1][-1]
+                u, v = row[x][0] + left[0], row[x][1] + left[1]
+                row[x] = (u, v) if open_cell else (0, u)
+            left = row[x]
+    return sum(row[-1])

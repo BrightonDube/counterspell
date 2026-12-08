@@ -4,7 +4,7 @@ text = "Compare every row of `a` with every row of `b`. When does a pair of rows
 
 [[hint]]
 rung = 2
-text = "Compare the first number in each row, but skip keys that represent a missing value."
+text = "Compare the first number in each row, but skip any row that has no key."
 
 [[hint]]
 rung = 3

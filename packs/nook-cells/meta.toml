@@ -1,17 +1,17 @@
 slug = "nook-cells"
 title = "The Nook Cells"
 status = "published"
-difficulty = "easy"
+difficulty = "medium"
 track = "matrices"
 concepts = ["counting", "edge-cases", "matrices"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 3
+pack_version = 4
 function = "nook_ways"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(rows × cols) additive table over open cells."
+complexity_note = "O(rows times cols) time, with two states per cell: crossing unused or used."
 
 [[params]]
 name = "grid"
@@ -28,13 +28,13 @@ items = [
 ]
 
 [[samples]]
-input = [[[1]]]
-expected = 1
+input = [[[1, 1, 1], [1, 0, 1], [1, 1, 1]]]
+expected = 6
 
 [[samples]]
-input = [[[0]]]
+input = [[[1, 0, 0, 1]]]
 expected = 0
 
 [[samples]]
-input = [[[1, 1], [1, 1]]]
-expected = 2
+input = [[[1, 1], [1, 0]]]
+expected = 0

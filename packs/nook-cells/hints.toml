@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Count the routes to every cell, not just the last one. The routes to a cell come from the cell above it and the cell to its left."
+text = "Two routes can reach the same cell with different options left. What do you need to remember about each route?"
 
 [[hint]]
 rung = 2
-text = "A blocked cell cannot be stood on, so it has no routes. If the start is blocked, nothing after it can be reached."
+text = "Count separately the routes that have not used the allowance and the routes that have used it. A cell receives routes from above or from the left."
 
 [[hint]]
 rung = 3
-text = "The start cell has one route when it is open. Any other open cell has the routes to the cell above plus the routes to the cell on its left. A missing neighbour counts as none."
+text = "At an open cell, keep each incoming count in its group. At a blocked cell, keep only the routes that have not used the allowance, and put them in the used group."
 
 [[hint]]
 rung = 4
-text = "Fill the table row by row so the neighbours are ready. The answer is the number in the bottom-right cell."
+text = "Start with one route and the allowance unused. If the start or finish is blocked, return zero. Otherwise add both groups at the finish."

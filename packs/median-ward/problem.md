@@ -1,7 +1,7 @@
 # The Median Ward
 
 ## Task
-The median of a list is its middle number once the list is sorted. When the list has an even number of items, the median is halfway between the two middle numbers, which may not be a whole number. To keep the answer whole, write `median_x2(marks)` and return twice the median.
+The median of a list is its middle number once the list is sorted. When the list has an even number of items, the median is halfway between the two middle numbers, which might not be an integer. To return an integer, write `median_x2(marks)` and return twice the median.
 
 ## Input
 - `marks` (list of integers): the numbers, in any order. It may be empty. At most `40` items. Each is from `-999` to `999`.

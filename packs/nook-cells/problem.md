@@ -1,25 +1,25 @@
 # The Nook Cells
 
 ## Task
-A grid has cells that are open (`1`) or blocked (`0`). You start in the top-left cell and want to reach the bottom-right cell. Each move goes one cell right or one cell down, and only onto an open cell. Write `nook_ways(grid)` and return how many different routes there are.
+You start in the top-left cell of a grid and want to reach the bottom-right cell. Each move goes one cell right or one cell down. An open cell is `1`; a blocked cell is `0`. You may enter at most one blocked cell during the whole route. The start and finish must both be open. Write `nook_ways(grid)` and return the number of possible routes.
 
 ## Input
-- `grid` (list of lists of integers): the rows of the grid. Every row has the same length. Each cell is `0` or `1`. There are 1 to 6 rows and 1 to 6 columns.
+- `grid` (list of lists of integers): a rectangular grid with 1 to 6 rows and 1 to 6 columns. Each cell is `0` or `1`.
 
 ## Output
-An integer: the number of different routes from the top-left cell to the bottom-right cell. It is `0` when there is no route.
+An integer: the number of different routes that end at the finish. Return `0` if the start or finish is blocked or no route fits the rule.
 
 ## Notes
-- Two routes are different when their lists of moves are different.
-- If the start or the end is blocked, there is no route.
-- You may not move left or up, and you may not leave the grid.
-- If the grid is one open cell, the start and the end are the same cell, and that is one route.
+- A route that never enters a blocked cell still counts. You do not need to use the allowance.
+- After you enter a blocked cell, every later cell must be open.
+- Two routes are different if they use a different sequence of moves.
+- A grid with one open cell has one route: no moves.
 
 ## Examples
-- `nook_ways([[1]])` returns `1` ΓÇö the start is also the end, so there is one route with no moves.
-- `nook_ways([[0]])` returns `0` ΓÇö the only cell is blocked.
-- `nook_ways([[1, 1], [1, 1]])` returns `2` ΓÇö the routes are right then down, and down then right.
+- `nook_ways([[1,1,1],[1,0,1],[1,1,1]])` returns `6`. Two routes avoid the centre and four pass through it. All six are allowed.
+- `nook_ways([[1,0,0,1]])` returns `0`. The only sequence of moves would enter two blocked cells.
+- `nook_ways([[1,1],[1,0]])` returns `0`. The finish is blocked, so the allowance cannot make it reachable.
 
 ## Constraints
-- `1 <= rows, cols <= 6`
+- `1 <= rows, cols <= 6`; the rows all have the same length.
 - Every cell is `0` or `1`.
