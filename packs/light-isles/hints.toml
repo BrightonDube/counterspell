@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Union the two ends of every arc priced at most the cap; count the roots left over."
+text = "Think of groups of nodes that are joined. At the start every node is alone in its own group. Join the two ends of every edge whose weight is at most `t`."
 
 [[hint]]
 rung = 2
-text = "Heavy arcs join nothing — a lone node is still an isle of one."
+text = "Edges that are too heavy join nothing. A node that no light edge touches still counts as a group of one."
 
 [[hint]]
 rung = 3
-text = "```\nparent = range(n)\nunion ends of arcs with weights[k] <= t\ncount distinct roots\n```"
+text = "```\ngroup = every node alone\nfor each edge k with weights[k] <= t and both ends in 0 to n - 1: merge the groups of its two ends\nreturn the number of different groups\n```"
 
 [[hint]]
 rung = 4
-text = "Return the isle count."
+text = "Use only as many edges as there are weights. Return the number of groups after all light edges are merged."
