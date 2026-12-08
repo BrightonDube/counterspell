@@ -1,20 +1,25 @@
 # The Quiet Hours
 
 ## Task
-A watch log lists a bustle reading for every hour. A stretch of three consecutive hours is quiet when their readings add to no more than the `quota`. Call `quiet_windows(readings, quota)` and return how many three-hour stretches are quiet.
+You are given a list of hourly readings and a number `quota`. A stretch is three readings in a row. A stretch is quiet when its three readings add up to at most `quota`. Write `quiet_windows(readings, quota)` and return how many stretches are quiet.
 
 ## Input
-A list of hourly readings and a quota. Each reading is at most `99`.
+- `readings` (list of integers): one reading per hour. It may be empty. At most `40` items. Each is from `0` to `99`.
+- `quota` (integer): the most a quiet stretch may add up to. `0 <= quota <= 300`.
 
 ## Output
-Return the count of three-hour stretches whose sum is at most `quota`.
+An integer: the number of stretches of three readings in a row whose total is at most `quota`. It is `0` when there are fewer than three readings.
+
+## Notes
+- A total equal to `quota` is quiet.
+- Stretches may overlap. A list of `n` readings has `n - 2` stretches when `n >= 3`.
 
 ## Examples
-- `quiet_windows([1, 2, 3, 4, 5], 6)` returns `1`. Only the first stretch, `1 + 2 + 3 = 6`, is quiet.
-- `quiet_windows([0, 0, 0], 0)` returns `1`. The single stretch is perfectly still.
-- `quiet_windows([5, 5], 10)` returns `0`. Two hours cannot fill a three-hour stretch.
+- `quiet_windows([1, 2, 3, 4, 5], 6)` returns `1`. The stretches add up to `6`, `9` and `12`. Only the first is at most `6`.
+- `quiet_windows([0, 0, 0], 0)` returns `1`. The only stretch adds up to `0`, which equals the quota.
+- `quiet_windows([5, 5], 10)` returns `0`. Two readings cannot make a stretch of three.
 
 ## Constraints
-- The log holds at most 40 readings.
-- Each reading is at most `99`.
-- The quota is between `0` and `300`.
+- `0 <= len(readings) <= 40`
+- `0 <= readings[i] <= 99`
+- `0 <= quota <= 300`

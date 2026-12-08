@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A stretch always spans exactly three hours; a sum equal to the quota still counts as quiet."
+text = "Look at three readings in a row at a time. A stretch whose total equals the quota still counts as quiet."
 
 [[hint]]
 rung = 2
-text = "Check every start position from `0` up to `len - 3` and add the three readings there."
+text = "Try every start position that leaves two more readings after it, and add up the three readings."
 
 [[hint]]
 rung = 3
-text = "```\nfor i in range(n - 2):\n  if a[i]+a[i+1]+a[i+2] <= quota:\n    quiet += 1\n```"
+text = "A shorter way: when the stretch moves one step, add the new reading and subtract the one that left."
 
 [[hint]]
 rung = 4
-text = "Logs shorter than three hours produce no stretches, so the count stays `0`."
+text = "With a moving sum, check the initial stretch before sliding. After each slide, check the updated sum once, including the final stretch."
