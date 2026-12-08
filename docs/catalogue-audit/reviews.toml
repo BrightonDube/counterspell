@@ -1318,3 +1318,21 @@ proposed_difficulty = "medium"
 proposed_concepts = ["graphs", "recursion"]
 educational_value = "The longest chain in a set of rules, found with a depth-first walk that remembers its results and detects circles."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[rune-toll]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`arc`, `toll`, `web`, `priced`) and Input did not give types or ranges, and did not say that the price of a connection is the number in the same position (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The schema draws `edges` and `weights` independently, so their lengths often differ. The old text said \"Extra entries in either list are ignored\" but did not say which entries have no partner. The Notes now say it for each list, and that the numbers inside a connection and `n` do not change the answer.",
+  "The schema allows prices up to `100000`; the old Constraints did not give the range.",
+  "`DUP-SAME-CONTRACT` is a signature match with `chain-toll`, `ember-road`, `wood-span` and other packs of the same shape; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (connections, prices): Task, Input with type and range, Output, Notes (which entries have no partner in each list; only positions matter), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["arrays", "counting"]
+educational_value = "Adding up values that are matched by position when two lists may differ in length."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
