@@ -995,3 +995,21 @@ proposed_difficulty = "medium"
 proposed_concepts = ["dynamic-programming", "arrays"]
 educational_value = "The longest increasing subsequence with a table over earlier positions."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[gap-blocks]
+review_status = "corrected"
+change_class = "behavioural"
+defects_found = [
+  "The statement was themed (`wax seals`, `lintel`, `bare mark`, `running end`) and said \"a bare mark splits them\" for two spans that have no whole number between them. The reference treats a span as a stretch of a number line, so `[0, 1]` and `[2, 3]` share no point (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "Constraints said `a <= b` for every span. The schema draws the two numbers independently, so generated cases include spans with `a > b`. The reference applies the same sorted-merge method to them, and the statement now gives that method in five short steps.",
+  "`HID-EQUALS-SAMPLE`: 2 curated hidden cases repeated a sample input. Fixed on 8 Dec 2026 by Brighton's decision (see the corrections). `DUP-SAME-CONTRACT` is a signature match only.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task (span, touch, block defined), Input with type and range, Output, Notes (any order, touching, no shared point, the exact five-step method and the `a > b` case), Examples with a plain reason each, Constraints that match the schema. The false Constraint `a <= b` is removed.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, generator and reference are unchanged (checked by diff); the hidden set changed (see the next line). The three ghost explanations were reworded.",
+  "Hidden refresh by Brighton's 8 Dec decision: 2 curated hidden cases replaced with new hand-derived valid cases, same count. Expected values were worked out by hand and confirmed only in the sandbox (the S10 fill checks each against the reference). The old values are retired with `[[retired]]` and a `[[rotated]]` record for pack version 2 in the private tree. The generated hidden cases are drawn again after a rotation record, so the whole hidden set changed.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["intervals", "merging"]
+educational_value = "Merging overlapping spans after sorting them by start, and counting the blocks."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
