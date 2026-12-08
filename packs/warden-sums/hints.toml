@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Negative readings mean a run can reach the quota, leave it, and return to it."
+text = "Checking every run works at these sizes: try each start and end, and add up the readings."
 
 [[hint]]
 rung = 2
-text = "Keep a running total of everything chalked so far; a run is ritual when the current total minus the quota was once an earlier total."
+text = "A faster idea: keep a running total of all the readings so far. A run from just after position `p` up to position `q` adds up to the total at `q` minus the total at `p`."
 
 [[hint]]
 rung = 3
-text = "```\nwalk once, tallying running sums\nat each step ask how often the needed earlier sum appeared\nthen record the new sum\n```"
+text = "So at each position, ask how many earlier running totals equal the current total minus `quota`. Keep a map of how often each running total has appeared."
 
 [[hint]]
 rung = 4
-text = "Seed the tally with the empty prefix so a ritual run that begins at the first reading is counted too."
+text = "Seed the frequency map with the total before the first reading. At each step, count matching earlier totals before adding the current total to the map, so empty runs never count."
