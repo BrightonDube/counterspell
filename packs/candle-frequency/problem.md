@@ -1,17 +1,25 @@
 # The Candle Ledger
 
 ## Task
-The vault ledger lists the burn size of every candle inspected. Call `top_burn(sizes)` and return the burn size that was logged most often, as an integer. When sizes tie, return the smallest of them. An empty ledger returns `0`.
+You are given a list of numbers. Each number is a size that was written down in a log.
+
+Write `top_burn(sizes)`. Return the number that appears most often in the list. If two or more numbers appear equally often, return the smallest of them.
 
 ## Input
-A list of burn sizes. Each size is from `1` to `9`.
+- `sizes` (list of integers): each number is from `1` to `9`. It may be empty. At most `40` numbers.
 
 ## Output
-Return the most frequently logged burn size as an integer, or `0` for an empty ledger.
+An integer: the number that appears most often, as a number and not as a count. It is `0` when the list is empty.
+
+## Notes
+- Count how many times each number appears. The answer is the number with the highest count.
+- On a tie, the smaller number wins, even if the larger number appears first in the list.
 
 ## Examples
-`top_burn([2, 7, 2, 3, 2, 7])` returns `2`.
-Size `2` was logged three times and size `7` twice, so `2` wins.
+- `top_burn([2, 7, 2, 3, 2, 7])` returns `2` — `2` appears three times, `7` twice and `3` once.
+- `top_burn([4, 4, 9])` returns `4` — `4` appears twice and `9` once.
+- `top_burn([5, 6, 5, 6])` returns `5` — `5` and `6` both appear twice, so the smaller one, `5`, is returned.
 
 ## Constraints
-The list has at most 40 entries. Each entry is from `1` to `9`.
+- `0 <= len(sizes) <= 40`
+- Each number is from `1` to `9`.

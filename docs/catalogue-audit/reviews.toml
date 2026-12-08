@@ -1637,3 +1637,19 @@ proposed_difficulty = "medium"
 proposed_concepts = ["strings", "dynamic-programming", "counting"]
 educational_value = "Counting the ways to cut a digit string into allowed pieces with a table that looks back one or two digits."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[candle-frequency]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`vault ledger`, `burn size`, `inspected`) and Input did not name `sizes` as the parameter (`INP-UNDEFINED-PARAM`, `LANG-THEMED-JARGON`). The statement had one example while the pack has three samples.",
+  "The tie rule was a single clause in the Task and the Examples did not show it.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with name, type and range, Output (the number, not its count), Notes (counting, the tie rule), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 2 ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["arrays", "frequency-maps"]
+educational_value = "Counting how often each number appears and choosing the most common one, with a tie rule."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

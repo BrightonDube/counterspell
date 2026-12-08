@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "You cannot pick a winner until you know how often each size was logged."
+text = "You cannot pick the winner until you know how many times each number appears. First count every number."
 
 [[hint]]
 rung = 2
-text = "Tally every size once, then choose the smallest size among those that share the top tally."
+text = "Keep a count for each number from 1 to 9, or use a dictionary. Go through the list once and add 1 to the count of each number you see. Then look at the counts to choose the winner."
 
 [[hint]]
 rung = 3
-text = "```\ntally each size\nkeep the size with the top tally\n  prefer the smaller size on a tie\n```"
+text = "```\ncount how many times each number appears\nkeep the number with the highest count\nif two counts are equal, keep the smaller number\n```"
 
 [[hint]]
 rung = 4
-text = "While scanning the tallies, replace the current winner only when a size is logged more often, or equally often but smaller."
+text = "Return the number itself, not its count. When you compare, replace your current winner only if a number has a higher count, or an equal count and a smaller value. For an empty list there is no winner, so return 0."
