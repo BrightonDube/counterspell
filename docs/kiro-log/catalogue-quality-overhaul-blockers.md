@@ -163,7 +163,7 @@ Written 6 Dec 2026, answers recorded 7 Dec 2026. Brighton answers here (or in ch
 
 ## Findings from T28 (Batch 07, 8 Dec 2026; 10 corrected, 0 blocked)
 
-- **Batch 07** was light-isles, lit-combos, lit-order, lone-branches, lone-nodes, longest-rite, mark-cover, min-add, mirror-bough, nest-count. The next pack in line, `order-count`, and the rest of the catalogue wait for Batch 08. The run stopped after this batch because of the time limit.
+- **Batch 07** was light-isles, lit-combos, lit-order, lone-branches, lone-nodes, longest-rite, mark-cover, min-add, mirror-bough, nest-count. The next pack in line, `order-count`, and the rest of the catalogue wait for Batch 08. The run covered T25 to T28 and stopped here.
 - **Two hidden refreshes** by Brighton's 8 Dec decision: `lit-combos` (2 cases) and `nest-count` (2 cases). Each replacement is hand-derived and keeps the count; the old values are retired in one private commit, and a `[[rotated]]` record for version 2 was added.
 - **lit-combos:** the reference counts two items of `coins` with the same value as two different kinds (one pass per item). A solution that merges equal values would disagree on generated cases. The Notes now state the rule and give a worked example. This is the kind of rule Brighton may want to overrule (merge equal values instead); that would be a reference change, so it is a decision for him, not an edit.
 - **mirror-bough** (same family as `bst-ward`): the reference's pair walk has a step limit (`8 * len(vals) + 17`) that can decide the answer for shared or looping nodes, and it takes the last pair added first. The Notes give the method in seven steps. If Brighton decides generated cases must be valid trees, the method bullet can go in a later version.
