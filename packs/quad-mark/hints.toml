@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Check the axis first — a zero on either coordinate means no quadrant."
+text = "Start by separating positive, negative, and axis coordinates."
 
 [[hint]]
 rung = 2
-text = "Positive y is the upper half; inside it, positive x is quadrant 1 and negative is 2."
+text = "Test whether the point is on an axis before checking signs."
 
 [[hint]]
 rung = 3
-text = "```\nif x == 0 or y == 0: return 0\nif y > 0: return 1 if x > 0 else 2\nreturn 4 if x > 0 else 3\n```"
+text = "Otherwise, decide first whether `y` is positive or negative. That picks the upper or lower half of the plane."
 
 [[hint]]
 rung = 4
-text = "Return the quadrant number, or 0."
+text = "Match the remaining sign combination to the labels in the task, keeping the two coordinates in the right order."
