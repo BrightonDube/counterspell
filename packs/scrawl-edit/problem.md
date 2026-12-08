@@ -17,7 +17,7 @@ An integer: the fewest changes needed. It is `0` when the strings are equal.
 ## Examples
 - `edit_toll("flame", "frame")` returns `1`. Replace `l` with `r`.
 - `edit_toll("ember", "embers")` returns `1`. Insert `s` at the end.
-- `edit_toll("kitten", "sitting")` returns `3`. Replace `k` with `s`, replace `e` with `i`, and insert `g` at the end. Fewer than three changes is not enough.
+- `edit_toll("fable", "tablets")` returns `3`. Replace `f` with `t`, then add `t` and `s` at the end. Two insertions alone cannot remove the original `f`.
 
 ## Constraints
 - `0 <= len(first), len(second) <= 20`

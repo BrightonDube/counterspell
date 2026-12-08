@@ -1,7 +1,7 @@
 # The Rune Dial
 
 ## Task
-Numbers arrive one at a time. After each number arrives, look at all the numbers so far, sorted from smallest to largest. The median is the middle one. If there is an even number of them, the median is halfway between the two middle ones, which may not be a whole number. To keep the answers whole, write `run_median(marks)` and return a list with twice the median after each number.
+Numbers arrive one at a time. After each number arrives, look at all the numbers so far, sorted from smallest to largest. The median is the middle one. If there is an even number of them, the median is halfway between the two middle ones, which might not be an integer. To return integers, write `run_median(marks)` and return a list with twice the median after each number.
 
 ## Input
 - `marks` (list of integers): the numbers, in the order they arrive. It may be empty. At most `40` items. Each is from `-999` to `999`.
