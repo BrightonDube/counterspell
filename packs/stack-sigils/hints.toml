@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Marks above zero are laid on top; a `0` lifts the top away — the stack holds only what is still waiting."
+text = "Think of a pile of cards. A number above `0` puts a card on top of the pile. A `0` takes the top card off."
 
 [[hint]]
 rung = 2
-text = "Walk the sequence once, pushing each mark and popping on every `0`; a `0` on a bare stack changes nothing."
+text = "Go through `ops` once, from left to right, and keep the pile in a list. For a number, add it to the end of the list. For a `0`, remove the last item of the list."
 
 [[hint]]
 rung = 3
-text = "```\non mark: push; on zero\n  pop unless the stack is bare\nanswer = the top mark or -1\n```"
+text = "```\npile = []\nfor each step in ops: if the step is 0, remove the last item of pile if there is one; otherwise add the step to the end of pile\nreturn the last item of pile, or -1 if pile is empty\n```"
 
 [[hint]]
 rung = 4
-text = "When the sequence ends the mark on top is the answer — a bare stack means nothing survived, so return `-1`."
+text = "A `0` when the pile is empty must do nothing, so check that the pile has an item before you remove one. Return the answer the Output section gives for an empty pile."

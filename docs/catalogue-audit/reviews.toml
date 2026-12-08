@@ -1433,3 +1433,20 @@ proposed_difficulty = "medium"
 proposed_concepts = ["strings", "dynamic-programming"]
 educational_value = "Deciding whether a string can be cut into dictionary words with a table of reachable positions."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[stack-sigils]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`acolyte`, `marks`, `sigil stack`, `lifts`, `bare`) and Input did not name the parameter `ops` (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`).",
+  "The statement did not say that the stack starts empty or that a `0` on an empty stack does nothing in a Notes section.",
+  "`DUP-SAME-CONTRACT` is a signature match with `cauldron-queue`; the tasks differ (the top of a stack here; the number of people served from a line there).",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (stack defined): Task, Input with name, type and range, Output, Notes (starts empty, a `0` on an empty stack does nothing), Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["stacks", "simulation"]
+educational_value = "Following add and remove steps on a stack."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."

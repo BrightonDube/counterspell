@@ -7,11 +7,11 @@ concepts = ["arrays", "stacks", "simulation", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "top_sigil"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n) time for one pass over the marks and O(n) space for the stack."
+complexity_note = "One pass over the steps with a list used as the stack: O(len(ops)) time and O(len(ops)) space."
 
 [[params]]
 name = "ops"
