@@ -1785,3 +1785,82 @@ defects_found = ["The task did not define nonce and left the first record implic
 corrections = ["Rewrote the statement and hint ladder, explained all examples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
 educational_value = "Tracking a separate running maximum for each sender."
 verification = "Assembled validator, S10 and S11, four language fixtures, direct example checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[ember-braid]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Two examples described an order that did not match the result."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Checking whether two source strings interleave in order."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[ember-drift]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Only one sample was explained and the hints repeated the theme."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Stable partitioning with a simple scan."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[ember-floor]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Negative values and short inputs were not clearly explained."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Sorting to select and sum the smallest values."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[equal-embers]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The main example was confusing and the hint omitted the starting balance."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Finding balanced spans from repeated prefix totals."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[flood-line]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The water-depth rule and examples were incomplete."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Using left and right maximum heights to find trapped water."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[gale-peaks]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The limits and index updates were incomplete."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Tracking sliding-window maxima with a deque."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[harbour-depths]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The width rule and elimination argument were not explicit."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Using two pointers to maximize the amount between a pair of posts."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[harvest-tally]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The statement did not clearly say that pair order is irrelevant."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Counting cross-row pairs using a running total."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[kth-ember]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["The public task omitted the already implemented answer for rank zero."]
+corrections = ["Rewrote the statement and hint ladder, explained all samples and bumped pack version. Sample data, schema, fixtures and private contents unchanged."]
+educational_value = "Converting between one-based ranks and zero-based indices."
+verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[even-offering]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The schema permits more groups than items; the statement requires each group to be nonempty. The reference returns the maximum item instead of treating that input as invalid."]
+blocked_reason = "BLOCKED-contract: decide whether to restrict group counts to the list length or document unused groups. No pack files changed."
+verification = "Confirmed against the current public schema, statement and reference; did not change behavior."

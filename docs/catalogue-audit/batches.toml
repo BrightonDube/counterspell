@@ -163,3 +163,17 @@ packs = [
   "mask-rite",
   "nonce-ward",
 ]
+
+# Batch 12: nine editorial corrections; even-offering awaits a contract decision.
+[batch.batch-12]
+packs = [
+  "ember-braid",
+  "ember-drift",
+  "ember-floor",
+  "equal-embers",
+  "flood-line",
+  "gale-peaks",
+  "harbour-depths",
+  "harvest-tally",
+  "kth-ember",
+]

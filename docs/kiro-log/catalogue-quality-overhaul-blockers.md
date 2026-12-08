@@ -218,3 +218,7 @@ Written 6 Dec 2026, answers recorded 7 Dec 2026. Brighton answers here (or in ch
 - Eight editorial corrections, with no changes to fixture outputs, input schemas or private references. All eight passed assembled validation, seeded sandbox checks, four-language fixtures, direct sample checks, and secret and hint-leak scans. The independent oracle and full separate batch review remain outstanding.
 - **loop-entry** and **loop-flag** are blocked by a contract mismatch. The statement forbids links outside the list, but the schema accepts them and the reference treats an out-of-range exit as a loop (or returns an index outside the list). Recommend restricting the generator and input domain to valid indices or defining out-of-range links as an immediate end. Do not change the statement alone; any fix needs consistent schema, implementations and tests. These two packs were not changed.
 - Batch 12 may proceed while those two packs wait.
+
+### Batch 12: even-offering (contract)
+
+The schema accepts more groups than items and the reference returns the largest item, but the statement requires each group to be nonempty. Decide whether to constrain the input or document unused groups. The pack is unchanged.
