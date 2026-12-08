@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Each candle is taken or left; add the two branches."
+text = "Look at one candle. Either it is in the group or it is not. Count the groups in each case and add them."
 
 [[hint]]
 rung = 2
-text = "`pick(0, 0)` is one way — picking none; `k` over `n` is none."
+text = "In the case where you pick this candle, reduce both the remaining supply and the number you still need. If you skip it, only the supply shrinks."
 
 [[hint]]
 rung = 3
-text = "```\ndef f(n, k):\n  if k < 0 or k > n: return 0\n  return 1 if k == 0 else f(n-1, k-1) + f(n-1, k)\n```"
+text = "Stop in two cases: if you need no more candles, there is exactly one way; if you need more candles than are left, there are no ways."
 
 [[hint]]
 rung = 4
-text = "Return the count."
+text = "You can fill in a table for every `n` and `k` from small to large, so no value is worked out twice."
