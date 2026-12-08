@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Quorum means strictly more than half — half itself is not enough."
+text = "Strictly more than half means that exactly half is not enough."
 
 [[hint]]
 rung = 2
-text = "The threshold is n // 2 + 1; compare votes against it."
+text = "Half of `n` may not be a whole number. You can avoid fractions by comparing `votes * 2` with `n`."
 
 [[hint]]
 rung = 3
-text = "```\nreturn 1 if votes >= n // 2 + 1 else 0\n```"
+text = "The vote passes when `votes * 2` is greater than `n`. Another way to say the same: `votes` is at least the whole part of `n / 2`, plus one."
 
 [[hint]]
 rung = 4
-text = "An empty council or a tied council binds nothing."
+text = "Use a strict comparison, not greater than or equal. Evaluate both inputs as given rather than clamping the vote count."
