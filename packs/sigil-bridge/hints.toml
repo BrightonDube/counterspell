@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Stamp each node on first entry; a child's low-link above its parent's stamp marks the arc between as a bridge."
+text = "Try the simple way first. Take the edges one at a time. Imagine the edge is removed, then check whether its two nodes can still reach each other."
 
 [[hint]]
 rung = 2
-text = "Track the arc you arrived by, not the node — a second copy of that arc is a back-ar, not the way home."
+text = "To check, walk the graph from one end of the edge, using every other edge. If you cannot get to the other end, the edge is a bridge. Count those edges."
 
 [[hint]]
 rung = 3
-text = "```\ndisc/low stamps per node\nskip only the entry arc index\nlow[child] > disc[node] -> bridge\n```"
+text = "```\ncount = 0\nfor each valid edge: remove it; if its two nodes can no longer reach each other, add 1 to count\nreturn count\n```"
 
 [[hint]]
 rung = 4
-text = "Return the bridge count."
+text = "Leave out an edge from a node to itself, and any edge with an end outside `0` to `n - 1`. Each item of `edges` counts as its own edge, so a doubled edge is never a bridge."
