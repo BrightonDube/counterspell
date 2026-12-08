@@ -1079,3 +1079,20 @@ corrections = [
 proposed_difficulty = "easy"
 educational_value = "Counting nodes with exactly one child in a tree stored in arrays."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[lone-nodes]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`web`, `arcs`, `names`) and Input gave no type for `edges`; the limit of two numbers per pair was only in the schema (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say what happens to an edge with one end outside `0` to `n - 1`. The reference ignores only that end and still marks the other. This differs from the other graph packs, which ignore the whole edge, so the Notes say it explicitly. The schema draws the ends independently of `n`, so generated hidden cases use the rule.",
+  "`DUP-SAME-CONTRACT` is a signature match with several graph packs; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task (touch and lone node defined), Input with types and ranges, Output, Notes (both ends touched, edge to itself, an end outside the range, repeated edges), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["graphs", "counting"]
+educational_value = "Finding the nodes of a graph that no edge touches."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
