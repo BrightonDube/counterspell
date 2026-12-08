@@ -1,16 +1,27 @@
 # The Triad Rite
 
 ## Task
-A rite needs three candles whose marks sum to a quota. The candles stand in a column, ordered smallest first, and each choice of three different candles counts as its own triad — even when the marks read the same. Call `triads_at_quota(marks, quota)` and return the count of triads, as an integer. A column with fewer than three candles has none.
+You are given a list of numbers, sorted from smallest to largest, and a target number `quota`. A triad is a group of three numbers taken from three different positions in the list.
+
+Write `triads_at_quota(marks, quota)`. Return how many triads add up to `quota`.
 
 ## Input
-A list of marks ordered smallest first, then the quota the rite needs.
+- `marks` (list of integers): the numbers, in order from smallest to largest. Equal numbers may appear next to each other. Each is from `0` to `30`. It may be empty. At most `40` numbers.
+- `quota` (integer): the target sum. `0 <= quota <= 90`.
 
 ## Output
-Return the count of index-distinct triads whose three marks sum to the quota, as an integer.
+An integer: the number of triads whose three numbers add up to `quota`. It is `0` when the list has fewer than three numbers.
+
+## Notes
+- Triads are told apart by position, not by value. If the list is `[5, 5, 5]`, the first `5` with the second `5` and the third `5` is one triad. Two triads that use the same numbers at different positions are two triads.
+- The order inside a triad does not matter. Count each group of three positions once.
 
 ## Examples
-`triads_at_quota([2, 2, 2, 2], 6)` returns `4`. Any three of the four candles sum to `6`, and four choose three is four.
+- `triads_at_quota([2, 2, 2, 2], 6)` returns `4` — any three of the four positions add up to `6`. There are 4 ways to choose which one position to leave out.
+- `triads_at_quota([1, 2, 3], 6)` returns `1` — the list has only one group of three, and `1 + 2 + 3 = 6`.
+- `triads_at_quota([0, 5, 10], 14)` returns `0` — the only group of three adds up to `15`, not `14`.
 
 ## Constraints
-The column has at most 40 marks, ordered smallest first. Each mark is from `0` to `30`, and the quota is from `0` to `90`.
+- `0 <= len(marks) <= 40`
+- Each number in `marks` is from `0` to `30`, and `marks` is sorted from smallest to largest.
+- `0 <= quota <= 90`

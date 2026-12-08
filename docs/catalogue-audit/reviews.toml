@@ -1482,3 +1482,20 @@ proposed_difficulty = "medium"
 proposed_concepts = ["graphs", "dynamic-programming"]
 educational_value = "Finding the cheapest route when the number of edges is limited, by keeping a cost for each edge count."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[triad-rite]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`rite`, `candles`, `marks`, `column`, `index-distinct`) and Input did not name `marks` or `quota` as parameters or give their types and ranges (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`).",
+  "The statement had one example while the pack has three samples, and it did not say plainly that groups are told apart by position, not by value.",
+  "Difficulty is `hard`, but `len(marks) <= 40` lets three nested loops pass. The rubric caps a task that brute force solves at `medium`, usually `easy`. Recorded as `proposed_difficulty`; `meta.toml` keeps `hard` (a difficulty change is Brighton's call).",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (triad defined by position): Task, Input with name, type and range for both parameters, Output, Notes (told apart by position, order inside a group does not matter), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The two ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["arrays", "two-pointers", "counting"]
+educational_value = "Counting groups of three that reach a sum in a sorted list, with equal numbers handled by position."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
