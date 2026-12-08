@@ -255,3 +255,10 @@ The pack is unchanged.
 - **ember-split:** The statement counts unordered splits of distinct positions. The schema permits zero marks. For mixed zero and positive marks, the reference can stop before accounting for all assignments of later zeros, and its count can differ from the stated rule. Resolve the reference count or explicitly exclude mixed zero marks before editing.
 
 All three packs are unchanged.
+
+### Batch 19: rune-gap and summon-rite (reference runtime)
+
+- **rune-gap:** The schema allows thirty values including zeros. The reference enumerates both choices per position without memoization; thirty zero values leave both branches open throughout. Use a bounded counting method and revalidate the judge before claiming the allowed range is supported.
+- **summon-rite:** The schema allows thirty values and negative numbers. For an unreachable target the reference enumerates choices without memoization, with no bound better than exponential on valid inputs. Use a bounded sum-reachability method and revalidate the judge before claiming the allowed range is supported.
+
+Both packs are unchanged.

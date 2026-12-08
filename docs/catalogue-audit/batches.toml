@@ -256,3 +256,16 @@ packs = [
   "rank-gain",
   "rect-span",
 ]
+
+# Batch 19: eight editorial corrections; two reference runtime blockers unchanged.
+[batch.batch-19]
+packs = [
+  "rune-dial",
+  "rune-lineup",
+  "scrawl-edit",
+  "serial-check",
+  "stale-tally",
+  "stem-harvest",
+  "tide-table",
+  "token-scope",
+]

@@ -2333,3 +2333,81 @@ defects_found = ["Clarified separately normalizing each axis and the zero-area c
 corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
 educational_value = "Computing overlap of axis-aligned rectangles."
 verification = "Assembled validator, S10 and S11, four language fixtures, direct sample checks, and secret and hint scans passed. Independent batch oracle not run."
+
+[rune-dial]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Explained the doubled running median and how to handle even counts."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Tracking a median as values arrive."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[rune-lineup]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified distinct positions with equal marks and the empty lineup."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Backtracking over distinguishable items."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[scrawl-edit]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined replacement, deletion and insertion including empty strings."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Computing edit distance."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[serial-check]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined unbroken task blocks and the empty schedule."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Detecting repeated nonconsecutive blocks."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[stale-tally]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified that only positions shared by both arrays are compared, matching the judge."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Comparing paired values by position."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[stem-harvest]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Defined proper prefixes, removed the contradiction about repeats, and explained the depth."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Finding the longest known prefix of a word."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[tide-table]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Made the strict drop and zero-based result explicit."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Scanning adjacent readings for a first match."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[token-scope]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = ["Clarified the expiry boundary and all-required membership in the toy check."]
+corrections = ["Rewrote statement and hints, explained all samples, and bumped pack version. Samples, schema, fixtures and private contents unchanged."]
+educational_value = "Checking set membership and a numeric deadline."
+verification = "Assembled validator, S10 and S11, four-language fixtures, independent sample checks, and secret and hint scans passed. Independent batch oracle and separate review pending."
+
+[rune-gap]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The schema allows thirty values including zeros. The reference enumerates both choices per position without memoization; thirty zero values leave both branches open throughout."]
+blocked_reason = "BLOCKED-reference-runtime: Use a bounded counting method and revalidate the judge before claiming the allowed range is supported. No pack files changed."
+verification = "Confirmed by comparing the schema and reference control flow; did not execute the exponential worst case."
+
+[summon-rite]
+review_status = "blocked"
+change_class = "none"
+defects_found = ["The schema allows thirty values and negative numbers. For an unreachable target the reference enumerates choices without memoization, with no bound better than exponential on valid inputs."]
+blocked_reason = "BLOCKED-reference-runtime: Use a bounded sum-reachability method and revalidate the judge before claiming the allowed range is supported. No pack files changed."
+verification = "Confirmed by comparing the schema and reference control flow; did not execute the exponential worst case."
