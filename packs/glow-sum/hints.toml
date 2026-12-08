@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Walk from index `0` through both child arrays and add each visited node's mark."
+text = "Start at node `0`. Visit its children, then their children, and so on. Add the number of every node you visit."
 
 [[hint]]
 rung = 2
-text = "Cells the walk never reaches do not belong — summing `vals` directly over-counts."
+text = "Do not add up the whole `vals` list. Some nodes may not be reachable from node `0`, and they must not be added."
 
 [[hint]]
 rung = 3
-text = "```\nstack = [0]; seen = set()\nwhile stack: i = pop; skip seen\ntotal += vals[i]; push children\n```"
+text = "```\nstack = [0]; seen = empty set; total = 0\nwhile stack: i = stack.pop(); if i is a real node and not in seen: add i to seen, total = total + vals[i], push its two children\n```"
 
 [[hint]]
 rung = 4
-text = "Return the total once the stack empties."
+text = "Before you use a child index, check that it is in `0` to `len(vals) - 1` and that the list is long enough. Return `total` when the stack is empty."
