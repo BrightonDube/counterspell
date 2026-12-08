@@ -2,7 +2,7 @@
 Longest shared echo between two scrawls — the paired-prefix table.
 
 ## Why it is original
-The echo wording, the order-not-adjacency rule and the letter cases were written for this pack.
+The algorithm is the standard longest common subsequence. The pack uses independently composed wording and examples; the mural and burial example shows a skipped letter and makes the upper bound checkable.
 
 ## Patterns used
 Paired-prefix max table.
