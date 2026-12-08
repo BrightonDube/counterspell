@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Compare each pair at the same seat; count the seats that disagree."
+text = "Look at the two lists position by position. Position `i` in both lists is the same seat."
 
 [[hint]]
 rung = 2
-text = "Only an exact version match is fresh — every mismatch is stale."
+text = "An event is stale when its version is different from the seat's current version."
 
 [[hint]]
 rung = 3
-text = "```\nreturn sum(1 for a, b in zip(seen, queued) if a != b)\n```"
+text = "Stop comparing as soon as either list ends. Only add to the count when a pair of entries differs."
 
 [[hint]]
 rung = 4
-text = "Return the stale tally."
+text = "Equal numbers are fresh and add nothing. The answer is the count of positions where the numbers differ."
