@@ -1244,7 +1244,7 @@ change_class = "editorial"
 defects_found = [
   "The statement was themed (`lantern links`, `marks`, `tail`, `stray`) and Input gave no names, types or ranges for the two lists (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
   "Constraints said the lists have equal length, every link is `-1` or an index, and the walk always reaches `-1`. The schema enforces none of this: the lists are drawn independently, links may point outside the list, and the chain may loop. The reference stops at an index outside `nxt`, stops after `len(nxt) + 1` cells, and skips the number of a cell that has none.",
-  "The reason of example 3 named the wrong tail (index 1 holds the last cell visited, but the reason did not list the numbers read).",
+  "The reason of example 3 named the tail cell but did not show the numbers read, so it did not trace the answer.",
   "`DUP-SAME-CONTRACT` is a signature match with `lit-order` and `reorder-embers`; the tasks differ.",
 ]
 corrections = [
@@ -1254,4 +1254,21 @@ corrections = [
 proposed_difficulty = "medium"
 proposed_concepts = ["arrays", "linked-chains"]
 educational_value = "Following links through two lists and reversing the visited order."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[ring-width]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`ring`, `stored tree`, `fullest level`) and Input gave no types or ranges; the lists were described only as holding marks and child indexes (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "Constraints said the three lists have the same length, every child index is `-1` or an index, and the walk never loops back. The schema enforces none of this: the lists are drawn independently, indexes may point outside the list, and links may point back up the tree. The reference treats an outside index as no child, treats a missing entry as no child, and counts a cell once, on the first level where it is reached.",
+  "`DUP-SAME-CONTRACT` is a signature match with `deepest-ember` and `canopy-height`; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (levels and width defined): Task, Input with type and range, Output, Notes (only reached cells, outside index means no child, shorter lists, a cell reached twice counts once), Examples with a plain reason each, Constraints that match the schema. The three false Constraint lines are removed; the real rule is in the Notes.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["trees", "queues"]
+educational_value = "Counting the nodes on each level of a tree stored in lists."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
