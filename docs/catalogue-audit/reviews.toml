@@ -1347,3 +1347,21 @@ defects_found = [
 ]
 blocked_reason = "BLOCKED-generator: generated spans can have `a > b`, and the reference's answer for them is the exact steps of its greedy method, which is the intended solution. Decision needed from Brighton: a valid-structure generator or a curated-only hidden set. No file changed."
 verification = "No pack file changed (8 Dec 2026). Left for the generator decision."
+
+[shelf-toll]
+review_status = "corrected"
+change_class = "behavioural"
+defects_found = [
+  "The statement was themed (`worths`, `keeper`, `crossing`, `haul`) and Input gave no name, type or range for `grid` (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "One hidden case equalled a sample input (`HID-EQUALS-SAMPLE`). It was replaced by a new hand-derived case, with the old value retired (Brighton's 8 Dec decision).",
+  "`DUP-SAME-CONTRACT` is a signature match with `ember-grid`; the tasks differ (largest total here, lowest cost there).",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output, Notes (moves, both end cells count, a one-cell grid), Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Reference and generator are unchanged (checked by diff). The three ghost explanations were reworded.",
+  "Hidden refresh by Brighton's 8 Dec decision: the one hidden case that equalled a sample input was replaced by a new hand-derived valid one-cell case (same count, 12), and the old value was retired with a `[[rotated]]` record for version 2 in the private tree.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["dynamic-programming", "matrices"]
+educational_value = "Finding the best path through a grid with a table of best totals."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`. Hidden refresh by Brighton's 8 Dec decision."
