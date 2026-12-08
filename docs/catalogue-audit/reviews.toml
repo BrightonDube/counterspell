@@ -977,3 +977,21 @@ corrections = [
 proposed_difficulty = "easy"
 educational_value = "Counting leaves of a tree stored in arrays, with a visited set."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[ember-slate]
+review_status = "corrected"
+change_class = "behavioural"
+defects_found = [
+  "The statement was themed (`slate`, `ember marks`, `glow`, `out-glow`) and its Input and Output did not say what is returned in plain terms. The bound `1000` was only in the schema (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say that picks may skip numbers, or that equal numbers do not count as increasing. The third example had an unfinished sentence (\"`1, 2, 4, 5` or `1, 2, 3, 5`...\").",
+  "`HID-EQUALS-SAMPLE`: 1 curated hidden case repeated a sample input. Fixed on 8 Dec 2026 by Brighton's decision (see the corrections).",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output, Notes (skipping allowed, strictly increasing, a length not a choice), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language. `complexity_note` reworded. `pack_version` 1 to 2. Samples, generator and reference are unchanged (checked by diff); the hidden set changed (see the next line). The three ghost explanations were reworded.",
+  "Hidden refresh by Brighton's 8 Dec decision: 1 curated hidden case replaced with a new hand-derived valid case, same count. The expected value was worked out by hand and confirmed only in the sandbox (the S10 fill checks it against the reference). The old value is retired with `[[retired]]` and a `[[rotated]]` record for pack version 2 in the private tree. The generated hidden cases are drawn again after a rotation record, so the whole hidden set changed.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["dynamic-programming", "arrays"]
+educational_value = "The longest increasing subsequence with a table over earlier positions."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
