@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Each position's weight is how far it sits from the depth cut: entry i earns rels[i] * (k - i)."
+text = "Each position has its own multiplier: `k` for the first item, `k - 1` for the second, and so on."
 
 [[hint]]
 rung = 2
-text = "Only positions i < min(k, len(rels)) earn anything."
+text = "Only the first `k` items count, and only items that exist, so stop at the smaller of `k` and the list length."
 
 [[hint]]
 rung = 3
-text = "```\nreturn sum(r * (k - i) for i, r in enumerate(rels[:k]))\n```"
+text = "For each counted position `i`, multiply the score by `k - i`, and add the result to a running total."
 
 [[hint]]
 rung = 4
-text = "A zero depth or empty strip earns nothing — the loop simply never runs."
+text = "Keep the original depth as the starting multiplier even if the list is shorter. Only the number of items visited is limited by the list length."
