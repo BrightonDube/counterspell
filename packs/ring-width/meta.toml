@@ -7,11 +7,11 @@ concepts = ["trees", "queues", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "widest_ring"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n) breadth walk and O(n) space."
+complexity_note = "One pass over the reached cells, level by level: O(n) time and O(n) space."
 
 [[params]]
 name = "vals"

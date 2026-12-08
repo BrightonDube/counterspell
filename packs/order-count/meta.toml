@@ -7,11 +7,11 @@ concepts = ["graphs", "counting", "backtracking", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "order_count"
 returns = "int"
 comparator = "exact"
-complexity_note = "Bounded removal walk — n! worst case inside the bound."
+complexity_note = "A search that tries every valid row: at most n! rows for n up to 8."
 
 [[params]]
 name = "edges"

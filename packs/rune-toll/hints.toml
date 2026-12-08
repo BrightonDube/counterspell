@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Walk the arc list and the price list together; each position prices one arc."
+text = "Each price belongs to the connection in the same position: `weights[0]` goes with `edges[0]`, and so on."
 
 [[hint]]
 rung = 2
-text = "When the lists disagree in length, the unpriced arcs and spare prices count for nothing."
+text = "If one list is longer than the other, the extra entries have no partner. Do not add them."
 
 [[hint]]
 rung = 3
-text = "```\ntotal = 0\nfor k in range(min(len(edges), len(weights))):\n  total += weights[k]\n```"
+text = "```\ntotal = 0\nfor k in range(min(len(edges), len(weights))): total += weights[k]\nreturn total\n```"
 
 [[hint]]
 rung = 4
-text = "Return the total toll."
+text = "The two numbers inside a connection, and `n`, do not change the answer. Only the prices count."

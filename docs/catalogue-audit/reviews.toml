@@ -758,7 +758,7 @@ defects_found = [
   "The statement was themed (`wax seals`, `marks`, `keepers`, `holds`) and the Task sentence was hard to follow. The Output said only \"the most seals alive at one mark\" (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
   "Constraints said `a <= b` for every span. The schema draws the two numbers independently, so generated hidden cases contain spans with `a > b`. The reference does not ignore such a span: its end event comes before its start event, so it lowers the running total in between. A solution that follows the tidy contract can disagree with the reference there. The exact event method is short, so the statement now states it.",
   "`DUP-SAME-CONTRACT` is a signature match with several interval packs; the tasks differ.",
-  "Difficulty is `hard`, but the task is a sorted event sweep with small limits. The rubric would call it `medium`. The recorded value is a proposal; `meta.toml` keeps `hard`.",
+  "Difficulty is `hard`, but the task is a sorted event sweep with small limits. The rubric would call it `medium`. The recorded value is a proposal; `meta.toml` keeps `hard`.",  "Flagged for Brighton: review round 2 major, the Notes give the full method while the label is hard. Difficulty unchanged by Brighton's ruling.",
 ]
 corrections = [
   "Statement rewritten in format v2 in plain language as a room-booking task: Task, Input with type and range, Output, Notes (a shared time collides, the four-step event method, the `a > b` case), Examples with a plain reason each, Constraints that match the schema. The false Constraint `a <= b` is removed.",
@@ -1201,3 +1201,167 @@ proposed_difficulty = "easy"
 proposed_concepts = ["intervals", "counting"]
 educational_value = "Checking every pair with two strict comparisons, and counting each pair once."
 verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[order-count]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`line-ups`, `orders chase their own tail`, `stand before`) and Input gave no types or ranges (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say that a rule with a number outside `0` to `n - 1` is ignored, that `n = 0` has one row, or that a circle gives `0`.",
+  "`DUP-SAME-CONTRACT` is a signature match with several `list[list[int]], int` packs; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (items, rules, rows): Task, Input with type and range, Output, Notes (repeated rule, ignored out-of-range rule, `[a, a]`, circle, `n = 0`), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["graphs", "counting", "backtracking"]
+educational_value = "A counting search over valid orders, with a row built one item at a time."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[reorder-embers]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`lantern chain`, `re-woven`, `stray`, `walk order`) and Input gave no names, types or ranges for the two lists (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "Constraints said the lists have equal length, every link is `-1` or an index, and the walk always reaches `-1`. The schema enforces none of this: the lists are drawn independently, links may point outside the list, and the chain may loop. The reference stops at an index outside `nxt`, stops after `len(nxt) + 1` cells, and skips the mark of a cell that has none.",
+  "The statement did not say which half gets the middle mark when the count is odd.",
+  "`DUP-SAME-CONTRACT` is a signature match with `lit-order` and `reverse-order`; the tasks differ.",
+  "Difficulty is `hard`, but the task is a walk, a split and an interleave on lists of at most 40. The rubric would call it `medium`. The recorded value is a proposal; `meta.toml` keeps `hard`.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output, Notes (front and back part, odd count, only reached cells, stop rule, loop cap of `len(nxt) + 1` cells, a cell with no mark, empty `nxt`), Examples with a plain reason each, Constraints that match the schema. The three false Constraint lines are removed; the real rule is in the Notes.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["arrays", "linked-chains", "two-pointers"]
+educational_value = "Following links into a list, then splitting it and interleaving the two halves."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[reverse-order]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`lantern links`, `marks`, `tail`, `stray`) and Input gave no names, types or ranges for the two lists (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "Constraints said the lists have equal length, every link is `-1` or an index, and the walk always reaches `-1`. The schema enforces none of this: the lists are drawn independently, links may point outside the list, and the chain may loop. The reference stops at an index outside `nxt`, stops after `len(nxt) + 1` cells, and skips the number of a cell that has none.",
+  "The reason of example 3 named the tail cell but did not show the numbers read, so it did not trace the answer.",
+  "`DUP-SAME-CONTRACT` is a signature match with `lit-order` and `reorder-embers`; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output, Notes (only reached cells, the last cell is found by the links, stop rule, loop cap of `len(nxt) + 1` cells, a cell with no number, empty `nxt`), Examples with a plain reason each traced by hand, Constraints that match the schema. The three false Constraint lines are removed; the real rule is in the Notes.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["arrays", "linked-chains"]
+educational_value = "Following links through two lists and reversing the visited order."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[ring-width]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`ring`, `stored tree`, `fullest level`) and Input gave no types or ranges; the lists were described only as holding marks and child indexes (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "Constraints said the three lists have the same length, every child index is `-1` or an index, and the walk never loops back. The schema enforces none of this: the lists are drawn independently, indexes may point outside the list, and links may point back up the tree. The reference treats an outside index as no child, treats a missing entry as no child, and counts a cell once, on the first level where it is reached.",
+  "`DUP-SAME-CONTRACT` is a signature match with `bst-ward`, `canopy-height`, `glow-sum` and other array-encoded tree packs; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (levels and width defined): Task, Input with type and range, Output, Notes (only reached cells, outside index means no child, shorter lists, a cell reached twice counts once), Examples with a plain reason each, Constraints that match the schema. The three false Constraint lines are removed; the real rule is in the Notes.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["trees", "queues"]
+educational_value = "Counting the nodes on each level of a tree stored in lists."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[rotated-pantry]
+review_status = "blocked"
+change_class = "none"
+defects_found = [
+  "The schema draws `stores` as a list of distinct numbers in any order, with no rule that it is a rotation of a sorted list. Generated inputs (the ghost search and the generated sandbox checks) are therefore mostly not rotated sorted lists, and for them the answer is whatever the reference's halving search happens to return. A correct linear search can disagree with it there.",
+  "The statement is themed (`pantry`, `shelf`, `marks`, `supply`) and Input does not describe `stores` or `target` as parameters (`LANG-THEMED-JARGON`, `INP-UNDEFINED-PARAM`).",
+  "Its untidy-input behaviour is the exact steps of the halving search, which is the intended solution. A short plain rule would give the method away (the same objection as the `double-book` review), so it is not written.",
+]
+blocked_reason = "BLOCKED-generator: generated inputs are not rotated sorted lists, and the reference's answer on them is the exact steps of its halving search. Decision needed from Brighton: a valid-structure generator or a curated-only hidden set. No file changed."
+verification = "No pack file changed (8 Dec 2026). Left for the generator decision."
+
+[row-join]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`ledgers`, `joined row`, `pairing`) and Input described the rows but gave no names or types for `a` and `b` (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say that only the key is compared, or that rows with the same key are not merged.",
+  "`DUP-SAME-CONTRACT` is a signature match with `join-span`; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output, Notes (only the key is compared, rows are not merged), Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["counting", "hash-maps"]
+educational_value = "Counting matching pairs between two tables, as a database join does."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[rune-depth]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`arc`, `orders`, `stand before`, `forced chain`) and Input gave no types or ranges (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The statement did not say that a rule with a number outside `0` to `n - 1` is ignored, that a circle anywhere gives `0` even when other items form a long chain, or that `n = 0` gives `0`.",
+  "Difficulty is `hard`, but the task is a longest path in a small acyclic graph with `n <= 8`. The rubric would call it `medium`. The recorded value is a proposal; `meta.toml` keeps `hard`.",
+  "`DUP-SAME-CONTRACT` is a signature match with `order-count`, `cycle-ward` and other `list[list[int]], int` packs; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (chain defined): Task, Input with type and range, Output, Notes (repeated rule, ignored out-of-range rule, `[a, a]`, a circle anywhere, items no rule mentions), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "medium"
+proposed_concepts = ["graphs", "recursion"]
+educational_value = "The longest chain in a set of rules, found with a depth-first walk that remembers its results and detects circles."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[rune-toll]
+review_status = "corrected"
+change_class = "editorial"
+defects_found = [
+  "The statement was themed (`arc`, `toll`, `web`, `priced`) and Input did not give types or ranges, and did not say that the price of a connection is the number in the same position (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The schema draws `edges` and `weights` independently, so their lengths often differ. The old text said \"Extra entries in either list are ignored\" but did not say which entries have no partner. The Notes now say it for each list, and that the numbers inside a connection and `n` do not change the answer.",
+  "The schema allows prices up to `100000`; the old Constraints did not give the range.",
+  "`DUP-SAME-CONTRACT` is a signature match with `chain-toll`, `ember-road`, `wood-span` and other packs of the same shape; the tasks differ.",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language (connections, prices): Task, Input with type and range, Output, Notes (which entries have no partner in each list; only positions matter), Examples with a plain reason each, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The three ghost explanations were reworded.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["arrays", "counting"]
+educational_value = "Adding up values that are matched by position when two lists may differ in length."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`."
+
+[rush-slots]
+review_status = "blocked"
+change_class = "none"
+defects_found = [
+  "The schema draws the two numbers of each span independently, so generated spans can have `a > b`, while the statement says `a <= b`. The reference still processes such a span: it orders spans by `b`, takes a span when its `a` is greater than the `b` of the last span taken, and a span with `a > b` can lower that running end. A solution built for the tidy contract can disagree with the reference on those inputs.",
+  "The statement is themed (`wax seals`, `bids`, `marks`, `slate`) and its Output is only `the largest count of mark-disjoint seals` (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "The only honest way to state the real behaviour for `a > b` is to write out the reference's method step by step. For this pack that method is the intended solution (the earliest-end greedy), so a Note would give the whole answer away. Same objection as in the `double-book` review.",
+]
+blocked_reason = "BLOCKED-generator: generated spans can have `a > b`, and the reference's answer for them is the exact steps of its greedy method, which is the intended solution. Decision needed from Brighton: a valid-structure generator or a curated-only hidden set. No file changed."
+verification = "No pack file changed (8 Dec 2026). Left for the generator decision."
+
+[shelf-toll]
+review_status = "corrected"
+change_class = "behavioural"
+defects_found = [
+  "The statement was themed (`worths`, `keeper`, `crossing`, `haul`) and Input gave no name, type or range for `grid` (`LANG-THEMED-JARGON`, `CON-SCHEMA-ONLY`).",
+  "One hidden case equalled a sample input (`HID-EQUALS-SAMPLE`). It was replaced by a new hand-derived case, with the old value retired (Brighton's 8 Dec decision).",
+  "`DUP-SAME-CONTRACT` is a signature match with `ember-grid`; the tasks differ (largest total here, lowest cost there).",
+]
+corrections = [
+  "Statement rewritten in format v2 in plain language: Task, Input with type and range, Output, Notes (moves, both end cells count, a one-cell grid), Examples with a plain reason each traced by hand, Constraints that match the schema.",
+  "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Reference and generator are unchanged (checked by diff). The three ghost explanations were reworded.",
+  "Hidden refresh by Brighton's 8 Dec decision: the one hidden case that equalled a sample input was replaced by a new hand-derived valid one-cell case (same count, 12), and the old value was retired with a `[[rotated]]` record for version 2 in the private tree.",
+]
+proposed_difficulty = "easy"
+proposed_concepts = ["dynamic-programming", "matrices"]
+educational_value = "Finding the best path through a grid with a table of best totals."
+verification = "Gates passed (8 Dec 2026): whole-tree public validation (`--public --deny-warnings`) 0 errors; assembled-pack validation 0 errors and 0 warnings; sandbox S10 fill (SBX-01 samples and curated hidden cases, SBX-02 generated cases, SBX-03 known ghosts) filled; S11 ghost legs: every `incorrect/` program yields a counterexample and the reference finds none; four-language fixture gate (Python, JavaScript, Java, C++) 4 of 4 ok with `SBX_CURATED=1`; secret scan clean; hint-leak check clean for non-trivial values. Rootless local daemon only. The independent oracle does not exist yet (T51), so the pack is not `verified`. Hidden refresh by Brighton's 8 Dec decision."

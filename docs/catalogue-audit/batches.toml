@@ -106,3 +106,17 @@ packs = [
   "mirror-bough",
   "nest-count",
 ]
+
+# Batch 08: the eight below were corrected. `rotated-pantry` and `rush-slots` were blocked
+# (BLOCKED-generator) and are not listed.
+[batch.batch-08]
+packs = [
+  "order-count",
+  "reorder-embers",
+  "reverse-order",
+  "ring-width",
+  "row-join",
+  "rune-depth",
+  "rune-toll",
+  "shelf-toll",
+]

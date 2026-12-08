@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Each cell's best haul is its worth plus the richer feeder — above or left."
+text = "Work out the best total for reaching each cell. A cell can only be reached from the cell above it or the cell to its left."
 
 [[hint]]
 rung = 2
-text = "The first row and column have only one feeder each."
+text = "The first row can only be reached from the left, and the first column only from above. Fill those in first."
 
 [[hint]]
 rung = 3
-text = "```\nd[0][0] = grid[0][0]\nd[i][j] = grid[i][j] + max(d[i-1][j] if i, d[i][j-1] if j)\nreturn d[-1][-1]\n```"
+text = "```\nbest[0][0] = grid[0][0]\nbest[i][j] = grid[i][j] + the larger of best[i-1][j] and best[i][j-1] (use only the ones that exist)\nreturn best[last row][last column]\n```"
 
 [[hint]]
 rung = 4
-text = "Return the richest haul."
+text = "The answer is the value in the bottom-right cell of your table. If the grid has one cell, it is just that cell's number."

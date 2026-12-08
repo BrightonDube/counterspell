@@ -24,6 +24,7 @@ Written 6 Dec 2026, answers recorded 7 Dec 2026. Brighton answers here (or in ch
 | ID | Question | Blocks |
 |---|---|---|
 | (none) | Tone and Track were answered on 7 Dec 2026 at 22:11 SAST; see below. | |
+| `double-book` difficulty | Flagged for Brighton: review round 2 major, the Notes give the full method while the label is hard. Difficulty unchanged by Brighton's ruling. | Nothing |
 
 ## Answered by Brighton on 7 Dec 2026, 22:11 SAST (t321u, also in `.kiro/steering/brighton-decisions.md`)
 
@@ -171,3 +172,21 @@ Written 6 Dec 2026, answers recorded 7 Dec 2026. Brighton answers here (or in ch
 - **longest-rite:** difficulty `hard` fits the task (longest balanced run of brackets) and is kept. **corner-turns, double-book and lit-combos** (Batches 04, 05 and 07) are tagged `hard` but fit the rubric's `medium`; the proposal is recorded in `reviews.toml` and `meta.toml` was not changed.
 - **mark-cover** hint 2 described a gap that does not exist in this pack and was replaced. Its hints also quoted the size of the covered list, which equals a hidden expected value, so they now say "one value for each number from 0 to 100".
 - **Hint-leak check:** no hidden-input, hidden-expected or non-trivial sample hits remain in the ten packs.
+
+## Findings from T29 (Batch 08, 8 Dec 2026; 8 corrected, 2 blocked)
+
+- **Batch 08** was order-count, reorder-embers, reverse-order, ring-width, rotated-pantry, row-join, rune-depth, rune-toll, rush-slots, shelf-toll (the next ten `unreviewed` packs by finding count, then slug; all have three findings). `docs/catalogue-audit/batches.toml` lists the eight that changed.
+- **Step 0 first.** The `double-book` difficulty is flagged for Brighton (review round 2 major: the Notes give the full method while the label is `hard`). Difficulty and text unchanged by his ruling. The flag is in `reviews.toml` and in the open table above.
+- **Two packs blocked as `BLOCKED-generator`, no file changed:**
+  - **rotated-pantry:** the schema draws `stores` as distinct numbers in any order, with no rule that the list is a rotation of a sorted list. Generated inputs are mostly not rotated, and the reference answers them with the exact steps of its halving search. A plain rule for that would be the solution, so it was not written.
+  - **rush-slots:** the schema draws both numbers of a span independently, so spans with `a > b` are generated, while the statement says `a <= b`. The reference orders spans by `b` and takes a span when its `a` is greater than the `b` of the last span taken. That method is the intended solution, so a Note would give the answer away (same objection as the `double-book` review).
+  - Both need the open generator decision (valid-structure generator or curated-only hidden set). Their themed statements stay as they are until then.
+- **reorder-embers, reverse-order, ring-width** (array-encoded chains and trees, same family as `chain-length` and `canopy-height`): the old Constraints promised equal-length lists, in-range links and no loops. The schema enforces none of it. The reference stops at an index outside the list, caps a walk at `len(nxt) + 1` cells, treats a missing entry as no link, and (for trees) counts a cell once on the first level where it is reached. Each Notes section states this in short plain rules. Not blocked.
+- **order-count and rune-depth** (graph packs): a rule with a number outside `0` to `n - 1` is ignored, a rule `[a, a]` gives `0`, and a circle gives `0`. The statements say so. `rune-depth` also gives `0` for `n = 0`; `order-count` gives `1` for `n = 0`.
+- **rune-toll:** the price of a connection is the number in the same position of `weights`. The two lists are drawn independently, so their lengths often differ. The Notes say which entries have no partner. The numbers inside a connection, and `n`, never change the answer.
+- **One hidden refresh** by Brighton's 8 Dec decision: `shelf-toll` (1 case equal to a sample input). The new case is hand-derived and keeps the count; the old value is retired and a `[[rotated]]` record for version 2 was added in the same private commit. `change_class` is `behavioural`. The hash helper was checked against the `ember-grid` record before use.
+- **Theme words.** The audit's themed-word list includes `mark`, `marks`, `arc`, `arcs`, `ward`, `rune` and `ember`. Prose in `problem.md` avoids them (backticked names stay). Titles keep their themed words.
+- **Difficulty proposals** (recorded in `reviews.toml`, `meta.toml` unchanged): `reorder-embers` `hard` to `medium`, `rune-depth` `hard` to `medium`.
+- **Blocked entries were committed with the next pack.** The `rotated-pantry` entry in `reviews.toml` went in with the `row-join` commit; `rush-slots` has its own commit.
+- **Hint-leak check:** no hidden-input, hidden-expected or non-trivial sample hits in the ten packs; the small-value hits (loop starts, `0` and `-1` rules) state rules.
+- **Tool note.** The `counterspell-grimoire` symlink in `~/.local/bin` points at a stale build under `./target/debug/validate`. It still expects the old heading list and fails `STM-01` on a Notes section. The gates used the current build, `~/cs-target/kiro/debug/validate`. Its first argument must be the word `validate`, so the call is `<binary> validate <pack-dir> --deny-warnings`.

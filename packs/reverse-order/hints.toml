@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Walk the chain collecting marks, then flip the list — that is the reversed order."
+text = "Follow the links from cell `0` and write down each number you meet. Then reverse that list."
 
 [[hint]]
 rung = 2
-text = "The tail is the last visited index, not the last array cell."
+text = "The last cell you visit is not always the last cell in the list. Follow the links to find where the chain really ends."
 
 [[hint]]
 rung = 3
-text = "```\nout, i = [], 0\nwhile i != -1:\n    out.append(marks[i]); i = nxt[i]\n```"
+text = "```\norder = []; i = 0\nwhile i is a position in nxt: order.append(marks[i]); i = nxt[i]\nreturn order reversed\n```"
 
 [[hint]]
 rung = 4
-text = "An empty chain returns the empty list untouched."
+text = "Stop the walk at `-1`, at an index outside `nxt`, or after `len(nxt) + 1` cells in case the links loop back. An empty `nxt` gives an empty list."
