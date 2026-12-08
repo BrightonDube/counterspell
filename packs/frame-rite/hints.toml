@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "On a full miss, find each resident page's next use — evict the farthest (never-again counts as farthest)."
+text = "A fault with a full frame forces you to remove one page. Which page would hurt least to remove?"
 
 [[hint]]
 rung = 2
-text = "The new page takes the evicted slot's position; ties between equally-far pages pick the earliest slot."
+text = "The one that is needed again the farthest in the future. A page that is never needed again is the best to remove."
 
 [[hint]]
 rung = 3
-text = "```\nif full:\n  worst = argmax over slots of next_use(pages, i+1, slot_page)\n  frame[worst] = p\n```"
+text = "For each page in the frame, look ahead in the list for its next use. Remove the page whose next use is farthest, or that has none."
 
 [[hint]]
 rung = 4
-text = "Return the fault count."
+text = "Count the miss before changing the frame. Load the requested page into the empty spot, even when none of the previous pages will be needed again."
