@@ -91,3 +91,18 @@ packs = [
   "join-span",
   "leaf-lanterns",
 ]
+
+# Batch 07: the ten below were corrected (none blocked).
+[batch.batch-07]
+packs = [
+  "light-isles",
+  "lit-combos",
+  "lit-order",
+  "lone-branches",
+  "lone-nodes",
+  "longest-rite",
+  "mark-cover",
+  "min-add",
+  "mirror-bough",
+  "nest-count",
+]
