@@ -7,11 +7,11 @@ concepts = ["arrays", "linked-chains", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "reverse_order"
 returns = "list[int]"
 comparator = "exact"
-complexity_note = "O(n) walk and O(n) output space."
+complexity_note = "One walk of at most n + 1 steps and one reversal: O(n) time and O(n) space."
 
 [[params]]
 name = "marks"
