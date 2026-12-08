@@ -1,4 +1,4 @@
-# The Candle Decode
+# The Candle Cuts
 
 ## Task
 You are given a string of digits. Cut it into pieces from left to right so that every digit is in exactly one piece. A piece is allowed in two cases:
@@ -7,7 +7,7 @@ You are given a string of digits. Cut it into pieces from left to right so that 
 
 Each allowed piece stands for one letter. The letters themselves do not matter here. Only the number of different ways to cut the string matters.
 
-Write `decode_ways(glyphs)`. Return how many different ways there are to cut the whole string into allowed pieces.
+Write `candle_cuts(glyphs)`. Return how many different ways there are to cut the whole string into allowed pieces.
 
 ## Input
 - `glyphs` (string): only digit characters. It may be empty. At most `40` digits.
@@ -22,9 +22,9 @@ An integer: the number of different ways to cut the string. It is `0` when no wa
 - Two cuts are different if the pieces are different. `1|2` and `12` are two different ways to cut `12`.
 
 ## Examples
-- `decode_ways("")` returns `1` — there is nothing to cut, and that counts as one way.
-- `decode_ways("12")` returns `2` — the string can be cut as `1|2` or kept as `12`. Both pieces are allowed.
-- `decode_ways("06")` returns `0` — a piece cannot start with `0`, so there is no way to cut it.
+- `candle_cuts("")` returns `1` — there is nothing to cut, and that counts as one way.
+- `candle_cuts("123")` returns `3` — the string can be cut as `1|2|3`, `12|3` or `1|23`. Every piece in all three cuts is allowed.
+- `candle_cuts("99")` returns `1` — the only way is `9|9`. The piece `99` is above `26`, so it is not allowed.
 
 ## Constraints
 - `0 <= len(glyphs) <= 40`

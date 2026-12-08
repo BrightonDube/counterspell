@@ -5,10 +5,10 @@
 | Field | Value |
 | ----- | ----- |
 | Slug | `candle-decode` |
-| Title | The Candle Decode |
+| Title | The Candle Cuts |
 | Difficulty | medium |
 | Track | `strings` |
-| Entry | `decode_ways` |
+| Entry | `candle_cuts` |
 | Content hash | `0c017acea1c97ce0cbddaf7a1c9d9c6c8c713c3cff76e4f335b7e4a2bcd11a09` |
 
 ## Mechanic

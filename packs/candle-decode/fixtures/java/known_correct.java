@@ -1,6 +1,6 @@
 // Test-only known-correct Java fixture for candle-decode.
 public class Solution {
-    public static long decode_ways(String glyphs) {
+    public static long candle_cuts(String glyphs) {
         int n = glyphs.length();
         if (n == 0) {
             return 1;

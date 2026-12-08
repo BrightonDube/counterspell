@@ -8,7 +8,7 @@ text = "Let `ways[i]` be the number of ways to cut the first `i` digits. Set `wa
 
 [[hint]]
 rung = 3
-text = "```\nways[i] = 0\nif the digit at i is not '0': ways[i] = ways[i] + ways[i - 1]\nif the two digits ending at i make ten to twenty-six: ways[i] = ways[i] + ways[i - 2]\n```"
+text = "```\nways[i] = 0\nif glyphs[i - 1] is not '0': ways[i] = ways[i] + ways[i - 1]\nif i >= 2 and glyphs[i - 2 .. i - 1] makes a number from ten to twenty-six: ways[i] = ways[i] + ways[i - 2]\n```\nHere `glyphs` counts from zero, so the last digit of the first `i` digits is `glyphs[i - 1]`."
 
 [[hint]]
 rung = 4

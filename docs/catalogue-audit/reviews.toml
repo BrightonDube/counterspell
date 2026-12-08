@@ -1627,11 +1627,15 @@ defects_found = [
   "The statement was themed (`glyph`, `line`, `stuck on a 0`) and thin. It did not say what a piece is, that a piece cannot start with `0`, or that `1|2` and `12` are different cuts (`CON-STATEMENT-ONLY`).",
   "One hidden case equalled a sample input (`HID-EQUALS-SAMPLE`).",
   "Hints rungs 1 to 3 quoted the full input of a hidden case (`hidden-input`).",
+  "Review round 1, originality major: the function name matched the title of a well-known public problem, and samples 2 and 3 and one hidden case were that problem's published examples.",
+  "Hint 3 read `glyphs[i]` for a table entry that counts a prefix of length `i`, so the pseudo-code was off by one (PR #194 review).",
 ]
 corrections = [
   "Statement rewritten in format v2 in plain language (a piece is defined once): Task, Input with type and range, Output, Notes (empty string, no piece starts with 0, two-digit range, different cuts), three Examples with a plain reason each traced by hand, Constraints that match the schema.",
   "Hints rewritten in plain language (the pseudo-code fence is at most 3 lines). `complexity_note` reworded. `pack_version` 1 to 2. Samples, hidden cases, generator and reference are unchanged (checked by diff). The 3 ghost explanations were reworded.",
-  "Hidden refresh by Brighton's 8 Dec decision: the hidden case that equalled a sample input was replaced by a new hand-derived valid case (same count). The old value is retired and a `[[rotated]]` record for version 2 was added in the private tree. The generated hidden cases are drawn again after the rotation record. The hints no longer quote a hidden input. The contract, reference and samples are unchanged.",
+  "Hidden refresh by Brighton's 8 Dec decision: the hidden case that equalled a sample input was replaced by a new hand-derived valid case (same count). The old value is retired and a `[[rotated]]` record for version 2 was added in the private tree. The generated hidden cases are drawn again after the rotation record. The hints no longer quote a hidden input. The generated hidden cases are unchanged.",
+  "Made original by the 8 Dec default ruling, Brighton may override: the function is now `candle_cuts` and the title `The Candle Cuts`, renamed in the contract, statement, hints, reference, ghost programs and the four-language fixtures. Samples 2 and 3 are new hand-derived plain examples with a true one-line reason each. The leading-zero rule stays in the Notes only. The hidden case that matched a published example was replaced by a new hand-derived case (same count). The old value is retired and a `[[rotated]]` record for version 3 was added in the private tree. `pack_version` 2 to 3 because the contract name changed.",
+  "Hint 3 now reads `glyphs[i - 1]` and `glyphs[i - 2 .. i - 1]` (zero-based) for `ways[i]`, with the guard `i >= 2`. The fence stays at 3 lines.",
 ]
 proposed_difficulty = "medium"
 proposed_concepts = ["strings", "dynamic-programming", "counting"]

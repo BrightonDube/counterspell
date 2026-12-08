@@ -1,5 +1,5 @@
 module.exports = {
-  decode_ways: (glyphs) => {
+  candle_cuts: (glyphs) => {
     const n = glyphs.length;
     if (n === 0) return 1;
     const d = new Array(n + 1).fill(0);

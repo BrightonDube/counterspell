@@ -1,4 +1,4 @@
-def decode_ways(glyphs):
+def candle_cuts(glyphs):
     n = len(glyphs)
     if n == 0:
         return 1
