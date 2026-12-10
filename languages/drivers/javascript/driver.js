@@ -15,7 +15,7 @@
  */
 
 const fs = require('fs');
-const { createRequire } = require('module');
+const Module = require('module');
 const path = require('path');
 const readline = require('readline');
 const vm = require('vm');
@@ -191,20 +191,16 @@ function resolveFunction(moduleExports, declared, name) {
 function requireSolution(name) {
   const source = fs.readFileSync(SOLUTION_PATH, 'utf8');
   const params = ['exports', 'require', 'module', '__filename', '__dirname'];
-  const options = { filename: SOLUTION_PATH };
   // Compiled alone first, so a syntax error names the learner's own line.
-  vm.compileFunction(source, params, options);
+  vm.compileFunction(source, params, { filename: SOLUTION_PATH });
   const body = `${source}\n;return typeof ${name} === 'function' ? ${name} : undefined;\n`;
-  const wrapper = vm.compileFunction(body, params, options);
-  const solutionModule = { exports: {}, filename: SOLUTION_PATH };
-  const declared = wrapper.call(
-    solutionModule.exports,
-    solutionModule.exports,
-    createRequire(SOLUTION_PATH),
-    solutionModule,
-    SOLUTION_PATH,
-    path.dirname(SOLUTION_PATH)
-  );
+  const solutionModule = new Module(SOLUTION_PATH, null);
+  solutionModule.filename = SOLUTION_PATH;
+  solutionModule.paths = Module._nodeModulePaths(path.dirname(SOLUTION_PATH));
+  // `_compile` is what `require` runs, so `import()` and `module.require` behave as before; it
+  // returns the wrapper's value, which is the top-level binding.
+  const declared = solutionModule._compile(body, SOLUTION_PATH);
+  solutionModule.loaded = true;
   return { exports: solutionModule.exports, declared };
 }
 

@@ -99,6 +99,25 @@ async fn sbx_javascript_export_wins_over_a_top_level_declaration() {
 
 #[tokio::test]
 #[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned node image on the rootless daemon"]
+async fn sbx_javascript_module_require_and_dynamic_import_still_work() {
+    let solution = "const os = module.require('os');\n\
+                    module.exports = { add: async (a, b) => {\n\
+                    const p = await import('node:path');\n\
+                    return os && p.sep === '/' ? a + b : 0;\n\
+                    } };\n";
+    let sig = signature("add", &[("a", int()), ("b", int())], &int());
+    let (session, mut driver) = start(JAVASCRIPT, solution, sig, Mode::Normal).await;
+
+    assert_eq!(
+        ask(&mut driver, 0, json!([1, 2])).await,
+        Reply::Answer(json!(3))
+    );
+
+    finish(session).await;
+}
+
+#[tokio::test]
+#[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned node image on the rootless daemon"]
 async fn sbx_javascript_list_and_nested_list_answers() {
     let solution = "module.exports = { pairs: (xs) => xs.map((x) => [x, x * 2]) };\n";
     let sig = signature(
