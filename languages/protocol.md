@@ -148,7 +148,9 @@ as the user's wrong answer.
 - **JavaScript (CommonJS):** the solution assigns the function to `module.exports`, either
   directly (`module.exports = function two_sum(nums, target) {...}`) or as a named property
   (`module.exports = { two_sum }`). The driver checks the named export first, then accepts a
-  callable default module export when the declared function name is not an export.
+  callable default module export when the declared function name is not an export, then a
+  top-level `function two_sum(...)` (or `const two_sum = ...`) with no export, which is what
+  the catalogue's JavaScript starter gives the learner.
 - **Java [stretch]:** the solution declares `public class Solution` with a `public static`
   method named after the signature's function. Parameter and return types are the driver's
   mapped Java types: `int` -> `long` (`Long` when nullable), `float` -> `double` (`Double`),
