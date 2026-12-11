@@ -173,7 +173,7 @@ fn starter_javascript_golden() {
     .expect("a valid signature must render");
     assert_eq!(
         code,
-        "function count_pairs(values, target) {\n  throw new Error(\"not implemented\");\n}\n"
+        "function count_pairs(values, target) {\n  throw new Error(\"not implemented\");\n}\n\nmodule.exports = { count_pairs };\n"
     );
 }
 
