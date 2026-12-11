@@ -271,15 +271,21 @@ function reportError(error) {
 /** Loads the solution once and returns the function named in the signature. */
 async function loadFunction(signature) {
   const name = signature.functionName;
-  const initialExports = {};
-  const mod = { exports: initialExports };
+  const mod = new Module(SOLUTION_PATH);
+  mod.filename = SOLUTION_PATH;
+  mod.paths = Module._nodeModulePaths(path.dirname(SOLUTION_PATH));
+  const initialExports = mod.exports;
   let fallback;
   try {
     ({ out: fallback } = await withCapturedOutput(() => {
       const source = fs.readFileSync(SOLUTION_PATH, 'utf8').replace(/^\uFEFF/, '');
       const wrapper = `(function (exports, require, module, __filename, __dirname) { ${source}\n; return typeof ${name} === 'function' ? ${name} : undefined;\n})`;
-      const compiled = vm.runInThisContext(wrapper, { filename: SOLUTION_PATH });
-      return compiled(
+      const compiled = vm.runInThisContext(wrapper, {
+        filename: SOLUTION_PATH,
+        importModuleDynamically: vm.constants.USE_MAIN_CONTEXT_DEFAULT_LOADER
+      });
+      return compiled.call(
+        mod.exports,
         mod.exports,
         Module.createRequire(SOLUTION_PATH),
         mod,
