@@ -207,9 +207,10 @@ Rules for every pack task in this wave:
   - Green: `Shape` enum, `accepts`, `check_definition`, the `Shaped` variant.
   - Verify: Rust gate. Rust lesson.
   - Done 11 Dec 2026. Proven: the 12 shape kinds parse from JSON and round-trip, unknown kinds and fields are refused, a hand-written bad input per shape is refused with a fixed reason that holds no value, `check_definition` refuses shapes that cannot fit, unshaped schemas and the 171 existing engine tests are unchanged (188 lib tests green), clippy and the 205-pack public validation (0 errors) are clean. Not yet: builders, stream and shrink (T69 to T72).
-- [ ] **T69 [S] Engine: tree and graph builders** (`shape/tree.rs`, `shape/graph.rs`)
+- [x] **T69 [S] Engine: tree and graph builders** (`shape/tree.rs`, `shape/graph.rs`)
   - Red: for `binary_tree`, `rooted_tree`, `simple_graph`, `dag`, `weighted_edges`: 2000 inputs over random seeds all pass `contains` (proptest); the same seed gives the same first 50 inputs; `edge_inputs` holds size `0` (when allowed), size `1`, a chain and a star or full shape; relabelling keeps the root at `0`; `node_params` always name a node; `weighted_edges` costs are all at least `1`; each builder can fill the largest schema size.
   - Verify: Rust gate. Rust lesson.
+  - Done 11 Dec 2026. Proven: 2000 seeds each for binary_tree (with and without node_params), rooted_tree, simple_graph, dag (connected or not) and weighted_edges (repeats on or off) build only inputs the shaped schema accepts; the same seed gives the same first 50 inputs and two seeds differ; edge inputs hold size 0, size 1, chains, a star or full tree and are all valid; node names are shuffled with the root at 0; node params name a node; costs are at least 1; each builder reaches the schema's largest size; plus a proptest over any seed. Not yet: the stream does not use the builders (T72), so no hunt or fill changes.
 - [ ] **T70 [S] Engine: linked-list builder** (`shape/linked.rs`)
   - Red: `terminates`, `one_cycle` and `either` modes; `stray_cells = false` puts every cell on a walk; a second head ends or joins the first walk's tail and never loops; `values` has the same length; the same determinism and edge-input tests as T69.
   - Verify: Rust gate. Rust lesson.

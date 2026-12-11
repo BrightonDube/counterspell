@@ -9,10 +9,18 @@
 //! sets every length and value range. A shape adds structure, never a larger
 //! range.
 
+use crate::generate::{generate_value, index_below, pick_length, GeneratorConfig};
+use crate::rng::SplitMix64;
 use crate::schema::{Schema, SchemaError};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashSet;
+
+// The builders are used by the tests now and by the candidate stream in T72.
+#[cfg_attr(not(test), allow(dead_code))]
+mod graph;
+#[cfg_attr(not(test), allow(dead_code))]
+mod tree;
 
 /// How a linked list's walk from its head may end.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -643,6 +651,95 @@ fn accept_segments(params: &[Value], lengths: usize, flat: usize) -> Result<(), 
 }
 
 // ---------------------------------------------------------------------------
+// Builder helpers shared by every shape family.
+// ---------------------------------------------------------------------------
+
+#[cfg_attr(not(test), allow(dead_code))]
+/// Picks a size in `lo..=hi`: mostly small (under `cap`), sometimes an edge
+/// length, and now and then the largest the schema allows.
+pub(crate) fn pick_size(
+    rng: &mut SplitMix64,
+    lo: usize,
+    hi: usize,
+    cap: usize,
+    config: &GeneratorConfig,
+) -> usize {
+    if hi > lo && rng.gen_bool(8) {
+        return hi;
+    }
+    pick_length(rng, lo, hi, cap, config).clamp(lo, hi)
+}
+
+#[cfg_attr(not(test), allow(dead_code))]
+/// Fisher-Yates shuffle driven by the pack's generator.
+pub(crate) fn shuffle<T>(rng: &mut SplitMix64, items: &mut [T]) {
+    for position in (1..items.len()).rev() {
+        let other = index_below(rng, position + 1);
+        items.swap(position, other);
+    }
+}
+
+#[cfg_attr(not(test), allow(dead_code))]
+/// Builds the whole tuple from the parameters a shape names. Every other
+/// parameter is drawn from its plain schema, in order, from the same generator.
+pub(crate) fn assemble(
+    items: &[Schema],
+    named: Vec<(usize, Value)>,
+    rng: &mut SplitMix64,
+    cap: usize,
+    config: &GeneratorConfig,
+) -> Value {
+    let mut slots: Vec<Option<Value>> = vec![None; items.len()];
+    for (index, value) in named {
+        if let Some(slot) = slots.get_mut(index) {
+            *slot = Some(value);
+        }
+    }
+    Value::Array(
+        items
+            .iter()
+            .zip(slots)
+            .map(|(schema, slot)| slot.unwrap_or_else(|| generate_value(schema, rng, cap, config)))
+            .collect(),
+    )
+}
+
+#[cfg_attr(not(test), allow(dead_code))]
+/// The fixed generator used to fill unnamed parameters of the small edge inputs.
+pub(crate) fn edge_rng() -> SplitMix64 {
+    SplitMix64::new(0x5eed_5eed)
+}
+
+#[cfg_attr(not(test), allow(dead_code))]
+impl Shape {
+    /// Builds one random valid input, or `None` when the shape has no builder.
+    pub(crate) fn build(
+        &self,
+        base: &Schema,
+        rng: &mut SplitMix64,
+        cap: usize,
+        config: &GeneratorConfig,
+    ) -> Option<Value> {
+        let Schema::Tuple { items } = base else {
+            return None;
+        };
+        tree::build(self, items, rng, cap, config)
+            .or_else(|| graph::build(self, items, rng, cap, config))
+    }
+
+    /// The fixed small and extreme inputs, smallest first (CQO-56).
+    pub(crate) fn edge_inputs(&self, base: &Schema) -> Vec<Value> {
+        let Schema::Tuple { items } = base else {
+            return Vec::new();
+        };
+        let mut found = Vec::new();
+        found.extend(tree::edge_inputs(self, items));
+        found.extend(graph::edge_inputs(self, items));
+        found
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Definition check: can this shape fit inside this base schema?
 // ---------------------------------------------------------------------------
 
@@ -1087,5 +1184,7 @@ impl Shape {
     }
 }
 
+#[cfg(test)]
+mod builder_checks;
 #[cfg(test)]
 mod tests;

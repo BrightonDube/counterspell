@@ -132,7 +132,7 @@ pub fn generate_value(
 }
 
 /// Picks an integer in `min..=max`, favouring edge values when configured.
-fn int_value(rng: &mut SplitMix64, min: i64, max: i64, config: &GeneratorConfig) -> i64 {
+pub(crate) fn int_value(rng: &mut SplitMix64, min: i64, max: i64, config: &GeneratorConfig) -> i64 {
     if !rng.gen_bool(config.edge_int_percent) {
         return rng.gen_range(min, max);
     }
@@ -167,7 +167,7 @@ fn fresh_int(
 }
 
 /// Picks a collection length within the bounds, favouring edge lengths.
-fn pick_length(
+pub(crate) fn pick_length(
     rng: &mut SplitMix64,
     min_len: usize,
     max_len: usize,
@@ -189,7 +189,7 @@ fn pick_length(
 }
 
 /// Picks an index in `0..len`. Returns 0 for an empty range.
-fn index_below(rng: &mut SplitMix64, len: usize) -> usize {
+pub(crate) fn index_below(rng: &mut SplitMix64, len: usize) -> usize {
     to_usize(rng.gen_range(0, to_i64(len.saturating_sub(1))))
 }
 
