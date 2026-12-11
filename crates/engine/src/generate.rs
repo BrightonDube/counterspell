@@ -251,6 +251,8 @@ pub struct CandidateStream {
     config: GeneratorConfig,
     seeds: VecDeque<Candidate>,
     enumeration: Odometer,
+    /// The fixed small and extreme inputs of a shaped schema, in place of the odometer.
+    shaped_edges: VecDeque<Value>,
     enumerated: usize,
     random_index: u64,
     consecutive_duplicates: u32,
@@ -285,13 +287,20 @@ impl CandidateStream {
                 }
             }
         }
-        let enumeration = Odometer::new(&schema);
+        let (enumeration, shaped_edges) = match &schema {
+            Schema::Shaped { base, shape } => (
+                Odometer::empty(),
+                shape.edge_inputs(base).into_iter().collect(),
+            ),
+            plain => (Odometer::new(plain), VecDeque::new()),
+        };
         Self {
             schema,
             rng: SplitMix64::new(seed),
             config,
             seeds,
             enumeration,
+            shaped_edges,
             enumerated: 0,
             random_index: 0,
             consecutive_duplicates: 0,
@@ -352,7 +361,11 @@ impl CandidateStream {
         if self.enumerated >= self.config.enumeration_cap {
             return None;
         }
-        let next = self.enumeration.next_value()?;
+        let next = if let Schema::Shaped { .. } = self.schema {
+            self.shaped_edges.pop_front()?
+        } else {
+            self.enumeration.next_value()?
+        };
         self.enumerated += 1;
         Some(next)
     }
@@ -361,7 +374,12 @@ impl CandidateStream {
         while self.consecutive_duplicates < MAX_CONSECUTIVE_DUPLICATES {
             let cap = self.random_cap();
             self.random_index += 1;
-            let value = generate_value(&self.schema, &mut self.rng, cap, &self.config);
+            let value = match &self.schema {
+                Schema::Shaped { base, shape } => {
+                    shape.build(base, &mut self.rng, cap, &self.config)?
+                }
+                plain => generate_value(plain, &mut self.rng, cap, &self.config),
+            };
             if self.first_time(&value) {
                 self.consecutive_duplicates = 0;
                 return Some(value);
@@ -407,6 +425,17 @@ struct Odometer {
 }
 
 impl Odometer {
+    /// An odometer with nothing to walk.
+    fn empty() -> Self {
+        Self {
+            pools: Vec::new(),
+            digits: Vec::new(),
+            tuple: false,
+            started: false,
+            finished: true,
+        }
+    }
+
     fn new(schema: &Schema) -> Self {
         let (pools, tuple): (Vec<Vec<Value>>, bool) = match schema {
             Schema::Tuple { items } => (items.iter().map(tiny_pool).collect(), true),

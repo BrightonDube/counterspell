@@ -90,6 +90,20 @@ pub const ENGINE_VERSION: &str = "0.1.0";
 /// The candidate-generation and shrinking algorithm version.
 pub const GENERATOR_VERSION: &str = "gen-1";
 
+/// The generator version of a shaped pack (valid-shape builders).
+pub const SHAPED_GENERATOR_VERSION: &str = "shape-1";
+
+/// The generator version to record for `schema`: `shape-1` when it is shaped,
+/// `gen-1` otherwise.
+#[must_use]
+pub fn generator_version(schema: &Schema) -> &'static str {
+    if matches!(schema, Schema::Shaped { .. }) {
+        SHAPED_GENERATOR_VERSION
+    } else {
+        GENERATOR_VERSION
+    }
+}
+
 /// The honest product label for a bounded shrinking result.
 pub const GHOST_LABEL: &str = "minimized counterexample";
 

@@ -16,14 +16,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashSet;
 
-// The builders are used by the tests now and by the candidate stream in T72.
-#[cfg_attr(not(test), allow(dead_code))]
 mod graph;
-#[cfg_attr(not(test), allow(dead_code))]
 mod linked;
-#[cfg_attr(not(test), allow(dead_code))]
+mod reduce;
 mod sequence;
-#[cfg_attr(not(test), allow(dead_code))]
 mod tree;
 
 /// How a linked list's walk from its head may end.
@@ -658,7 +654,6 @@ fn accept_segments(params: &[Value], lengths: usize, flat: usize) -> Result<(), 
 // Builder helpers shared by every shape family.
 // ---------------------------------------------------------------------------
 
-#[cfg_attr(not(test), allow(dead_code))]
 /// Picks a size in `lo..=hi`: mostly small (under `cap`), sometimes an edge
 /// length, and now and then the largest the schema allows.
 pub(crate) fn pick_size(
@@ -674,7 +669,6 @@ pub(crate) fn pick_size(
     pick_length(rng, lo, hi, cap, config).clamp(lo, hi)
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 /// Fisher-Yates shuffle driven by the pack's generator.
 pub(crate) fn shuffle<T>(rng: &mut SplitMix64, items: &mut [T]) {
     for position in (1..items.len()).rev() {
@@ -683,7 +677,6 @@ pub(crate) fn shuffle<T>(rng: &mut SplitMix64, items: &mut [T]) {
     }
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 /// Builds the whole tuple from the parameters a shape names. Every other
 /// parameter is drawn from its plain schema, in order, from the same generator.
 pub(crate) fn assemble(
@@ -708,13 +701,11 @@ pub(crate) fn assemble(
     )
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 /// The fixed generator used to fill unnamed parameters of the small edge inputs.
 pub(crate) fn edge_rng() -> SplitMix64 {
     SplitMix64::new(0x5eed_5eed)
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 impl Shape {
     /// Builds one random valid input, or `None` when the shape has no builder.
     pub(crate) fn build(
@@ -1196,6 +1187,8 @@ impl Shape {
 mod builder_checks;
 #[cfg(test)]
 mod linked_checks;
+#[cfg(test)]
+mod reduce_checks;
 #[cfg(test)]
 mod sequence_checks;
 #[cfg(test)]
