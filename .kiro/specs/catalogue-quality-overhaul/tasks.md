@@ -202,10 +202,11 @@ Rules for every pack task in this wave:
 
 - [x] **T67 [S] Design delta for the valid-shape generator** (`requirements.md` CQO-51 to CQO-66, `design.md` D13, this wave, the blockers log, `.kiro/steering/brighton-decisions.md`)
   - Done 11 Dec 2026. Docs only. No pack, crate, script, test or workflow changed.
-- [ ] **T68 [S] Engine: shape declaration and shape check** (`crates/engine/src/shape/mod.rs`, `schema.rs`, `lib.rs`)
+- [x] **T68 [S] Engine: shape declaration and shape check** (`crates/engine/src/shape/mod.rs`, `schema.rs`, `lib.rs`)
   - Red: `Shape` parses every D13.3 example; an unknown kind or field is an error; `Schema::Shaped` round-trips as JSON; `contains` on a `Shaped` schema refuses a value the base accepts but the shape does not (one hand-written bad input per shape: a node with two parents, a self-loop edge, an unrotated list, a reversed interval, a link out of range, a second cycle, a flat mountain, decreasing ticks, `count = len + 1`, a segment sum off by one). `check_definition` refuses a shape that cannot fit the schema. Unshaped schemas parse and behave exactly as before (existing tests unchanged).
   - Green: `Shape` enum, `accepts`, `check_definition`, the `Shaped` variant.
   - Verify: Rust gate. Rust lesson.
+  - Done 11 Dec 2026. Proven: the 12 shape kinds parse from JSON and round-trip, unknown kinds and fields are refused, a hand-written bad input per shape is refused with a fixed reason that holds no value, `check_definition` refuses shapes that cannot fit, unshaped schemas and the 171 existing engine tests are unchanged (188 lib tests green), clippy and the 205-pack public validation (0 errors) are clean. Not yet: builders, stream and shrink (T69 to T72).
 - [ ] **T69 [S] Engine: tree and graph builders** (`shape/tree.rs`, `shape/graph.rs`)
   - Red: for `binary_tree`, `rooted_tree`, `simple_graph`, `dag`, `weighted_edges`: 2000 inputs over random seeds all pass `contains` (proptest); the same seed gives the same first 50 inputs; `edge_inputs` holds size `0` (when allowed), size `1`, a chain and a star or full shape; relabelling keeps the root at `0`; `node_params` always name a node; `weighted_edges` costs are all at least `1`; each builder can fill the largest schema size.
   - Verify: Rust gate. Rust lesson.

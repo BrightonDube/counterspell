@@ -126,6 +126,8 @@ pub fn generate_value(
                 .map(|item| generate_value(item, rng, size_cap, config))
                 .collect(),
         ),
+        // Shaped inputs are built by the shape builders; the plain draw is only a fallback.
+        Schema::Shaped { base, .. } => generate_value(base, rng, size_cap, config),
     }
 }
 
@@ -517,7 +519,7 @@ fn tiny_pool(schema: &Schema) -> Vec<Value> {
                 .filter(|value| schema.contains(value).is_ok())
                 .collect()
         }
-        Schema::Tuple { .. } => Vec::new(),
+        Schema::Tuple { .. } | Schema::Shaped { .. } => Vec::new(),
     }
 }
 

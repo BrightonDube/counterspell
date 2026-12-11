@@ -111,6 +111,8 @@ mod hunt;
 mod oracle;
 mod rng;
 mod schema;
+/// Valid-shape inputs: structure rules beyond the plain schema.
+pub mod shape;
 mod size;
 
 pub use autopsy::{build_autopsy, AuthoredMistake, Autopsy, Difference, KnownGhost};
@@ -126,6 +128,7 @@ pub use hunt::{
 pub use oracle::{Clock, ManualClock, Oracle, OracleError, SystemClock};
 pub use rng::derive_seed;
 pub use schema::{Schema, SchemaError, Violation};
+pub use shape::{LinkEnd, Shape};
 pub use size::{compare_size, size_of, SizeMetric};
 #[cfg(test)]
 mod tests {
