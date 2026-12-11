@@ -22,6 +22,8 @@ mod graph;
 #[cfg_attr(not(test), allow(dead_code))]
 mod linked;
 #[cfg_attr(not(test), allow(dead_code))]
+mod sequence;
+#[cfg_attr(not(test), allow(dead_code))]
 mod tree;
 
 /// How a linked list's walk from its head may end.
@@ -728,6 +730,7 @@ impl Shape {
         tree::build(self, items, rng, cap, config)
             .or_else(|| graph::build(self, items, rng, cap, config))
             .or_else(|| linked::build(self, items, rng, cap, config))
+            .or_else(|| sequence::build(self, items, rng, cap, config))
     }
 
     /// The fixed small and extreme inputs, smallest first (CQO-56).
@@ -739,6 +742,7 @@ impl Shape {
         found.extend(tree::edge_inputs(self, items));
         found.extend(graph::edge_inputs(self, items));
         found.extend(linked::edge_inputs(self, items));
+        found.extend(sequence::edge_inputs(self, items));
         found
     }
 }
@@ -1192,5 +1196,7 @@ impl Shape {
 mod builder_checks;
 #[cfg(test)]
 mod linked_checks;
+#[cfg(test)]
+mod sequence_checks;
 #[cfg(test)]
 mod tests;
