@@ -220,8 +220,8 @@ The open question "valid-structure generator or curated-only hidden cases" (T22 
 Design: `design.md` D13. Requirements: CQO-51 to CQO-66. Tasks: T67 to T89 (Wave 8). Every one of the 21 blocked packs has a row and a task in D13.9:
 
 - Generator fix: `ember-diameter`, `shared-ancestor` (T76); `loop-entry`, `loop-flag`, `nth-tail`, `shared-link`, `tail-mark` (T77); `rotated-pantry`, `valley-low` (T78); `rush-slots`, `relay-gap`, `rate-gate` (T79); `peak-torch`, `even-offering`, `lock-order` (T80); `chain-toll` with costs of at least 1 (T81).
-- Still open for Brighton: **`ember-split`** (T82). Options A1 (no zeros), A2 (zeros only when all values are zero) or B (keep zeros, fix the reference). Recommended: B. Assumed until he answers: the pack stays blocked.
-- Not a generator fix: `rune-gap`, `summon-rite` (T84, bounded reference and judge check). Assumed: keep the 30-value limit and flag both for a re-solve notice, because a brute-force solution can now time out. Brighton may prefer a lower limit instead.
+- Decided 11 Dec 2026 (Brighton, 21:51 SAST): **`ember-split`** takes option B (keep zeros, fix the reference). T82 is done as a decision; T83 does the migration and lists the pack for a re-solve notice, because expected values change on inputs that mix zeros and positive values.
+- Decided 11 Dec 2026 (Brighton, 21:51 SAST): **`rune-gap`** and **`summon-rite`** (T84) lower the input limit so that no existing verdict changes. The first draft's assumption (keep 30 values, flag a re-solve) is withdrawn. The bounded references are optional. T84 picks the number by timing in the sandbox.
 - Not a generator fix: `diagonal-total`, `longest-run-length` (T85). Read-only check on 11 Dec: the published versions 6 and 7 are approved, unchanged since their approval, and have rotation records for exactly those versions. The tracker's "blocked" status describes only the stuck editorial update, not a broken pack. Fix: a rotation record for the new version, as for `count-pairs`.
 - Later opt-in for the five tree packs already corrected with broken-input wording: `canopy-height`, `glow-sum`, `leaf-lanterns`, `lone-branches`, `mirror-bough` (T86, D13.13).
 
@@ -267,6 +267,7 @@ The pack is unchanged.
 - **longest-run-length:** The proposed version bump causes the production-style sandbox import to encounter an already retired test case. The new draft passes public and four-language fixture checks but cannot pass the retired-case gate. A separate review of retirement metadata is needed; the draft is saved locally and pack files are unchanged.
 - **diagonal-total:** The proposed version bump causes the production-style sandbox import to encounter an already retired test case. The new draft passes public and four-language fixture checks but cannot pass the retired-case gate. A separate review of retirement metadata is needed; the draft is saved locally and pack files are unchanged.
 - **ember-split:** The statement counts unordered splits of distinct positions. The schema permits zero marks. For mixed zero and positive marks, the reference can stop before accounting for all assignments of later zeros, and its count can differ from the stated rule. Resolve the reference count or explicitly exclude mixed zero marks before editing.
+  - Decided 11 Dec 2026 (Brighton): option B. Keep zeros, fix the reference to count exactly. Migration in T83.
 
 All three packs are unchanged.
 
@@ -274,5 +275,6 @@ All three packs are unchanged.
 
 - **rune-gap:** The schema allows thirty values including zeros. The reference enumerates both choices per position without memoization; thirty zero values leave both branches open throughout. Use a bounded counting method and revalidate the judge before claiming the allowed range is supported.
 - **summon-rite:** The schema allows thirty values and negative numbers. For an unreachable target the reference enumerates choices without memoization, with no bound better than exponential on valid inputs. Use a bounded sum-reachability method and revalidate the judge before claiming the allowed range is supported.
+  - Decided 11 Dec 2026 (Brighton), for both packs: lower the input limit so no existing verdict changes. Bounded methods optional. Work in T84.
 
 Both packs are unchanged.

@@ -126,3 +126,8 @@ sudo systemctl restart user@1000.service
 - **Unchanged.** Packs that do not opt in keep the old generator exactly. Curated hidden cases stay hand-derived. Approval records and production import stay Brighton's.
 - **Still Brighton's call.** `ember-split` (zeros: A1, A2 or B; B recommended). For `rune-gap` and `summon-rite` the assumption is to keep the 30-value limit, which can turn an accepted brute-force solution into a timeout.
 - **Where.** Design D13, requirements CQO-51 to CQO-66, tasks T67 to T89 in `.kiro/specs/catalogue-quality-overhaul/`.
+
+## 11 Dec 2026, 21:51 SAST (Brighton, in chat): catalogue-quality-overhaul ember-split, rune-gap and summon-rite
+- **`ember-split` (T82): option B.** Keep zeros and fix the reference solution to count exactly. Expected values change on inputs that mix zeros and positive values, so T83 bumps `pack_version`, uses a new seed, retires the old values, adds a `[[rotated]]` record and lists the pack for a re-solve notice. A1 and A2 are not taken.
+- **`rune-gap` and `summon-rite` (T84): lower the input limit** so that no existing verdict changes. This replaces the 11 Dec assumption to keep the 30-value limit. The bounded reference methods become optional.
+- No pack is edited by this entry. Approval records and production import stay Brighton's.
