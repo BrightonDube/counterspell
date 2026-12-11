@@ -54,6 +54,18 @@ enum Edit {
         from: &'static str,
         to: String,
     },
+    /// Deletes the whole line of `file` that starts with `key`, whatever value it holds.
+    /// Cases use this so a published pack can change a number without breaking the case.
+    RemoveLine {
+        file: &'static str,
+        key: &'static str,
+    },
+    /// Deletes everything from the first occurrence of `marker` to the end of `file`.
+    /// Cases use this to drop a trailing table or block without quoting its content.
+    RemoveFrom {
+        file: &'static str,
+        marker: &'static str,
+    },
     /// Deletes a file from the pack.
     Remove { file: &'static str },
     /// Writes a whole file, creating its folder if needed.
@@ -153,7 +165,10 @@ fn cases() -> Vec<Case> {
         Case {
             code: "MET-02",
             name: "a required field is missing",
-            edits: vec![replace("meta.toml", "pack_version = 5\n", "")],
+            edits: vec![Edit::RemoveLine {
+                file: "meta.toml",
+                key: "pack_version =",
+            }],
             expected: vec!["MET-02"],
         },
         Case {
@@ -205,11 +220,11 @@ fn cases() -> Vec<Case> {
         Case {
             code: "MET-09",
             name: "reference_complexity without a bench table",
-            edits: vec![replace(
-                "meta.toml",
-                "\n[bench]\nsize_param = \"values\"\nsizes = [128, 512, 2048, 4096]\n",
-                "",
-            )],
+            // [bench] is the last table of the published meta.toml.
+            edits: vec![Edit::RemoveFrom {
+                file: "meta.toml",
+                marker: "\n[bench]\n",
+            }],
             expected: vec!["MET-09"],
         },
         Case {
@@ -223,8 +238,8 @@ fn cases() -> Vec<Case> {
             name: "raw HTML in the statement",
             edits: vec![replace(
                 "problem.md",
-                "The first and third positions make one pair.",
-                "The first and third positions make one pair. <b>Note</b>",
+                "A position is never paired with itself.",
+                "A position is never paired with itself. <b>Note</b>",
             )],
             expected: vec!["STM-02"],
         },
@@ -270,11 +285,11 @@ fn cases() -> Vec<Case> {
         Case {
             code: "HNT-01",
             name: "only three hints",
-            edits: vec![replace(
-                "hints.toml",
-                "\n[[hint]]\nrung = 4\ntext = \"Start each inner scan after its outer position. Add to the count whenever the two values sum to the target.\"\n",
-                "",
-            )],
+            // Rung 4 is the last hint of the published hints.toml.
+            edits: vec![Edit::RemoveFrom {
+                file: "hints.toml",
+                marker: "\n[[hint]]\nrung = 4\n",
+            }],
             expected: vec!["HNT-01"],
         },
         Case {
@@ -282,8 +297,9 @@ fn cases() -> Vec<Case> {
             name: "a hint longer than 600 characters",
             edits: vec![replace(
                 "hints.toml",
-                "Ask what a pair of positions needs before you count it.",
-                &"a".repeat(601),
+                // Puts 601 characters at the front of rung 1, whatever the hint says.
+                "rung = 1\ntext = \"",
+                &format!("rung = 1\ntext = \"{}", "a".repeat(601)),
             )],
             expected: vec!["HNT-02"],
         },
@@ -430,6 +446,32 @@ fn apply(pack: &Path, edit: &Edit) {
                 "{file} does not contain the text to replace"
             );
             fs::write(path, text.replacen(from, to, 1)).expect("write edited file");
+        }
+        Edit::RemoveLine { file, key } => {
+            let path = pack.join(file);
+            let text = fs::read_to_string(&path).expect("read file to edit");
+            let mut removed = 0;
+            let kept: String = text
+                .split_inclusive('\n')
+                .filter(|line| {
+                    let hit = line.starts_with(key);
+                    removed += usize::from(hit);
+                    !hit
+                })
+                .collect();
+            assert_eq!(
+                removed, 1,
+                "{file} must have exactly one line starting with {key}"
+            );
+            fs::write(path, kept).expect("write edited file");
+        }
+        Edit::RemoveFrom { file, marker } => {
+            let path = pack.join(file);
+            let text = fs::read_to_string(&path).expect("read file to edit");
+            let at = text
+                .find(marker)
+                .unwrap_or_else(|| panic!("{file} does not contain the marker to cut from"));
+            fs::write(path, &text[..at]).expect("write edited file");
         }
         Edit::Remove { file } => fs::remove_file(pack.join(file)).expect("remove file"),
         Edit::Write { file, text } => {
