@@ -117,7 +117,7 @@ Written 6 Dec 2026, answers recorded 7 Dec 2026. Brighton answers here (or in ch
 | `HID-EQUALS-SAMPLE` (was the open duplicate-of-sample question in T23) | Replace each hidden case that equals a sample input with a new hand-derived valid case, keeping the count. Retire the old value with the retired-values and `[[rotated]]` mechanism. |
 | coin-rite hint leak | Rotate the leaked hidden case (replace, retire). Add a cheap all-packs check that hints do not quote a hidden case or a sample output, and fix hits in each pack's own batch. |
 | Build directory | Keep the launcher's `CARGO_TARGET_DIR` (`~/cs-target/kiro`, set by `cargo-env.sh`). Agents never set or change it. |
-| Tree and graph generators | **Still open.** Valid-structure generators or curated-only hidden cases. Do not act. Pruning `~/cs-target` is also still open. |
+| Tree and graph generators | **Decided: option A** (Brighton, 8 Dec 2026, confirmed 11 Dec 2026). See the section "Decided: valid-shape generator" below. Pruning `~/cs-target` is still open. |
 | `pack_version` | Packs changed by this follow-up stay at version 2. Version 2 has never been imported anywhere (production has version 1), so no second bump. This answers the review comment on `bit-count` in #190. |
 
 ## Follow-up of 8 Dec 2026 (after the PR #190 and #35 merges)
@@ -212,6 +212,20 @@ Written 6 Dec 2026, answers recorded 7 Dec 2026. Brighton answers here (or in ch
 - **cluster-step:** the old tie rule said "lower hearth number", which can mean list position or position on the line. The reference breaks ties by list position; the statement now says so. Missing, extra, `-1` and out-of-range labels, and an empty list of centres, are in the Notes.
 - **Difficulty proposals** (recorded in `reviews.toml`, `meta.toml` unchanged): `vault-split` `hard` to `medium`. The other nine keep their labels.
 - **Hint-leak check:** no hidden-input, hidden-expected or non-trivial sample hits remain in the ten packs; the small-value hits (loop starts and `0` rules) state rules.
+
+## Decided: valid-shape generator (option A; Brighton, 8 Dec 2026, confirmed 11 Dec 2026)
+
+The open question "valid-structure generator or curated-only hidden cases" (T22 part 1, T23, T24, T29 and Batches 11 to 16) is decided: **option A**, an opt-in generator that makes only valid inputs. Each pack turns it on for itself with a `pack_version` bump, a new seed and retired old values. Migrated statements say the input is always valid, and the broken-input Notes and step limits come out. Packs that do not opt in keep the old generator unchanged.
+
+Design: `design.md` D13. Requirements: CQO-51 to CQO-66. Tasks: T67 to T89 (Wave 8). Every one of the 21 blocked packs has a row and a task in D13.9:
+
+- Generator fix: `ember-diameter`, `shared-ancestor` (T76); `loop-entry`, `loop-flag`, `nth-tail`, `shared-link`, `tail-mark` (T77); `rotated-pantry`, `valley-low` (T78); `rush-slots`, `relay-gap`, `rate-gate` (T79); `peak-torch`, `even-offering`, `lock-order` (T80); `chain-toll` with costs of at least 1 (T81).
+- Still open for Brighton: **`ember-split`** (T82). Options A1 (no zeros), A2 (zeros only when all values are zero) or B (keep zeros, fix the reference). Recommended: B. Assumed until he answers: the pack stays blocked.
+- Not a generator fix: `rune-gap`, `summon-rite` (T84, bounded reference and judge check). Assumed: keep the 30-value limit and flag both for a re-solve notice, because a brute-force solution can now time out. Brighton may prefer a lower limit instead.
+- Not a generator fix: `diagonal-total`, `longest-run-length` (T85). Read-only check on 11 Dec: the published versions 6 and 7 are approved, unchanged since their approval, and have rotation records for exactly those versions. The tracker's "blocked" status describes only the stuck editorial update, not a broken pack. Fix: a rotation record for the new version, as for `count-pairs`.
+- Later opt-in for the five tree packs already corrected with broken-input wording: `canopy-height`, `glow-sum`, `leaf-lanterns`, `lone-branches`, `mirror-bough` (T86, D13.13).
+
+Environment notes from the design pass: the public branch head is `150f2f95`, which has the same tree as `main` (`f39d1636`) but a different history. The private checkout is on `fix/catalogue-quality-overhaul` at `662d4fa`; private `main` is `9460403`. Neither was changed.
 
 ## Findings from T32 (Batch 11, 8 Dec 2026; 8 corrected, 2 blocked)
 

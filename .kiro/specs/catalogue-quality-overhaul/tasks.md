@@ -184,3 +184,74 @@ Known findings to verify (do not assume): `alloc-rite`, `min-add`, `bead-run`, `
 - [ ] **T65 [HUMAN] [GATE] Brighton reviews the digests and re-approves hashes in batches, then says yes to push and open pull requests** in both repositories (the public one and `counterspell-packs-private`).
 - [ ] **T66 [S] Final report** (`docs/catalogue-audit/FINAL.md`)
   - Totals from the tracker, deliverable list (1 to 16 in the brief), pull request references, unresolved blockers. Delete any scratch folder (`tmp/`).
+
+---
+
+## Wave 8: valid-shape generator (option A, added 11 Dec 2026)
+
+Brighton chose option A on 8 Dec 2026 and confirmed it on 11 Dec 2026. Requirements CQO-51 to CQO-66, design D13. Tracker on 11 Dec: 184 corrected, 21 blocked.
+
+Order: T67, then T68 to T73 (engine and wiring) in order, then T74 (validator) and T75 (docs). The pack groups T76 to T86 start only after T73, T74 and T75 are merged. T82 can be answered at any time. T85 does not need the new generator and can run at any time. Then T87, T88, T89.
+
+Rules for every pack task in this wave:
+- One pack at a time, D13.8 steps 1 to 14, in that order. Public and private commits by path: `catalogue-quality-overhaul T<nn>: <slug> shaped v<new>`.
+- Behavioural class, `pack_version` bumped by one from the version in production, new seed, retired values and a `[[rotated]]` record.
+- Curated hidden values are derived by hand and only confirmed in the sandbox. Never write a hidden value, a seed or a real shape declaration into a public file, log or report.
+- Gates per pack: assembled validation with `--deny-warnings` (including `SHP-*`), sandbox fill, four-language fixture gate with `SBX_CURATED=1`, `scripts/pack-hint-leak-check.py`, `scripts/pack-secret-scan.sh`, then `scripts/pack-report-stamp.sh` for `validator` and `sandbox`.
+- Each group adds one batch to `docs/catalogue-audit/batches.toml` (`batch-22` onward) and updates the tracker rows, including the verdict-change note (CQO-65).
+
+- [x] **T67 [S] Design delta for the valid-shape generator** (`requirements.md` CQO-51 to CQO-66, `design.md` D13, this wave, the blockers log, `.kiro/steering/brighton-decisions.md`)
+  - Done 11 Dec 2026. Docs only. No pack, crate, script, test or workflow changed.
+- [ ] **T68 [S] Engine: shape declaration and shape check** (`crates/engine/src/shape/mod.rs`, `schema.rs`, `lib.rs`)
+  - Red: `Shape` parses every D13.3 example; an unknown kind or field is an error; `Schema::Shaped` round-trips as JSON; `contains` on a `Shaped` schema refuses a value the base accepts but the shape does not (one hand-written bad input per shape: a node with two parents, a self-loop edge, an unrotated list, a reversed interval, a link out of range, a second cycle, a flat mountain, decreasing ticks, `count = len + 1`, a segment sum off by one). `check_definition` refuses a shape that cannot fit the schema. Unshaped schemas parse and behave exactly as before (existing tests unchanged).
+  - Green: `Shape` enum, `accepts`, `check_definition`, the `Shaped` variant.
+  - Verify: Rust gate. Rust lesson.
+- [ ] **T69 [S] Engine: tree and graph builders** (`shape/tree.rs`, `shape/graph.rs`)
+  - Red: for `binary_tree`, `rooted_tree`, `simple_graph`, `dag`, `weighted_edges`: 2000 inputs over random seeds all pass `contains` (proptest); the same seed gives the same first 50 inputs; `edge_inputs` holds size `0` (when allowed), size `1`, a chain and a star or full shape; relabelling keeps the root at `0`; `node_params` always name a node; `weighted_edges` costs are all at least `1`; each builder can fill the largest schema size.
+  - Verify: Rust gate. Rust lesson.
+- [ ] **T70 [S] Engine: linked-list builder** (`shape/linked.rs`)
+  - Red: `terminates`, `one_cycle` and `either` modes; `stray_cells = false` puts every cell on a walk; a second head ends or joins the first walk's tail and never loops; `values` has the same length; the same determinism and edge-input tests as T69.
+  - Verify: Rust gate. Rust lesson.
+- [ ] **T71 [S] Engine: sequence builders** (`shape/sequence.rs`)
+  - Red: `rotated_sorted` (rotation `0` and length minus one appear early; `target` present and absent), `intervals`, `mountain` (`top_at_ends` both ways; no length the value range cannot fit), `ordered_rows` (ties allowed), `count_within`, `segments` (the sum never passes the flat list's `max_len`). The same determinism and edge-input tests.
+  - Verify: Rust gate. Rust lesson.
+- [ ] **T72 [S] Engine: stream, shrink and version** (`generate.rs`, `shrink.rs`, `shape/mod.rs`, `lib.rs`)
+  - Red: a `CandidateStream` on a `Shaped` schema yields known ghosts, samples, then `edge_inputs`, then built inputs, all valid; the unshaped stream for the existing fixture schemas is unchanged (hand-checked first values and counts); `shrink_moves` returns only valid, strictly smaller inputs; a failing 30-node tree shrinks to at most 3 nodes against a fake oracle within the budget; shaped packs report generator version `shape-1`, unshaped ones `gen-1`.
+  - Verify: Rust gate, including `crates/engine/tests/`. Rust lesson.
+- [ ] **T73 [S] [SUPERVISED] Wiring: generator file, import, judge and MCP** (`crates/grimoire/src/meta.rs`, `generator.rs`, `crates/catalogue-cli/src/load.rs`, `sandbox_fill.rs`, `crates/judge/src/problem_store.rs`, `crates/mcp/src/tools.rs`)
+  - Red: a private `generator.toml` with `[shape]` parses in grimoire and in the loader; one without it parses as today; the importer stores `{"type":"shaped",...}` in `input_schema` and never the seed; `problem_store` builds the hunt and the bench from it; `hidden_generation.generator_version` is `shape-1` for a shaped fixture pack. Confirm in `migrations/` that `input_schema` is `jsonb` and no migration is needed. If one is needed, stop and ask.
+  - Verify: Rust gate; `pg_` tests against the throwaway database. Rust lesson.
+- [ ] **T74 [S] Validator rules `SHP-01` to `SHP-06`** (`crates/grimoire/src/codes.rs`, `shape.rs`, `pack.rs`, tests, `packs/README.md`)
+  - Red: one invented fixture pack per code (D13.6) fires exactly that code with the right pointer and no value in the message; a clean shaped fixture fires none; public-only mode skips all six with a note; `GEN-02` runs on the shaped stream.
+  - Verify: Rust gate. Rust lesson.
+- [ ] **T75 [S] Docs for shaped packs** (`packs/README.md`, `docs/catalogue-audit/encodings.md`, `.kiro/skills/grimoire-pack-authoring/SKILL.md`, `.kiro/pipeline/prompts/S3.md`, `S5.md`, `docs/catalogue-operations.md`)
+  - The `[shape]` table with invented examples, when to opt in, the plain statement sentence for each shape, the D13.8 migration steps, and the rule that a shape needs a version bump and a rotation record. No seed and no real hidden value.
+  - Verify: `scripts/pack-secret-scan.sh` on each changed file.
+- [ ] **T76 [SUPERVISED] Migrate the tree packs** (`ember-diameter`, `shared-ancestor`; `batch-22`)
+  - `binary_tree`; `shared-ancestor` adds `node_params` and `min_nodes = 1`. Fix the unfinished second example of `ember-diameter`. Version 1 to 2.
+- [ ] **T77 [SUPERVISED] Migrate the linked-list packs** (`loop-entry`, `loop-flag`, `nth-tail`, `shared-link`, `tail-mark`; `batch-23`)
+  - `linked_list` with the modes in D13.9. Version 1 to 2.
+- [ ] **T78 [SUPERVISED] Migrate the rotated-list packs** (`rotated-pantry`, `valley-low`; `batch-24`)
+  - `rotated_sorted`; `rotated-pantry` declares `target`. Version 1 to 2.
+- [ ] **T79 [SUPERVISED] Migrate the interval and event packs** (`rush-slots`, `relay-gap`, `rate-gate`; `batch-25`)
+  - `intervals` for the first two, `ordered_rows` for `rate-gate` (state the equal-tick rule). Version 1 to 2.
+- [ ] **T80 [SUPERVISED] Migrate the mountain, group and task packs** (`peak-torch`, `even-offering`, `lock-order`; `batch-26`)
+  - `mountain` with `top_at_ends = true`, `count_within`, `segments`. Version 1 to 2.
+- [ ] **T81 [SUPERVISED] Migrate `chain-toll`** (`batch-27`)
+  - `weighted_edges`: costs at least `1`, ends in range, one cost per edge, repeated edges kept, no self-loops. Record the verdict note from D13.9. Version 1 to 2.
+- [ ] **T82 [HUMAN] Decide `ember-split`** (D13.10)
+  - Brighton picks A1 (no zeros), A2 (zeros only when every value is zero) or B (keep zeros and fix the reference; recommended). Record the answer in the blockers log and `brighton-decisions.md`.
+- [ ] **T83 [SUPERVISED] Migrate `ember-split`** (after T82; `batch-28`)
+  - A1: schema minimum `1`, and the statement says so. B: a plain rule for zeros, an exact-count reference, an oracle by full enumeration, hand-derived mixed-zero cases. A2: one custom rule (needs a T68 follow-up first). Version 1 to 2.
+- [ ] **T84 [SUPERVISED] Bounded references for `rune-gap` and `summon-rite`** (`batch-29`)
+  - Replace the references with the D13.11 methods; oracles by full enumeration on small inputs only. Add one hand-derived largest-size hidden case to each. Sandbox: time the reference at the largest input under `limits.time_ms`; SBX-02 on the generated set; SBX-03 on every ghost; the four-language fixture gate. Assumption until Brighton says otherwise: keep 30 values and flag both packs for a re-solve notice, because a brute-force solution can now time out. If he prefers no verdict change, lower `max_len` instead and record it in the tracker. No shape. Version 1 to 2.
+- [ ] **T85 [S] [SUPERVISED] Unstick `diagonal-total` and `longest-run-length`** (`docs/catalogue-audit/tracker.toml`, both packs; `batch-30`)
+  - First correct the two tracker rows: the published versions 6 and 7 are approved and consistent (D13.12), and the block is only the editorial update. Then apply the editorial rewrite, bump to 7 and 8, add a `[[rotated]]` record for each new version (the `count-pairs` precedent), and run the fill to show there is no `retired_hidden_value` or `rotation_missing`. No hidden case changes. If the fill still refuses, stop and log the code only.
+- [ ] **T86 [SUPERVISED] Opt in the five corrected tree packs** (`canopy-height`, `glow-sum`, `leaf-lanterns`, `lone-branches`, `mirror-bough`; `batch-31`)
+  - D13.13. Version 2 to 3. `mirror-bough` loses its seven-step method and its step limit. End with a list (slugs only) of other corrected packs whose Notes describe broken input, as candidates for Brighton.
+- [ ] **T87 [S] Independent re-review of every migrated pack** (`.kiro/skills/pack-review`, `scripts/pack-review-digest.sh`)
+  - A fresh read-only reviewer session per pack on the new hash, and a second independent session for each (all are behavioural, CQO-38). Stamp `review` reports only for packs that pass the gate.
+- [ ] **T88 [S] Dry runs** (`docs/catalogue-audit/shape-migration.md`)
+  - Assembled validation over all 205 packs with zero errors; the sandbox fill for every migrated pack; the catalogue importer in dry-run mode, where every migrated pack shows only `approval_mismatch` and every other pack shows no change. Update `docs/catalogue-audit/SUMMARY.md` and the T64 compatibility report (verdict-change packs: `rune-gap`, `summon-rite`, and `ember-split` under option B). Counts and slugs only.
+- [ ] **T89 [HUMAN] [GATE] Deploy, re-approve and import**
+  - First the judge and importer with `Shaped` support are deployed, and the deployed version is checked. Then Brighton re-approves `batch-22` to `batch-31` with his batch approval script and imports. Agents never write approval records and never import.

@@ -118,3 +118,11 @@ sudo systemctl restart user@1000.service
 - **Build directory.** Keep the launcher's `CARGO_TARGET_DIR` (Brighton's t293u disk fix). It is one stable directory, `~/cs-target/kiro`, set by the launcher's `cargo-env.sh`. Agents never set or change it themselves. `disk-and-builds.md` is updated to say so.
 - **Still open (do not act):** the tree and graph generator decision (valid-structure generator or curated-only hidden cases), and pruning `~/cs-target`.
 - **Pack versions.** Packs changed by this follow-up are still at `pack_version` 2, which has never been imported anywhere (production still has version 1), so the version is not bumped again.
+
+## 11 Dec 2026 (Brighton, in chat; first given 8 Dec 2026): catalogue-quality-overhaul generator option A
+- **Decision.** The tree and graph generator question is closed. Build an opt-in generator that makes only valid inputs (a valid tree, linked list, rotated sorted list, interval list and so on). This replaces the 8 Dec "still open (do not act)" line above.
+- **Per pack.** A pack turns it on for itself in its private `generator.toml`. Each time: bump `pack_version`, use a new seed, retire the old hidden values and add a `[[rotated]]` record.
+- **Statements.** A migrated pack says plainly that the input is always valid. The Notes about broken input and the step limits come out. The reference may be simplified, but its answers on valid input stay the same unless they were wrong.
+- **Unchanged.** Packs that do not opt in keep the old generator exactly. Curated hidden cases stay hand-derived. Approval records and production import stay Brighton's.
+- **Still Brighton's call.** `ember-split` (zeros: A1, A2 or B; B recommended). For `rune-gap` and `summon-rite` the assumption is to keep the 30-value limit, which can turn an accepted brute-force solution into a timeout.
+- **Where.** Design D13, requirements CQO-51 to CQO-66, tasks T67 to T89 in `.kiro/specs/catalogue-quality-overhaul/`.
