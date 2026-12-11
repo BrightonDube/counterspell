@@ -370,3 +370,53 @@ fn assemble_sandbox_refuses_bad_hidden_toml() {
     assert_eq!(error, AssembleError::HiddenInvalid);
     assert_eq!(error.code(), "hidden_invalid");
 }
+
+const SHAPED_GENERATOR: &str = "seed = 42
+hidden_count = 6
+
+[shape]
+kind = \"rotated_sorted\"
+list = 0
+";
+
+#[test]
+fn a_shape_in_generator_toml_is_stored_with_the_schema_and_never_with_the_seed() {
+    let root = tempfile::tempdir().unwrap();
+    let (public, private) = write_pack(root.path());
+    fs::write(private.join("generator.toml"), SHAPED_GENERATOR).unwrap();
+    let files = read_pack(&public, Some(&private)).unwrap();
+    let manifest = files.manifest().unwrap();
+    let (record, meta) = record_and_meta(&public, &private);
+    let import = assemble_import(&record, &meta, &files, &manifest).unwrap();
+    assert_eq!(import.input_schema["type"], "shaped");
+    assert_eq!(import.input_schema["shape"]["kind"], "rotated_sorted");
+    assert_eq!(import.input_schema["shape"]["list"], 0);
+    assert_eq!(import.input_schema["base"]["type"], "tuple");
+    assert!(import.input_schema.get("seed").is_none());
+    assert!(!import.input_schema.to_string().contains("seed"));
+    assert_eq!(import.generator_version, "shape-1");
+    assert_eq!(import.hidden_count, 6);
+
+    let pack = assemble_sandbox(&record, &meta, &files, &manifest).unwrap();
+    assert!(matches!(
+        pack.schema,
+        counterspell_engine::Schema::Shaped { .. }
+    ));
+    assert_eq!(pack.generator_version, "shape-1");
+    assert_eq!(pack.seed, 42);
+}
+
+#[test]
+fn a_pack_without_a_shape_stores_the_plain_schema_and_version_gen_one() {
+    let root = tempfile::tempdir().unwrap();
+    let (public, private) = write_pack(root.path());
+    let files = read_pack(&public, Some(&private)).unwrap();
+    let manifest = files.manifest().unwrap();
+    let (record, meta) = record_and_meta(&public, &private);
+    let import = assemble_import(&record, &meta, &files, &manifest).unwrap();
+    assert_eq!(import.input_schema["type"], "tuple");
+    assert_eq!(import.generator_version, "gen-1");
+    let pack = assemble_sandbox(&record, &meta, &files, &manifest).unwrap();
+    assert_eq!(pack.schema, meta.input_schema);
+    assert_eq!(pack.generator_version, "gen-1");
+}

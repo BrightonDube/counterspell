@@ -84,6 +84,18 @@ pub struct Generator {
     pub seed: i64,
     /// The number of hidden tests, 5 to 50.
     pub hidden_count: i64,
+    /// The valid-shape rule, when the pack opts in (design D13). Without it the
+    /// pack gets exactly the inputs it got before shapes existed.
+    #[serde(default)]
+    pub shape: Option<counterspell_engine::Shape>,
+}
+
+impl Generator {
+    /// Parses the private `generator.toml`. Returns `None` when it does not parse.
+    #[must_use]
+    pub fn from_toml(text: &str) -> Option<Self> {
+        toml::from_str(text).ok()
+    }
 }
 
 /// One public example.
@@ -107,6 +119,23 @@ pub struct Bench {
 }
 
 impl Meta {
+    /// The schema the generator, the ghost hunt and the shrinker use: the plain
+    /// `input_schema`, wrapped with the shape when `generator.toml` declares one.
+    #[must_use]
+    pub fn effective_schema(&self) -> Schema {
+        match self
+            .generator
+            .as_ref()
+            .and_then(|generator| generator.shape.clone())
+        {
+            Some(shape) => Schema::Shaped {
+                base: Box::new(self.input_schema.clone()),
+                shape,
+            },
+            None => self.input_schema.clone(),
+        }
+    }
+
     /// The engine comparator named by the `comparator` field.
     ///
     /// Any name other than `unordered` means exact. MET-07 already rejects unknown
@@ -522,5 +551,36 @@ hidden_count = 5
         let (_, codes) = codes_for(&text, "count-pairs");
 
         assert_eq!(codes, ["MET-02"]);
+    }
+}
+
+#[cfg(test)]
+mod shape_tests {
+    use super::Generator;
+    use crate::fixtures;
+    use counterspell_engine::Schema;
+
+    const PLAIN: &str = "seed = 7\nhidden_count = 5\n";
+    const SHAPED: &str = "seed = 7\nhidden_count = 5\n\n[shape]\nkind = \"intervals\"\nrows = 0\n";
+
+    #[test]
+    fn generator_toml_with_a_shape_table_parses_and_one_without_still_does() {
+        let shaped = Generator::from_toml(SHAPED).expect("parses");
+        assert!(shaped.shape.is_some());
+        let plain = Generator::from_toml(PLAIN).expect("parses");
+        assert!(plain.shape.is_none());
+        assert!(
+            Generator::from_toml("seed = 7\nhidden_count = 5\n[shape]\nkind = \"hexagon\"\n")
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn the_effective_schema_is_wrapped_only_when_a_shape_is_declared() {
+        let mut meta = fixtures::parse(&fixtures::valid_text());
+        meta.generator = Generator::from_toml(PLAIN);
+        assert_eq!(meta.effective_schema(), meta.input_schema);
+        meta.generator = Generator::from_toml(SHAPED);
+        assert!(matches!(meta.effective_schema(), Schema::Shaped { .. }));
     }
 }

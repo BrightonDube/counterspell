@@ -31,11 +31,13 @@ pub fn check(meta: &Meta, generator: Option<&Generator>, report: &mut Report) {
         return;
     };
     // An invalid schema is reported by MET-06. The engine stream cannot run on it.
-    if meta.input_schema.check_definition().is_err() {
+    // A shape that does not fit is reported by the shape check (SHP-01, SHP-02).
+    let schema = meta.effective_schema();
+    if schema.check_definition().is_err() {
         return;
     }
     let stream = CandidateStream::new(
-        meta.input_schema.clone(),
+        schema.clone(),
         seed,
         Vec::new(),
         Vec::new(),
@@ -43,8 +45,7 @@ pub fn check(meta: &Meta, generator: Option<&Generator>, report: &mut Report) {
     );
     let mut unique = BTreeSet::new();
     let broken = stream.take(200).any(|candidate| {
-        meta.input_schema.contains(&candidate.value).is_err()
-            || !unique.insert(candidate.value.to_string())
+        schema.contains(&candidate.value).is_err() || !unique.insert(candidate.value.to_string())
     });
     if broken {
         report.push(Diagnostic::new(codes::GEN_02, "generator.toml", Some("/generator"), "the first 200 generated inputs include an invalid or repeated value (engine or schema bug)"));
@@ -76,6 +77,38 @@ mod tests {
             ),
             Vec::<String>::new()
         );
+    }
+
+    #[test]
+    fn a_shaped_generator_runs_gen_02_on_the_shaped_stream_and_fires_nothing() {
+        let text = format!(
+            "{}\n[shape]\nkind = \"rotated_sorted\"\nlist = 0\n",
+            fixtures::generator_text()
+        );
+        let meta = fixtures::parse(&fixtures::valid_text());
+        let generator = fixtures::parse_generator(&text);
+        assert!(generator.shape.is_some());
+        let mut with_shape = meta.clone();
+        with_shape.generator = Some(generator.clone());
+        let mut report = Report::new("count-pairs");
+        check(&with_shape, Some(&generator), &mut report);
+        assert_eq!(report.diagnostics().len(), 0);
+        // The stream the check walked really was shaped: every input is a rotated list.
+        let schema = with_shape.effective_schema();
+        assert!(
+            schema.check_definition().is_ok(),
+            "the shape fits the fixture schema"
+        );
+        let stream = counterspell_engine::generate::CandidateStream::new(
+            schema.clone(),
+            1729,
+            Vec::new(),
+            Vec::new(),
+            counterspell_engine::generate::GeneratorConfig::default(),
+        );
+        assert!(stream
+            .take(200)
+            .all(|candidate| schema.contains(&candidate.value).is_ok()));
     }
 
     #[test]

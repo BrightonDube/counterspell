@@ -12,7 +12,9 @@ use std::io;
 use std::path::Path;
 use std::time::Duration;
 
-use counterspell_engine::{Comparator, FailureKind, Schema, ENGINE_VERSION, GENERATOR_VERSION};
+use counterspell_engine::{
+    generator_version, Comparator, FailureKind, Schema, Shape, ENGINE_VERSION,
+};
 use counterspell_grimoire::ghosts::{sandbox_ghosts, SandboxGhost};
 use counterspell_grimoire::hidden::curated_cases;
 use counterspell_grimoire::hints::AuthoredLadder;
@@ -331,7 +333,7 @@ pub fn assemble_import(
         statement_markdown: record.statement_md.clone(),
         constraints: constraints(&record.statement_md),
         signature,
-        input_schema: serde_json::to_value(&record.input_schema)
+        input_schema: serde_json::to_value(&stored_schema(record, files)?)
             .map_err(|_| AssembleError::JsonFailed)?,
         comparator: match record.comparator {
             Comparator::Unordered => "unordered",
@@ -343,7 +345,7 @@ pub fn assemble_import(
         bench,
         complexity_note: record.complexity_note.clone(),
         engine_version: ENGINE_VERSION.to_string(),
-        generator_version: GENERATOR_VERSION.to_string(),
+        generator_version: generator_version(&stored_schema(record, files)?).to_string(),
         hidden_count: i32::try_from(generator_settings(files)?.1)
             .map_err(|_| AssembleError::JsonFailed)?,
         concepts: record.concepts.clone(),
@@ -385,6 +387,24 @@ fn kind_name(kind: FailureKind) -> String {
     .to_string()
 }
 
+/// The schema stored with the problem version and used by the fill, the ghost
+/// hunt and the shrinker: the plain schema, wrapped with the shape when the
+/// private `generator.toml` declares one. The seed is never part of it.
+fn stored_schema(record: &ProblemRecord, files: &PackFiles) -> Result<Schema, AssembleError> {
+    let text = files
+        .text_any_utf8("generator.toml")?
+        .ok_or(AssembleError::GeneratorInvalid)?;
+    let generator =
+        toml::from_str::<GeneratorFile>(text).map_err(|_| AssembleError::GeneratorInvalid)?;
+    Ok(match generator.shape {
+        Some(shape) => Schema::Shaped {
+            base: Box::new(record.input_schema.clone()),
+            shape,
+        },
+        None => record.input_schema.clone(),
+    })
+}
+
 /// Resolve (seed, ) from the private . Under X1
 /// generator settings are private-only; a missing or invalid file refuses.
 fn generator_settings(files: &PackFiles) -> Result<(u64, u64), AssembleError> {
@@ -412,6 +432,9 @@ struct GeneratorFile {
     seed: i64,
     /// The hidden-test count override; defaults to the meta value.
     hidden_count: Option<i64>,
+    /// The valid-shape rule, when the pack opts in.
+    #[serde(default)]
+    shape: Option<Shape>,
 }
 
 /// The owned data a `validate-sandbox` run needs. Borrows nothing so it can be
@@ -521,9 +544,9 @@ pub fn assemble_sandbox(
         curated,
         seed,
         hidden_count: usize::try_from(hidden_count).map_err(|_| AssembleError::GeneratorInvalid)?,
-        schema: record.input_schema.clone(),
+        schema: stored_schema(record, files)?,
         ghosts,
-        generator_version: GENERATOR_VERSION.to_string(),
+        generator_version: generator_version(&stored_schema(record, files)?).to_string(),
         sources: files.private_sources(),
     })
 }

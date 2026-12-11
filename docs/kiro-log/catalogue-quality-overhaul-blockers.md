@@ -278,3 +278,12 @@ All three packs are unchanged.
   - Decided 11 Dec 2026 (Brighton), for both packs: lower the input limit so no existing verdict changes. Bounded methods optional. Work in T84.
 
 Both packs are unchanged.
+
+## Findings from T73 (valid-shape wiring, 11 Dec 2026)
+
+- **No database migration is needed.** `problem_versions.input_schema` is `jsonb NOT NULL` with no CHECK on its content, and `generator_version` is plain `text NOT NULL` (`migrations/20261116100000_catalogue_core.sql`). A `{"type":"shaped",...}` schema and the version `shape-1` store as they are. The seed is not in the stored schema (tested).
+- **Open: bench inputs for a shaped pack.** `sized_input` (`crates/engine/src/complexity/bench_input.rs`) returns `NotATuple` for a `Shaped` schema, so a shaped pack that also declares a `bench` table would lose its Familiar mood. None of the packs named in D13.9 is known to need it. Decide before T76 whether any of them has a `bench` table; if so, add a size-driven builder first. Not started.
+- **Pre-existing test failures, not caused by this work (checked by reading the failing assertion):**
+  - `crates/grimoire/tests/mutations.rs` `each_mutation_reports_exactly_its_expected_codes` replaces text in the `count-pairs` meta (for example `pack_version = 5`) that the T31 editorial change moved to version 6. More edits in the same fixture may be stale. It needs its own fix with a `test-change:` marker; not touched here.
+  - `crates/mcp/tests/workspace_settings.rs` (two tests) read `.kiro/settings/mcp.json`, which has an uncommitted local change that this run must not touch.
+- **Not run:** the `pg_*` catalogue tests (no throwaway database was started in this run) and the `sbx_*` tests (sandbox daemon). The shaped import path is covered by the pure assemble tests only.
