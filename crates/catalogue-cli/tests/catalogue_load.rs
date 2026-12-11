@@ -144,7 +144,8 @@ fn write_pack(root: &Path) -> (PathBuf, PathBuf) {
 
 fn record_and_meta(public: &Path, private: &Path) -> (ProblemRecord, Meta) {
     let record = counterspell_grimoire::record::build_pair(public, private).expect("record");
-    let meta: Meta = toml::from_str(META).expect("meta");
+    let text = fs::read_to_string(public.join("meta.toml")).expect("meta.toml");
+    let meta: Meta = toml::from_str(&text).expect("meta");
     (record, meta)
 }
 
@@ -384,6 +385,18 @@ fn a_shape_in_generator_toml_is_stored_with_the_schema_and_never_with_the_seed()
     let root = tempfile::tempdir().unwrap();
     let (public, private) = write_pack(root.path());
     fs::write(private.join("generator.toml"), SHAPED_GENERATOR).unwrap();
+    // The validator now checks that the authored inputs follow the shape (SHP-03, SHP-04),
+    // so the fixture's repeated-number sample and hidden case become rotated sorted lists.
+    fs::write(
+        public.join("meta.toml"),
+        META.replace("input = [[3, 3], 6]", "input = [[3, 5], 8]"),
+    )
+    .unwrap();
+    fs::write(
+        private.join("hidden.toml"),
+        HIDDEN.replace("input = [[1, 1], 2]", "input = [[1, 2], 3]"),
+    )
+    .unwrap();
     let files = read_pack(&public, Some(&private)).unwrap();
     let manifest = files.manifest().unwrap();
     let (record, meta) = record_and_meta(&public, &private);

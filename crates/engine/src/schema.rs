@@ -82,17 +82,34 @@ pub enum Schema {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SchemaError {
     message: String,
+    /// Set when a shape names a parameter that is missing or of the wrong type.
+    shape_reference: bool,
 }
 
 impl SchemaError {
     fn new(message: impl Into<String>) -> Self {
         Self {
             message: message.into(),
+            shape_reference: false,
         }
+    }
+
+    /// Whether a shape declaration named a parameter that does not exist or has the
+    /// wrong type, as opposed to a shape that cannot fit the schema's ranges.
+    #[must_use]
+    pub fn is_shape_reference(&self) -> bool {
+        self.shape_reference
     }
 
     pub(crate) fn new_shape(message: impl Into<String>) -> Self {
         Self::new(message)
+    }
+
+    pub(crate) fn new_shape_reference(message: impl Into<String>) -> Self {
+        Self {
+            message: message.into(),
+            shape_reference: true,
+        }
     }
 }
 

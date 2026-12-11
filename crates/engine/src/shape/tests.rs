@@ -460,3 +460,29 @@ fn check_definition_refuses_a_shape_that_cannot_fit() {
     .unwrap();
     assert!(direct.check_definition().is_err());
 }
+
+/// The validator splits shape-definition failures into "names a parameter that is not
+/// there, or of the wrong type" (SHP-01) and "does not fit the ranges" (SHP-02).
+/// `SchemaError::is_shape_reference` is what tells them apart.
+#[test]
+fn definition_errors_say_whether_they_name_a_missing_or_mistyped_parameter() {
+    let base = |items: &[Value]| {
+        serde_json::from_value::<Schema>(json!({"type":"tuple","items":items}))
+            .expect("base parses")
+    };
+    // A rotated list on parameter 3 of a two-parameter tuple: the parameter does not exist.
+    let missing = shape(&json!({"kind":"rotated_sorted","list":3}))
+        .check_definition(&base(&[arr(0, 9, 0, 9), int(0, 9)]))
+        .expect_err("parameter 3 does not exist");
+    assert!(missing.is_shape_reference());
+    // A rotated list on an integer parameter: the wrong type.
+    let mistyped = shape(&json!({"kind":"rotated_sorted","list":1}))
+        .check_definition(&base(&[arr(0, 9, 0, 9), int(0, 9)]))
+        .expect_err("parameter 1 is not a list");
+    assert!(mistyped.is_shape_reference());
+    // A mountain longer than the value range allows: the parameters are right, the ranges are not.
+    let too_wide = shape(&json!({"kind":"mountain","list":0,"top_at_ends":false}))
+        .check_definition(&base(&[arr(5, 6, 0, 1)]))
+        .expect_err("two values cannot make a mountain of 5");
+    assert!(!too_wide.is_shape_reference());
+}

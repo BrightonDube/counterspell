@@ -768,6 +768,11 @@ fn bad(message: impl Into<String>) -> SchemaError {
     SchemaError::new_shape(message)
 }
 
+/// A shape names a parameter that is missing or has the wrong type.
+fn bad_reference(message: impl Into<String>) -> SchemaError {
+    SchemaError::new_shape_reference(message)
+}
+
 pub(crate) fn array_def(items: &[Schema], index: usize) -> Result<ArrayDef, SchemaError> {
     match items.get(index) {
         Some(Schema::IntArray {
@@ -785,18 +790,24 @@ pub(crate) fn array_def(items: &[Schema], index: usize) -> Result<ArrayDef, Sche
             sorted: *sorted,
             unique: *unique,
         }),
-        Some(_) => Err(bad(format!(
+        Some(_) => Err(bad_reference(format!(
             "shape parameter {index} must be an integer array"
         ))),
-        None => Err(bad(format!("shape parameter {index} does not exist"))),
+        None => Err(bad_reference(format!(
+            "shape parameter {index} does not exist"
+        ))),
     }
 }
 
 pub(crate) fn int_def(items: &[Schema], index: usize) -> Result<(i64, i64), SchemaError> {
     match items.get(index) {
         Some(Schema::Int { min, max }) => Ok((*min, *max)),
-        Some(_) => Err(bad(format!("shape parameter {index} must be an integer"))),
-        None => Err(bad(format!("shape parameter {index} does not exist"))),
+        Some(_) => Err(bad_reference(format!(
+            "shape parameter {index} must be an integer"
+        ))),
+        None => Err(bad_reference(format!(
+            "shape parameter {index} does not exist"
+        ))),
     }
 }
 
@@ -817,8 +828,12 @@ pub(crate) fn matrix_def(items: &[Schema], index: usize) -> Result<MatrixDef, Sc
             min: *min,
             max: *max,
         }),
-        Some(_) => Err(bad(format!("shape parameter {index} must be a matrix"))),
-        None => Err(bad(format!("shape parameter {index} does not exist"))),
+        Some(_) => Err(bad_reference(format!(
+            "shape parameter {index} must be a matrix"
+        ))),
+        None => Err(bad_reference(format!(
+            "shape parameter {index} does not exist"
+        ))),
     }
 }
 
