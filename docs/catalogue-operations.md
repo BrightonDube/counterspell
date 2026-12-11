@@ -117,6 +117,32 @@ proceeds (CAT-PT8, CAT-PT13). Rotation is a human task: change the generator
 seed (and any colliding curated inputs), record the rotation, and re-run
 `validate-sandbox`.
 
+## Shaped packs and rotation (catalogue-quality-overhaul, D13)
+
+A pack with a `[shape]` table in its private `generator.toml` gets only valid inputs for its
+generated hidden tests, ghost hunt, shrinking and benchmark. The importer stores the shape with
+the schema and never stores the seed. The judge and importer that understand shapes must be
+deployed before a shaped pack is imported.
+
+Rotation rule (`SHP-06`, CQO-61): a shaped pack needs a `[[rotated]]` record in
+`<private-root>/retired-values.toml` for its slug and its `pack_version`. The validator reads that
+file from the private repository that holds the pack folder (`<private-root>/packs/<slug>`). If it
+cannot find a private root, it skips the rule and reports `shape-rotation` as skipped. Read the
+`skipped` list in the report. An empty error list with a skipped rotation check is not a pass.
+
+Steps for each migrated pack:
+
+1. Add `[shape]` and a new seed to the private `generator.toml` (`SHP-01`, `SHP-02`).
+2. Rewrite the statement so it says the input is always valid. Remove the Notes about broken input.
+3. Make every sample, curated hidden case and known-ghost input follow the shape (`SHP-03`, `SHP-04`, `SHP-05`).
+4. Retire the old hidden values and add the `[[rotated]]` record for the new version.
+5. Bump `pack_version` by one from the version now in production.
+6. Run assembled validation with `--deny-warnings`, the sandbox fill and the other batch gates.
+7. Brighton approves the batch and imports. Agents never write approval records or import.
+
+The shape table and the plain statement sentence for each kind are in
+`docs/catalogue-audit/encodings.md`.
+
 ## A typical dry run
 
 ```text
