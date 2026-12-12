@@ -84,6 +84,11 @@ fn parse(args: &[String]) -> Result<Options, String> {
     }
     let [path] = <[PathBuf; 1]>::try_from(positional).map_err(|_| USAGE.to_owned())?;
     options.target = if all {
+        if options.private_root.is_some() {
+            return Err(format!(
+                "--private-root works with one pack directory, not with --all\n{USAGE}"
+            ));
+        }
         Target::All(path)
     } else {
         Target::Single(path)
@@ -354,6 +359,34 @@ mod tests {
     use counterspell_grimoire::runner::RunnerError;
     use serde_json::Value;
     use std::time::Duration;
+
+    #[test]
+    fn all_with_a_private_root_is_refused_instead_of_quietly_ignoring_the_root() {
+        let error = parse(&args(&[
+            "validate",
+            "--all",
+            "packs",
+            "--private-root",
+            "elsewhere",
+        ]))
+        .expect_err("--all cannot honour --private-root");
+        assert!(error.contains("--private-root"), "{error}");
+        assert!(error.contains("--all"), "{error}");
+    }
+
+    #[test]
+    fn a_single_pack_still_takes_a_private_root_and_all_still_parses_alone() {
+        let single = parse(&args(&[
+            "validate",
+            "packs/a",
+            "--private-root",
+            "elsewhere",
+        ]))
+        .expect("single pack with a private root parses");
+        assert_eq!(single.private_root, Some(PathBuf::from("elsewhere")));
+        let all = parse(&args(&["validate", "--all", "packs"])).expect("--all alone parses");
+        assert_eq!(all.target, Target::All(PathBuf::from("packs")));
+    }
 
     /// A runner whose sandbox is down: every call is an infrastructure fault.
     struct DownRunner;

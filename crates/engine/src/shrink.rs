@@ -655,6 +655,24 @@ mod tests {
     use proptest::prelude::*;
     use serde_json::json;
 
+    #[test]
+    fn a_shaped_binary_tree_start_with_a_bad_child_link_has_no_proposals() {
+        let schema: Schema = serde_json::from_value(json!({
+            "type":"shaped",
+            "base":{"type":"tuple","items":[
+                {"type":"int_array","min_len":0,"max_len":5,"min":0,"max":9},
+                {"type":"int_array","min_len":0,"max_len":5,"min":-1,"max":4},
+                {"type":"int_array","min_len":0,"max_len":5,"min":-1,"max":4}
+            ]},
+            "shape":{"kind":"binary_tree","vals":0,"left":1,"right":2}
+        }))
+        .expect("shaped schema parses");
+        // Node 0 names child 1, but the tree has one node: the start value breaks the shape.
+        let start = json!([[0], [1], [-1]]);
+        assert!(schema.contains(&start).is_err());
+        assert_eq!(proposals(&schema, &start).count(), 0);
+    }
+
     fn coupled_schema() -> Schema {
         Schema::Tuple {
             items: vec![
