@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "For each node, the longest path through it spans `left_height + right_height` edges."
+text = "Think about where the longest path can turn. Does it always turn at the root?"
 
 [[hint]]
 rung = 2
-text = "Compute each subtree's height bottom-up and keep the widest span seen anywhere — not only at the root."
+text = "Look at one node at a time. If a path turns at this node (goes down its left side and down its right side), how long can that path be?"
 
 [[hint]]
 rung = 3
-text = "```\nheights bottom-up\nspan = height(left) + height(right) at each node\nanswer = widest span\n```"
+text = "```\nheight(node) = 1 + the larger child height (a missing child has height 0)\npath at node = height(left) + height(right)\nanswer = the largest path over all nodes\n```"
 
 [[hint]]
 rung = 4
-text = "Return the widest span found over every node."
+text = "If your answer is too small on a deep tree, check that you compare against your best at every node, not only at node 0."
