@@ -299,3 +299,19 @@ The must-fix review points (stream validity, `min_nodes`, `sorted`/`unique`, ove
 - `crates/engine/src/shape/mod.rs` (`has_cycle`): the cycle check builds in-degree and adjacency tables for every node, though only edge endpoints can lie on a cycle. Restrict it to nodes that appear in an edge.
 - `crates/engine/src/shape/reduce.rs` (`shrink_moves`, about line 220): structural shrink proposals are built as a full `Vec` for each call, including every node-removal variant of a large graph, before the loop asks for the first. Yield them lazily.
 - `crates/engine/src/shape/tree.rs` (about lines 99 and 123): `pick_size` returns the schema maximum on its 8% branch, so a normal (non-timeout) tree draw can exceed the cap the stream grows toward. Cap that branch at the stream's length cap when the schema allows it.
+
+## Review fixes from PR #197 (T74c, 12 Dec 2026)
+
+Fixed, each reproduced red first (except where noted):
+- `shape/mod.rs` `accept_count_within`: the count is compared with 1 and the list length without subtracting, so `i64::MIN` is a refusal, not an overflow panic. Test: `count_within_refuses_the_extreme_counts_without_overflowing`, plus the grimoire case `an_out_of_range_count_in_a_hidden_case_or_ghost_is_reported_not_a_panic` (SHP-04 and SHP-05, no panic).
+- `shape/mod.rs` `accept_graph` and `has_cycle`: a connected graph with too few edges is refused before any state is built; cycle detection is sized by edge endpoints only; no vector is sized by the node count. Tests: `a_huge_node_count_with_no_edges_is_refused_or_accepted_without_allocating`, `a_cycle_is_found_among_the_edge_ends_of_a_graph_with_a_huge_node_count`, `a_connected_graph_with_too_few_edges_is_refused_before_any_state_is_built`. This supersedes the T74b follow-ups on `accept_graph` and `has_cycle`.
+- `shape/mod.rs` `accept_rooted_tree`: each parent chain is walked once with a three-state memo (linear). Test: `a_long_rooted_tree_chain_is_checked_in_linear_time`. This supersedes the T74b follow-up on `accept_rooted_tree`.
+- `generate.rs` `CandidateStream`: new `rejected_edges()` and `rejected_draws()` counters (a shape that cannot build a draw also counts). `grimoire/src/generator.rs` `stream_is_clean` raises GEN-02 when either is non-zero. The stream still filters for judging and hidden generation. Tests: `rejected_draws_are_counted_when_every_shaped_draw_is_invalid`, `rejected_edges_are_counted_when_a_fixed_edge_input_breaks_the_schema`, `a_valid_shaped_stream_rejects_nothing`, and three `stream_is_clean` tests in grimoire. All 205 packs still validate with 0 errors and 0 warnings.
+- `grimoire/src/main.rs`: `validate --all` with `--private-root` is refused with a clear message (it used to ignore the root). Test: `all_with_a_private_root_is_refused_instead_of_quietly_ignoring_the_root`.
+- `engine/src/shrink.rs` (about line 174): not reproducible. `proposals` already returns nothing for a shaped start value that breaks the schema, so `[[0],[1],[-1]]` yields no proposals and no panic at HEAD. A regression test was added (`a_shaped_binary_tree_start_with_a_bad_child_link_has_no_proposals`); it passed before any change.
+
+Recorded only:
+- `shape/tree.rs` (about lines 99 and 123, `pick_size` 8% branch): a normal binary-tree draw can exceed the stream's length cap. Not changed: `pick_size` is shared by every shape family, and capping it changes the generated values of every shaped pack, which means a new seed and a new `pack_version` for each. It needs Brighton's call, with the "fills the largest size" builder tests revisited.
+- `generate.rs` (`CandidateStream::new`, about line 293): eager prefix construction for huge graphs (heavy lift).
+- `shape/reduce.rs` (about line 220): eager structural shrink proposals (heavy lift).
+- `shape/sequence.rs` (about line 86): no global uniqueness check for mountains. The stream filter already drops an invalid draw, and GEN-02 now reports it through `rejected_draws()`.
