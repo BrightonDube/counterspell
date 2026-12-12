@@ -2,7 +2,7 @@
 Finding the smallest number in a sorted list that was cut at one place and had its two parts swapped. Comparing the middle number with the last number shows which half holds the smallest number.
 
 ## Why it is original
-The wording, the examples and the cases were written for this pack. The task is the well-known "minimum in a rotated sorted array", so the originality is in the wording and the input form.
+The wording, the examples and the cases were written for this pack. The idea of finding the lowest number in a sorted list that was cut and swapped is classic, so the idea itself is not new. The originality rests on the wording, the plain examples and the input form.
 
 ## Patterns used
 Binary search for the smallest number of a rotated list.
