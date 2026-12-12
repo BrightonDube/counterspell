@@ -1,7 +1,7 @@
 # The Chain Tolls
 
 ## Task
-Write `toll_ways(edges, weights, n)`. There are `n` towns, numbered `0` to `n - 1`, joined by roads. Each road has a toll. Find the cheapest total toll for a trip from town `0` to town `n - 1`. Return how many different routes cost exactly that cheapest total.
+Write `toll_ways(edges, weights, n)`. There are `n` towns, numbered `0` to `n - 1`, joined by roads. Each road has a toll. Find the cheapest total toll for a trip from town `0` to town `n - 1`. A route is a sequence of roads that takes you from town `0` to town `n - 1`. Return how many different routes cost exactly that cheapest total.
 
 ## Input
 - `edges` (list of pairs of integers): each pair `[a, b]` is a road between town `a` and town `b`. A road can be used in both directions.

@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Find the cheapest cost to every town, always expanding the cheapest town first. While you do that, also keep a count of how many cheapest routes reach each town."
+text = "Finding the cheapest total toll is only half the job. What else could you keep for each town as you search?"
 
 [[hint]]
 rung = 2
-text = "When a road gives a town a new cheapest cost, replace that town's count with the count of the town you came from. When a road ties the current cheapest cost, add the two counts together. Two roads between the same towns are two different roads."
+text = "Keep, for each town, the cheapest total toll found so far and how many routes have that total. When a road gives a town a cheaper total, replace that town's count with the count of the town you came from. When a road gives the same total, add the two counts together. Two roads between the same towns are two different roads."
 
 [[hint]]
 rung = 3
-text = "```\ndist[v] = cheapest cost so far, ways[v] = number of cheapest routes so far\nnew cost < dist[v]  -> ways[v] = ways[u]\nnew cost == dist[v] -> ways[v] += ways[u]\n```"
+text = "```\ncheapest[v] = lowest total toll found so far to reach town v, ways[v] = routes with that total\nnew total < cheapest[v]: set ways[v] = ways[u]\nnew total == cheapest[v]: add ways[u] to ways[v]\n```"
 
 [[hint]]
 rung = 4
-text = "Return ways[n - 1]. If town n - 1 was never reached, return 0."
+text = "Start with `cheapest[0] = 0` and `ways[0] = 1`. At the end, return `ways[n - 1]`. If town `n - 1` was never reached, return `0`."

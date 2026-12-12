@@ -11,7 +11,7 @@ pack_version = 2
 function = "toll_ways"
 returns = "int"
 comparator = "exact"
-complexity_note = "O((n + arcs) log n) Dijkstra with a count ledger."
+complexity_note = "Cheapest-cost search with a route count for each town: O((n + r) log n) time and O(n + r) space, where r is the number of roads."
 
 [[params]]
 name = "edges"
