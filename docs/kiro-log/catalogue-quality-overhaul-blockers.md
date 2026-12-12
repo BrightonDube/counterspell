@@ -331,3 +331,6 @@ Recorded only:
 
 ## 12 Dec 2026: T79 (shaped intervals and events)
 - `rush-slots`, `relay-gap` and `rate-gate` are migrated to `pack_version` 2 (see T79 in tasks.md). Each needs Brighton's approval of version 2 (`approval.toml` not touched). No hidden value changed; nothing retired.
+
+## 12 Dec 2026: T80 (shaped mountain, group and task packs)
+- `peak-torch`, `even-offering` and `lock-order` are migrated to `pack_version` 2 (see T80 in tasks.md). Each needs Brighton's approval of version 2 (`approval.toml` not touched). No hidden value changed; nothing retired.

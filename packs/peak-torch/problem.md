@@ -1,20 +1,24 @@
 # The Peak Torch
 
 ## Task
-A ridge line of torch heights climbs for a while, then falls — every step strictly rises or strictly falls, never level, and exactly one crest exists. Call `peak_torch(heights)` and return the crest's position.
+Write `peak_torch(heights)`. The numbers in `heights` go up to one top and then go down. Return the index of the top.
 
 ## Input
-A list of heights with at least two marks: a strictly rising run followed by a strictly falling run, one crest between them.
+- `heights` (list of integers): the heights, in order.
 
 ## Output
-The zero-based position of the crest.
+Return the zero-based index of the highest number in `heights`.
+
+## Notes
+- The numbers rise strictly to one top, then fall strictly. Strictly means two neighbours are never equal.
+- One side of the top may be empty. The top can be the first number (the list only falls) or the last number (the list only rises).
+- The list always has at least two numbers.
 
 ## Examples
-- `peak_torch([1, 4, 7, 9, 6, 3])` returns `3`.
-- `peak_torch([2, 5, 1])` returns `1`.
-- `peak_torch([9, 1])` returns `0`.
+- `peak_torch([1, 4, 7, 9, 6, 3])` returns `3`. The numbers rise to `9` at index `3` and then fall.
+- `peak_torch([2, 5, 1])` returns `1`. The top is `5`, at index `1`.
+- `peak_torch([9, 1])` returns `0`. The list only falls, so the top is the first number.
 
 ## Constraints
 - `2 <= len(heights) <= 40`
-- heights are integers, `0 <= height <= 99`
-- there is exactly one crest: heights rise strictly to it, then fall strictly
+- `0 <= heights[i] <= 99`

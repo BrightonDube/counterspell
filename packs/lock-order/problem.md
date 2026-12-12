@@ -1,18 +1,27 @@
 # The Lock Order
 
 ## Task
-Each rite seizes wards in a fixed order, written onto one flat tape — `lens[i]` says how many entries on `wards` belong to rite `i`. If one rite holds ward `a` before `b` while another takes `b` before `a`, the pair can seize each other's next ward forever. Call `lock_order(wards, lens)` and return `1` when every shared ward pair keeps one order, else `0`.
+Write `lock_order(wards, lens)`. Several tasks each use some locks in a fixed order. The list `wards` holds the lock numbers of all tasks, one task after another. The list `lens` says how many numbers in `wards` belong to each task. Two different locks `a` and `b` conflict if some task uses `a` before `b` and some task uses `b` before `a`. The two tasks may be the same task. Return `1` if no pair of locks conflicts, and `0` otherwise.
 
 ## Input
-`wards` is the flat tape of all ward orders, laid rite after rite (`0` to `30`); `lens` lists each rite's stretch on the tape (`1` to `8`). The lens sum equals the tape length.
+- `wards` (list of integers): the lock numbers of every task, joined in order.
+- `lens` (list of integers): `lens[i]` is the number of entries in `wards` that belong to task `i`.
 
 ## Output
-`1` for a consistent order, `0` for a conflict.
+Return `1` if no two locks conflict, or `0` if some two locks conflict.
+
+## Notes
+- The lengths in `lens` always add up to the length of `wards`. Every entry of `wards` belongs to one task.
+- "Before" means anywhere earlier in the same task, not only right before.
+- A lock never conflicts with itself, so a repeated number makes no pair.
 
 ## Examples
-- `lock_order([1, 2, 2, 1], [2, 2])` returns `0` — rite 0 takes `1` then `2`, rite 1 takes `2` then `1`.
-- `lock_order([1, 2, 3, 1, 3], [3, 2])` returns `1`.
-- `lock_order([1, 2, 3, 4], [2, 2])` returns `1` — the rites share no ward pair.
+- `lock_order([1, 2, 2, 1], [2, 2])` returns `0`. Task 0 uses `1` then `2`. Task 1 uses `2` then `1`. These orders conflict.
+- `lock_order([1, 2, 3, 1, 3], [3, 2])` returns `1`. Task 0 is `[1, 2, 3]` and task 1 is `[1, 3]`. Both use `1` before `3`.
+- `lock_order([1, 2, 3, 4], [2, 2])` returns `1`. The two tasks share no lock, so nothing conflicts.
 
 ## Constraints
-- `1 <= len(lens) <= 8`, each `1 <= lens[i] <= 8`; `len(wards) == sum(lens)` with `0 <= ward <= 30`
+- `1 <= len(lens) <= 8`
+- `1 <= lens[i] <= 8`
+- `len(wards) = sum(lens) <= 24`
+- `0 <= wards[i] <= 30`
