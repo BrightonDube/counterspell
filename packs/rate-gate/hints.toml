@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The bucket refills only by elapsed ticks — refill * (tick - last), never above capacity."
+text = "Think about how many tokens the bucket gains between two requests, and the limit it can never go above."
 
 [[hint]]
 rung = 2
-text = "At each event: fill first, then compare take against the bucket; pass means spend."
+text = "For each request, first add the tokens for the ticks since the previous request, but keep the bucket at or below `capacity`. Then compare `take` with what is in the bucket."
 
 [[hint]]
 rung = 3
-text = "```\nbucket, last = capacity, 0\nfor tick, take in events: bucket = min(capacity, bucket + (tick - last) * refill); last = tick\n```"
+text = "```\nbucket = capacity, last = 0, passed = 0\nfor each [tick, take] in events:\n    bucket = the smaller of capacity and (bucket + (tick - last) * refill)\n```"
 
 [[hint]]
 rung = 4
-text = "Count an event only when take <= bucket — empty seals fail closed."
+text = "After refilling, set `last = tick`. If `take` is at most `bucket`, subtract `take` from the bucket and add 1 to `passed`. If it is more, change nothing and do not remove any tokens."
