@@ -12,7 +12,8 @@ Return the mark of the tail cell. Return `-1` if the lists are empty.
 
 ## Notes
 - `marks` and `nxt` always have the same length.
-- The walk always starts at cell `0` and always reaches `-1`. It never loops.
+- The walk is the list of cells you visit, in order. If the lists are empty there are no cells and no walk. Otherwise it starts at cell `0` and always reaches `-1`. It never loops.
+- A link is a value in `nxt`. A chain can have only one cell. Then cell `0` is the tail.
 - Every cell in the lists is on the walk.
 - The walk may visit the cells in a different order from their indexes.
 

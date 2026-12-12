@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Walk `nxt` until it hands you `-1`; the cell you stop on is the tail."
+text = "Follow the links one cell at a time, starting at cell `0`. How will you know that you are on the tail?"
 
 [[hint]]
 rung = 2
-text = "Keep the last index the walk visited — `marks[last]` is the answer."
+text = "The tail is the cell whose link is `-1`. Keep the index of that cell, then read its mark."
 
 [[hint]]
 rung = 3
-text = "```\ni, last = 0, -1\nwhile i != -1:\n    last = i; i = nxt[i]\n```"
+text = "```\nif the lists are empty, return -1\nlast = 0; while nxt[last] != -1: last = nxt[last]\nreturn marks[last]\n```"
 
 [[hint]]
 rung = 4
-text = "For an empty chain the last index stays `-1` — return it directly."
+text = "If your program fails on empty lists, check for them first. Return `-1` as the answer, and do not read cell `0`."
