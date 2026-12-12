@@ -78,12 +78,18 @@ pub fn load_pack_with(
             root,
         )
     })?;
-    // The valid-shape rule lives in the private generator.toml. Without it the
-    // schema is the plain one, as before shapes existed.
-    if let Some(generator) = pack
-        .text("generator.toml")
-        .and_then(counterspell_grimoire::meta::Generator::from_toml)
-    {
+    // The valid-shape rule lives in the private generator.toml. A pack without that file
+    // uses the plain schema, as before shapes existed. A file that is there but does not
+    // parse is refused, the same as catalogue import does, never read as "no shape".
+    if let Some(text) = pack.text("generator.toml") {
+        let generator =
+            counterspell_grimoire::meta::Generator::from_toml(text).ok_or_else(|| {
+                ToolError::new(
+                    ErrorCategory::InvalidRequest,
+                    "generator.toml does not parse",
+                    root,
+                )
+            })?;
         meta.generator = Some(generator);
     }
     let known = pack

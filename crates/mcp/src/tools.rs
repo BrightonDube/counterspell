@@ -959,6 +959,27 @@ explanation = "min() on an empty list raises."
     }
 
     #[test]
+    fn a_generator_toml_with_a_broken_shape_table_is_refused_not_ignored() {
+        let root = pack_root();
+        let pack = root.path().join("packs/count-pairs");
+        fs::write(
+            pack.join("generator.toml"),
+            "seed = 41\nhidden_count = 5\n\n[shape]\nkind = \"hexagon\"\nlist = 0\n",
+        )
+        .expect("write broken generator settings");
+        let Err(error) = crate::judge_adapter::load_pack_with(&pack, Some(&pack), root.path())
+        else {
+            panic!("a pack whose shape table does not parse must not load as a plain pack");
+        };
+        assert_eq!(error.category, ErrorCategory::InvalidRequest);
+        assert!(
+            error.message.contains("generator.toml"),
+            "{}",
+            error.message
+        );
+    }
+
+    #[test]
     fn run_reference_without_a_runner_fails_closed() {
         let args = RunReferenceArgs {
             pack_path: "packs/count-pairs".to_string(),
