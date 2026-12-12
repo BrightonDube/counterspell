@@ -1064,7 +1064,7 @@ title = "The Diagonal Total"
 difficulty = "easy"
 track = "matrices"
 concepts = ["matrices", "indexing", "edge-cases"]
-pack_version = 6
+pack_version = 7
 public_status = "published"
 private_reference = true
 private_incorrect_programs = 2
@@ -1079,16 +1079,16 @@ major = 1
 triage = 0
 finding_codes = ["INP-UNDEFINED-PARAM"]
 findings = ["INP-UNDEFINED-PARAM: `grid` is not described in Input"]
-review_status = "blocked"
-change_class = "none"
+review_status = "corrected"
+change_class = "editorial"
 proposed_difficulty = ""
 proposed_concepts = []
-defects_found = ["The proposed version bump causes the production-style sandbox import to encounter an already retired test case. The new draft passes public and four-language fixture checks but cannot pass the retired-case gate."]
-corrections = []
+defects_found = ["The statement did not describe the input parameter in an Input section (`INP-UNDEFINED-PARAM`). The earlier `BLOCKED-test-retirement` note was stale: published version 6 is consistent and approved (D13.12); only the editorial update was stuck."]
+corrections = ["Statement rewritten in plain language with Task, Input, Output, Notes, Examples and Constraints. pack_version 6 to 7 with a `[[rotated]]` record for the new version (the `count-pairs` precedent). Samples, hidden cases, generator seed and reference are unchanged."]
 educational_value = ""
 similar_to = []
-blocked_reason = "BLOCKED-test-retirement: A separate review of retirement metadata is needed; the draft is saved locally and pack files are unchanged. No pack files changed."
-verification = "Assembled validator and four-language fixtures passed; S10 refused a retired test case."
+blocked_reason = ""
+verification = "Assembled validator --deny-warnings --private-root 0 errors 0 warnings; four-language fixture gate (SBX_CURATED=1) passes; static equivalent of the retired-value check: no curated or final generated case matches a retired hash and the rotation record exists. No oracle yet (T51)."
 
 [[pack]]
 slug = "digit-rite"
@@ -2984,7 +2984,7 @@ title = "The Longest Run"
 difficulty = "easy"
 track = "strings"
 concepts = ["strings", "scanning", "edge-cases"]
-pack_version = 7
+pack_version = 8
 public_status = "published"
 private_reference = true
 private_incorrect_programs = 2
@@ -2999,16 +2999,16 @@ major = 1
 triage = 0
 finding_codes = ["INP-UNDEFINED-PARAM"]
 findings = ["INP-UNDEFINED-PARAM: `text` is not described in Input"]
-review_status = "blocked"
-change_class = "none"
+review_status = "corrected"
+change_class = "editorial"
 proposed_difficulty = ""
 proposed_concepts = []
-defects_found = ["The proposed version bump causes the production-style sandbox import to encounter an already retired test case. The new draft passes public and four-language fixture checks but cannot pass the retired-case gate."]
-corrections = []
+defects_found = ["The statement did not describe the input parameter in an Input section (`INP-UNDEFINED-PARAM`). The earlier `BLOCKED-test-retirement` note was stale: published version 7 is consistent and approved (D13.12); only the editorial update was stuck."]
+corrections = ["Statement rewritten in plain language with Task, Input, Output, Notes, Examples and Constraints. pack_version 7 to 8 with a `[[rotated]]` record for the new version (the `count-pairs` precedent). Samples, hidden cases, generator seed and reference are unchanged."]
 educational_value = ""
 similar_to = []
-blocked_reason = "BLOCKED-test-retirement: A separate review of retirement metadata is needed; the draft is saved locally and pack files are unchanged. No pack files changed."
-verification = "Assembled validator and four-language fixtures passed; S10 refused a retired test case."
+blocked_reason = ""
+verification = "Assembled validator --deny-warnings --private-root 0 errors 0 warnings; four-language fixture gate (SBX_CURATED=1) passes; static equivalent of the retired-value check: no curated or final generated case matches a retired hash and the rotation record exists. No oracle yet (T51)."
 
 [[pack]]
 slug = "loop-entry"

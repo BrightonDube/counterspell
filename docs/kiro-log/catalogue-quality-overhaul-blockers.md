@@ -343,3 +343,6 @@ Recorded only:
 
 ## 12 Dec 2026: T84 (lower input limit)
 - `rune-gap` and `summon-rite` are migrated to `pack_version` 2 with a limit of 20 values (see T84 in tasks.md). Each needs Brighton's sign-off on version 2 (his gate, not touched). Seed unchanged, nothing retired. The tracker rows now read corrected and behavioural.
+
+## 12 Dec 2026: T85 (unstick diagonal-total and longest-run-length)
+- `diagonal-total` (version 7) and `longest-run-length` (version 8) carry the editorial rewrite and a `[[rotated]]` record. Each needs Brighton's sign-off on the new version (his gate, not touched). The database-backed fill was not run in this session; a static check of the retired-value rule found no match.
