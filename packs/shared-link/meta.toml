@@ -11,7 +11,7 @@ pack_version = 2
 function = "shared_link"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n+m) walks and O(n) space for the visited set."
+complexity_note = "O(n) time to follow both walks and O(n) space for the set of visited cells."
 
 [[params]]
 name = "nxt"

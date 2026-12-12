@@ -12,6 +12,7 @@ Write `shared_link(nxt, ha, hb)`. Two walks use the same list `nxt`. The a-walk 
 Return the index of the first cell on the b-walk that the a-walk also visits. Return `-1` if there is none.
 
 ## Notes
+- A walk includes the cell it starts on. `-1` only marks the end of a walk. It is not a cell.
 - `ha` and `hb` are always cells in the list. They may be the same cell.
 - Both walks always reach `-1`. Neither walk loops.
 - Every cell in the list is on at least one of the two walks.

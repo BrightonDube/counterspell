@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Walk from `ha` collecting every index it visits, then walk from `hb` until one appears in the set."
+text = "The walks can only meet on a cell they both visit. How could you remember where the a-walk has been?"
 
 [[hint]]
 rung = 2
-text = "The heads differ — index identity, not walk position, is what can be shared."
+text = "Write down every cell of the a-walk, including the cell `ha` where it starts. Then follow the b-walk from `hb` and check each of its cells against what you wrote down. The two walks may start on the same cell."
 
 [[hint]]
 rung = 3
-text = "```\nseen, i = set(), ha\nwhile i != -1: seen.add(i); i = nxt[i]\nj = hb\n```"
+text = "```\nseen = empty set, i = ha\nwhile i != -1: add i to seen, then i = nxt[i]\nj = hb\n```"
 
 [[hint]]
 rung = 4
-text = "Then `while j != -1 and j not in seen: j = nxt[j]` and return `j`."
+text = "Keep moving `j` along the b-walk while `j` is not `-1` and `j` is not in `seen`. When that stops, return `j`. It is `-1` if the b-walk never met the a-walk."
