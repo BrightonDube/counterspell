@@ -11,7 +11,7 @@ Return the smallest number in `rotated`.
 
 ## Notes
 - The numbers are all different.
-- The list is always a sorted list that was rotated by some amount. A rotation by `0` leaves the list sorted, so its first number is the smallest.
+- The list is always a sorted list that was rotated by some amount. A rotation by `0` means the cut is at the very start, so nothing moves, the list stays sorted and its first number is the smallest.
 
 ## Examples
 - `lowest_mark([5, 7, 9, 1, 3])` returns `1`. The sorted list `1, 3, 5, 7, 9` was cut after `3` and the parts swapped.

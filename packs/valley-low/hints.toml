@@ -4,11 +4,11 @@ text = "Part of the list is still in order. How could comparing two of its numbe
 
 [[hint]]
 rung = 2
-text = "Compare the middle number `rotated[mid]` with the last number `rotated[hi]`. If the middle one is bigger, the smallest number is to the right of the middle. Otherwise it is at the middle or to the left."
+text = "Let `lo` be the first position and `hi` the last position of the part of the list still in play. Let `mid` be the position halfway between them. Compare the middle number `rotated[mid]` with the last number `rotated[hi]`. If the middle one is bigger, the smallest number is to the right of the middle. Otherwise it is at the middle or to the left."
 
 [[hint]]
 rung = 3
-text = "```\nlo = 0, hi = len(rotated) - 1\nwhile lo < hi: mid = (lo + hi) // 2\n    if rotated[mid] > rotated[hi], lo = mid + 1. Otherwise hi = mid.\n```"
+text = "```\nlo = 0, hi = len(rotated) - 1\nwhile lo < hi: set mid = (lo + hi) // 2 (halving, rounded down)\n    if rotated[mid] > rotated[hi], set lo = mid + 1. Otherwise set hi = mid.\n```"
 
 [[hint]]
 rung = 4
