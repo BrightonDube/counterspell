@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Whichever half of the range holds the break, the other half is still cleanly sorted."
+text = "Look at the middle number. Is the part of the list from the start to the middle in sorted order, or does the cut fall inside it?"
 
 [[hint]]
 rung = 2
-text = "Probe the middle: if `stores[lo] <= stores[mid]`, the left half is ordered — check whether the target sits inside it."
+text = "If the left part (start to middle) is sorted, check whether the target is between its first and middle numbers. If it is, search that part. If it is not, search the other part. If the left part is not sorted, the right part is, so make the same check on the right part."
 
 [[hint]]
 rung = 3
-text = "```\nif stores[lo] <= stores[mid]: lo = mid + 1\nelse: hi = mid - 1\n```"
+text = "```\nmid = middle index; if stores[mid] == target, return mid\nif stores[lo] <= stores[mid]: (left part sorted) if stores[lo] <= target < stores[mid]: hi = mid - 1, else lo = mid + 1\nelse: (right part sorted) if stores[mid] < target <= stores[hi]: lo = mid + 1, else hi = mid - 1\n```"
 
 [[hint]]
 rung = 4
-text = "Narrow into the ordered half when the target is inside it; otherwise search the broken half."
+text = "If you miss a target that is after the cut, check that you compare the target with both ends of the sorted part, not only one end. If the list is empty, return `-1` before you read any number."
