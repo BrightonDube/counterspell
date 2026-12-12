@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Take the seal that ends earliest — it leaves the most room; then take the next that starts strictly after it."
+text = "Think about which request you should pick first so that it leaves the most room for the others."
 
 [[hint]]
 rung = 2
-text = "A pick at `[1, 2]` after `[0, 1]` shares mark `1` — starts must pass the running end."
+text = "A request that ends early leaves more numbers free. Look at the requests in order of their end number. A request that starts on the number your last pick ended on shares that number."
 
 [[hint]]
 rung = 3
-text = "```\nsort by end\nfor (a,b): if a > last_end: take; last_end = b\n```"
+text = "```\nsort the requests by end number, and set last_end = -1\nfor each [start, end] in that order:\n    if start > last_end, pick it and set last_end = end\n```"
 
 [[hint]]
 rung = 4
-text = "Return the pick count."
+text = "Compare with `start > last_end`, not `start >= last_end`, because a request that starts on `last_end` shares that number. Return how many requests you picked."
