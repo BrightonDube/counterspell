@@ -2,7 +2,7 @@
 Finding the top of a list that rises to one top and then falls. Comparing a number with the one next to it shows which side of the list holds the top.
 
 ## Why it is original
-The wording, the rise-then-fall rule and the examples were written for this pack. The task is the well-known "peak index in a mountain array", so the originality is in the wording and the input form.
+The wording, the rise-then-fall rule and the examples were written for this pack. The idea of finding the top of a list that rises and then falls is classic, so the idea itself is not new. The originality rests on the wording, the plain examples and the input form.
 
 ## Patterns used
 Binary search on a list that rises and then falls.

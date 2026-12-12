@@ -1,6 +1,6 @@
 [[hint]]
 rung = 1
-text = "Pick a position in the middle and look at the number next to it. What does that comparison tell you about where the top is?"
+text = "Look at one number and the number right next to it. What can that comparison tell you about where the top is?"
 
 [[hint]]
 rung = 2
@@ -8,7 +8,7 @@ text = "If the next number is bigger, the top is to the right of this position. 
 
 [[hint]]
 rung = 3
-text = "```\nlo = 0, hi = len(heights) - 1\nwhile lo < hi: mid = (lo + hi) // 2, the middle of lo and hi\n    if heights[mid] < heights[mid + 1], lo = mid + 1. Otherwise hi = mid.\n```"
+text = "```\nlo = 0 and hi = len(heights) - 1 (the first and last positions still in play)\nwhile lo < hi: mid = (lo + hi) // 2 (the middle position, rounded down)\n    if heights[mid] < heights[mid + 1], set lo = mid + 1. Otherwise set hi = mid.\n```"
 
 [[hint]]
 rung = 4
