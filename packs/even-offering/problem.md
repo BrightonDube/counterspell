@@ -13,6 +13,7 @@ Return the smallest value that the largest group total can have, over all ways t
 ## Notes
 - The list is never empty.
 - `parts` is at least `1` and at most the length of the list.
+- Every number is positive (at least `1`).
 - You may not reorder the numbers. Each group is a block of neighbours.
 
 ## Examples

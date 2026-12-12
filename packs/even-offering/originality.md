@@ -2,7 +2,7 @@
 Splitting a list into a fixed number of groups of neighbouring numbers so that the largest group total is as small as possible. A limit on the group total can be checked with one greedy pass, and the best limit is found by searching over the possible answers.
 
 ## Why it is original
-The wording, the examples and the cases were written for this pack. The task is the well-known "split array largest sum", so the originality is in the wording and the input form.
+The wording, the examples and the cases were written for this pack. The pattern of splitting a list into groups so that the biggest group total is as small as possible is classic, so the idea itself is not new. The originality rests on the wording, the examples and the input form.
 
 ## Patterns used
 Binary search over the answer, with a greedy check for each limit.
