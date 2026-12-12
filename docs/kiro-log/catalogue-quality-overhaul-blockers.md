@@ -315,3 +315,38 @@ Recorded only:
 - `generate.rs` (`CandidateStream::new`, about line 293): eager prefix construction for huge graphs (heavy lift).
 - `shape/reduce.rs` (about line 220): eager structural shrink proposals (heavy lift).
 - `shape/sequence.rs` (about line 86): no global uniqueness check for mountains. The stream filter already drops an invalid draw, and GEN-02 now reports it through `rejected_draws()`.
+
+## 12 Dec 2026: T76 (shaped trees)
+- `ember-diameter` and `shared-ancestor` are migrated to `pack_version` 2 (see T76 in tasks.md). Each needs Brighton's approval of version 2 (`approval.toml` is his gate; not touched).
+- `sbx_pack_props` drew from `meta.input_schema`, so it ignored a pack's shape. It now uses `meta.effective_schema()`. Every later shaped pack depends on that.
+- `scripts/pack-hint-leak-check.py` was blocked by a PreToolUse hook in this run (no reason given); hints were read by eye. Run it before approval.
+- Old generated hidden values were not enumerated for retirement; only replaced curated values are retired.
+
+## 12 Dec 2026: T77 (shaped linked lists)
+- `loop-entry`, `loop-flag`, `nth-tail`, `shared-link` and `tail-mark` are migrated to `pack_version` 2 (see T77 in tasks.md). Each needs Brighton's approval of version 2 (`approval.toml` is his gate; not touched).
+- Three ghosts were moved to valid inputs and one `tail-mark` sample was replaced. Hint check by `pack-hint-leak-check.py` still outstanding (hook-blocked).
+
+## 12 Dec 2026: T78 (shaped rotated lists)
+- `rotated-pantry` and `valley-low` are migrated to `pack_version` 2 (see T78 in tasks.md). Each needs Brighton's approval of version 2 (`approval.toml` not touched). No hidden value changed, so nothing was retired; the new seed and the `[[rotated]]` record carry the rotation.
+
+## 12 Dec 2026: T79 (shaped intervals and events)
+- `rush-slots`, `relay-gap` and `rate-gate` are migrated to `pack_version` 2 (see T79 in tasks.md). Each needs Brighton's approval of version 2 (`approval.toml` not touched). No hidden value changed; nothing retired.
+
+## 12 Dec 2026: T80 (shaped mountain, group and task packs)
+- `peak-torch`, `even-offering` and `lock-order` are migrated to `pack_version` 2 (see T80 in tasks.md). Each needs Brighton's approval of version 2 (`approval.toml` not touched). No hidden value changed; nothing retired.
+
+## 12 Dec 2026: T81 (shaped weighted edges)
+- `chain-toll` is migrated to `pack_version` 2 (see T81 in tasks.md). Needs Brighton's sign-off on version 2 (his gate, not touched). No hidden value changed; nothing retired. Verdict note: no pass-to-fail expected for solutions correct on positive costs; fail-to-pass likely for standard shortest-path counting.
+
+## 12 Dec 2026: T83 (ember-split, option B)
+- `ember-split` is migrated to `pack_version` 2 (see T83 in tasks.md). Needs Brighton's sign-off on version 2 (his gate, not touched). Re-solve notice list: `ember-split` (a pass can turn into a fail on inputs that mix zeros and positive values). No old stored value changed, so no hash is retired.
+
+## 12 Dec 2026: T84 (lower input limit)
+- `rune-gap` and `summon-rite` are migrated to `pack_version` 2 with a limit of 20 values (see T84 in tasks.md). Each needs Brighton's sign-off on version 2 (his gate, not touched). Seed unchanged, nothing retired. The tracker rows now read corrected and behavioural.
+
+## 12 Dec 2026: T85 (unstick diagonal-total and longest-run-length)
+- `diagonal-total` (version 7) and `longest-run-length` (version 8) carry the editorial rewrite and a `[[rotated]]` record. Each needs Brighton's sign-off on the new version (his gate, not touched). The database-backed fill was not run in this session; a static check of the retired-value rule found no match.
+
+## 12 Dec 2026: T86 (opt-in for the five corrected tree packs)
+- `canopy-height`, `glow-sum`, `leaf-lanterns`, `lone-branches` and `mirror-bough` are migrated to `pack_version` 3 (see T86 in tasks.md). Each needs Brighton's sign-off on version 3 (his gate, not touched). Ten curated hidden values were retired; see the Done note.
+- Candidates for Brighton to opt in next (slugs only). From D13.13: `kindred-path`, `bst-ward`, `merge-glow`, `chain-length`, `reorder-embers`, `reverse-order`, `ring-width`. A text match on public statements (unread) also lists: `cluster-step`, `cover-pick`, `cycle-ward`, `deepest-ember`, `deepest-lex`, `dot-rite`, `ebb-road`, `ember-isles`, `ember-road`, `hop-limit`, `lantern-watch`, `lexicon-shrink`, `light-isles`, `lit-order`, `lone-nodes`, `meld-slate`, `mirror-signal`, `near-mark`, `next-rune`, `null-join`, `order-count`, `prefix-tally`, `route-count`, `rune-depth`, `rune-toll`, `shared-stem`, `sigil-bridge`, `signal-reach`, `signal-span`, `split-rite`, `stem-harvest`, `toll-count`, `toll-hop`, `twin-stems`, `twin-walls`, `vector-clock`, `wide-ferry`, `wild-lexicon`, `wood-span`, `word-ward`.

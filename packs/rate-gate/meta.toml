@@ -7,11 +7,11 @@ concepts = ["systems", "simulation", "edge-cases", "counting"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "rate_gate"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(events) bucket sweep."
+complexity_note = "O(n) time, one pass over the n requests."
 
 [[params]]
 name = "events"

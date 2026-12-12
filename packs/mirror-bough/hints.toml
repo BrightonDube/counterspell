@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Do not compare the tree with itself node by node. Compare pairs of nodes: start with the left child and the right child of the root, and see whether they match as a mirror."
+text = "In a mirror, which node should the left child of the root be matched with? Think about what the mirror image of a side is."
 
 [[hint]]
 rung = 2
-text = "Two nodes `a` and `b` match when they hold the same number. Then the left child of `a` must match the right child of `b`, and the right child of `a` must match the left child of `b`."
+text = "Two nodes `a` and `b` match when they hold the same number. Then the left child of `a` must match the right child of `b`, and the right child of `a` must match the left child of `b`. A pair is bad when only one of its two nodes is `-1`, or when both nodes exist and hold different numbers. A pair where both are `-1` is fine and has no children to add."
 
 [[hint]]
 rung = 3
-text = "```\nwork = [(left child of 0, right child of 0)]\nwhile work: take (a, b); if both are none, continue; if only one is none or vals[a] != vals[b], return 0\n    add (left of a, right of b) and (right of a, left of b)\n```"
+text = "```\npairs = [(left[0], right[0])]\nwhile pairs is not empty: take out a pair (a, b), and return 0 if the pair is bad\n    add (left[a], right[b]) and (right[a], left[b]) to pairs, unless a and b are both -1\n```"
 
 [[hint]]
 rung = 4
-text = "Turn each child index into \"no child\" when it is outside `0` to `len(vals) - 1` or outside its list. Follow the steps in the Notes, including the step limit, and return `1` when no pair fails."
+text = "Return `1` for an empty tree before you read `left[0]`. Return `1` when the loop ends without finding a bad pair."

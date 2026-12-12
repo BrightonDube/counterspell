@@ -294,3 +294,79 @@ packs = [
   "ward-spread",
   "word-ward",
 ]
+
+# Batch 22: two packs shaped for the tree generator (T76).
+[batch.batch-22]
+packs = [
+  "ember-diameter",
+  "shared-ancestor",
+]
+
+# Batch 23: five packs shaped for the linked-list generator (T77).
+[batch.batch-23]
+packs = [
+  "loop-entry",
+  "loop-flag",
+  "nth-tail",
+  "shared-link",
+  "tail-mark",
+]
+
+# Batch 24: two packs shaped for the rotated and valley generators (T78).
+[batch.batch-24]
+packs = [
+  "rotated-pantry",
+  "valley-low",
+]
+
+# Batch 25: three packs shaped for the interval generator (T79).
+[batch.batch-25]
+packs = [
+  "rush-slots",
+  "relay-gap",
+  "rate-gate",
+]
+
+# Batch 26: three packs shaped for their valid-input generators (T80).
+[batch.batch-26]
+packs = [
+  "peak-torch",
+  "even-offering",
+  "lock-order",
+]
+
+# Batch 27: one pack shaped for its valid-input generator (T81).
+[batch.batch-27]
+packs = [
+  "chain-toll",
+]
+
+# Batch 28: ember-split exact-count correction (T83).
+[batch.batch-28]
+packs = [
+  "ember-split",
+]
+
+# Batch 29: lower the input limit for two packs (T84).
+[batch.batch-29]
+packs = [
+  "rune-gap",
+  "summon-rite",
+]
+
+# Batch 30: two editorial rewrites (T85).
+[batch.batch-30]
+packs = [
+  "diagonal-total",
+  "longest-run-length",
+]
+
+# Batch 31: five packs shaped for the binary_tree generator (T86).
+[batch.batch-31]
+packs = [
+  "canopy-height",
+  "glow-sum",
+  "leaf-lanterns",
+  "lone-branches",
+  "mirror-bough",
+]

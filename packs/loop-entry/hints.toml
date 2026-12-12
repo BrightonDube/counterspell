@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The loop's entry is the first index the walk visits twice."
+text = "As you follow the links from cell `0`, how can you tell that you have been on a cell before?"
 
 [[hint]]
 rung = 2
-text = "A visited set returns the entry directly; a slow/fast pair finds the meeting cell then re-walks from 0 to locate the entry."
+text = "Write down each cell index as you visit it. A visited set is a good place to keep them. When the next cell is one you have already written down, you have found the answer."
 
 [[hint]]
 rung = 3
-text = "```\nseen, i = set(), 0\nwhile i != -1 and i not in seen:\n    seen.add(i); i = nxt[i]\n```"
+text = "```\nif nxt is empty, return -1\nseen = empty set; i = 0\nwhile i != -1 and i is not in seen: add i to seen, then i = nxt[i]\n```"
 
 [[hint]]
 rung = 4
-text = "When the walk stops, `i` is the entry index — or `-1` when the chain ended."
+text = "When the loop stops, `i` is the answer to return. It is `-1` if the walk ended, and it is the repeated cell if the walk looped."

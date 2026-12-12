@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A larger cap can only make the split easier — feasibility is monotone in the cap."
+text = "Imagine someone gives you a guess for the biggest total a group may have. Is it easier to test that guess than to find the answer straight away?"
 
 [[hint]]
 rung = 2
-text = "Check a cap greedily: fill each keeper's run until the next bowl would overflow it, then count the runs."
+text = "Check a limit greedily. Greedily means you always take the next number into the current group if it still fits, and you never go back. Start a group and keep adding numbers until the next number would push its total over the limit. Then start a new group and count the groups you needed. The limit works if you needed at most `parts` groups. At most is the same as exactly `parts`, because every number is positive: a group with two or more numbers can always be split in two, and a split never makes a group total bigger."
 
 [[hint]]
 rung = 3
-text = "```\nfor v in offers:\n    if cur + v > cap: need += 1; cur = 0\n    cur += v\n```"
+text = "```\ngroups = 1 and current = 0 (current is the total of the group being filled)\nfor each v in offers: if current + v > limit, start a new group (groups = groups + 1, current = 0), then current = current + v\nthe limit works when groups <= parts\n```"
 
 [[hint]]
 rung = 4
-text = "Search the cap from `max(offers)` to `sum(offers)`; the first feasible cap is the answer."
+text = "Try limits from `max(offers)` up to `sum(offers)`. The first limit that needs at most `parts` groups is the answer. A binary search makes this fast: test the limit in the middle of the range, then throw away the half that cannot hold the answer, and repeat."

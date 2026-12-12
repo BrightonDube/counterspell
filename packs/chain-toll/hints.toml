@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Run the cheapest-first walk; when an arc ties a node's best toll, add the counts — when it beats it, replace."
+text = "Finding the cheapest total toll is only half the job. What else could you keep for each town as you search?"
 
 [[hint]]
 rung = 2
-text = "Doubled arcs each offer their own price, and a stranded target answers 0."
+text = "Keep, for each town, the cheapest total toll found so far and how many routes have that total. When a road gives a town a cheaper total, replace that town's count with the count of the town you came from. When a road gives the same total, add the two counts together. Two roads between the same towns are two different roads."
 
 [[hint]]
 rung = 3
-text = "```\ndist + ways ledgers; heap of (toll, node)\nnd < dist -> ways[v] = ways[u]; nd == dist -> ways[v] += ways[u]\n```"
+text = "```\ncheapest[v] = lowest total toll found so far to reach town v, ways[v] = routes with that total\nnew total < cheapest[v]: set ways[v] = ways[u]\nnew total == cheapest[v]: add ways[u] to ways[v]\n```"
 
 [[hint]]
 rung = 4
-text = "Return the route count."
+text = "Start with `cheapest[0] = 0` and `ways[0] = 1`. At the end, return `ways[n - 1]`. If town `n - 1` was never reached, return `0`."

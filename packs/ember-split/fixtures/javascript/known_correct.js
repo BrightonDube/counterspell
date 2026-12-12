@@ -1,16 +1,16 @@
 module.exports = {
   split_count: (marks) => {
+    // Checks every way to choose a group (by position) and keeps the ones with half the total.
+    const n = marks.length;
     const total = marks.reduce((a, b) => a + b, 0);
-    if (total % 2) return 0;
-    const half = total / 2;
-    const go = (i, need) => {
-      if (need === 0) return 1;
-      if (i === marks.length) return 0;
-      return go(i + 1, need - marks[i]) + go(i + 1, need);
-    };
-    if (half === 0) {
-      return Math.max(0, 2 ** marks.length - 2) / 2;
+    let count = 0;
+    for (let mask = 1; mask < (1 << n) - 1; mask += 1) {
+      let chosen = 0;
+      for (let i = 0; i < n; i += 1) {
+        if ((mask >> i) & 1) chosen += marks[i];
+      }
+      if (2 * chosen === total) count += 1;
     }
-    return Math.floor(go(0, half) / 2);
+    return Math.floor(count / 2);
   },
 };

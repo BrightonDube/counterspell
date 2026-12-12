@@ -7,11 +7,11 @@ concepts = ["arrays", "linked-chains", "two-pointers", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "nth_tail"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n) two-walk pass and O(1) space."
+complexity_note = "O(n) time. A two-walk pass can use O(1) space, but the reference collects the whole chain into a list, so it uses O(n) space."
 
 [[params]]
 name = "marks"

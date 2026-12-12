@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The smallest mark sits exactly where the order breaks; compare each probe with the last mark."
+text = "Part of the list is still in order. How could comparing two of its numbers tell you which part holds the smallest number?"
 
 [[hint]]
 rung = 2
-text = "When `rotated[mid] > rotated[hi]` the break is right of mid; otherwise it is at or left of mid."
+text = "Let `lo` be the first position and `hi` the last position of the part of the list still in play. Let `mid` be the position halfway between them. Compare the middle number `rotated[mid]` with the last number `rotated[hi]`. If the middle one is bigger, the smallest number is to the right of the middle. Otherwise it is at the middle or to the left."
 
 [[hint]]
 rung = 3
-text = "```\nif rotated[mid] > rotated[hi]:\n    lo = mid + 1\nelse: hi = mid\n```"
+text = "```\nlo = 0, hi = len(rotated) - 1\nwhile lo < hi: set mid = (lo + hi) // 2 (halving, rounded down)\n    if rotated[mid] > rotated[hi], set lo = mid + 1. Otherwise set hi = mid.\n```"
 
 [[hint]]
 rung = 4
-text = "The loop ends on the first mark of the second block — return `rotated[lo]`."
+text = "When the loop ends, `lo` and `hi` are the same index, and that index holds the smallest number, so return `rotated[lo]`. This also works for a list that was not rotated, because then `rotated[mid]` is never bigger than `rotated[hi]`, so `hi` keeps moving left to index `0`."

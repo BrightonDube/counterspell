@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Probe a position and its right neighbour: if the next torch is taller, the crest lies to the right."
+text = "Look at one number and the number right next to it. What can that comparison tell you about where the top is?"
 
 [[hint]]
 rung = 2
-text = "When the next torch is shorter, the probe stands on the falling side — the crest is at or left of it."
+text = "If the next number is bigger, the top is to the right of this position. If the next number is smaller, this position is the top, or the top is to its left."
 
 [[hint]]
 rung = 3
-text = "```\nif heights[mid] < heights[mid + 1]:\n    lo = mid + 1\nelse: hi = mid\n```"
+text = "```\nlo = 0 and hi = len(heights) - 1 (the first and last positions still in play)\nwhile lo < hi: mid = (lo + hi) // 2 (the middle position, rounded down)\n    if heights[mid] < heights[mid + 1], set lo = mid + 1. Otherwise set hi = mid.\n```"
 
 [[hint]]
 rung = 4
-text = "The loop ends with `lo == hi` on the crest itself."
+text = "When the loop ends, `lo` and `hi` are the same index. That index holds the top number, so return `lo`."

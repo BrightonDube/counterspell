@@ -1,10 +1,10 @@
 [[hint]]
 rung = 1
-text = "For each mark, either take it or skip it — walk both branches."
+text = "Go through the numbers one at a time. For each number you can take it or skip it. Try both choices."
 
 [[hint]]
 rung = 2
-text = "The empty subset is a legal choice: it sums to zero."
+text = "Choosing nothing is allowed and its total is zero. Keep track of how much you still need after the numbers you took."
 
 [[hint]]
 rung = 3
@@ -12,4 +12,4 @@ text = "```\ndef go(i, need):\n  return need == 0 or (i < len(marks) and (go(i+1
 
 [[hint]]
 rung = 4
-text = "Return 1 or 0."
+text = "Return 1 if some choice reaches the target, otherwise 0."

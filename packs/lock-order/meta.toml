@@ -3,15 +3,15 @@ title = "The Lock Order"
 status = "published"
 difficulty = "medium"
 track = "arrays"
-concepts = ["systems", "edge-cases", "deduplication"]
+concepts = ["systems", "edge-cases", "pairs"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "lock_order"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(tape^2) pairwise direction check."
+complexity_note = "O(n^2) for n = len(wards): every pair of positions inside each task is checked once."
 
 [[params]]
 name = "wards"

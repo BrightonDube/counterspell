@@ -1,6 +1,6 @@
 [[hint]]
 rung = 1
-text = "For each node you reach, look at its two child slots. The node counts when exactly one of them holds a real child."
+text = "For each node, look at its two child slots. The node counts when exactly one of them holds a child."
 
 [[hint]]
 rung = 2
@@ -8,8 +8,8 @@ text = "Ask two yes-or-no questions: does the node have a left child, and does i
 
 [[hint]]
 rung = 3
-text = "```\nhas_left = left child is a real node; has_right = right child is a real node\nif has_left != has_right: count = count + 1\n```"
+text = "```\nhas_left = left[i] != -1; has_right = right[i] != -1\nif has_left != has_right: count = count + 1\n```"
 
 [[hint]]
 rung = 4
-text = "Walk down from node `0` with a stack and skip nodes you have already visited. A child index outside `0` to `len(vals) - 1` is not a real node. Return `count` when the stack is empty."
+text = "Every node belongs to the tree, so you can check the nodes one by one. Return `count` after you have checked every node."

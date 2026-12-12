@@ -7,7 +7,7 @@ concepts = ["arrays", "linked-chains", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "tail_mark"
 returns = "int"
 comparator = "exact"
@@ -39,5 +39,5 @@ input = [[], []]
 expected = -1
 
 [[samples]]
-input = [[5, 9, 7], [1, -1, 0]]
-expected = 9
+input = [[4, 8, 6], [2, -1, 1]]
+expected = 8

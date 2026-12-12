@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "A leaf is a node that has no left child and no right child. Walk down from node `0` and count the leaves you meet."
+text = "A leaf is a node that has no left child and no right child. Look at every node and count the ones that fit."
 
 [[hint]]
 rung = 2
-text = "Only nodes that you reach from node `0` belong to the tree. Do not count over the whole list."
+text = "Every node belongs to the tree, so you can check the nodes one by one. An empty tree has `0` leaves."
 
 [[hint]]
 rung = 3
-text = "```\nstack = [0]; seen = empty set; leaves = 0\nwhile stack: i = stack.pop(); if i is a real node and not in seen: add i to seen\n    if it has no children: leaves = leaves + 1, otherwise push its children\n```"
+text = "```\nleaves = 0\nfor each node i: if left[i] == -1 and right[i] == -1: leaves = leaves + 1\n```"
 
 [[hint]]
 rung = 4
-text = "Before you use a child index, check that it is in `0` to `len(vals) - 1` and that the list is long enough. A child index that fails the check means no child. Return `leaves` when the stack is empty."
+text = "A node with only one child is not a leaf. Return `leaves` after you have checked every node."
