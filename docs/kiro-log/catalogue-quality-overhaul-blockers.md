@@ -321,3 +321,7 @@ Recorded only:
 - `sbx_pack_props` drew from `meta.input_schema`, so it ignored a pack's shape. It now uses `meta.effective_schema()`. Every later shaped pack depends on that.
 - `scripts/pack-hint-leak-check.py` was blocked by a PreToolUse hook in this run (no reason given); hints were read by eye. Run it before approval.
 - Old generated hidden values were not enumerated for retirement; only replaced curated values are retired.
+
+## 12 Dec 2026: T77 (shaped linked lists)
+- `loop-entry`, `loop-flag`, `nth-tail`, `shared-link` and `tail-mark` are migrated to `pack_version` 2 (see T77 in tasks.md). Each needs Brighton's approval of version 2 (`approval.toml` is his gate; not touched).
+- Three ghosts were moved to valid inputs and one `tail-mark` sample was replaced. Hint check by `pack-hint-leak-check.py` still outstanding (hook-blocked).

@@ -1,19 +1,24 @@
 # The Loop Entry
 
 ## Task
-A chain may be knotted: `nxt[i]` gives the next index, or `-1` at the tail, but a knot sends the walk back to a cell it already visited. Call `loop_entry(nxt)` and return the index where the loop begins — the first index the walk enters that it will visit again — or `-1` when the chain ends cleanly.
+Write `loop_entry(nxt)`. The list `nxt` describes a chain of cells. Start at cell `0` and keep following the links. Return the index of the cell where the loop starts. This is the first cell the walk reaches for a second time. If the walk reaches `-1`, there is no loop, so return `-1`.
 
 ## Input
-`nxt` holds each link's next index; `-1` ends the chain. The walk starts at index `0`; a loop reachable only through cells the walk never visits does not count.
+- `nxt` (list of integers): `nxt[i]` is the cell that comes after cell `i`, or `-1` if there is no next cell.
 
 ## Output
-The loop's entry index, or `-1` when the chain reaches `-1`.
+Return the index of the first cell the walk visits twice. Return `-1` if the walk reaches `-1` without visiting any cell twice, or if `nxt` is empty.
+
+## Notes
+- The walk always starts at cell `0`.
+- Every cell in the list is on the walk from cell `0`.
+- The walk either reaches `-1` or comes back to a cell it has already visited.
 
 ## Examples
-- `loop_entry([1, 2, 0])` returns `0` — the loop is 0,1,2 back to 0.
-- `loop_entry([1, 2, 3, 1])` returns `1` — a tail link leads into a loop that begins at index 1.
-- `loop_entry([1, 2, -1])` returns `-1`.
+- `loop_entry([1, 2, 0])` returns `0`. The walk goes `0, 1, 2, 0`, so cell `0` is the first cell visited twice.
+- `loop_entry([1, 2, 3, 1])` returns `1`. The walk goes `0, 1, 2, 3, 1`, so the loop starts at cell `1`.
+- `loop_entry([1, 2, -1])` returns `-1`. The walk goes `0, 1, 2` and then stops, so there is no loop.
 
 ## Constraints
 - `0 <= len(nxt) <= 40`
-- every `nxt[i]` is `-1` or an index into the list
+- Every value in `nxt` is `-1` or the index of a cell.
