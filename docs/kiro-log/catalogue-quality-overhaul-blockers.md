@@ -346,3 +346,7 @@ Recorded only:
 
 ## 12 Dec 2026: T85 (unstick diagonal-total and longest-run-length)
 - `diagonal-total` (version 7) and `longest-run-length` (version 8) carry the editorial rewrite and a `[[rotated]]` record. Each needs Brighton's sign-off on the new version (his gate, not touched). The database-backed fill was not run in this session; a static check of the retired-value rule found no match.
+
+## 12 Dec 2026: T86 (opt-in for the five corrected tree packs)
+- `canopy-height`, `glow-sum`, `leaf-lanterns`, `lone-branches` and `mirror-bough` are migrated to `pack_version` 3 (see T86 in tasks.md). Each needs Brighton's sign-off on version 3 (his gate, not touched). Ten curated hidden values were retired; see the Done note.
+- Candidates for Brighton to opt in next (slugs only). From D13.13: `kindred-path`, `bst-ward`, `merge-glow`, `chain-length`, `reorder-embers`, `reverse-order`, `ring-width`. A text match on public statements (unread) also lists: `cluster-step`, `cover-pick`, `cycle-ward`, `deepest-ember`, `deepest-lex`, `dot-rite`, `ebb-road`, `ember-isles`, `ember-road`, `hop-limit`, `lantern-watch`, `lexicon-shrink`, `light-isles`, `lit-order`, `lone-nodes`, `meld-slate`, `mirror-signal`, `near-mark`, `next-rune`, `null-join`, `order-count`, `prefix-tally`, `route-count`, `rune-depth`, `rune-toll`, `shared-stem`, `sigil-bridge`, `signal-reach`, `signal-span`, `split-rite`, `stem-harvest`, `toll-count`, `toll-hop`, `twin-stems`, `twin-walls`, `vector-clock`, `wide-ferry`, `wild-lexicon`, `wood-span`, `word-ward`.

@@ -12,4 +12,4 @@ text = "```\nstack = [(0, 1)]\nwhile stack: pop (i, d); best = max(best, d)\n   
 
 [[hint]]
 rung = 4
-text = "Before you use a child index, check that it is in `0` to `len(vals) - 1` and that the list is long enough. Skip a node you have already visited. Return the largest depth when the stack is empty."
+text = "A child index of `-1` means there is no child, so do not follow it. Check for an empty tree first. Return the largest depth when the stack is empty."

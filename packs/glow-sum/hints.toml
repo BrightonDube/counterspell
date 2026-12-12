@@ -4,12 +4,12 @@ text = "Start at node `0`. Visit its children, then their children, and so on. A
 
 [[hint]]
 rung = 2
-text = "Do not add up the whole `vals` list. Some nodes may not be reachable from node `0`, and they must not be added."
+text = "Every node belongs to the tree, so every number in `vals` is added once. Think about whether you need to walk the tree at all."
 
 [[hint]]
 rung = 3
-text = "```\nstack = [0]; seen = empty set; total = 0\nwhile stack: i = stack.pop(); if i is a real node and not in seen: add i to seen, total = total + vals[i], push its two children\n```"
+text = "```\nstack = [0]; total = 0\nwhile stack: i = stack.pop(); total = total + vals[i]; push the children of i that are not -1\n```"
 
 [[hint]]
 rung = 4
-text = "Before you use a child index, check that it is in `0` to `len(vals) - 1` and that the list is long enough. Return `total` when the stack is empty."
+text = "A child index of `-1` means there is no child, so do not follow it. Check for an empty tree first. Return `total` when the stack is empty."

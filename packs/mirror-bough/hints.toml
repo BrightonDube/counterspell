@@ -8,8 +8,8 @@ text = "Two nodes `a` and `b` match when they hold the same number. Then the lef
 
 [[hint]]
 rung = 3
-text = "```\nwork = [(left child of 0, right child of 0)]\nwhile work: take (a, b); if both are none, continue; if only one is none or vals[a] != vals[b], return 0\n    add (left of a, right of b) and (right of a, left of b)\n```"
+text = "```\nwork = [(left child of 0, right child of 0)]\nwhile work: take (a, b); if both are -1, continue; if only one is -1 or vals[a] != vals[b], return 0\n    add (left of a, right of b) and (right of a, left of b)\n```"
 
 [[hint]]
 rung = 4
-text = "Turn each child index into \"no child\" when it is outside `0` to `len(vals) - 1` or outside its list. Follow the steps in the Notes, including the step limit, and return `1` when no pair fails."
+text = "Check for an empty tree first. Return `1` when no pair fails."
