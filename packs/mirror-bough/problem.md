@@ -1,9 +1,16 @@
 # The Mirror Bough
 
 ## Task
-A binary tree is a set of nodes. Each node holds a number and has at most two children: a left child and a right child. The root is the top node. A tree is a mirror when its left side is the mirror image of its right side. That means the left child of the root and the right child of the root hold the same number, the left child of the first has the same number as the right child of the second, and so on all the way down. Where one side has a child, the other side must have one too.
+A binary tree is a set of nodes. Each node holds a number and has at most two children: a left child and a right child. The root is the top node, node `0`.
 
-Write `mirror_check(vals, left, right)`. Return `1` if the tree is a mirror and `0` if it is not. The tree is given as three lists, and node `0` is the root.
+A tree is a mirror when its left side is the mirror image of its right side. Nodes are paired like this:
+- The left child of the root is paired with the right child of the root.
+- For any pair, the left child of the first node is paired with the right child of the second node.
+- For any pair, the right child of the first node is paired with the left child of the second node.
+
+The two nodes in every pair must hold the same number. If one node in a pair is missing, the other must be missing too.
+
+Write `mirror_check(vals, left, right)`. Return `1` if the tree is a mirror and `0` if it is not. The tree is given as three lists.
 
 ## Input
 - `vals` (list of integers): `vals[i]` is the number stored in node `i`. It may be empty.
