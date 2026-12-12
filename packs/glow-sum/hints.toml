@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Start at node `0`. Visit its children, then their children, and so on. Add the number of every node you visit."
+text = "What do you need to add up? Does the shape of the tree change which numbers belong in the sum?"
 
 [[hint]]
 rung = 2
-text = "Every node belongs to the tree, so every number in `vals` is added once. Think about whether you need to walk the tree at all."
+text = "Every node is part of the tree, so every number in `vals` belongs in the sum. Think about whether you need to follow the children at all."
 
 [[hint]]
 rung = 3
-text = "```\nstack = [0]; total = 0\nwhile stack: i = stack.pop(); total = total + vals[i]; push the children of i that are not -1\n```"
+text = "```\ntotal = 0\nfor each number in vals: add it to total\nreturn total\n```"
 
 [[hint]]
 rung = 4
-text = "A child index of `-1` means there is no child, so do not follow it. Check for an empty tree first. Return `total` when the stack is empty."
+text = "An empty list gives `0`. The sum can be negative, so start from `0` and add every number, including the negative ones."

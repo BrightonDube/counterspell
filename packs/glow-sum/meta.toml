@@ -11,7 +11,7 @@ pack_version = 3
 function = "tree_sum"
 returns = "int"
 comparator = "exact"
-complexity_note = "One walk over the reachable nodes, each visited once: O(n) time and O(n) space for the stack and the visited set."
+complexity_note = "O(n) time to add every number once, and O(1) extra space."
 
 [[params]]
 name = "vals"
