@@ -49,9 +49,17 @@ fn rotate(sorted: &[i64], by: usize) -> Vec<i64> {
 }
 
 /// A target that is in the list about half the time and absent otherwise.
+///
+/// A present target is drawn only from the list values inside the target range, so
+/// the target always stays inside its range.
 fn pick_target(rng: &mut SplitMix64, list: &[i64], range: (i64, i64)) -> i64 {
-    if !list.is_empty() && rng.gen_bool(50) {
-        return list[index_below(rng, list.len())];
+    let present: Vec<i64> = list
+        .iter()
+        .copied()
+        .filter(|value| (range.0..=range.1).contains(value))
+        .collect();
+    if !present.is_empty() && rng.gen_bool(50) {
+        return present[index_below(rng, present.len())];
     }
     for _ in 0..20 {
         let candidate = rng.gen_range(range.0, range.1);

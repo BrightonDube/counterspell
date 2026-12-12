@@ -42,6 +42,10 @@ impl Shape {
         let Some(params) = value.as_array() else {
             return Vec::new();
         };
+        // The moves walk structural links, so they need a value that follows the shape.
+        if self.accepts(value).is_err() {
+            return Vec::new();
+        }
         match self {
             Self::BinaryTree {
                 vals,

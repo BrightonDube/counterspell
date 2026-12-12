@@ -232,9 +232,9 @@ impl Shape {
                 vals,
                 left,
                 right,
+                min_nodes,
                 node_params,
-                ..
-            } => accept_binary_tree(params, *vals, *left, *right, node_params),
+            } => accept_binary_tree(params, *vals, *left, *right, *min_nodes, node_params),
             Self::RootedTree { parent } => accept_rooted_tree(params, *parent),
             Self::SimpleGraph {
                 n,
@@ -289,6 +289,7 @@ fn accept_binary_tree(
     vals: usize,
     left: usize,
     right: usize,
+    min_nodes: Option<usize>,
     node_params: &[usize],
 ) -> Result<(), &'static str> {
     let values = int_list(params, vals)?;
@@ -297,6 +298,9 @@ fn accept_binary_tree(
     let count = values.len();
     if lefts.len() != count || rights.len() != count {
         return Err("the three lists differ in length");
+    }
+    if count < min_nodes.unwrap_or(0) {
+        return Err("the tree has fewer nodes than min_nodes");
     }
     for index in node_params {
         let node = int_of(params, *index)?;
@@ -642,8 +646,8 @@ fn accept_count_within(params: &[Value], list: usize, count: usize) -> Result<()
 
 fn accept_segments(params: &[Value], lengths: usize, flat: usize) -> Result<(), &'static str> {
     let parts = int_list(params, lengths)?;
-    let total: i64 = parts.iter().sum();
-    if to_i64(int_list(params, flat)?.len()) == total {
+    let total: i128 = parts.iter().map(|part| i128::from(*part)).sum();
+    if i128::try_from(int_list(params, flat)?.len()).ok() == Some(total) {
         Ok(())
     } else {
         Err("the flat list is not as long as the segment lengths add up to")
@@ -886,12 +890,16 @@ pub(crate) fn edge_capacity(
             usize::MAX
         };
     }
+    // Work in u128 so a huge node count cannot overflow, then clamp to what usize holds.
+    let nodes = u128::try_from(n).unwrap_or(u128::MAX);
+    let below = nodes.saturating_sub(1);
     let base = if directed_pairs {
-        n * n.saturating_sub(1)
+        nodes.saturating_mul(below)
     } else {
-        n * n.saturating_sub(1) / 2
+        nodes.saturating_mul(below) / 2
     };
-    base + if self_loops { n } else { 0 }
+    let total = base.saturating_add(if self_loops { nodes } else { 0 });
+    usize::try_from(total).unwrap_or(usize::MAX)
 }
 
 /// Node counts a graph shape can use: the schema allows the count, the edge

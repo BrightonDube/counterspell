@@ -160,11 +160,15 @@ fn keep_columns(row: &Value, kept: &[usize]) -> Value {
 /// Every proposal for `value`, in priority order: whole-value moves, then
 /// structural removals, then scalar moves. Each pass is built when first asked.
 ///
-/// Stub: yields nothing until the green step.
+/// A shaped schema yields nothing for a start value that already breaks it.
 pub fn proposals<'a>(schema: &'a Schema, value: &'a Value) -> Box<dyn Iterator<Item = Value> + 'a> {
     // A shaped schema first tries steps that keep the structure, then the plain
     // moves of its base schema. The loop drops any plain move that breaks the shape.
     if let Schema::Shaped { base, shape } = schema {
+        // A start value that already breaks the schema has no safe structure to walk.
+        if schema.contains(value).is_err() {
+            return Box::new(std::iter::empty());
+        }
         return Box::new(
             std::iter::once(())
                 .flat_map(move |()| shape.shrink_moves(value))

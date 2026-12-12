@@ -362,7 +362,13 @@ impl CandidateStream {
             return None;
         }
         let next = if let Schema::Shaped { .. } = self.schema {
-            self.shaped_edges.pop_front()?
+            // A fixed edge input that breaks the whole shaped schema is dropped.
+            loop {
+                let edge = self.shaped_edges.pop_front()?;
+                if self.schema.contains(&edge).is_ok() {
+                    break edge;
+                }
+            }
         } else {
             self.enumeration.next_value()?
         };
@@ -380,7 +386,10 @@ impl CandidateStream {
                 }
                 plain => generate_value(plain, &mut self.rng, cap, &self.config),
             };
-            if self.first_time(&value) {
+            // A shaped draw that breaks the whole schema is retried like a repeat.
+            let valid = !matches!(self.schema, Schema::Shaped { .. })
+                || self.schema.contains(&value).is_ok();
+            if valid && self.first_time(&value) {
                 self.consecutive_duplicates = 0;
                 return Some(value);
             }
