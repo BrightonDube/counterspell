@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Remember every index the walk visits; stepping onto one twice means a knot."
+text = "If the walk never reaches `-1`, it must land on some cell a second time. How could your code notice that?"
 
 [[hint]]
 rung = 2
-text = "A plain `while` without memory loops forever on a knotted chain — carry a set."
+text = "Write down each cell index as you visit it, and check what you have written before every new step."
 
 [[hint]]
 rung = 3
-text = "```\nseen, i = set(), 0\nwhile i != -1 and i not in seen:\n    seen.add(i); i = nxt[i]\n```"
+text = "```\nif nxt is empty, return 0\nseen = empty set, i = 0\nwhile i is not -1 and i is not in seen: add i to seen, then i = nxt[i]\n```"
 
 [[hint]]
 rung = 4
-text = "The walk loops exactly when it stops at a seen index — `i != -1` is the flag."
+text = "When the loop stops, look at `i`. If `i` is `-1`, the walk ended, so return `0`. Otherwise the walk came back to a cell it had seen, so return `1`."
