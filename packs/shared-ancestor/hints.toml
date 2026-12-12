@@ -8,7 +8,7 @@ text = "Climb from `a` to the root collecting ancestors, then climb from `b` unt
 
 [[hint]]
 rung = 3
-text = "```\nparent = {kid: i for each edge}\nanc = {a, parent[a], ...} to root\nclimb b until b in anc; -1 if either start unreachable\n```"
+text = "```\nparent = {kid: i for each edge}\nanc = {a, parent[a], ...} to root\nclimb b until b in anc\n```"
 
 [[hint]]
 rung = 4

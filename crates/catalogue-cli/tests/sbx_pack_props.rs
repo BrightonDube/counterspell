@@ -132,7 +132,8 @@ fn generated_inputs(meta: &Meta) -> Vec<Value> {
     let seed = u64::try_from(generator.seed).expect("the seed is in range");
     let take = usize::try_from(generator.hidden_count).expect("hidden_count is in range");
     CandidateStream::new(
-        meta.input_schema.clone(),
+        // A shaped pack draws through its shape, so the fixtures see only valid inputs.
+        meta.effective_schema(),
         seed,
         Vec::new(),
         samples.collect(),

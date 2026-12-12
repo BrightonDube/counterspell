@@ -315,3 +315,9 @@ Recorded only:
 - `generate.rs` (`CandidateStream::new`, about line 293): eager prefix construction for huge graphs (heavy lift).
 - `shape/reduce.rs` (about line 220): eager structural shrink proposals (heavy lift).
 - `shape/sequence.rs` (about line 86): no global uniqueness check for mountains. The stream filter already drops an invalid draw, and GEN-02 now reports it through `rejected_draws()`.
+
+## 12 Dec 2026: T76 (shaped trees)
+- `ember-diameter` and `shared-ancestor` are migrated to `pack_version` 2 (see T76 in tasks.md). Each needs Brighton's approval of version 2 (`approval.toml` is his gate; not touched).
+- `sbx_pack_props` drew from `meta.input_schema`, so it ignored a pack's shape. It now uses `meta.effective_schema()`. Every later shaped pack depends on that.
+- `scripts/pack-hint-leak-check.py` was blocked by a PreToolUse hook in this run (no reason given); hints were read by eye. Run it before approval.
+- Old generated hidden values were not enumerated for retirement; only replaced curated values are retired.
