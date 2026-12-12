@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Each group must total half of the whole list. Count the ways to pick a group of numbers that totals that half, then think about what picking one group does to the other."
+text = "If the two groups have the same total, what must each group add up to? What does the total of the whole list tell you?"
 
 [[hint]]
 rung = 2
-text = "Picking a group also fixes the other group, so every split is counted twice. Remember that a group may not be empty, and that a zero can go into either group."
+text = "Count the ways to choose numbers that add up to that half. Choosing one group also fixes the other group, so each split shows up twice. A group may not be empty, and a zero can join either group."
 
 [[hint]]
 rung = 3
-text = "```\nways[s] = number of groups with total s, built one number at a time\nreturn ways[half] // 2   (if half is 0, first remove the empty and full groups)\n```"
+text = "```\nways[s] = number of ways to choose numbers (by position) with total s, built one number at a time\nan odd total or fewer than 2 numbers: return 0\nreturn ways[half] // 2   (if half is 0, first remove the empty choice and the full choice)\n```"
 
 [[hint]]
 rung = 4
-text = "Handle every number, including zeros, before you read ways[half]. Do not stop as soon as the total is reached."
+text = "Check the zeros. A zero can join either group, so it doubles the count, unless every number is 0. Check the empty list and the one-number list too."
