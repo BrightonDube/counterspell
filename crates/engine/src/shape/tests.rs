@@ -486,3 +486,86 @@ fn definition_errors_say_whether_they_name_a_missing_or_mistyped_parameter() {
         .expect_err("two values cannot make a mountain of 5");
     assert!(!too_wide.is_shape_reference());
 }
+
+// ---- out-of-range input from hidden cases and known ghosts (T74c) ----
+
+const COUNT_REASON: &str = "the count is not between 1 and the list length";
+
+#[test]
+fn count_within_refuses_the_extreme_counts_without_overflowing() {
+    let count_within = shape(&json!({"kind":"count_within","list":0,"count":1}));
+    for count in [i64::MIN, i64::MIN + 1, i64::MAX, -1] {
+        assert_eq!(
+            count_within.accepts(&json!([[4, 5, 6], count])),
+            Err(COUNT_REASON),
+            "count {count}"
+        );
+    }
+    assert_eq!(count_within.accepts(&json!([[4, 5, 6], 3])), Ok(()));
+    assert_eq!(count_within.accepts(&json!([[4, 5, 6], 1])), Ok(()));
+}
+
+#[test]
+fn a_huge_node_count_with_no_edges_is_refused_or_accepted_without_allocating() {
+    let connected = shape(&json!({"kind":"dag","n":1,"edges":0,"connected":true}));
+    let loose = shape(&json!({"kind":"dag","n":1,"edges":0,"connected":false}));
+    let simple = shape(&json!({"kind":"simple_graph","n":1,"edges":0,"connected":true}));
+    for nodes in [i64::MAX, 1_i64 << 40] {
+        let input = json!([[], nodes]);
+        assert_eq!(
+            connected.accepts(&input),
+            Err("the graph is not connected"),
+            "{nodes}"
+        );
+        assert_eq!(
+            simple.accepts(&input),
+            Err("the graph is not connected"),
+            "{nodes}"
+        );
+        // Without the connected rule the isolated nodes are valid: no vector is sized by them.
+        assert_eq!(loose.accepts(&input), Ok(()), "{nodes}");
+    }
+}
+
+#[test]
+fn a_cycle_is_found_among_the_edge_ends_of_a_graph_with_a_huge_node_count() {
+    let loose = shape(&json!({"kind":"dag","n":1,"edges":0,"connected":false}));
+    assert_eq!(
+        loose.accepts(&json!([[[0, 1], [1, 0]], i64::MAX])),
+        Err("the edges contain a cycle")
+    );
+    assert_eq!(loose.accepts(&json!([[[0, 1], [1, 2]], i64::MAX])), Ok(()));
+}
+
+#[test]
+fn a_connected_graph_with_too_few_edges_is_refused_before_any_state_is_built() {
+    let connected = shape(&json!({"kind":"simple_graph","n":1,"edges":0,"connected":true}));
+    // Five nodes need at least four edges.
+    assert_eq!(
+        connected.accepts(&json!([[[0, 1], [1, 2], [2, 3]], 5])),
+        Err("the graph is not connected")
+    );
+    assert_eq!(
+        connected.accepts(&json!([[[0, 1], [1, 2], [2, 3], [3, 4]], 5])),
+        Ok(())
+    );
+    assert_eq!(connected.accepts(&json!([[], 1])), Ok(()));
+    assert_eq!(connected.accepts(&json!([[], 0])), Ok(()));
+}
+
+#[test]
+fn a_long_rooted_tree_chain_is_checked_in_linear_time() {
+    let rooted = shape(&json!({"kind":"rooted_tree","parent":0}));
+    let mut chain: Vec<i64> = vec![-1];
+    chain.extend(0..49_999);
+    assert_eq!(rooted.accepts(&json!([chain])), Ok(()));
+    // A two-node loop that never reaches the root is still refused.
+    assert_eq!(
+        rooted.accepts(&json!([[-1, 2, 1]])),
+        Err("a parent chain does not reach the root")
+    );
+    assert_eq!(
+        rooted.accepts(&json!([[-1, 0, 3, 4, 2]])),
+        Err("a parent chain does not reach the root")
+    );
+}

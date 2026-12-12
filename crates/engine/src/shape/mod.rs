@@ -14,7 +14,7 @@ use crate::rng::SplitMix64;
 use crate::schema::{Schema, SchemaError};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 mod graph;
 mod linked;
@@ -365,18 +365,32 @@ fn accept_rooted_tree(params: &[Value], parent: usize) -> Result<(), &'static st
             return Err("a node is its own parent");
         }
     }
+    // Each node is walked once: a node is `Good` when its chain is known to reach the root.
+    let mut state = vec![ChainState::Unseen; count];
+    state[0] = ChainState::Good;
+    let mut path: Vec<usize> = Vec::new();
     for start in 1..count {
         let mut here = start;
-        let mut steps = 0;
-        while here != 0 {
+        while state[here] == ChainState::Unseen {
+            state[here] = ChainState::OnPath;
+            path.push(here);
             here = to_usize(parents[here]);
-            steps += 1;
-            if steps > count {
-                return Err("a parent chain does not reach the root");
-            }
+        }
+        if state[here] == ChainState::OnPath {
+            return Err("a parent chain does not reach the root");
+        }
+        for node in path.drain(..) {
+            state[node] = ChainState::Good;
         }
     }
     Ok(())
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ChainState {
+    Unseen,
+    OnPath,
+    Good,
 }
 
 fn accept_graph(
@@ -389,6 +403,11 @@ fn accept_graph(
     let nodes = int_of(params, n_param)?;
     let count = to_usize(nodes);
     let list = pair_list(params, edges)?;
+    // A connected graph of n nodes has at least n - 1 edges. Test that first, so no state is
+    // ever sized by a node count the edge list cannot back (the count is unvalidated input).
+    if connected && count > 1 && list.len() + 1 < count {
+        return Err("the graph is not connected");
+    }
     let mut seen = HashSet::new();
     let mut ends = Vec::with_capacity(list.len());
     for (from, to) in &list {
@@ -407,19 +426,28 @@ fn accept_graph(
         }
         ends.push((a, b));
     }
-    if directed && has_cycle(count, &ends) {
+    if directed && has_cycle(&ends) {
         return Err("the edges contain a cycle");
     }
+    // Here a connected graph has `count <= edges + 1`, so the union-find below is bounded.
     if connected && count > 0 && component_count(count, &ends) != 1 {
         return Err("the graph is not connected");
     }
     Ok(())
 }
 
-fn has_cycle(count: usize, edges: &[(usize, usize)]) -> bool {
+/// Cycle test sized by the edge ends only. A node with no edge cannot be on a cycle.
+fn has_cycle(edges: &[(usize, usize)]) -> bool {
+    let mut slot_of: HashMap<usize, usize> = HashMap::new();
+    let mut slot = |node: usize| {
+        let next = slot_of.len();
+        *slot_of.entry(node).or_insert(next)
+    };
+    let slots: Vec<(usize, usize)> = edges.iter().map(|(a, b)| (slot(*a), slot(*b))).collect();
+    let count = slot_of.len();
     let mut indegree = vec![0_usize; count];
     let mut out: Vec<Vec<usize>> = vec![Vec::new(); count];
-    for (from, to) in edges {
+    for (from, to) in &slots {
         indegree[*to] += 1;
         out[*from].push(*to);
     }
@@ -637,7 +665,8 @@ fn accept_ordered_rows(params: &[Value], rows: usize, key: usize) -> Result<(), 
 fn accept_count_within(params: &[Value], list: usize, count: usize) -> Result<(), &'static str> {
     let length = int_list(params, list)?.len();
     let wanted = int_of(params, count)?;
-    if index_in(wanted - 1, length).is_some() {
+    // Compared without subtracting: `wanted` is unvalidated and can be `i64::MIN`.
+    if wanted >= 1 && usize::try_from(wanted).is_ok_and(|wanted| wanted <= length) {
         Ok(())
     } else {
         Err("the count is not between 1 and the list length")

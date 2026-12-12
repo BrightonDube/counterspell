@@ -522,6 +522,33 @@ mod tests {
     }
 
     #[test]
+    fn an_out_of_range_count_in_a_hidden_case_or_ghost_is_reported_not_a_panic() {
+        // count = i64::MIN is outside the schema range and breaks the count_within shape.
+        let text = shaped_meta_text()
+            .replace("input = [[2, 9], 10]", "input = [[2, 9], 2]")
+            .replace("input = [[3, 1, 2], 4]", "input = [[3, 1, 2], 2]")
+            .replace("min_len = 0, max_len = 30", "min_len = 1, max_len = 30");
+        let meta = meta_with(
+            &shaped_generator("\n[shape]\nkind = \"count_within\"\nlist = 0\ncount = 1\n"),
+            &text,
+        );
+        let hidden = "[[case]]\ninput = [[4, 5, 1], -9223372036854775808]\nexpected = 0\n";
+        let ghosts = "[[ghost]]\nid = \"a\"\ninput = [[7], -9223372036854775808]\n";
+        let (found, _) = run(
+            &meta,
+            &[("hidden.toml", hidden), ("known_ghosts.toml", ghosts)],
+            Some(ROTATED_V1),
+        );
+        assert_eq!(
+            found,
+            vec![
+                triple("SHP-04", "hidden.toml", "/case/0/input"),
+                triple("SHP-05", "known_ghosts.toml", "/ghost/0/input"),
+            ]
+        );
+    }
+
+    #[test]
     fn a_case_of_the_wrong_type_is_left_to_the_schema_code_not_double_reported() {
         // A string target is a type error. The shape cannot read it, so only the schema codes speak.
         let meta = meta_with(&shaped_generator(SHAPE), &shaped_meta_text());
