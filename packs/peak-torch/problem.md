@@ -1,13 +1,13 @@
 # The Peak Torch
 
 ## Task
-Write `peak_torch(heights)`. The numbers in `heights` go up to one top and then go down. Return the index of the top.
+Write `peak_torch(heights)`. The numbers in `heights` always rise to one top and then fall. Return the index of the top.
 
 ## Input
 - `heights` (list of integers): the heights, in order.
 
 ## Output
-Return the zero-based index of the highest number in `heights`.
+Return the zero-based index of the highest number in `heights`. Zero-based means the first number is at index `0`, the second is at index `1`, and so on.
 
 ## Notes
 - The numbers rise strictly to one top, then fall strictly. Strictly means two neighbours are never equal.

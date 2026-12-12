@@ -1,14 +1,14 @@
 ## Idea
-A rise-then-fall ridge is searched for its single crest by comparing each probe with its right neighbour.
+Finding the top of a list that rises to one top and then falls. Comparing a number with the one next to it shows which side of the list holds the top.
 
 ## Why it is original
-The torch-ridge scenario, the strict-rise-then-fall contract and the examples were written for this pack.
+The wording, the rise-then-fall rule and the examples were written for this pack. The task is the well-known "peak index in a mountain array", so the originality is in the wording and the input form.
 
 ## Patterns used
-Binary search on a unimodal sequence; the comparison with the next mark picks the half holding the crest.
+Binary search on a list that rises and then falls.
 
 ## Checklist answers
-The wording is my own (AU-1). The function uses `list[int]` and returns `int` (AU-2). Constraints match the schema — the rise-then-fall shape is documented in the statement (AU-3). The worked example explains the crest probe in under four lines (AU-4). Twelve hidden cases cover crest at each end, minimal ridges and maximum shapes (AU-5, AU-6). Three ghosts carry hand-traced `got` values (AU-7). Four hint rungs follow the ladder (AU-8, AU-9). The complexity note states O(log n) and O(1) space (AU-10). Reviewer items were read and met (AU-11).
+The wording is my own (AU-1). The function uses `list[int]` and returns `int` (AU-2). Constraints match the schema, and the rise-then-fall shape is stated in the statement (AU-3). The examples give a one-line reason each (AU-4). Eleven curated hidden cases cover a top at either end, a top in the middle, and the longest list allowed (AU-5, AU-6). Three ghosts carry hand-traced `got` values (AU-7). Four hint rungs follow the ladder (AU-8, AU-9). The complexity note states O(log n) and O(1) space (AU-10). Reviewer items were read and met (AU-11).
 
 ## Third-party text avoided
 No third-party problem statement was opened or quoted while drafting.
