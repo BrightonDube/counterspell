@@ -160,14 +160,27 @@ fn keep_columns(row: &Value, kept: &[usize]) -> Value {
 /// Every proposal for `value`, in priority order: whole-value moves, then
 /// structural removals, then scalar moves. Each pass is built when first asked.
 ///
-/// Stub: yields nothing until the green step.
-pub fn proposals<'a>(schema: &'a Schema, value: &'a Value) -> impl Iterator<Item = Value> + 'a {
-    std::iter::once(()).flat_map(move |()| {
+/// A shaped schema yields nothing for a start value that already breaks it.
+pub fn proposals<'a>(schema: &'a Schema, value: &'a Value) -> Box<dyn Iterator<Item = Value> + 'a> {
+    // A shaped schema first tries steps that keep the structure, then the plain
+    // moves of its base schema. The loop drops any plain move that breaks the shape.
+    if let Schema::Shaped { base, shape } = schema {
+        // A start value that already breaks the schema has no safe structure to walk.
+        if schema.contains(value).is_err() {
+            return Box::new(std::iter::empty());
+        }
+        return Box::new(
+            std::iter::once(())
+                .flat_map(move |()| shape.shrink_moves(value))
+                .chain(proposals(base, value)),
+        );
+    }
+    Box::new(std::iter::once(()).flat_map(move |()| {
         whole_value_moves(schema, value)
             .into_iter()
             .chain(structural_moves(schema, value))
             .chain(scalar_moves(schema, value))
-    })
+    }))
 }
 
 /// The verdict a caller gives for one proposal.
@@ -641,6 +654,24 @@ mod tests {
     use crate::size::size_of;
     use proptest::prelude::*;
     use serde_json::json;
+
+    #[test]
+    fn a_shaped_binary_tree_start_with_a_bad_child_link_has_no_proposals() {
+        let schema: Schema = serde_json::from_value(json!({
+            "type":"shaped",
+            "base":{"type":"tuple","items":[
+                {"type":"int_array","min_len":0,"max_len":5,"min":0,"max":9},
+                {"type":"int_array","min_len":0,"max_len":5,"min":-1,"max":4},
+                {"type":"int_array","min_len":0,"max_len":5,"min":-1,"max":4}
+            ]},
+            "shape":{"kind":"binary_tree","vals":0,"left":1,"right":2}
+        }))
+        .expect("shaped schema parses");
+        // Node 0 names child 1, but the tree has one node: the start value breaks the shape.
+        let start = json!([[0], [1], [-1]]);
+        assert!(schema.contains(&start).is_err());
+        assert_eq!(proposals(&schema, &start).count(), 0);
+    }
 
     fn coupled_schema() -> Schema {
         Schema::Tuple {

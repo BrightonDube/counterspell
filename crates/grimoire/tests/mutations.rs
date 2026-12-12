@@ -12,7 +12,7 @@
 #![cfg(unix)]
 
 use counterspell_grimoire::codes;
-use counterspell_grimoire::validate_static;
+use counterspell_grimoire::validate_static_with_retired;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -54,10 +54,25 @@ enum Edit {
         from: &'static str,
         to: String,
     },
+    /// Deletes the whole line of `file` that starts with `key`, whatever value it holds.
+    /// Cases use this so a published pack can change a number without breaking the case.
+    RemoveLine {
+        file: &'static str,
+        key: &'static str,
+    },
+    /// Deletes everything from the first occurrence of `marker` to the end of `file`.
+    /// Cases use this to drop a trailing table or block without quoting its content.
+    RemoveFrom {
+        file: &'static str,
+        marker: &'static str,
+    },
     /// Deletes a file from the pack.
     Remove { file: &'static str },
     /// Writes a whole file, creating its folder if needed.
     Write { file: &'static str, text: String },
+    /// Hands the validator the text of the private repository's rotation file, which is
+    /// where the shape rotation rule (SHP-06) looks. Without it that rule is skipped.
+    RotationFile { text: &'static str },
     /// Makes `path` a symbolic link to `target`, both relative to the pack.
     Symlink {
         path: &'static str,
@@ -153,7 +168,10 @@ fn cases() -> Vec<Case> {
         Case {
             code: "MET-02",
             name: "a required field is missing",
-            edits: vec![replace("meta.toml", "pack_version = 5\n", "")],
+            edits: vec![Edit::RemoveLine {
+                file: "meta.toml",
+                key: "pack_version =",
+            }],
             expected: vec!["MET-02"],
         },
         Case {
@@ -205,11 +223,11 @@ fn cases() -> Vec<Case> {
         Case {
             code: "MET-09",
             name: "reference_complexity without a bench table",
-            edits: vec![replace(
-                "meta.toml",
-                "\n[bench]\nsize_param = \"values\"\nsizes = [128, 512, 2048, 4096]\n",
-                "",
-            )],
+            // [bench] is the last table of the published meta.toml.
+            edits: vec![Edit::RemoveFrom {
+                file: "meta.toml",
+                marker: "\n[bench]\n",
+            }],
             expected: vec!["MET-09"],
         },
         Case {
@@ -223,8 +241,8 @@ fn cases() -> Vec<Case> {
             name: "raw HTML in the statement",
             edits: vec![replace(
                 "problem.md",
-                "The first and third positions make one pair.",
-                "The first and third positions make one pair. <b>Note</b>",
+                "A position is never paired with itself.",
+                "A position is never paired with itself. <b>Note</b>",
             )],
             expected: vec!["STM-02"],
         },
@@ -268,13 +286,85 @@ fn cases() -> Vec<Case> {
             expected: vec!["GEN-01"],
         },
         Case {
+            code: "SHP-01",
+            name: "shape names a parameter that does not exist",
+            edits: shaped_pack(
+                "kind = \"rotated_sorted\"\nlist = 5\n",
+                SHAPED_SAMPLES,
+                SHAPED_HIDDEN,
+                SHAPED_GHOST_INPUT,
+                Some(SHAPED_ROTATION),
+            ),
+            expected: vec!["SHP-01"],
+        },
+        Case {
+            code: "SHP-02",
+            name: "shape names one parameter for two roles, so it cannot fit",
+            edits: shaped_pack(
+                "kind = \"rotated_sorted\"\nlist = 0\ntarget = 0\n",
+                SHAPED_SAMPLES,
+                SHAPED_HIDDEN,
+                SHAPED_GHOST_INPUT,
+                Some(SHAPED_ROTATION),
+            ),
+            expected: vec!["SHP-02"],
+        },
+        Case {
+            code: "SHP-03",
+            name: "a sample input repeats a value, so it is not a rotated sorted list",
+            edits: shaped_pack(
+                SHAPED_TABLE,
+                "[[samples]]\ninput = [[3, 1, 2], 4]\nexpected = 0\n\n[[samples]]\ninput = [[9, 9], 10]\nexpected = 0\n",
+                SHAPED_HIDDEN,
+                SHAPED_GHOST_INPUT,
+                Some(SHAPED_ROTATION),
+            ),
+            expected: vec!["SHP-03"],
+        },
+        Case {
+            code: "SHP-04",
+            name: "a curated hidden case repeats a value",
+            edits: shaped_pack(
+                SHAPED_TABLE,
+                SHAPED_SAMPLES,
+                "[[case]]\ninput = [[4, 4, 1], 5]\nexpected = 0\n",
+                SHAPED_GHOST_INPUT,
+                Some(SHAPED_ROTATION),
+            ),
+            expected: vec!["SHP-04"],
+        },
+        Case {
+            code: "SHP-05",
+            name: "a known-ghost input repeats a value",
+            edits: shaped_pack(
+                SHAPED_TABLE,
+                SHAPED_SAMPLES,
+                SHAPED_HIDDEN,
+                "[[7, 7], 7]",
+                Some(SHAPED_ROTATION),
+            ),
+            expected: vec!["SHP-05"],
+        },
+        Case {
+            code: "SHP-06",
+            name: "a shaped pack with no rotation record for its version",
+            edits: shaped_pack(
+                SHAPED_TABLE,
+                SHAPED_SAMPLES,
+                SHAPED_HIDDEN,
+                SHAPED_GHOST_INPUT,
+                Some(""),
+            ),
+            expected: vec!["SHP-06"],
+        },
+        Case {
             code: "HNT-01",
             name: "only three hints",
-            edits: vec![replace(
-                "hints.toml",
-                "\n[[hint]]\nrung = 4\ntext = \"Start each inner scan after its outer position. Add to the count whenever the two values sum to the target.\"\n",
-                "",
-            )],
+            // Rung 4 is the last hint of the published hints.toml.
+            edits: vec![Edit::RemoveFrom {
+                file: "hints.toml",
+                marker: "\n[[hint]]\nrung = 4\n",
+            }],
             expected: vec!["HNT-01"],
         },
         Case {
@@ -282,8 +372,9 @@ fn cases() -> Vec<Case> {
             name: "a hint longer than 600 characters",
             edits: vec![replace(
                 "hints.toml",
-                "Ask what a pair of positions needs before you count it.",
-                &"a".repeat(601),
+                // Puts 601 characters at the front of rung 1, whatever the hint says.
+                "rung = 1\ntext = \"",
+                &format!("rung = 1\ntext = \"{}", "a".repeat(601)),
             )],
             expected: vec!["HNT-02"],
         },
@@ -346,6 +437,61 @@ fn cases() -> Vec<Case> {
             expected: vec!["REF-01"],
         },
     ]
+}
+
+/// An invented shape table for the shaped fixtures: a rotated sorted `values` list.
+const SHAPED_TABLE: &str = "kind = \"rotated_sorted\"\nlist = 0\n";
+
+/// Two invented samples that follow `SHAPED_TABLE`.
+const SHAPED_SAMPLES: &str = "[[samples]]\ninput = [[3, 1, 2], 4]\nexpected = 0\n\n[[samples]]\ninput = [[2, 9], 10]\nexpected = 0\n";
+
+/// One invented curated case that follows `SHAPED_TABLE`.
+const SHAPED_HIDDEN: &str = "[[case]]\ninput = [[4, 5, 1], 5]\nexpected = 0\n";
+
+/// An invented known-ghost input that follows `SHAPED_TABLE`.
+const SHAPED_GHOST_INPUT: &str = "[[7], 7]";
+
+/// An invented rotation record for the shaped fixture's slug and version.
+const SHAPED_ROTATION: &str =
+    "[[rotated]]\nslug = \"count-pairs\"\npack_version = 1\nrotated_on = \"2026-12-11\"\n";
+
+/// A shaped pack made only of invented files, laid over the copied starter pack. It
+/// replaces `meta.toml`, `generator.toml`, `hidden.toml` and the known ghosts, so no
+/// published or private value takes part. `problem.md` and the reference stay as copied;
+/// the fixture keeps the starter slug, title, function and parameters. `rotation` is the
+/// text of the rotation file handed to the validator (`None` leaves SHP-06 skipped).
+fn shaped_pack(
+    shape_table: &str,
+    samples: &str,
+    hidden: &str,
+    ghost_input: &str,
+    rotation: Option<&'static str>,
+) -> Vec<Edit> {
+    let meta = format!(
+        "slug = \"count-pairs\"\ntitle = \"Count the Pairs\"\nstatus = \"draft\"\ndifficulty = \"easy\"\ntrack = \"arrays\"\nconcepts = [\"arrays\", \"pairs\", \"nested-loops\"]\norigin = \"original\"\nauthor = \"Brighton\"\nlicence = \"MIT\"\npack_version = 1\nfunction = \"count_pairs\"\nreturns = \"int\"\ncomparator = \"exact\"\n\n[[params]]\nname = \"values\"\ntype = \"list[int]\"\n\n[[params]]\nname = \"target\"\ntype = \"int\"\n\n[limits]\ntime_ms = 2000\nmem_mb = 256\n\n[input_schema]\ntype = \"tuple\"\nitems = [\n  {{ type = \"int_array\", min_len = 0, max_len = 30, min = -50, max = 50 }},\n  {{ type = \"int\", min = -100, max = 100 }},\n]\n\n{samples}"
+    );
+    let ghosts = format!(
+        "[[ghost]]\nid = \"invented-ghost\"\nprogram = \"incorrect/mutation.py\"\nkind = \"wrong\"\ninput = {ghost_input}\ngot = 1\nconcepts = [\"pairs\"]\nexplanation = \"A pair is counted once.\"\n"
+    );
+    let mut edits = vec![
+        Edit::Write {
+            file: "meta.toml",
+            text: meta,
+        },
+        Edit::Write {
+            file: "generator.toml",
+            text: format!("seed = 7\nhidden_count = 12\n\n[shape]\n{shape_table}"),
+        },
+        Edit::Write {
+            file: "hidden.toml",
+            text: hidden.to_owned(),
+        },
+    ];
+    edits.extend(ghost_pack(&ghosts));
+    if let Some(text) = rotation {
+        edits.push(Edit::RotationFile { text });
+    }
+    edits
 }
 
 /// Writes a self-contained private ghost fixture without publishing a hidden input.
@@ -431,6 +577,32 @@ fn apply(pack: &Path, edit: &Edit) {
             );
             fs::write(path, text.replacen(from, to, 1)).expect("write edited file");
         }
+        Edit::RemoveLine { file, key } => {
+            let path = pack.join(file);
+            let text = fs::read_to_string(&path).expect("read file to edit");
+            let mut removed = 0;
+            let kept: String = text
+                .split_inclusive('\n')
+                .filter(|line| {
+                    let hit = line.starts_with(key);
+                    removed += usize::from(hit);
+                    !hit
+                })
+                .collect();
+            assert_eq!(
+                removed, 1,
+                "{file} must have exactly one line starting with {key}"
+            );
+            fs::write(path, kept).expect("write edited file");
+        }
+        Edit::RemoveFrom { file, marker } => {
+            let path = pack.join(file);
+            let text = fs::read_to_string(&path).expect("read file to edit");
+            let at = text
+                .find(marker)
+                .unwrap_or_else(|| panic!("{file} does not contain the marker to cut from"));
+            fs::write(path, &text[..at]).expect("write edited file");
+        }
         Edit::Remove { file } => fs::remove_file(pack.join(file)).expect("remove file"),
         Edit::Write { file, text } => {
             let path = pack.join(file);
@@ -439,6 +611,7 @@ fn apply(pack: &Path, edit: &Edit) {
             }
             fs::write(path, text).expect("write file");
         }
+        Edit::RotationFile { .. } => {}
         Edit::Symlink { path, target } => {
             let link = pack.join(path);
             if let Some(parent) = link.parent() {
@@ -456,7 +629,12 @@ fn mutated_codes(index: usize, case: &Case) -> Option<Vec<&'static str>> {
     for edit in &case.edits {
         apply(workspace.pack(), edit);
     }
-    let report = validate_static(workspace.pack()).expect("mutated pack is readable");
+    let retired = case.edits.iter().find_map(|edit| match edit {
+        Edit::RotationFile { text } => Some(*text),
+        _ => None,
+    });
+    let report =
+        validate_static_with_retired(workspace.pack(), retired).expect("mutated pack is readable");
     let mut found: Vec<&'static str> = report
         .diagnostics()
         .iter()

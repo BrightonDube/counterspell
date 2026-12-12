@@ -117,7 +117,7 @@ Written 6 Dec 2026, answers recorded 7 Dec 2026. Brighton answers here (or in ch
 | `HID-EQUALS-SAMPLE` (was the open duplicate-of-sample question in T23) | Replace each hidden case that equals a sample input with a new hand-derived valid case, keeping the count. Retire the old value with the retired-values and `[[rotated]]` mechanism. |
 | coin-rite hint leak | Rotate the leaked hidden case (replace, retire). Add a cheap all-packs check that hints do not quote a hidden case or a sample output, and fix hits in each pack's own batch. |
 | Build directory | Keep the launcher's `CARGO_TARGET_DIR` (`~/cs-target/kiro`, set by `cargo-env.sh`). Agents never set or change it. |
-| Tree and graph generators | **Still open.** Valid-structure generators or curated-only hidden cases. Do not act. Pruning `~/cs-target` is also still open. |
+| Tree and graph generators | **Decided: option A** (Brighton, 8 Dec 2026, confirmed 11 Dec 2026). See the section "Decided: valid-shape generator" below. Pruning `~/cs-target` is still open. |
 | `pack_version` | Packs changed by this follow-up stay at version 2. Version 2 has never been imported anywhere (production has version 1), so no second bump. This answers the review comment on `bit-count` in #190. |
 
 ## Follow-up of 8 Dec 2026 (after the PR #190 and #35 merges)
@@ -213,6 +213,20 @@ Written 6 Dec 2026, answers recorded 7 Dec 2026. Brighton answers here (or in ch
 - **Difficulty proposals** (recorded in `reviews.toml`, `meta.toml` unchanged): `vault-split` `hard` to `medium`. The other nine keep their labels.
 - **Hint-leak check:** no hidden-input, hidden-expected or non-trivial sample hits remain in the ten packs; the small-value hits (loop starts and `0` rules) state rules.
 
+## Decided: valid-shape generator (option A; Brighton, 8 Dec 2026, confirmed 11 Dec 2026)
+
+The open question "valid-structure generator or curated-only hidden cases" (T22 part 1, T23, T24, T29 and Batches 11 to 16) is decided: **option A**, an opt-in generator that makes only valid inputs. Each pack turns it on for itself with a `pack_version` bump, a new seed and retired old values. Migrated statements say the input is always valid, and the broken-input Notes and step limits come out. Packs that do not opt in keep the old generator unchanged.
+
+Design: `design.md` D13. Requirements: CQO-51 to CQO-66. Tasks: T67 to T89 (Wave 8). Every one of the 21 blocked packs has a row and a task in D13.9:
+
+- Generator fix: `ember-diameter`, `shared-ancestor` (T76); `loop-entry`, `loop-flag`, `nth-tail`, `shared-link`, `tail-mark` (T77); `rotated-pantry`, `valley-low` (T78); `rush-slots`, `relay-gap`, `rate-gate` (T79); `peak-torch`, `even-offering`, `lock-order` (T80); `chain-toll` with costs of at least 1 (T81).
+- Decided 11 Dec 2026 (Brighton, 21:51 SAST): **`ember-split`** takes option B (keep zeros, fix the reference). T82 is done as a decision; T83 does the migration and lists the pack for a re-solve notice, because expected values change on inputs that mix zeros and positive values.
+- Decided 11 Dec 2026 (Brighton, 21:51 SAST): **`rune-gap`** and **`summon-rite`** (T84) lower the input limit so that no existing verdict changes. The first draft's assumption (keep 30 values, flag a re-solve) is withdrawn. The bounded references are optional. T84 picks the number by timing in the sandbox.
+- Not a generator fix: `diagonal-total`, `longest-run-length` (T85). Read-only check on 11 Dec: the published versions 6 and 7 are approved, unchanged since their approval, and have rotation records for exactly those versions. The tracker's "blocked" status describes only the stuck editorial update, not a broken pack. Fix: a rotation record for the new version, as for `count-pairs`.
+- Later opt-in for the five tree packs already corrected with broken-input wording: `canopy-height`, `glow-sum`, `leaf-lanterns`, `lone-branches`, `mirror-bough` (T86, D13.13).
+
+Environment notes from the design pass: the public branch head is `150f2f95`, which has the same tree as `main` (`f39d1636`) but a different history. The private checkout is on `fix/catalogue-quality-overhaul` at `662d4fa`; private `main` is `9460403`. Neither was changed.
+
 ## Findings from T32 (Batch 11, 8 Dec 2026; 8 corrected, 2 blocked)
 
 - Eight editorial corrections, with no changes to fixture outputs, input schemas or private references. All eight passed assembled validation, seeded sandbox checks, four-language fixtures, direct sample checks, and secret and hint-leak scans. The independent oracle and full separate batch review remain outstanding.
@@ -253,6 +267,7 @@ The pack is unchanged.
 - **longest-run-length:** The proposed version bump causes the production-style sandbox import to encounter an already retired test case. The new draft passes public and four-language fixture checks but cannot pass the retired-case gate. A separate review of retirement metadata is needed; the draft is saved locally and pack files are unchanged.
 - **diagonal-total:** The proposed version bump causes the production-style sandbox import to encounter an already retired test case. The new draft passes public and four-language fixture checks but cannot pass the retired-case gate. A separate review of retirement metadata is needed; the draft is saved locally and pack files are unchanged.
 - **ember-split:** The statement counts unordered splits of distinct positions. The schema permits zero marks. For mixed zero and positive marks, the reference can stop before accounting for all assignments of later zeros, and its count can differ from the stated rule. Resolve the reference count or explicitly exclude mixed zero marks before editing.
+  - Decided 11 Dec 2026 (Brighton): option B. Keep zeros, fix the reference to count exactly. Migration in T83.
 
 All three packs are unchanged.
 
@@ -260,5 +275,43 @@ All three packs are unchanged.
 
 - **rune-gap:** The schema allows thirty values including zeros. The reference enumerates both choices per position without memoization; thirty zero values leave both branches open throughout. Use a bounded counting method and revalidate the judge before claiming the allowed range is supported.
 - **summon-rite:** The schema allows thirty values and negative numbers. For an unreachable target the reference enumerates choices without memoization, with no bound better than exponential on valid inputs. Use a bounded sum-reachability method and revalidate the judge before claiming the allowed range is supported.
+  - Decided 11 Dec 2026 (Brighton), for both packs: lower the input limit so no existing verdict changes. Bounded methods optional. Work in T84.
 
 Both packs are unchanged.
+
+## Findings from T73 (valid-shape wiring, 11 Dec 2026)
+
+- **No database migration is needed.** `problem_versions.input_schema` is `jsonb NOT NULL` with no CHECK on its content, and `generator_version` is plain `text NOT NULL` (`migrations/20261116100000_catalogue_core.sql`). A `{"type":"shaped",...}` schema and the version `shape-1` store as they are. The seed is not in the stored schema (tested).
+- **Open: bench inputs for a shaped pack.** `sized_input` (`crates/engine/src/complexity/bench_input.rs`) returns `NotATuple` for a `Shaped` schema, so a shaped pack that also declares a `bench` table would lose its Familiar mood. None of the packs named in D13.9 is known to need it. Decide before T76 whether any of them has a `bench` table; if so, add a size-driven builder first. Not started.
+  - **Checked 11 Dec 2026 (read-only, T74 run): no `[bench]` table exists in any of the 21 blocked packs or the 5 tree packs, so the `sized_input` NotATuple gap does not block T76 to T86.** Still open for any later shaped pack that declares a bench.
+- **Pre-existing test failures, not caused by this work (checked by reading the failing assertion):**
+  - `crates/grimoire/tests/mutations.rs` `each_mutation_reports_exactly_its_expected_codes` replaces text in the `count-pairs` meta (for example `pack_version = 5`) that the T31 editorial change moved to version 6. More edits in the same fixture may be stale. It needs its own fix with a `test-change:` marker; not touched here. **Fixed 11 Dec 2026 in T74a (`d72e8c64`):** the cases no longer quote the published version, hint or example wording; they cut by key or marker (`RemoveLine`, `RemoveFrom`), and every case expects the same codes as before.
+  - `crates/mcp/tests/workspace_settings.rs` (two tests) read `.kiro/settings/mcp.json`, which has an uncommitted local change that this run must not touch.
+- **Not run:** the `pg_*` catalogue tests (no throwaway database was started in this run) and the `sbx_*` tests (sandbox daemon). The shaped import path is covered by the pure assemble tests only.
+
+## Review follow-ups from PR #197 (T74b, 11 Dec 2026): not fixed, recorded only
+
+The must-fix review points (stream validity, `min_nodes`, `sorted`/`unique`, overflow and shrink-start safety, curated inputs checked against the shape, the batch path rotation rule, the MCP loader) are fixed in the T74b commits. These six are performance or design points that do not let an invalid input through. Each is still open.
+
+- `crates/engine/src/generate.rs` (`CandidateStream::new`, about line 293): the fixed edge inputs of a shaped schema are all built eagerly when the stream is created, so a huge graph schema builds every prefix up front. Make them lazy.
+- `crates/engine/src/shape/mod.rs` (`accept_rooted_tree`): each node walks its parent chain to the root, which is quadratic in the node count for a deep chain. Mark nodes already known to reach the root and the check becomes linear.
+- `crates/engine/src/shape/mod.rs` (`accept_graph`, connected case): the edge count is not compared with the minimum a connected graph needs before the edge list is walked and allocated.
+- `crates/engine/src/shape/mod.rs` (`has_cycle`): the cycle check builds in-degree and adjacency tables for every node, though only edge endpoints can lie on a cycle. Restrict it to nodes that appear in an edge.
+- `crates/engine/src/shape/reduce.rs` (`shrink_moves`, about line 220): structural shrink proposals are built as a full `Vec` for each call, including every node-removal variant of a large graph, before the loop asks for the first. Yield them lazily.
+- `crates/engine/src/shape/tree.rs` (about lines 99 and 123): `pick_size` returns the schema maximum on its 8% branch, so a normal (non-timeout) tree draw can exceed the cap the stream grows toward. Cap that branch at the stream's length cap when the schema allows it.
+
+## Review fixes from PR #197 (T74c, 12 Dec 2026)
+
+Fixed, each reproduced red first (except where noted):
+- `shape/mod.rs` `accept_count_within`: the count is compared with 1 and the list length without subtracting, so `i64::MIN` is a refusal, not an overflow panic. Test: `count_within_refuses_the_extreme_counts_without_overflowing`, plus the grimoire case `an_out_of_range_count_in_a_hidden_case_or_ghost_is_reported_not_a_panic` (SHP-04 and SHP-05, no panic).
+- `shape/mod.rs` `accept_graph` and `has_cycle`: a connected graph with too few edges is refused before any state is built; cycle detection is sized by edge endpoints only; no vector is sized by the node count. Tests: `a_huge_node_count_with_no_edges_is_refused_or_accepted_without_allocating`, `a_cycle_is_found_among_the_edge_ends_of_a_graph_with_a_huge_node_count`, `a_connected_graph_with_too_few_edges_is_refused_before_any_state_is_built`. This supersedes the T74b follow-ups on `accept_graph` and `has_cycle`.
+- `shape/mod.rs` `accept_rooted_tree`: each parent chain is walked once with a three-state memo (linear). Test: `a_long_rooted_tree_chain_is_checked_in_linear_time`. This supersedes the T74b follow-up on `accept_rooted_tree`.
+- `generate.rs` `CandidateStream`: new `rejected_edges()` and `rejected_draws()` counters (a shape that cannot build a draw also counts). `grimoire/src/generator.rs` `stream_is_clean` raises GEN-02 when either is non-zero. The stream still filters for judging and hidden generation. Tests: `rejected_draws_are_counted_when_every_shaped_draw_is_invalid`, `rejected_edges_are_counted_when_a_fixed_edge_input_breaks_the_schema`, `a_valid_shaped_stream_rejects_nothing`, and three `stream_is_clean` tests in grimoire. All 205 packs still validate with 0 errors and 0 warnings.
+- `grimoire/src/main.rs`: `validate --all` with `--private-root` is refused with a clear message (it used to ignore the root). Test: `all_with_a_private_root_is_refused_instead_of_quietly_ignoring_the_root`.
+- `engine/src/shrink.rs` (about line 174): not reproducible. `proposals` already returns nothing for a shaped start value that breaks the schema, so `[[0],[1],[-1]]` yields no proposals and no panic at HEAD. A regression test was added (`a_shaped_binary_tree_start_with_a_bad_child_link_has_no_proposals`); it passed before any change.
+
+Recorded only:
+- `shape/tree.rs` (about lines 99 and 123, `pick_size` 8% branch): a normal binary-tree draw can exceed the stream's length cap. Not changed: `pick_size` is shared by every shape family, and capping it changes the generated values of every shaped pack, which means a new seed and a new `pack_version` for each. It needs Brighton's call, with the "fills the largest size" builder tests revisited.
+- `generate.rs` (`CandidateStream::new`, about line 293): eager prefix construction for huge graphs (heavy lift).
+- `shape/reduce.rs` (about line 220): eager structural shrink proposals (heavy lift).
+- `shape/sequence.rs` (about line 86): no global uniqueness check for mountains. The stream filter already drops an invalid draw, and GEN-02 now reports it through `rejected_draws()`.

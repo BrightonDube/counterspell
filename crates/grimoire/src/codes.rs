@@ -79,6 +79,21 @@ pub const GEN_01: Code = error("GEN-01");
 /// The engine's first 200 candidates include an invalid or repeated value.
 pub const GEN_02: Code = error("GEN-02");
 
+/// The `[shape]` table in `generator.toml` does not parse, names an unknown kind, or names a
+/// parameter that does not exist or has the wrong type.
+pub const SHP_01: Code = error("SHP-01");
+/// The shape cannot fit the schema (for example child indexes cannot reach the last node).
+pub const SHP_02: Code = error("SHP-02");
+/// A public sample input does not follow the shape.
+pub const SHP_03: Code = error("SHP-03");
+/// A curated hidden case input does not follow the shape.
+pub const SHP_04: Code = error("SHP-04");
+/// A known-ghost input does not follow the shape.
+pub const SHP_05: Code = error("SHP-05");
+/// The pack has a shape but `retired-values.toml` has no `[[rotated]]` record for this slug
+/// and `pack_version`.
+pub const SHP_06: Code = error("SHP-06");
+
 /// `hints.toml` does not have exactly four hints in rung order 1 to 4.
 pub const HNT_01: Code = error("HNT-01");
 /// A hint is too long, or has a code fence longer than 3 lines.
@@ -128,9 +143,10 @@ pub const BEN_02: Code = warning("BEN-02");
 /// Every code, in the order the design lists them.
 pub const ALL: &[Code] = &[
     LAY_01, LAY_02, LAY_03, LAY_04, LAY_07, LAY_06, LAY_05, MET_01, MET_02, MET_03, MET_04, MET_05,
-    MET_06, MET_07, MET_08, MET_09, STM_01, STM_02, SMP_01, SMP_02, SMP_03, GEN_01, GEN_02, HNT_01,
-    HNT_02, KNG_01, KNG_02, KNG_03, KNG_04, KNG_05, KNG_06, REF_01, SBX_01, SBX_02, SBX_03, SBX_04,
-    SBX_05, SBX_06, SBX_07, SBX_08, SBX_09, BEN_01, BEN_02,
+    MET_06, MET_07, MET_08, MET_09, STM_01, STM_02, SMP_01, SMP_02, SMP_03, GEN_01, GEN_02, SHP_01,
+    SHP_02, SHP_03, SHP_04, SHP_05, SHP_06, HNT_01, HNT_02, KNG_01, KNG_02, KNG_03, KNG_04, KNG_05,
+    KNG_06, REF_01, SBX_01, SBX_02, SBX_03, SBX_04, SBX_05, SBX_06, SBX_07, SBX_08, SBX_09, BEN_01,
+    BEN_02,
 ];
 
 #[cfg(test)]

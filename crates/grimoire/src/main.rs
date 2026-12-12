@@ -9,13 +9,14 @@ use counterspell_grimoire::codes;
 use counterspell_grimoire::report::{Diagnostic, Report, Severity};
 use counterspell_grimoire::runner::PackRunner;
 use counterspell_grimoire::{
-    validate_sandbox, validate_static, validate_static_public, SandboxFault,
+    validate_sandbox, validate_static, validate_static_public, validate_static_with_retired,
+    SandboxFault,
 };
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 /// The usage text printed on a bad command line.
-const USAGE: &str = "usage: validate <pack-dir> [--json] [--deny-warnings] [--sandbox]\n       validate --all <packs-root> [--include-underscore] [--json] [--deny-warnings] [--sandbox] [--public]";
+const USAGE: &str = "usage: validate <pack-dir> [--json] [--deny-warnings] [--sandbox] [--private-root <dir>]\n       validate --all <packs-root> [--include-underscore] [--json] [--deny-warnings] [--sandbox] [--public]";
 
 /// What the command validates.
 #[derive(Debug, PartialEq, Eq)]
@@ -40,6 +41,8 @@ struct Options {
     include_underscore: bool,
     /// Validate the public tree alone; private-resident stages skip.
     public_only: bool,
+    /// The private repository root. Its `retired-values.toml` feeds the shape rotation rule.
+    private_root: Option<PathBuf>,
 }
 
 /// Reads the arguments after the program name. Only the standard library is used.
@@ -55,10 +58,18 @@ fn parse(args: &[String]) -> Result<Options, String> {
         sandbox: false,
         include_underscore: false,
         public_only: false,
+        private_root: None,
     };
     let mut positional = Vec::new();
-    for arg in &args[1..] {
+    let mut rest = args[1..].iter();
+    while let Some(arg) = rest.next() {
         match arg.as_str() {
+            "--private-root" => {
+                let value = rest
+                    .next()
+                    .ok_or_else(|| format!("--private-root needs a folder\n{USAGE}"))?;
+                options.private_root = Some(PathBuf::from(value));
+            }
             "--all" => all = true,
             "--json" => options.json = true,
             "--deny-warnings" => options.deny_warnings = true,
@@ -73,6 +84,11 @@ fn parse(args: &[String]) -> Result<Options, String> {
     }
     let [path] = <[PathBuf; 1]>::try_from(positional).map_err(|_| USAGE.to_owned())?;
     options.target = if all {
+        if options.private_root.is_some() {
+            return Err(format!(
+                "--private-root works with one pack directory, not with --all\n{USAGE}"
+            ));
+        }
         Target::All(path)
     } else {
         Target::Single(path)
@@ -98,7 +114,7 @@ fn reports_for(options: &Options) -> Result<Vec<Report>, String> {
     match &options.target {
         Target::Single(_) => paths
             .iter()
-            .map(|path| read_pack(path, options.public_only))
+            .map(|path| read_pack_with(path, options))
             .collect(),
         Target::All(_) => paths
             .iter()
@@ -167,6 +183,41 @@ fn read_pack(path: &Path, public_only: bool) -> Result<Report, String> {
         validate_static
     };
     validate(path).map_err(|error| format!("cannot read {}: {error}", path.display()))
+}
+
+/// Validates one pack directory, giving the shape rotation rule the private repository's
+/// `retired-values.toml` when `--private-root` is set.
+///
+/// With a private root the rotation rule must run: a file that cannot be read as TOML is a
+/// fault (exit 2), never a quiet skip.
+fn read_pack_with(path: &Path, options: &Options) -> Result<Report, String> {
+    let Some(root) = options
+        .private_root
+        .as_deref()
+        .filter(|_| !options.public_only)
+    else {
+        return read_pack(path, options.public_only);
+    };
+    let file = root.join("retired-values.toml");
+    let text = match std::fs::read_to_string(&file) {
+        Ok(text) => text,
+        // A private repository with no file has no rotation records.
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(error) => return Err(format!("cannot read {}: {error}", file.display())),
+    };
+    let report = validate_static_with_retired(path, Some(&text))
+        .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+    if report
+        .skipped()
+        .iter()
+        .any(|stage| stage == "shape-rotation")
+    {
+        return Err(format!(
+            "{} cannot be read as retired-values.toml records, so the shape rotation rule did not run",
+            file.display()
+        ));
+    }
+    Ok(report)
 }
 
 /// Validates one pack under --all. A tree that carries private-only files is
@@ -308,6 +359,34 @@ mod tests {
     use counterspell_grimoire::runner::RunnerError;
     use serde_json::Value;
     use std::time::Duration;
+
+    #[test]
+    fn all_with_a_private_root_is_refused_instead_of_quietly_ignoring_the_root() {
+        let error = parse(&args(&[
+            "validate",
+            "--all",
+            "packs",
+            "--private-root",
+            "elsewhere",
+        ]))
+        .expect_err("--all cannot honour --private-root");
+        assert!(error.contains("--private-root"), "{error}");
+        assert!(error.contains("--all"), "{error}");
+    }
+
+    #[test]
+    fn a_single_pack_still_takes_a_private_root_and_all_still_parses_alone() {
+        let single = parse(&args(&[
+            "validate",
+            "packs/a",
+            "--private-root",
+            "elsewhere",
+        ]))
+        .expect("single pack with a private root parses");
+        assert_eq!(single.private_root, Some(PathBuf::from("elsewhere")));
+        let all = parse(&args(&["validate", "--all", "packs"])).expect("--all alone parses");
+        assert_eq!(all.target, Target::All(PathBuf::from("packs")));
+    }
 
     /// A runner whose sandbox is down: every call is an infrastructure fault.
     struct DownRunner;

@@ -1,6 +1,6 @@
 # Design: catalogue-quality-overhaul
 
-Status: draft for gate CQO-W0. Companion to `requirements.md` (CQO-1 to CQO-50).
+Status: D1 to D12 approved at gate CQO-W0 (7 Dec 2026). D13 (valid-shape generator, option A) added 11 Dec 2026. Companion to `requirements.md` (CQO-1 to CQO-66).
 
 ## Findings that shape the design
 
@@ -190,3 +190,314 @@ Pack changes wait for Q1 (branch) and Q2 (approval flow for 205 hashes).
 - **Q5 Subtitle in the list view.** Should the subtitle show in the catalogue list and cards, or only on the problem page?
 - **Q6 Solved status across versions.** Keep solved, or reset for behavioural changes? And use a new slug for large redesigns?
 - **Q7 Vault.** `brighton-hq` notes are dated 14 Nov and describe the repo as a skeleton. Agents cannot edit canonical notes. Propose an update via `05-Operations/Agent-Proposals/`?
+
+---
+
+## D13. Delta, 11 Dec 2026: the valid-shape generator (option A)
+
+Covers CQO-51 to CQO-66. Tasks T67 to T89.
+
+### D13.1 The problem in one paragraph
+
+Today a pack's hidden set is its curated cases (`hidden.toml`) plus `hidden_count` generated inputs. The generated inputs come from `CandidateStream` in `crates/engine/src/generate.rs`: first a tiny enumeration that does not depend on the seed, then seeded random values from `generate_value`. Each list in a tuple is drawn on its own from its schema. So three lists meant to form a tree usually do not, a "rotated sorted" list is usually just distinct numbers, and the two ends of an interval are drawn apart. The same stream feeds the import fill (`crates/grimoire/src/sandbox.rs`, used by `crates/catalogue-cli/src/sandbox_fill.rs`), the validator's `GEN-02` check (`crates/grimoire/src/generator.rs`), the judge's ghost hunt (`crates/engine/src/hunt.rs`, schema from `problem_versions.input_schema` through `crates/judge/src/problem_store.rs`) and the benchmark. Shrinking (`crates/engine/src/shrink.rs`) keeps a step only if `Schema::contains` accepts it. Packs whose reference had to answer broken inputs got Notes with step limits and visiting orders, or were blocked (21 packs).
+
+Option A: a pack may declare a shape. Then every one of those paths makes and accepts only inputs that follow it.
+
+### D13.2 Where it lives
+
+- **Engine (`counterspell-engine`).** A new module `crates/engine/src/shape/` with one file per shape family (`tree.rs`, `graph.rs`, `linked.rs`, `sequence.rs` for rotated, mountain, intervals, events, counts and segments). It holds:
+  - `Shape`, a serde enum for the declaration (D13.3);
+  - `Shape::check_definition(&Schema)`, which says whether the declaration fits the schema;
+  - `Shape::accepts(&Value)`, the shape check;
+  - `Shape::build(&Schema, &mut SplitMix64, cap)`, the builder for one random valid input;
+  - `Shape::edge_inputs(&Schema)`, the fixed list of small and extreme inputs (CQO-56);
+  - `Shape::shrink_moves(&Value)`, smaller inputs that still follow the shape (CQO-59).
+- **Schema.** `Schema` gains one variant, `Shaped { base: Box<Schema>, shape: Shape }`, stored as JSON `{"type": "shaped", "base": {...}, "shape": {...}}`. `contains` on it means "the base accepts it and `shape.accepts` it". Because every path above already calls `contains` or builds a `CandidateStream` from a `Schema`, this one variant makes the hunt, shrink, fill, `GEN-02` and the benchmark all respect the shape. Old schemas parse exactly as before (CQO-51).
+- **Stream.** `CandidateStream::new` with a `Shaped` schema uses `edge_inputs` in place of the odometer enumeration, then `build` in place of `generate_value`. Everything else (known ghosts first, then samples, de-duplication, the duplicate stop, the growing length cap, `timeout_target`) stays. The unshaped path is not touched.
+- **Generator version.** Shaped packs record generator version `shape-1` in `hidden_generation.generator_version`. Unshaped packs keep `gen-1` (`crates/engine/src/lib.rs`). A later change to any builder bumps `shape-1` to `shape-2`.
+- **Declaration file.** The `[shape]` table goes in the private `generator.toml`, next to `seed` and `hidden_count` (Brighton's brief). `GeneratorFile` in `crates/catalogue-cli/src/load.rs` and `Generator` in `crates/grimoire/src/meta.rs` use `deny_unknown_fields`, so both gain an optional `shape` field.
+- **Import.** When a pack has a shape, the importer stores `Shaped { base: meta.input_schema, shape }` in `problem_versions.input_schema`. That column is already `jsonb`, so no migration is needed (confirm in T73). The seed is never stored there.
+- **MCP.** `find_ghost_input` and `shrink_input` in `crates/mcp/` build the same `Shaped` schema from the pack folders.
+
+Why not put the shape in the public `meta.toml`? The shape is not secret: the statement will say it in words. But the brief puts it in `generator.toml`, and that keeps every generator setting in one private file. The cost: public-only CI (`--public`) cannot run `SHP-03` (samples follow the shape). The assembled-pack validation in every batch gate runs it. If Brighton later prefers the public file, the declaration moves without changing its format.
+
+### D13.3 Declaration format
+
+Parameters are named by position in the tuple (`0` is the first parameter), the same order as `[[params]]`. The schema still sets every length and value range. The shape adds only structure. Every example below uses invented numbers and no seed.
+
+Binary tree (`ember-diameter`; `shared-ancestor` adds the two node parameters):
+
+```toml
+[shape]
+kind = "binary_tree"
+vals = 0
+left = 1
+right = 2
+min_nodes = 0          # optional; default is the schema's min_len
+node_params = [3, 4]   # optional; integer parameters that are always a node index of the tree
+```
+
+Rooted tree as a parent list:
+
+```toml
+[shape]
+kind = "rooted_tree"
+parent = 0             # parent[0] = -1; every other parent chain reaches 0
+```
+
+Simple undirected graph and DAG:
+
+```toml
+[shape]
+kind = "simple_graph"  # or "dag"
+n = 2                  # the node-count parameter
+edges = 0              # a two-column matrix parameter
+connected = false      # optional; true asks for one connected graph when n >= 1
+```
+
+Edge list with positive costs (`chain-toll`):
+
+```toml
+[shape]
+kind = "weighted_edges"
+n = 2
+edges = 0
+costs = 1              # same length as edges; every cost >= 1 (and inside the schema range)
+self_loops = false
+parallel = true        # repeated edges allowed, each with its own cost
+```
+
+Rotated sorted distinct list (`rotated-pantry`, `valley-low`):
+
+```toml
+[shape]
+kind = "rotated_sorted"
+list = 0
+target = 1             # optional; an integer parameter drawn half from the list, half absent
+```
+
+Interval list (`rush-slots`, `relay-gap`):
+
+```toml
+[shape]
+kind = "intervals"
+rows = 0               # each row [start, end] with start <= end
+```
+
+Linked list (`loop-entry`, `loop-flag`, `nth-tail`, `tail-mark`, `shared-link`):
+
+```toml
+[shape]
+kind = "linked_list"
+next = 1
+values = 0             # optional; a list of the same length
+head = 0               # a fixed index, or a parameter number with head_param
+end = "terminates"     # "terminates", "one_cycle" or "either"
+stray_cells = false    # false: every cell is on the walk (or the second walk)
+second_head_param = 2  # optional; shared-link only. Both walks end; they may join and share a tail
+```
+
+Mountain list (`peak-torch`):
+
+```toml
+[shape]
+kind = "mountain"
+list = 0
+top_at_ends = true     # true lets the top be the first or last position (one side empty)
+```
+
+Ordered event list (`rate-gate`):
+
+```toml
+[shape]
+kind = "ordered_rows"
+rows = 0
+key_column = 0         # this column never decreases from one row to the next
+```
+
+Count limited by a list's length (`even-offering`):
+
+```toml
+[shape]
+kind = "count_within"
+list = 0
+count = 1              # 1 <= count <= len(list)
+```
+
+Segmented list (`lock-order`):
+
+```toml
+[shape]
+kind = "segments"
+lengths = 1            # each length inside that parameter's schema range
+flat = 0               # len(flat) == sum(lengths), and still inside flat's max_len
+```
+
+A pack can declare only one `[shape]` table. None of the 21 blocked packs needs two.
+
+### D13.4 Valid by construction, and still varied
+
+Each builder draws only from the pack's `SplitMix64`, in a fixed order, so the result is reproducible (CQO-54). The length cap grows with the draw count, as it does today, so early inputs are small.
+
+| Shape | How the builder makes it | Where the variety comes from |
+|---|---|---|
+| `binary_tree` | Pick a node count inside the schema. Node `0` is the root. For each next node, pick a parent among the nodes placed so far that still has a free child slot, and pick which slot. Then shuffle the indexes of every node except `0` and rewrite the links. Values come from the `vals` range. | Parent choice, left or right, the shuffle, the values. A mode draw (random, left chain, right chain, zigzag, full) runs first. |
+| `rooted_tree` | Same, with no two-child limit, written as a parent list. | Parent choice, shuffle, star and chain modes. |
+| `simple_graph` | Pick `n`, then pick distinct unordered pairs without repeats until the edge count (inside the row range) is reached. For `connected`, first build a random tree on all nodes. | `n`, edge count, which pairs, node shuffle. |
+| `dag` | Pick a hidden random order of the nodes; every edge goes from earlier to later in that order. | Order, edge count, pairs. |
+| `weighted_edges` | As `simple_graph` (with the declared loop and repeat rules), then one cost per edge from `max(1, schema min)` to the schema max. | Costs, repeats, ties between costs (small cost ranges on purpose some of the time). |
+| `rotated_sorted` | Draw distinct values, sort them, rotate by a random amount from `0` to length minus one. | Values, rotation amount, target present or absent. |
+| `intervals` | For each row, draw two values and put the smaller first. | Values, equal starts and ends, nested and touching rows. |
+| `linked_list` | Pick the cells on the walk and their order. For `terminates`, the last cell links to `-1`. For `one_cycle`, the last cell links back to a random earlier cell on the walk (itself allowed). For a second head, build a second walk that ends at `-1` or joins the first walk's tail. | Walk order, cycle start, join point, values. |
+| `mountain` | Pick the top position, then strictly rising values before it and strictly falling values after it, inside the schema range. A length that cannot fit the range is not drawn. | Top position, step sizes. |
+| `ordered_rows` | Draw the rows, then sort them by the key column (ties keep draw order). | Values, ties in the key column. |
+| `count_within` | Draw the list, then a count from `1` to its length (and inside the count's schema range). | List, count. |
+| `segments` | Draw segment lengths until their sum would pass the flat list's `max_len`, then draw the flat list with that exact length. | Number of segments, lengths, values. |
+
+`edge_inputs` gives, for each shape, the size `0` input when the schema allows it, the size `1` input, then the extreme shapes named in CQO-56 at a small size. These replace the seed-free enumeration for shaped packs. As today, after a rotation record the fill skips this seed-free prefix and draws the generated cases from the seeded tail only.
+
+### D13.5 Seeds and reproducibility
+
+- One seed per pack version, in the private `generator.toml`. Migration gives each pack a new seed (CQO-61). It is chosen by the operator and never printed, logged or committed to the public repo.
+- The hidden set is made at import (the fill). The same pack files give the same hidden set on every run.
+- The ghost hunt seed stays `hash(problem, code_sha256, lang, engine_version)`. It now draws from the shaped stream, so ghosts are valid inputs.
+- Engine tests check, for each shape: the same seed gives the same first 50 inputs; two seeds give different streams; 2000 inputs over random seeds all pass `contains`; the first inputs include sizes `0` and `1` where allowed; `shrink_moves` never returns an invalid input and each one is smaller by the size measure.
+
+### D13.6 Validator codes
+
+New codes in `crates/grimoire/src/codes.rs` (module `crates/grimoire/src/shape.rs`), added to `ALL` and the uniqueness test. All are errors. All need the private half, so public-only mode skips them with a note, as it does for `REF-01`.
+
+| Code | Fails when | Pointer |
+|---|---|---|
+| `SHP-01` | The `[shape]` table does not parse, names an unknown kind, names a parameter number that does not exist, or names a parameter of the wrong type (for example `vals` on an `int`). | `generator.toml` `/shape/<field>` |
+| `SHP-02` | The shape cannot fit the schema: `Shape::check_definition` refuses (for example child indexes cannot reach the last node, a cost range with max below `1`, a mountain longer than the value range allows, a `count_within` range that excludes `1`). | `generator.toml` `/shape` |
+| `SHP-03` | A public sample input does not follow the shape. | `meta.toml` `/samples/<i>/input` |
+| `SHP-04` | A curated hidden case input does not follow the shape. The message names the index only, never the value. | `hidden.toml` `/case/<i>/input` |
+| `SHP-05` | A known-ghost input does not follow the shape. | `known_ghosts.toml` `/ghost/<i>/input` |
+| `SHP-06` | The pack has a shape but `retired-values.toml` has no `[[rotated]]` record for this slug and `pack_version`. This makes "shape on, same version, old seed" impossible to import by accident (CQO-61). | `generator.toml` `/shape` |
+
+`GEN-02` stays and already runs on the `Shaped` schema, so "the first 200 inputs are valid and distinct" covers the builders too. Fixture tests for each code use invented packs.
+
+### D13.7 Ghosts, incorrect programs and fixtures
+
+- Known ghosts are tried first in the hunt, and `CandidateStream::new` skips any that fail `contains`. A ghost on a broken input would be skipped silently, so `SHP-05` makes it a validator error instead.
+- An `incorrect/` program whose only failure was on broken input no longer teaches anything. Replace it with a realistic beginner mistake on valid input (CQO-28), with a new hand-checked ghost and explanation (`KNG-04` wording rules apply).
+- `fixtures/` (the four-language outputs that `sbx_pack_props` checks) are recorded from samples and generated inputs, so they are recorded again after the seed changes.
+- Bench inputs come from the same stream, so they are valid too. A shaped pack with a `bench` table must still reach its large sizes; `T69` to `T71` test that each builder can fill a declared bench size.
+
+### D13.8 Steps for each migrated pack
+
+Done in the pack's group task (T76 to T86), one pack at a time, private and public commits by path:
+
+1. **Tracker first.** Record the plan: shape, contract change, class `behavioural`, expected verdict effect.
+2. **Shape.** Add `[shape]` and a new seed to the private `generator.toml`. Check `SHP-01`, `SHP-02`.
+3. **Statement.** Rewrite `problem.md` in the beginner voice (7 Dec 22:15 decision). Say the input is always valid, in plain words. Remove broken-input Notes, step limits, visiting orders and "a missing entry means..." rules. Put the size limits in Constraints so they match the schema (`STM-06`).
+4. **Samples.** Every sample follows the shape (`SHP-03`), with a one-line plain `explanation`. Fix any wrong example (for example `ember-diameter`'s unfinished second example).
+5. **Reference.** Simplify where the old code only handled broken input. Its answers on valid inputs must not change, unless they were wrong (CQO-20).
+6. **Oracle.** Write or update `oracle/solution.py` from the definition (D9) and compare it with the reference on samples, curated cases and 300 shaped inputs in the sandbox.
+7. **Hidden refresh.** Replace every curated case that breaks the shape, and any case equal to a sample, with a new hand-derived valid case. Keep the count. Expected values are worked out by hand and only confirmed in the sandbox.
+8. **Retirement.** Add the old values' hashes to `retired-values.toml` and a `[[rotated]]` record for the new version (`SHP-06`).
+9. **Ghosts.** Fix or replace ghosts and `incorrect/` programs (D13.7).
+10. **Hints.** Remove rungs about broken input. Run `scripts/pack-hint-leak-check.py`.
+11. **Version.** Bump `pack_version` by one from the version now in production.
+12. **Gates.** Assembled validation with `--deny-warnings`, the sandbox fill, the four-language fixture gate with `SBX_CURATED=1`, `pack-secret-scan.sh`, then `pack-report-stamp.sh` for `validator` and `sandbox` (and `oracle` once T51 exists).
+13. **Re-review.** A separate read-only `pack-review` session on the new hash (T87). A behavioural change gets the second independent review (CQO-38).
+14. **Re-approval and import.** Brighton runs `scripts/pack-approve-batch.sh` for the batch and imports (T89). Agents never write approval records or import.
+
+The judge and importer that understand `Shaped` must be deployed before any shaped pack is imported. The judge must not read a `shaped` schema it cannot parse (T89 checks the order).
+
+### D13.9 The 21 blocked packs
+
+"Verdict change" means: could a solution that the old version accepted be judged differently by the new version? Stored results are never re-judged (CQO-43). For every generator-fixed pack, a solution that is correct on valid inputs still passes. The usual effect is the other way: solutions that followed the written contract but failed on broken generated inputs now pass.
+
+| Pack | Current blocker (tracker) | Proposed fix | Shape | Contract and statement change | Verdict change | Task |
+|---|---|---|---|---|---|---|
+| `ember-diameter` | Generated hidden cases are not valid trees; reference behaviour on them has no short rule. | Confirmed. Opt in. Also fix the wrong, unfinished second example. | `binary_tree` | "The lists always form one binary tree rooted at `0`." Remove unreached-cell and bad-index rules and "never loops back". | Pass to fail: no for correct solutions. Fail to pass: likely. | T76 |
+| `shared-ancestor` | Same as ember-diameter; answer on loops depends on step limits `4n+8` and `n+4`. | Confirmed. Opt in; `a` and `b` are always nodes of the tree, so the "`-1` when not a node" rule goes and `min_nodes = 1`. | `binary_tree` with `node_params` | Tree always valid; `a` and `b` always node indexes. Remove `-1` output case. | Pass to fail: no. A solution that returned `-1` for bad `a`/`b` is no longer tested on it. | T76 |
+| `rotated-pantry` | Generated lists are not rotations; reference answer is the steps of its halving search. | Confirmed. Opt in. | `rotated_sorted` with `target` | "Always a sorted list of distinct numbers rotated by some amount." `target` may be absent (`-1`). | Pass to fail: no. Fail to pass: likely for halving-search solutions. | T78 |
+| `rush-slots` | Spans with `a > b` are generated; the reference's answer is its own greedy method. | Confirmed. Opt in. | `intervals` | `start <= end` always true; no Note about reversed spans. | Pass to fail: no. | T79 |
+| `loop-entry` | Statement forbids out-of-range links; schema allows them and the reference treats an out-of-range exit as a loop. | Confirmed. Opt in, `end = "either"`, `stray_cells = false`. | `linked_list` | Every link is `-1` or a cell index; every cell is on the walk from `0`; the walk ends or enters one cycle. Remove the "loop reachable only through unvisited cells" rule. | Pass to fail: no. | T77 |
+| `loop-flag` | Same as loop-entry. | Confirmed. Same shape. | `linked_list` | Same as loop-entry. | Pass to fail: no. | T77 |
+| `nth-tail` | Schema allows invalid links and cycles; reference can return a value where no tail exists. | Confirmed. Opt in, `end = "terminates"`, with `values`. `n` keeps its range, so "fewer than `n + 1` cells, return `-1`" stays a real case. | `linked_list` | The walk always ends; lists always the same length; remove stray-cell rule. | Pass to fail: no. | T77 |
+| `shared-link` | Schema allows bad heads, bad links and cycles; reference stops at bad indexes or repeats. | Confirmed. Opt in, `end = "terminates"`, `head_param = 1`, `second_head_param = 2`. Walks may share a tail or not. | `linked_list` with two heads | Heads always valid cells; both walks end; no loops. `-1` stays for "never meet". | Pass to fail: no. | T77 |
+| `tail-mark` | Unequal lengths, bad links and cycles allowed; reference caps steps and can return a value without a tail. | Confirmed. Opt in, `end = "terminates"`, with `values`. Empty list still returns `-1`. | `linked_list` | Equal lengths; walk always ends; no step cap. | Pass to fail: no. | T77 |
+| `peak-torch` | Statement promises one strict peak; schema allows flat lists and several peaks. | Confirmed. Opt in. The statement must say whether the top can be at either end; with `min_len = 2` it must, so `top_at_ends = true`. | `mountain` | "Rises strictly to one top, then falls strictly; one side may be empty." | Pass to fail: no. | T80 |
+| `valley-low` | Statement promises a rotation; schema allows any distinct list; the halving search can miss the minimum. | Confirmed. Opt in. | `rotated_sorted` | Always a rotated sorted list. | Pass to fail: no. Fail to pass: likely. | T78 |
+| `rate-gate` | Ticks promised in order; schema allows decreasing ticks and the reference uses negative elapsed time. | Confirmed. Opt in, `key_column = 0`. | `ordered_rows` | "Ticks never decrease" is now always true. Equal ticks stay allowed and need a stated rule if the reference has one. | Pass to fail: no. | T79 |
+| `relay-gap` | Reversed endpoints allowed by the schema; not rejected by the reference. | Confirmed. Opt in. | `intervals` | `start <= end` always true. | Pass to fail: no. | T79 |
+| `even-offering` | More groups than items allowed; reference returns the largest item. | Confirmed. Opt in. | `count_within` | `1 <= parts <= len(offers)` always true. | Pass to fail: no. | T80 |
+| `lock-order` | Task lengths need not cover the tape; reference slices partial tasks and ignores leftovers. | Confirmed. Opt in. The sum of lengths is capped by the tape's `max_len` (24), so the builder draws fewer or shorter tasks. | `segments` | `len(wards) == sum(lens)` always true. Remove truncation and leftover rules. | Pass to fail: no. | T80 |
+| `chain-toll` | Zero costs make "number of cheapest routes" ill-defined; reference counts across zero-cost edges and self-edges. | Opt in with costs `>= 1`, ends in `0` to `n - 1`, one cost per edge, repeated edges kept (each with its own cost), no self-loops. Reference stays a shortest-path count. | `weighted_edges` | Costs always at least `1`; `len(weights) == len(edges)`; every end is a node. Remove "extra entries ignored". | Pass to fail: no for solutions correct on positive costs. Solutions that only matched the old zero-cost counting were tested on cases that no longer exist. Fail to pass: likely for standard shortest-path counting. | T81 |
+| `ember-split` | Mixed zero and positive values: the reference can stop early and its count can differ from the stated rule. | **Decided 11 Dec 2026 (Brighton): option B.** Keep zeros; fix the reference to count exactly. | None (no shape, no schema change) | A plain rule for zeros; exact-count reference; oracle by full enumeration; mixed-zero hand-derived cases. See D13.10. | **Yes:** expected values change on inputs that mix zeros and positive values, so a solution that matched the old reference can now fail. List for a re-solve notice. | T83 |
+| `rune-gap` | Reference enumerates both choices per item; 30 zeros is exponential. | **Decided 11 Dec 2026 (Brighton): lower the input limit** so the current method stays inside `limits.time_ms` at the largest input and no existing verdict changes. A bounded counting reference (D13.11) is optional, not required. | Not a generator fix | Plain-voice rewrite. Constraints state the lower limit. Add a largest-size hidden case. | No for a solution that was accepted (every valid input is still valid and keeps its expected value). Inputs between the new and old limit are no longer tested. | T84 |
+| `summon-rite` | Reference enumerates choices with no bound better than exponential for an unreachable target. | **Decided 11 Dec 2026 (Brighton): lower the input limit**, as rune-gap. A bounded sum-reachability reference (D13.11) is optional. | Not a generator fix | As rune-gap. | No, as rune-gap. | T84 |
+| `diagonal-total` | `BLOCKED-test-retirement`: a proposed bump met an already retired case. | Not a generator fix. See D13.12: the published version is consistent; only the editorial update is stuck. | Not a generator fix | Editorial only (plain voice). | No. | T85 |
+| `longest-run-length` | Same as diagonal-total. | Same as diagonal-total. | Not a generator fix | Editorial only. | No. | T85 |
+
+All 15 contract-mismatch and generator packs named in the brief are confirmed after reading their public statement and schema. None is rejected. Two notes: `peak-torch` needs the "top at an end" rule written down, and `lock-order` needs the builder to respect the tape's maximum length.
+
+### D13.10 ember-split: options for Brighton
+
+The statement counts two-way splits of the list into two non-empty sides with equal totals, where positions are what is split (two splits that put the same positions on one side are the same split). The schema allows values of `0`. With a mix of zeros and positive values, the reference can stop before it has placed later zeros, so its count can be lower than the stated rule gives.
+
+- **A1. No zeros at all.** Change the schema minimum from `0` to `1`. No shape is needed. Statement: "every value is at least 1". Reference unchanged on the remaining inputs. Smallest change, but loses the zero edge case, which is a real teaching point.
+- **A2. Allow zeros only when every value is zero.** Needs a one-off shape rule. Awkward to explain and odd to a beginner. Not recommended.
+- **B. Keep zeros and fix the reference.** Write the rule plainly ("each position goes to one side; a zero still counts as a position, so it doubles the number of splits") and change the reference to count it exactly (with at most 16 values, checking every way to assign positions is cheap). Expected values on mixed-zero inputs change, so solutions that matched the old reference can fail.
+
+**Decided 11 Dec 2026 (Brighton): option B.** The rule is easy to state, the zero case teaches something, and the current behaviour is wrong against the statement, which the 7 Dec rule says to correct on the same slug. T83 does the migration: a version bump, a new seed, retired values, a `[[rotated]]` record, and a re-solve note for the packs list (CQO-65), because expected values change on inputs that mix zeros and positive values. A1 and A2 are not taken.
+
+### D13.11 rune-gap and summon-rite: bounded references
+
+- **rune-gap** (count the subsets whose total is at most `cap`): keep a table `ways[s]` = number of subsets seen so far with total `s`, for `s` from `0` to `cap` (at most 60). For each value `v`, go through `s` from high to low and add `ways[s - v]` to `ways[s]`. A zero value doubles every entry. The answer is the sum of the table. Work is length times `cap` (at most 30 by 61 steps).
+- **summon-rite** (does some subset sum to `target`): keep the set of reachable totals. Totals stay between `-600` and `600`, so the set has at most 1201 entries. For each value, add `t + v` for every reachable `t`. The answer is whether `target` is in the set.
+- **Judge revalidation for both:** after the limit is lowered, time the reference on the largest allowed inputs (all zeros for rune-gap; an unreachable target for summon-rite) in the sandbox under `limits.time_ms`; add one curated hand-derived hidden case at the largest size; rerun SBX-02 on the generated set, SBX-03 on every ghost and the four-language fixture gate.
+- **Verdict impact (decided 11 Dec 2026, Brighton).** Lower the input limit so that no existing verdict changes: pick the largest length at which the current method, and a plain brute-force solution (`2^n` choices), still finish inside `limits.time_ms` (the design pass suggested about 20 values; T84 chooses the number by timing in the sandbox and writes it into the schema, Constraints and tracker). The bounded methods above are then optional, not required. A solution accepted on the old version is still accepted. The 30-value assumption in the first draft is withdrawn.
+
+### D13.12 diagonal-total and longest-run-length
+
+Read-only check on 11 Dec 2026:
+
+- Public `meta.toml`: `pack_version` 6 and 7. No public change to either pack since the commit their approvals name.
+- Private approval records: Brighton approved version 6 and version 7 on 22 Nov 2026. The private files of both packs are the same on `main` and on `fix/catalogue-quality-overhaul`.
+- `retired-values.toml`: both slugs have retired values (14 and 17) and a `[[rotated]]` record for exactly versions 6 and 7.
+
+So the published versions are consistent and approved. The tracker's `blocked` status is stale as a description of the pack. What is really stuck is the Batch 17 editorial rewrite. The most likely cause (read from the code, not yet run): bumping to versions 7 and 8 without a rotation record for the new version brings back the seed-free enumerated prefix, which includes retired values. The importer refuses that (`retired_hidden_value` or `rotation_missing`). The fix is the one already used for `count-pairs` in Batch 10: add a `[[rotated]]` record for the new version (Brighton approved the rotation mechanism on 7 Dec). Then the fill draws from the seeded tail only. T85 does this and corrects the two tracker rows.
+
+### D13.13 The five tree packs already corrected with broken-input wording
+
+`canopy-height`, `glow-sum`, `leaf-lanterns`, `lone-branches` and `mirror-bough` are at `pack_version` 2, approved on 8 Dec and in production. Each opts in later (T86), one pack at a time, with the D13.8 steps:
+
+- Add `kind = "binary_tree"` (`vals = 0`, `left = 1`, `right = 2`) and a new seed. Bump to version 3. Add the `[[rotated]]` record and retire every replaced curated value.
+- Statement: one Input sentence, "the three lists always have the same length and form one binary tree rooted at `0`; `-1` means no child". Remove these Notes: unreachable positions, out-of-range child index, shorter `left` or `right`, and "reached more than once or loops back".
+- Pack by pack:
+  - `canopy-height`: remove the right-before-left depth-first method; height is the plain node count of the longest root-to-leaf path. Keep "count nodes, not edges".
+  - `glow-sum`: remove "add each node once". The answer is the sum of all values.
+  - `leaf-lanterns`: remove "a node whose only links are bad is a leaf". A leaf has two `-1` children.
+  - `lone-branches`: keep the plain definition of exactly one child; remove the rest.
+  - `mirror-bough`: remove the seven-step method, including "return `1` after `8 * len(vals) + 17` steps". State the mirror rule plainly and keep "`[]` returns `1`" if the samples show it.
+- References may drop their visited sets and step caps. Answers on valid trees must stay the same.
+- Verdict change: no pass to fail for solutions correct on valid trees.
+
+Other corrected packs whose Notes describe broken input (for example `kindred-path`, `bst-ward`, `merge-glow`, `chain-length`, `reorder-embers`, `reverse-order`, `ring-width`, the span packs and the graph packs that ignore bad edges) can opt in the same way. They are not part of this delta. T86's report lists them as candidates for Brighton.
+
+### D13.14 Risks
+
+| Risk | Mitigation |
+|---|---|
+| A builder has a bug and makes an invalid input. | `contains` checks every candidate; engine property tests run 2000 inputs per shape; `GEN-02` checks 200 per pack. |
+| Shrinking stalls because most element moves break the shape. | Shape-specific `shrink_moves`; a test that a large failing tree shrinks to a small one in the budget. |
+| An old judge reads a `shaped` schema. | Deploy the judge and importer first; T89 checks the deployed version before import. Unshaped rows are unchanged. |
+| The shaped stream is too small for `hidden_count` (tiny schemas). | `hidden_count_shortfall` already refuses the import. Lower that pack's `hidden_count` and record why in the tracker. |
+| Public CI cannot check samples against the shape. | Assembled validation in every batch gate; see D13.2. |
+| A behaviour change hides in a "simplified" reference. | The oracle check and a reference-before-and-after run on 300 shaped inputs must agree. |
+| Seeds or hidden values leak into docs. | Examples use invented values and no seed; `pack-secret-scan.sh` on every changed public file. |
+| Re-solve noise for learners. | Only `ember-split` (option B) can turn a pass into a fail; T64's compatibility report lists it. `rune-gap` and `summon-rite` lower their input limit, so no accepted solution changes verdict. |
+
+### D13.15 Out of scope
+
+- Changing the four schema types or adding new parameter types.
+- Turning the shape on for any pack not named in D13.9 or D13.13.
+- Re-judging stored submissions.
+- Writing approval records, importing to production, deploying.
+- Weighted trees, grids with walls as a shape, string shapes, more than one shape per pack.
+- Moving the declaration to public `meta.toml` (possible later; D13.2).

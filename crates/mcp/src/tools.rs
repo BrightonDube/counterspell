@@ -96,7 +96,7 @@ fn program_from(pack_dir: &Path, root: &Path, program: &str) -> Result<Vec<u8>, 
 fn check_input(context: &PackContext, input: &Value, root: &Path) -> Result<(), ToolError> {
     context
         .meta
-        .input_schema
+        .effective_schema()
         .contains(input)
         .map_err(|violation| {
             ToolError::new(
@@ -595,15 +595,14 @@ fn shrink_input_inner(
         )
     };
     let mut now = move || started.elapsed();
-    let outcome = counterspell_engine::shrink::Driver::new(
-        &context.meta.input_schema,
-        &mut evaluate,
-        &mut keeps,
-    )
-    .eval_limit(limit)
-    .deadline(&mut now, wall)
-    .run(args.input.clone(), args.max_evals)
-    .map_err(|error| ToolError::new(ErrorCategory::SandboxInfrastructure, error.message(), root))?;
+    let schema = context.meta.effective_schema();
+    let outcome = counterspell_engine::shrink::Driver::new(&schema, &mut evaluate, &mut keeps)
+        .eval_limit(limit)
+        .deadline(&mut now, wall)
+        .run(args.input.clone(), args.max_evals)
+        .map_err(|error| {
+            ToolError::new(ErrorCategory::SandboxInfrastructure, error.message(), root)
+        })?;
     Ok(json!({
         "value": outcome.shrink.value,
         "report": serde_json::to_value(&outcome.shrink.report).unwrap_or(Value::Null),
@@ -930,6 +929,54 @@ explanation = "min() on an empty list raises."
         };
         let error = fit_complexity(&repo_root(), &args).expect_err("refused");
         assert_eq!(error.category, ErrorCategory::InvalidRequest);
+    }
+
+    #[test]
+    fn a_shape_in_generator_toml_makes_the_tools_refuse_inputs_that_break_it() {
+        let root = pack_root();
+        let pack = root.path().join("packs/count-pairs");
+        fs::write(
+            pack.join("generator.toml"),
+            "seed = 41\nhidden_count = 5\n\n[shape]\nkind = \"rotated_sorted\"\nlist = 0\n",
+        )
+        .expect("write shaped generator settings");
+        let context = crate::judge_adapter::load_pack_with(&pack, Some(&pack), root.path())
+            .expect("pack loads");
+        assert!(matches!(
+            context.meta.effective_schema(),
+            counterspell_engine::Schema::Shaped { .. }
+        ));
+        check_input(&context, &json!([[3, 4, 1, 2], 4]), root.path())
+            .expect("a rotated list passes");
+        let error = check_input(&context, &json!([[3, 1, 4, 2], 4]), root.path())
+            .expect_err("an unrotated list is refused");
+        assert_eq!(error.category, ErrorCategory::InvalidRequest);
+        let request = context.hunt_request(b"def f(): pass", "sha256:test");
+        assert!(matches!(
+            request.schema,
+            counterspell_engine::Schema::Shaped { .. }
+        ));
+    }
+
+    #[test]
+    fn a_generator_toml_with_a_broken_shape_table_is_refused_not_ignored() {
+        let root = pack_root();
+        let pack = root.path().join("packs/count-pairs");
+        fs::write(
+            pack.join("generator.toml"),
+            "seed = 41\nhidden_count = 5\n\n[shape]\nkind = \"hexagon\"\nlist = 0\n",
+        )
+        .expect("write broken generator settings");
+        let Err(error) = crate::judge_adapter::load_pack_with(&pack, Some(&pack), root.path())
+        else {
+            panic!("a pack whose shape table does not parse must not load as a plain pack");
+        };
+        assert_eq!(error.category, ErrorCategory::InvalidRequest);
+        assert!(
+            error.message.contains("generator.toml"),
+            "{}",
+            error.message
+        );
     }
 
     #[test]

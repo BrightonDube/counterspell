@@ -1,6 +1,6 @@
 # Requirements: catalogue-quality-overhaul
 
-Status: **draft, awaiting Brighton's approval at gate CQO-W0.** Written 6 Dec 2026 after a read-only discovery pass. Nothing in this spec has been committed, pushed or imported. Pack content changes need a branch decision first (design open question Q1).
+Status: CQO-1 to CQO-50 approved at gate CQO-W0 (7 Dec 2026). CQO-51 to CQO-66 (section K, valid-shape generator) added 11 Dec 2026 after Brighton's option A decision; implementation waits for task T67's review. Original status line: **draft, awaiting Brighton's approval at gate CQO-W0.** Written 6 Dec 2026 after a read-only discovery pass. Nothing in this spec has been committed, pushed or imported. Pack content changes need a branch decision first (design open question Q1).
 
 ## Introduction
 
@@ -22,7 +22,7 @@ Sources: `docs/requirements.md` (PCK-1 to PCK-3, VAL-5), `docs/system-design.md`
 ### Out of scope
 
 - Setting `status = "published"`, writing or editing `approval.toml`, importing into Postgres, and deploying. These stay human gates (PIP-1, PIP-28).
-- New launch languages, new parameter types, graph or tree schema types, floating-point returns. Where a pack needs one, the pack is redesigned instead (CQO-34).
+- New launch languages, new parameter types, graph or tree schema types, floating-point returns. Where a pack needs one, the pack is redesigned instead (CQO-34). Since 11 Dec 2026 the opt-in valid-shape generator (section K) adds shape rules on top of the existing four schema types. It does not add a new parameter type: trees, graphs and linked lists are still integer lists.
 - Visual redesign of the approved workspace. Only the duplicated and dropped content is fixed.
 - Deleting published problems.
 
@@ -117,3 +117,41 @@ Sources: `docs/requirements.md` (PCK-1 to PCK-3, VAL-5), `docs/system-design.md`
 48. **CQO-48** THE SYSTEM SHALL end every Rust task with a short Rust lesson, and SHALL follow strict TDD with hand-derived expected values.
 49. **CQO-49** THE SYSTEM SHALL publish only sanitised audit results in the public repository. Private audit detail (anything naming a hidden-case index with a reason that reveals content) SHALL stay in the private repository.
 50. **CQO-50** THE SYSTEM SHALL NOT claim completion from a sample, a partial batch or a green build. The final report SHALL give total, audited, corrected, verified and blocked counts that match the tracker.
+
+### K. Valid-shape generator (option A, added 11 Dec 2026)
+
+Brighton chose option A on 8 Dec 2026 and confirmed it on 11 Dec 2026. Some packs describe a tree, a linked list, a rotated sorted list or another structured input, but today the generator draws each list on its own, so most generated hidden inputs are not that structure. Option A adds a second generator that only makes valid inputs. A pack turns it on for itself. Design: section D13. Tasks: T67 to T89.
+
+Words used below:
+- **Shape**: a rule that an input must follow beyond its plain schema, for example "these three lists form one binary tree".
+- **Shaped pack**: a pack whose private `generator.toml` declares a shape.
+- **Shape check**: a function that says whether one input follows the shape.
+
+51. **CQO-51** THE SYSTEM SHALL make the valid-shape generator opt-in per pack. A pack opts in by adding a `[shape]` table to its private `generator.toml`. A pack without that table SHALL get exactly the inputs it gets today, in the same order, from the same seed.
+52. **CQO-52** THE SYSTEM SHALL support these shapes:
+    1. a binary tree given as three lists `vals`, `left`, `right` of equal length, rooted at index `0`, where `-1` means no child, every other child index points at a node in the list, every node except the root has exactly one parent, and every node is reachable from the root;
+    2. a rooted tree given as a parent list, where the root has parent `-1` and every other node's parent chain reaches the root;
+    3. a simple undirected graph given as `n` and an edge list, with both ends of every edge in `0` to `n - 1`, no edge from a node to itself, and no repeated edge;
+    4. a directed graph with no cycles (a DAG) given as `n` and an edge list, with the same end and repeat rules;
+    5. an edge list with a matching cost list of the same length, where every cost is at least `1`;
+    6. a rotated sorted list: a list of distinct numbers sorted in increasing order and then rotated by any amount from `0` to its length minus one;
+    7. an interval list: rows `[start, end]` with `start <= end`;
+    8. a linked list given as a next-index list (and an optional value list of the same length), where every link is `-1` or an index in the list, the walk starts at a declared head, and the pack chooses one of: always ends, always ends in exactly one cycle, or either; with an optional second head whose walk may join the first walk's tail (a shared tail);
+    9. a mountain list: numbers that rise strictly to one highest position and then fall strictly;
+    10. an ordered event list: rows sorted so a declared column never decreases from one row to the next;
+    11. a count limited by a list's length: an integer parameter that is at least `1` and at most the length of a declared list parameter;
+    12. a segmented list: a list of segment lengths, each inside a declared range, and a flat list whose length equals the sum of those lengths.
+53. **CQO-53** THE SYSTEM SHALL check every generated input of a shaped pack with both the plain schema and the shape check. An input that fails either SHALL never become a hidden case, a ghost candidate, a shrink step or a benchmark input.
+54. **CQO-54** THE SYSTEM SHALL make shaped inputs from the pack seed only. The same seed, shape declaration, schema and engine version SHALL give the same inputs in the same order on every machine.
+55. **CQO-55** THE SYSTEM SHALL take the size limits of a shaped input from the pack's schema: list lengths, row counts, value ranges and parameter ranges. The shape declaration SHALL NOT allow a value the schema forbids. When the shape cannot fit inside the schema (for example a tree whose child indexes cannot reach the largest node), the validator SHALL refuse the pack.
+56. **CQO-56** THE SYSTEM SHALL include, early in every shaped stream and before random inputs, the smallest inputs the schema allows (size `0` when allowed, then size `1`) and simple extreme shapes where the shape has them: a chain (each tree node has one child; a linked list with no branching), a star (one centre node joined to all others) for graphs and rooted trees, a rotation by `0` and by length minus one, a mountain whose top is at the first or last allowed position, all intervals equal, all events at one time.
+57. **CQO-57** THE SYSTEM SHALL vary shaped inputs: random parent choices, random relabelling of node indexes (the tree root and linked-list heads stay where the declaration puts them), random rotation amounts, random cycle positions and random values inside the schema ranges.
+58. **CQO-58** THE SYSTEM SHALL carry the shape from the private `generator.toml` into the stored problem version, so the judge's ghost hunt, shrinking and benchmark use the same shape as the import. The seed SHALL stay private and SHALL NOT be stored with the shape.
+59. **CQO-59** THE SYSTEM SHALL shrink a shaped ghost only to smaller inputs that still follow the shape (for example by removing a leaf, shortening a list and renumbering links, or dropping one interval). It SHALL keep the existing rule that each accepted step strictly lowers the size measure.
+60. **CQO-60** THE SYSTEM SHALL check the shape declaration in the validator (design D13.6, codes `SHP-01` to `SHP-06`): the declaration parses and fits the schema, the first 200 shaped inputs are valid and distinct, every public sample, curated hidden case and known-ghost input follows the shape, and a shaped pack carries a rotation record for its version.
+61. **CQO-61** WHEN a pack opts in, THE SYSTEM SHALL bump its `pack_version`, give it a new seed, retire every curated hidden value it replaces in `retired-values.toml`, and add a `[[rotated]]` record for the new version. A pack SHALL NOT turn the shape on or change it at an existing `pack_version`.
+62. **CQO-62** WHEN a pack opts in, its statement SHALL say the input is always valid (for example "the three lists always form one binary tree rooted at `0`"). The Notes that describe behaviour on broken input, step limits and visiting orders SHALL be removed. The reference MAY be simplified. Its answers on valid inputs SHALL stay the same unless the old answer was wrong (CQO-20).
+63. **CQO-63** THE SYSTEM SHALL keep curated hidden cases hand-derived (CQO-26, CQO-29). The new generator only makes the generated part of the hidden set. A curated case that does not follow the shape SHALL be replaced by a new hand-derived valid case, keeping the count.
+64. **CQO-64** THE SYSTEM SHALL keep shape declarations, seeds, hidden inputs and expected values out of every public file, log, report and tracker field (CQO-1). Public docs MAY show a shape declaration only with invented example values and no seed.
+65. **CQO-65** THE SYSTEM SHALL record for every migrated pack whether an answer accepted on the old version could be judged differently on the new one, and list those packs for a re-solve notice (CQO-45). Old submissions and results SHALL NOT be judged again (CQO-43).
+66. **CQO-66** THE SYSTEM SHALL keep a reference whose running time grows exponentially on valid inputs out of the shaped-generator work. Such a pack SHALL get a bounded reference method and a judge check at the largest allowed input before its statement claims that range (rune-gap, summon-rite).
