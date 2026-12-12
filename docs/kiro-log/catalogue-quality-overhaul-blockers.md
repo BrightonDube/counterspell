@@ -288,3 +288,14 @@ Both packs are unchanged.
   - `crates/grimoire/tests/mutations.rs` `each_mutation_reports_exactly_its_expected_codes` replaces text in the `count-pairs` meta (for example `pack_version = 5`) that the T31 editorial change moved to version 6. More edits in the same fixture may be stale. It needs its own fix with a `test-change:` marker; not touched here. **Fixed 11 Dec 2026 in T74a (`d72e8c64`):** the cases no longer quote the published version, hint or example wording; they cut by key or marker (`RemoveLine`, `RemoveFrom`), and every case expects the same codes as before.
   - `crates/mcp/tests/workspace_settings.rs` (two tests) read `.kiro/settings/mcp.json`, which has an uncommitted local change that this run must not touch.
 - **Not run:** the `pg_*` catalogue tests (no throwaway database was started in this run) and the `sbx_*` tests (sandbox daemon). The shaped import path is covered by the pure assemble tests only.
+
+## Review follow-ups from PR #197 (T74b, 11 Dec 2026): not fixed, recorded only
+
+The must-fix review points (stream validity, `min_nodes`, `sorted`/`unique`, overflow and shrink-start safety, curated inputs checked against the shape, the batch path rotation rule, the MCP loader) are fixed in the T74b commits. These six are performance or design points that do not let an invalid input through. Each is still open.
+
+- `crates/engine/src/generate.rs` (`CandidateStream::new`, about line 293): the fixed edge inputs of a shaped schema are all built eagerly when the stream is created, so a huge graph schema builds every prefix up front. Make them lazy.
+- `crates/engine/src/shape/mod.rs` (`accept_rooted_tree`): each node walks its parent chain to the root, which is quadratic in the node count for a deep chain. Mark nodes already known to reach the root and the check becomes linear.
+- `crates/engine/src/shape/mod.rs` (`accept_graph`, connected case): the edge count is not compared with the minimum a connected graph needs before the edge list is walked and allocated.
+- `crates/engine/src/shape/mod.rs` (`has_cycle`): the cycle check builds in-degree and adjacency tables for every node, though only edge endpoints can lie on a cycle. Restrict it to nodes that appear in an edge.
+- `crates/engine/src/shape/reduce.rs` (`shrink_moves`, about line 220): structural shrink proposals are built as a full `Vec` for each call, including every node-removal variant of a large graph, before the loop asks for the first. Yield them lazily.
+- `crates/engine/src/shape/tree.rs` (about lines 99 and 123): `pick_size` returns the schema maximum on its 8% branch, so a normal (non-timeout) tree draw can exceed the cap the stream grows toward. Cap that branch at the stream's length cap when the schema allows it.
