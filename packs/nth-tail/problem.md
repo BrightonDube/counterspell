@@ -13,13 +13,13 @@ Return the mark of the cell `n` places before the tail. Return `-1` if the chain
 
 ## Notes
 - `marks` and `nxt` always have the same length.
-- The walk always starts at cell `0` and always reaches `-1`. It never loops.
+- If the lists are empty there are no cells and no walk. Otherwise the walk starts at cell `0` and always reaches `-1`. It never loops.
 - Every cell in the lists is on the walk.
 - The walk may visit the cells in a different order from their indexes.
 
 ## Examples
 - `nth_tail([5, 7, 9], [1, 2, -1], 0)` returns `9`. The walk is `0, 1, 2`, and cell `2` is the tail.
-- `nth_tail([5, 7, 9], [1, 2, -1], 2)` returns `5`. Two places before the tail is cell `0`.
+- `nth_tail([5, 7, 9], [1, 2, -1], 2)` returns `5`. Two places before the tail is cell `0`, and its mark is `5`.
 - `nth_tail([5, 7, 9], [1, 2, -1], 3)` returns `-1`. The chain has only 3 cells, so there is no cell 3 places before the tail.
 
 ## Constraints

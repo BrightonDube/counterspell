@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Walk a lead pointer `n` steps ahead, then walk both until the lead ends."
+text = "Think of two markers moving along the chain. What happens if one starts further along than the other?"
 
 [[hint]]
 rung = 2
-text = "When the lead hits `-1`, the trailing pointer sits `n` before the tail."
+text = "Move the first marker (the lead) `n + 1` cells forward from cell `0`. Then move both markers one cell at a time until the lead goes past the tail and reaches `-1`. The second marker is on the cell you want."
 
 [[hint]]
 rung = 3
-text = "```\nlead = trail = 0\nfor _ in range(n):\n    if lead == -1: return -1\n```"
+text = "```\nlead = trail = 0\nrepeat n + 1 times: if lead == -1, return -1; otherwise lead = nxt[lead]\nwhile lead != -1: lead = nxt[lead], trail = nxt[trail]; then return marks[trail]\n```"
 
 [[hint]]
 rung = 4
-text = "Then `while lead != -1: lead = nxt[lead]; trail = nxt[trail]` and answer `marks[trail]` — seeding the walks at 0 or -1 when empty."
+text = "If your answer is one cell too close to the tail, check that the lead moved `n + 1` steps, not `n`. If the lists are empty, return `-1` before you read cell `0`."
