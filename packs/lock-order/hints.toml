@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Slice the tape into rows by lens — every ordered pair inside one row is a direction claim."
+text = "Start with one task. Which pairs of different locks does it use in a fixed order?"
 
 [[hint]]
 rung = 2
-text = "A conflict needs the same two wards in opposite orders across any two rows."
+text = "Take two different locks `a` and `b`. If any task uses `a` before `b`, then no task may use `b` before `a`. The two tasks can be the same task."
 
 [[hint]]
 rung = 3
-text = "```\nseen = set(); at = 0\nfor L in lens: row = wards[at:at+L]; at += L\n  for i < j: conflict if (row[j], row[i]) in seen; else seen.add\n```"
+text = "```\ncut wards into tasks using lens\nfor each task, for every position i before a later position j, with different locks a and b:\n    if (b, a) was recorded, return 0; otherwise record (a, b)\n```"
 
 [[hint]]
 rung = 4
-text = "Return 1 when all claims agree."
+text = "If you answer 1 when it should be 0, check pairs that are not next to each other. If you answer 0 when it should be 1, check that you skip a pair of equal locks."
