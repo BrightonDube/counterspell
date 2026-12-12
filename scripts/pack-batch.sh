@@ -38,7 +38,7 @@ for slug in "$@"; do
 
   echo "--- $slug: static stages S0-S9" | tee -a "$LOG"
   if bash "$script_dir/pack-assemble.sh" "$slug" "$PWD" "$private_root" > "$scratch/stage.log" 2>&1 &&
-    counterspell-grimoire validate "$PACK_ASSEMBLY_ROOT/$slug" --deny-warnings >> "$scratch/stage.log" 2>&1; then
+    counterspell-grimoire validate "$PACK_ASSEMBLY_ROOT/$slug" --deny-warnings --private-root "$private_root" >> "$scratch/stage.log" 2>&1; then
     cat > "$state" <<TOML
 slug = "$slug"
 stage = "S10"

@@ -137,12 +137,14 @@ fn reference_pointer(shape: &Shape, message: &str) -> String {
 
 /// `SHP-03`, `SHP-04` and `SHP-05`: every authored input follows the shape.
 fn check_inputs(shape: &Shape, meta: &Meta, pack: &Pack, report: &mut Report) {
-    // An input the plain schema already refuses is left to its own code (SMP-02, KNG-02).
+    // Every authored input is checked against the shape, even one the plain schema also
+    // refuses (a range or length break is a separate fact). Only an input whose JSON types
+    // are wrong is left to its own code (SMP-02, KNG-02), because the shape cannot read it.
     let breaks_shape =
-        |input: &Value| meta.input_schema.contains(input).is_ok() && shape.accepts(input).is_err();
+        |input: &Value| shape_can_read(&meta.input_schema, input) && shape.accepts(input).is_err();
     for (index, sample) in meta.samples.iter().enumerate() {
         if let Err(reason) = shape.accepts(&sample.input) {
-            if meta.input_schema.contains(&sample.input).is_ok() {
+            if shape_can_read(&meta.input_schema, &sample.input) {
                 report.push(Diagnostic::new(
                     codes::SHP_03,
                     "meta.toml",
@@ -177,6 +179,18 @@ fn check_inputs(shape: &Shape, meta: &Meta, pack: &Pack, report: &mut Report) {
             ));
         }
     }
+}
+
+/// Whether the shape can read `input`: the plain schema accepts it, or refuses it only for a
+/// range, length or ordering reason. A wrong JSON type or tuple arity cannot be read.
+fn shape_can_read(schema: &counterspell_engine::Schema, input: &Value) -> bool {
+    schema.contains(input).map_or_else(
+        |violation| {
+            !(violation.reason.starts_with("expected ")
+                || violation.reason == "tuple has the wrong arity")
+        },
+        |()| true,
+    )
 }
 
 /// `SHP-06`: a shaped pack needs a rotation record for its slug and version.
@@ -480,6 +494,38 @@ mod tests {
         // A hidden input with a target of 999 breaks the schema, not only the shape.
         let meta = meta_with(&shaped_generator(SHAPE), &shaped_meta_text());
         let hidden = "[[case]]\ninput = [[4, 5, 1], 999]\nexpected = 0\n";
+        let (found, _) = run(&meta, &[("hidden.toml", hidden)], Some(ROTATED_V1));
+        assert_eq!(found, vec![]);
+    }
+
+    #[test]
+    fn a_case_that_breaks_the_range_and_the_shape_is_still_checked_against_the_shape() {
+        // Target 999 is outside the schema range, and the repeated 44 breaks the shape.
+        // They are two facts, so the shape code must still fire (the case must not reach the fill).
+        let text = shaped_meta_text().replace("input = [[2, 9], 10]", "input = [[5, 5], 999]");
+        let meta = meta_with(&shaped_generator(SHAPE), &text);
+        let hidden = "[[case]]\ninput = [[4, 5, 1], 5]\nexpected = 0\n\n[[case]]\ninput = [[44, 44], 999]\nexpected = 0\n";
+        let ghosts = "[[ghost]]\nid = \"b\"\ninput = [[33, 33], 999]\n";
+        let (found, _) = run(
+            &meta,
+            &[("hidden.toml", hidden), ("known_ghosts.toml", ghosts)],
+            Some(ROTATED_V1),
+        );
+        assert_eq!(
+            found,
+            vec![
+                triple("SHP-03", "meta.toml", "/samples/1/input"),
+                triple("SHP-04", "hidden.toml", "/case/1/input"),
+                triple("SHP-05", "known_ghosts.toml", "/ghost/0/input"),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_case_of_the_wrong_type_is_left_to_the_schema_code_not_double_reported() {
+        // A string target is a type error. The shape cannot read it, so only the schema codes speak.
+        let meta = meta_with(&shaped_generator(SHAPE), &shaped_meta_text());
+        let hidden = "[[case]]\ninput = [[44, 44], \"x\"]\nexpected = 0\n";
         let (found, _) = run(&meta, &[("hidden.toml", hidden)], Some(ROTATED_V1));
         assert_eq!(found, vec![]);
     }

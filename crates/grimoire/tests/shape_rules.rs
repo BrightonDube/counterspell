@@ -349,3 +349,57 @@ fn a_pack_without_a_shape_is_unchanged_by_the_shape_rules() {
     );
     assert!(!report.checked().contains(&"shape".to_owned()));
 }
+
+// ---- the batch path: `validate --private-root` supplies the rotation records ----
+
+fn validate_cli(pack: &Path, private_root: Option<&Path>) -> std::process::Output {
+    let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_validate"));
+    command.arg("validate").arg(pack);
+    if let Some(root) = private_root {
+        command.arg("--private-root").arg(root);
+    }
+    command.output().expect("the validate command runs")
+}
+
+#[test]
+fn the_cli_with_a_private_root_requires_the_rotation_record() {
+    let temp = Temp::new("cli-missing");
+    let pack = assembled(&temp);
+    let private_root = temp.0.join("private");
+    write(&private_root, "retired-values.toml", "");
+
+    let output = validate_cli(&pack, Some(&private_root));
+
+    assert_eq!(output.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("SHP-06"));
+}
+
+#[test]
+fn the_cli_with_a_private_root_passes_when_the_record_exists() {
+    let temp = Temp::new("cli-recorded");
+    let pack = assembled(&temp);
+    let private_root = temp.0.join("private");
+    write(&private_root, "retired-values.toml", ROTATED);
+
+    let output = validate_cli(&pack, Some(&private_root));
+
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+}
+
+#[test]
+fn the_cli_fails_loudly_when_the_rotation_file_cannot_be_read_as_toml() {
+    let temp = Temp::new("cli-broken");
+    let pack = assembled(&temp);
+    let private_root = temp.0.join("private");
+    write(&private_root, "retired-values.toml", "[[rotated]\n");
+
+    let output = validate_cli(&pack, Some(&private_root));
+
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("retired-values.toml"));
+}
