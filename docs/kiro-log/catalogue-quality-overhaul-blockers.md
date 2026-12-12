@@ -328,3 +328,6 @@ Recorded only:
 
 ## 12 Dec 2026: T78 (shaped rotated lists)
 - `rotated-pantry` and `valley-low` are migrated to `pack_version` 2 (see T78 in tasks.md). Each needs Brighton's approval of version 2 (`approval.toml` not touched). No hidden value changed, so nothing was retired; the new seed and the `[[rotated]]` record carry the rotation.
+
+## 12 Dec 2026: T79 (shaped intervals and events)
+- `rush-slots`, `relay-gap` and `rate-gate` are migrated to `pack_version` 2 (see T79 in tasks.md). Each needs Brighton's approval of version 2 (`approval.toml` not touched). No hidden value changed; nothing retired.
