@@ -17,8 +17,10 @@ use super::dto::{
 use crate::error::ApiError;
 use crate::seams::LanguageCatalog;
 
-/// The most problems one list response can hold (CAT-A3, design decision D15).
-pub const LIST_CAP: i64 = 200;
+/// The most problems one list response can hold (CAT-A3, design decision D15). Raised from 200 to 500
+/// so the Grimoire lists the whole published catalogue (205 problems on 12 Dec 2026) and keeps room to grow.
+/// The web parser's `CATALOGUE_CAP` must match this value.
+pub const LIST_CAP: i64 = 500;
 
 /// The filters a list request may carry. Each one is checked before any query runs.
 #[derive(Debug, Clone, PartialEq, Eq)]

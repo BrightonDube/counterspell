@@ -4,6 +4,7 @@
   // Statement text is rendered through Svelte text nodes, so markup in the statement never becomes an element.
   import type { ProblemDetail } from '../api/types';
   import { spellView } from './spell-view';
+  import { inline, type InlineSegment } from './statement';
 
   let { problem }: { problem: ProblemDetail } = $props();
 
@@ -28,7 +29,7 @@
   {#each view.blocks as block, i (i)}
     {#if block.kind === 'heading'}
       <svelte:element this={`h${block.level}`} class="block-heading">
-        {block.segments.map((segment) => segment.text).join('')}
+        {@render inlineSegments(block.segments)}
       </svelte:element>
     {:else if block.kind === 'paragraph'}
       <p>
@@ -39,7 +40,7 @@
     {:else if block.kind === 'list'}
       <ul>
         {#each block.items as item, j (j)}
-          <li>{item.map((segment) => segment.text).join('')}</li>
+          <li>{@render inlineSegments(item)}</li>
         {/each}
       </ul>
     {:else}
@@ -65,12 +66,19 @@
       <h2 id="constraints-heading" class="block-heading">Constraints</h2>
       <ul>
         {#each view.constraints as line, i (i)}
-          <li>{line}</li>
+          <li>{@render inlineSegments(inline(line))}</li>
         {/each}
       </ul>
     </section>
   {/if}
 </article>
+
+<!-- Inline code spans: every segment is a Svelte text node, so markup in problem text never becomes an element. -->
+{#snippet inlineSegments(
+  segments: InlineSegment[]
+)}{#each segments as segment, j (j)}{#if segment.code}<code>
+        {segment.text}
+      </code>{:else}{segment.text}{/if}{/each}{/snippet}
 
 <style>
   .spell {
