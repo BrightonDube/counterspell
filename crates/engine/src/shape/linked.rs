@@ -1,7 +1,10 @@
 //! Builder for linked lists given as a next-index list.
 
-use super::{array_def, assemble, edge_rng, pick_size, shuffle, to_i64, LinkEnd, Shape};
-use crate::generate::{index_below, int_value, GeneratorConfig};
+use super::{
+    array_def, assemble, edge_payload, edge_rng, payload, pick_size, shuffle, to_i64, LinkEnd,
+    Shape,
+};
+use crate::generate::{index_below, GeneratorConfig};
 use crate::rng::SplitMix64;
 use crate::schema::Schema;
 use serde_json::{json, Value};
@@ -104,7 +107,18 @@ pub(super) fn build(
         return None;
     };
     let links = array_def(items, *next).ok()?;
-    let cells = pick_size(rng, links.min_len, links.max_len, cap, config);
+    let value_def = match values {
+        Some(index) => Some(array_def(items, *index).ok()?),
+        None => None,
+    };
+    // A unique value list cannot be longer than its value range.
+    let longest = value_def.map_or(links.max_len, |def| {
+        links.max_len.min(def.feasible_max_len())
+    });
+    if longest < links.min_len {
+        return None;
+    }
+    let cells = pick_size(rng, links.min_len, longest, cap, config);
     if cells == 0 {
         let mut named = vec![(*next, json!([]))];
         if let Some(index) = values {
@@ -152,10 +166,7 @@ pub(super) fn build(
     let built = realise(&plan, &names);
     let mut params = vec![(*next, json!(built.links))];
     if let Some(index) = values {
-        let list = array_def(items, *index).ok()?;
-        let items_out: Vec<i64> = (0..cells)
-            .map(|_| int_value(rng, list.min, list.max, config))
-            .collect();
+        let items_out = payload(rng, value_def?, cells, config)?;
         params.push((*index, json!(items_out)));
     }
     if let Some(index) = head_param {
@@ -229,9 +240,9 @@ pub(super) fn edge_inputs(shape: &Shape, items: &[Schema]) -> Vec<Value> {
             let mut params = vec![(*next, json!(built.links))];
             if let Some(index) = values {
                 if let Ok(list) = array_def(items, *index) {
-                    let out: Vec<i64> = (0..cells)
-                        .map(|cell| to_i64(cell).clamp(list.min, list.max))
-                        .collect();
+                    let Some(out) = edge_payload(list, cells) else {
+                        continue;
+                    };
                     params.push((*index, json!(out)));
                 }
             }

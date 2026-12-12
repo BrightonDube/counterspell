@@ -1,44 +1,26 @@
 //! Builders for rotated lists, intervals, mountains, ordered rows, counts and segments.
 
 use super::{
-    array_def, assemble, edge_rng, int_def, matrix_def, mountain_lengths, pick_size, shuffle,
-    to_i64, to_usize, ArrayDef, Shape,
+    array_def, assemble, draw_distinct, edge_payload, edge_rng, int_def, matrix_def,
+    mountain_lengths, payload, pick_size, to_i64, to_usize, value_width, ArrayDef, Shape,
 };
 use crate::generate::{index_below, int_value, GeneratorConfig};
 use crate::rng::SplitMix64;
 use crate::schema::Schema;
 use serde_json::{json, Value};
-use std::collections::HashSet;
 
 /// How many values `min..=max` holds.
 fn width(min: i64, max: i64) -> usize {
-    usize::try_from(i128::from(max) - i128::from(min) + 1).unwrap_or(usize::MAX)
-}
-
-/// `count` distinct values from `min..=max`, in draw order.
-fn distinct(rng: &mut SplitMix64, count: usize, min: i64, max: i64) -> Vec<i64> {
-    if width(min, max) <= 4096 {
-        let mut pool: Vec<i64> = (min..=max).collect();
-        shuffle(rng, &mut pool);
-        pool.truncate(count);
-        return pool;
-    }
-    let mut seen = HashSet::new();
-    let mut found = Vec::with_capacity(count);
-    while found.len() < count {
-        let value = rng.gen_range(min, max);
-        if seen.insert(value) {
-            found.push(value);
-        }
-    }
-    found
+    value_width(min, max)
 }
 
 /// Top positions a mountain of `count` values can use inside a value range of `room` numbers.
-fn allowed_tops(count: usize, room: usize, top_at_ends: bool) -> Vec<usize> {
+///
+/// A unique mountain already fits when `count <= room`, so any top works there.
+fn allowed_tops(count: usize, room: usize, top_at_ends: bool, unique: bool) -> Vec<usize> {
     (0..count)
         .filter(|top| top_at_ends || (*top > 0 && top + 1 < count))
-        .filter(|top| (*top).max(count - 1 - *top) < room)
+        .filter(|top| unique || (*top).max(count - 1 - *top) < room)
         .collect()
 }
 
@@ -81,8 +63,21 @@ fn rows_value(rows: &[[i64; 2]]) -> Value {
 fn mountain_edge(def: ArrayDef, count: usize, top: usize) -> Vec<i64> {
     let rise = to_i64(top);
     let fall = to_i64(count.saturating_sub(top + 1));
-    let peak = (def.min + rise.max(fall)).min(def.max);
     let mut values = Vec::with_capacity(count);
+    if def.unique {
+        // The rising side takes the lowest values, the falling side the next ones, so no
+        // value appears twice.
+        let peak = def.min + rise + fall;
+        for step in 0..rise {
+            values.push(def.min + step);
+        }
+        values.push(peak);
+        for step in 0..fall {
+            values.push(peak - 1 - step);
+        }
+        return values;
+    }
+    let peak = (def.min + rise.max(fall)).min(def.max);
     for step in 0..top {
         values.push(peak - rise + to_i64(step));
     }
@@ -106,7 +101,7 @@ pub(super) fn build(
             let def = array_def(items, *list).ok()?;
             let room = def.max_len.min(width(def.min, def.max));
             let count = pick_size(rng, def.min_len, room.max(def.min_len), cap, config);
-            let mut sorted = distinct(rng, count, def.min, def.max);
+            let mut sorted = draw_distinct(rng, count, def.min, def.max);
             sorted.sort_unstable();
             let by = if count < 2 {
                 0
@@ -168,14 +163,23 @@ pub(super) fn build(
             if count == 0 {
                 return Some(assemble(items, vec![(*list, json!([]))], rng, cap, config));
             }
-            let tops = allowed_tops(count, width(def.min, def.max), *top_at_ends);
+            let tops = allowed_tops(count, width(def.min, def.max), *top_at_ends, def.unique);
             let top = *tops.get(index_below(rng, tops.len()))?;
             let below = top.max(count - 1 - top);
-            let peak_low = def.min + to_i64(below);
+            // A unique mountain needs `count - 1` different values under its peak.
+            let needed = if def.unique { count - 1 } else { below };
+            let peak_low = def.min + to_i64(needed);
             let peak = rng.gen_range(peak_low, def.max.max(peak_low));
-            let mut rising = distinct(rng, top, def.min, peak - 1);
+            let (mut rising, mut falling) = if def.unique {
+                let mut pool = draw_distinct(rng, count - 1, def.min, peak - 1);
+                let falling = pool.split_off(top);
+                (pool, falling)
+            } else {
+                let rising = draw_distinct(rng, top, def.min, peak - 1);
+                let falling = draw_distinct(rng, count - 1 - top, def.min, peak - 1);
+                (rising, falling)
+            };
             rising.sort_unstable();
-            let mut falling = distinct(rng, count - 1 - top, def.min, peak - 1);
             falling.sort_unstable_by(|a, b| b.cmp(a));
             let mut values = rising;
             values.push(peak);
@@ -226,10 +230,12 @@ pub(super) fn build(
             let def = array_def(items, *list).ok()?;
             let range = int_def(items, *count).ok()?;
             let floor = def.min_len.max(to_usize(range.0)).max(1);
-            let length = pick_size(rng, floor, def.max_len.max(floor), cap, config);
-            let values: Vec<i64> = (0..length)
-                .map(|_| int_value(rng, def.min, def.max, config))
-                .collect();
+            let longest = def.feasible_max_len();
+            if floor > longest {
+                return None;
+            }
+            let length = pick_size(rng, floor, longest, cap, config);
+            let values = payload(rng, def, length, config)?;
             let low = range.0.max(1);
             let high = range.1.min(to_i64(length)).max(low);
             let chosen = to_i64(pick_size(rng, to_usize(low), to_usize(high), cap, config));
@@ -244,9 +250,10 @@ pub(super) fn build(
         Shape::Segments { lengths, flat } => {
             let parts = array_def(items, *lengths).ok()?;
             let cells = array_def(items, *flat).ok()?;
+            let longest = to_i64(cells.feasible_max_len());
             let counts: Vec<usize> = (parts.min_len..=parts.max_len)
                 .filter(|k| {
-                    to_i64(*k).saturating_mul(parts.min) <= to_i64(cells.max_len)
+                    to_i64(*k).saturating_mul(parts.min) <= longest
                         && to_i64(*k).saturating_mul(parts.max) >= to_i64(cells.min_len)
                 })
                 .collect();
@@ -256,7 +263,7 @@ pub(super) fn build(
             let mut total = 0_i64;
             for slot in 0..k {
                 let reserved = to_i64(k - 1 - slot).saturating_mul(parts.min);
-                let room = (to_i64(cells.max_len) - total - reserved).min(parts.max);
+                let room = (longest - total - reserved).min(parts.max);
                 let size = int_value(rng, parts.min, room.max(parts.min), config);
                 total += size;
                 sizes.push(size);
@@ -269,9 +276,7 @@ pub(super) fn build(
                 *size += add;
                 total += add;
             }
-            let body: Vec<i64> = (0..total)
-                .map(|_| int_value(rng, cells.min, cells.max, config))
-                .collect();
+            let body = payload(rng, cells, to_usize(total), config)?;
             Some(assemble(
                 items,
                 vec![(*lengths, json!(sizes)), (*flat, json!(body))],
@@ -366,7 +371,8 @@ pub(super) fn edge_inputs(shape: &Shape, items: &[Schema]) -> Vec<Value> {
                     push(vec![(*list, json!([]))]);
                     continue;
                 }
-                let allowed = allowed_tops(count, width(def.min, def.max), *top_at_ends);
+                let allowed =
+                    allowed_tops(count, width(def.min, def.max), *top_at_ends, def.unique);
                 let wanted_tops = [count / 2, 0, count - 1];
                 for top in wanted_tops.into_iter().filter(|top| allowed.contains(top)) {
                     push(vec![(*list, json!(mountain_edge(def, count, top)))]);
@@ -413,11 +419,16 @@ pub(super) fn edge_inputs(shape: &Shape, items: &[Schema]) -> Vec<Value> {
             let (Ok(def), Ok(range)) = (array_def(items, *list), int_def(items, *count)) else {
                 return found;
             };
+            let floor = def.min_len.max(to_usize(range.0)).max(1);
+            let longest = def.feasible_max_len();
+            if floor > longest {
+                return found;
+            }
             for length in [1_usize, 3] {
-                let length = length.clamp(def.min_len.max(to_usize(range.0)).max(1), def.max_len);
-                let values: Vec<i64> = (0..length)
-                    .map(|step| to_i64(step).clamp(def.min, def.max))
-                    .collect();
+                let length = length.clamp(floor, longest);
+                let Some(values) = edge_payload(def, length) else {
+                    continue;
+                };
                 for chosen in [1, to_i64(length)] {
                     if (range.0..=range.1).contains(&chosen) {
                         push(vec![(*list, json!(values)), (*count, json!(chosen))]);
@@ -430,16 +441,17 @@ pub(super) fn edge_inputs(shape: &Shape, items: &[Schema]) -> Vec<Value> {
             else {
                 return found;
             };
+            let longest = to_i64(cells.feasible_max_len());
             for k in [0_usize, 1, 2, 3] {
                 let k = k.clamp(parts.min_len, parts.max_len);
                 for size in [parts.min, (parts.min + 1).min(parts.max)] {
                     let total = to_i64(k) * size;
-                    if total < to_i64(cells.min_len) || total > to_i64(cells.max_len) {
+                    if total < to_i64(cells.min_len) || total > longest {
                         continue;
                     }
-                    let body: Vec<i64> = (0..total)
-                        .map(|step| step.clamp(cells.min, cells.max))
-                        .collect();
+                    let Some(body) = edge_payload(cells, to_usize(total)) else {
+                        continue;
+                    };
                     push(vec![(*lengths, json!(vec![size; k])), (*flat, json!(body))]);
                 }
             }

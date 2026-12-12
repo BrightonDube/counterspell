@@ -9,7 +9,7 @@
 //! sets every length and value range. A shape adds structure, never a larger
 //! range.
 
-use crate::generate::{generate_value, index_below, pick_length, GeneratorConfig};
+use crate::generate::{generate_value, index_below, int_value, pick_length, GeneratorConfig};
 use crate::rng::SplitMix64;
 use crate::schema::{Schema, SchemaError};
 use serde::{Deserialize, Serialize};
@@ -757,6 +757,83 @@ pub(crate) struct ArrayDef {
     pub(crate) unique: bool,
 }
 
+/// How many values `min..=max` holds.
+pub(crate) fn value_width(min: i64, max: i64) -> usize {
+    usize::try_from(i128::from(max) - i128::from(min) + 1).unwrap_or(usize::MAX)
+}
+
+impl ArrayDef {
+    /// The longest list the flags allow: a unique list cannot be longer than its value range.
+    pub(crate) fn feasible_max_len(self) -> usize {
+        if self.unique {
+            self.max_len.min(value_width(self.min, self.max))
+        } else {
+            self.max_len
+        }
+    }
+}
+
+/// `count` distinct values from `min..=max`, in draw order.
+pub(crate) fn draw_distinct(rng: &mut SplitMix64, count: usize, min: i64, max: i64) -> Vec<i64> {
+    if value_width(min, max) <= 4096 {
+        let mut pool: Vec<i64> = (min..=max).collect();
+        shuffle(rng, &mut pool);
+        pool.truncate(count);
+        return pool;
+    }
+    let mut seen = HashSet::new();
+    let mut found = Vec::with_capacity(count);
+    while found.len() < count {
+        let value = rng.gen_range(min, max);
+        if seen.insert(value) {
+            found.push(value);
+        }
+    }
+    found
+}
+
+/// Exactly `length` values for a list, honouring its `sorted` and `unique` flags.
+///
+/// Returns `None` when a unique list cannot hold `length` values.
+pub(crate) fn payload(
+    rng: &mut SplitMix64,
+    def: ArrayDef,
+    length: usize,
+    config: &GeneratorConfig,
+) -> Option<Vec<i64>> {
+    let mut values = if def.unique {
+        if length > value_width(def.min, def.max) {
+            return None;
+        }
+        draw_distinct(rng, length, def.min, def.max)
+    } else {
+        (0..length)
+            .map(|_| int_value(rng, def.min, def.max, config))
+            .collect()
+    };
+    if def.sorted {
+        values.sort_unstable();
+    }
+    Some(values)
+}
+
+/// The plain counting values `0, 1, 2, ...` of a small edge input, kept inside the
+/// range and honouring the flags. `None` when a unique list cannot hold `length` values.
+pub(crate) fn edge_payload(def: ArrayDef, length: usize) -> Option<Vec<i64>> {
+    if !def.unique {
+        return Some(
+            (0..length)
+                .map(|step| to_i64(step).clamp(def.min, def.max))
+                .collect(),
+        );
+    }
+    if length > value_width(def.min, def.max) {
+        return None;
+    }
+    let start = 0_i64.clamp(def.min, def.max - to_i64(length.saturating_sub(1)));
+    Some((0..length).map(|step| start + to_i64(step)).collect())
+}
+
 /// A matrix parameter's schema fields.
 #[derive(Clone, Copy)]
 pub(crate) struct MatrixDef {
@@ -939,6 +1016,7 @@ pub(crate) fn mountain_width_needed(length: usize, top_at_ends: bool) -> Option<
 pub(crate) fn mountain_lengths(list: ArrayDef, top_at_ends: bool) -> Vec<usize> {
     let width = usize::try_from(i128::from(list.max) - i128::from(list.min) + 1).unwrap_or(0);
     (list.min_len..=list.max_len)
+        .filter(|length| !list.unique || *length <= width)
         .filter(|length| {
             mountain_width_needed(*length, top_at_ends).is_some_and(|need| need <= width)
         })
@@ -1177,7 +1255,11 @@ impl Shape {
                 if def.min_len < 1 {
                     return Err(bad("the list needs at least one item for a count"));
                 }
-                if range.0 > to_i64(def.max_len) || range.1 < 1 {
+                let longest = def.feasible_max_len();
+                if def.min_len > longest {
+                    return Err(bad("the value range cannot hold the shortest list"));
+                }
+                if range.0 > to_i64(longest) || range.1 < 1 {
                     return Err(bad(
                         "the count range excludes every value from 1 to the list length",
                     ));
@@ -1192,11 +1274,13 @@ impl Shape {
                 if parts.min < 0 {
                     return Err(bad("a segment length must not be negative"));
                 }
-                let feasible = (parts.min_len..=parts.max_len).any(|count| {
-                    let low = to_i64(count).saturating_mul(parts.min);
-                    let high = to_i64(count).saturating_mul(parts.max);
-                    low <= to_i64(cells.max_len) && high >= to_i64(cells.min_len)
-                });
+                let longest = to_i64(cells.feasible_max_len());
+                let feasible = to_i64(cells.min_len) <= longest
+                    && (parts.min_len..=parts.max_len).any(|count| {
+                        let low = to_i64(count).saturating_mul(parts.min);
+                        let high = to_i64(count).saturating_mul(parts.max);
+                        low <= longest && high >= to_i64(cells.min_len)
+                    });
                 if !feasible {
                     return Err(bad("no segment count fits the flat list's length range"));
                 }
@@ -1208,6 +1292,8 @@ impl Shape {
 
 #[cfg(test)]
 mod builder_checks;
+#[cfg(test)]
+mod flag_checks;
 #[cfg(test)]
 mod linked_checks;
 #[cfg(test)]
