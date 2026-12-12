@@ -7,11 +7,11 @@ concepts = ["backtracking", "counting", "edge-cases"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 1
+pack_version = 2
 function = "split_count"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(2^n) subset search halved for unorderedness."
+complexity_note = "O(n * total) subset-count table, halved because a split and its complement are the same."
 
 [[params]]
 name = "marks"

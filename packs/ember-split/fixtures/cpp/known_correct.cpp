@@ -1,27 +1,23 @@
 // Test-only known-correct C++ fixture for ember-split.
-static long long go(const std::vector<long long>& marks, size_t i, long long need) {
-    if (need == 0) {
-        return 1;
-    }
-    if (i == marks.size()) {
-        return 0;
-    }
-    return go(marks, i + 1, need - marks[i]) + go(marks, i + 1, need);
-}
-
 long long split_count(std::vector<long long> marks) {
+    size_t n = marks.size();
     long long total = 0;
     for (long long m : marks) {
         total += m;
     }
-    if (total % 2 != 0) {
-        return 0;
+    long long count = 0;
+    for (long long mask = 1; mask < (1LL << n) - 1; mask++) {
+        long long chosen = 0;
+        for (size_t i = 0; i < n; i++) {
+            if ((mask >> i) & 1LL) {
+                chosen += marks[i];
+            }
+        }
+        if (2 * chosen == total) {
+            count++;
+        }
     }
-    long long half = total / 2;
-    if (half == 0) {
-        return ((1LL << marks.size()) - 2) / 2;
-    }
-    return go(marks, 0, half) / 2;
+    return count / 2;
 }
 
 JSONValue counterspell_call(const std::vector<JSONValue>& args) {

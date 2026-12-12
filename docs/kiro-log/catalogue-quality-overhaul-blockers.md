@@ -337,3 +337,6 @@ Recorded only:
 
 ## 12 Dec 2026: T81 (shaped weighted edges)
 - `chain-toll` is migrated to `pack_version` 2 (see T81 in tasks.md). Needs Brighton's sign-off on version 2 (his gate, not touched). No hidden value changed; nothing retired. Verdict note: no pass-to-fail expected for solutions correct on positive costs; fail-to-pass likely for standard shortest-path counting.
+
+## 12 Dec 2026: T83 (ember-split, option B)
+- `ember-split` is migrated to `pack_version` 2 (see T83 in tasks.md). Needs Brighton's sign-off on version 2 (his gate, not touched). Re-solve notice list: `ember-split` (a pass can turn into a fail on inputs that mix zeros and positive values). No old stored value changed, so no hash is retired.

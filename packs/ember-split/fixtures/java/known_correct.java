@@ -1,26 +1,23 @@
 // Test-only known-correct Java fixture for ember-split.
 public class Solution {
-    static long go(long[] marks, int i, long need) {
-        if (need == 0) {
-            return 1;
-        }
-        if (i == marks.length) {
-            return 0;
-        }
-        return go(marks, i + 1, need - marks[i]) + go(marks, i + 1, need);
-    }
     public static long split_count(long[] marks) {
+        int n = marks.length;
         long total = 0;
         for (long m : marks) {
             total += m;
         }
-        if (total % 2 != 0) {
-            return 0;
+        long count = 0;
+        for (long mask = 1; mask < (1L << n) - 1; mask++) {
+            long chosen = 0;
+            for (int i = 0; i < n; i++) {
+                if (((mask >> i) & 1L) != 0) {
+                    chosen += marks[i];
+                }
+            }
+            if (2 * chosen == total) {
+                count++;
+            }
         }
-        long half = total / 2;
-        if (half == 0) {
-            return ((1L << marks.length) - 2) / 2;
-        }
-        return go(marks, 0, half) / 2;
+        return count / 2;
     }
 }

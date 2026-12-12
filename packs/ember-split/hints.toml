@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "The target is half the total — count subsets reaching it, then halve the count."
+text = "Each group must total half of the whole list. Count the ways to pick a group of numbers that totals that half, then think about what picking one group does to the other."
 
 [[hint]]
 rung = 2
-text = "Each side must be non-empty: drop the empty and the full subsets before halving."
+text = "Picking a group also fixes the other group, so every split is counted twice. Remember that a group may not be empty, and that a zero can go into either group."
 
 [[hint]]
 rung = 3
-text = "```\nhalf = sum(marks) / 2\ncount subsets with that sum, excluding the empty and full ones\nreturn count // 2\n```"
+text = "```\nways[s] = number of groups with total s, built one number at a time\nreturn ways[half] // 2   (if half is 0, first remove the empty and full groups)\n```"
 
 [[hint]]
 rung = 4
-text = "Return the split count."
+text = "Handle every number, including zeros, before you read ways[half]. Do not stop as soon as the total is reached."
