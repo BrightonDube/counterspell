@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Walk the whole tree once and record every node's parent in a map."
+text = "Think about how you would find every node above `a`, and then every node above `b`. What do the two groups have in common?"
 
 [[hint]]
 rung = 2
-text = "Climb from `a` to the root collecting ancestors, then climb from `b` until you land on one."
+text = "A node's parent is the node that lists it as a child in `left` or `right`. Once you know every parent, you can climb from a node up to the root."
 
 [[hint]]
 rung = 3
-text = "```\nparent = {kid: i for each edge}\nanc = {a, parent[a], ...} to root\nclimb b until b in anc\n```"
+text = "```\nparent[child] = i, for every child listed in left and right\nabove_a = a, then the parent of a, then its parent, up to the root\nclimb from b until you reach a node that is in above_a\n```"
 
 [[hint]]
 rung = 4
-text = "The first shared cell on `b`'s climb is the lowest ancestor."
+text = "The first node on the climb from `b` that is also above `a` is the answer. Start both climbs at the node itself, because a node counts as above itself."

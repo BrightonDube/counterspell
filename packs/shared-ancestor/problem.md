@@ -1,7 +1,7 @@
 # The Shared Ancestor
 
 ## Task
-Write `first_ancestor(vals, left, right, a, b)`. The first three lists describe a binary tree. Return the index of the lowest node that is above both node `a` and node `b`. This is the node furthest from the root that has both `a` and `b` below it.
+Write `first_ancestor(vals, left, right, a, b)`. The first three lists describe a binary tree. Return the index of the lowest node that is above both node `a` and node `b`. This is the node furthest from the root that has both `a` and `b` below it. A node counts as above itself.
 
 ## Input
 - `vals` (list of integers): `vals[i]` is the number stored in node `i`. These numbers do not change the answer.
@@ -11,7 +11,7 @@ Write `first_ancestor(vals, left, right, a, b)`. The first three lists describe 
 - `b` (integer): the index of the second node.
 
 ## Output
-Return the index of the lowest node that is above both `a` and `b`.
+Return the index of the lowest node that is above both `a` and `b`, as an integer.
 
 ## Notes
 - The three lists always describe one binary tree. Node `0` is the root.

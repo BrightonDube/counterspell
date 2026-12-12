@@ -11,7 +11,7 @@ pack_version = 2
 function = "first_ancestor"
 returns = "int"
 comparator = "exact"
-complexity_note = "O(n) parent build plus an O(h) climb."
+complexity_note = "O(n) to find every parent, plus a climb of at most h nodes, where h is the number of nodes on the longest path from the root down."
 
 [[params]]
 name = "vals"
