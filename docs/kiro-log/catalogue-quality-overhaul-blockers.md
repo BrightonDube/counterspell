@@ -325,3 +325,6 @@ Recorded only:
 ## 12 Dec 2026: T77 (shaped linked lists)
 - `loop-entry`, `loop-flag`, `nth-tail`, `shared-link` and `tail-mark` are migrated to `pack_version` 2 (see T77 in tasks.md). Each needs Brighton's approval of version 2 (`approval.toml` is his gate; not touched).
 - Three ghosts were moved to valid inputs and one `tail-mark` sample was replaced. Hint check by `pack-hint-leak-check.py` still outstanding (hook-blocked).
+
+## 12 Dec 2026: T78 (shaped rotated lists)
+- `rotated-pantry` and `valley-low` are migrated to `pack_version` 2 (see T78 in tasks.md). Each needs Brighton's approval of version 2 (`approval.toml` not touched). No hidden value changed, so nothing was retired; the new seed and the `[[rotated]]` record carry the rotation.
