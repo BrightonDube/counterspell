@@ -2,7 +2,7 @@
 Checking whether a binary tree is a mirror of itself by pairing nodes from the two sides and walking down both sides together.
 
 ## Why it is original
-The wording, the pairing rule and the examples were written for this pack. The task is the well-known "symmetric tree", so the originality is in the wording and the three-list input form.
+The idea that a tree can mirror itself is a classic pattern, so the idea itself is not new. What is new here is the written form: the pairing rule is spelled out as three plain bullets, the tree is given as three parallel lists (numbers, left children, right children), and the examples and reasons were written for this pack. The wording, the list input form and the plain examples are the original part.
 
 ## Patterns used
 Simultaneous descent over two mirrored sides of a tree.

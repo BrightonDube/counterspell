@@ -4,11 +4,11 @@ text = "In a mirror, which node should the left child of the root be matched wit
 
 [[hint]]
 rung = 2
-text = "Two nodes `a` and `b` match when they hold the same number. Then the left child of `a` must match the right child of `b`, and the right child of `a` must match the left child of `b`."
+text = "Two nodes `a` and `b` match when they hold the same number. Then the left child of `a` must match the right child of `b`, and the right child of `a` must match the left child of `b`. A pair is bad when only one of its two nodes is `-1`, or when both nodes exist and hold different numbers. A pair where both are `-1` is fine and has no children to add."
 
 [[hint]]
 rung = 3
-text = "```\npairs = [(left[0], right[0])]\nwhile pairs is not empty: take out a pair (a, b)\n    if both are -1, skip this pair\n```\n```\n    if only one is -1 or vals[a] != vals[b], return 0\n    add (left[a], right[b]) and (right[a], left[b]) to pairs\n```"
+text = "```\npairs = [(left[0], right[0])]\nwhile pairs is not empty: take out a pair (a, b), and return 0 if the pair is bad\n    add (left[a], right[b]) and (right[a], left[b]) to pairs, unless a and b are both -1\n```"
 
 [[hint]]
 rung = 4
