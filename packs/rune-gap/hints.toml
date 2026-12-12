@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Carry the remaining capacity; each mark is packed or left."
+text = "Go through the runes one at a time. For each rune you can put it in the satchel or leave it out. Keep track of how much room is left."
 
 [[hint]]
 rung = 2
-text = "The empty subset always fits, so the count never falls below one."
+text = "The empty group always fits, so the count never falls below one. Stop a branch as soon as the room left is below zero."
 
 [[hint]]
 rung = 3
-text = "```\ndef go(i, left):\n  if left < 0: return 0\n  return 1 if i == len(marks) else go(i+1,left-marks[i])+go(i+1,left)\n```"
+text = "```\ndef go(i, left):\n  if left < 0: return 0\n  return 1 if i == len(marks) else go(i+1, left-marks[i]) + go(i+1, left)\n```"
 
 [[hint]]
 rung = 4
-text = "Return the subset count."
+text = "Return the number of groups that fit. Count a rune of value 0 as two choices: in or out."

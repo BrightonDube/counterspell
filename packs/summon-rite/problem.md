@@ -1,18 +1,25 @@
 # The Summon Rite
 
 ## Task
-The keeper asks whether any choice of embers — any subset of the pile, including none — sums to the rite's mark. Call `can_summon(marks, target)` and return `1` when some subset does, `0` otherwise.
+Write `can_summon(marks, target)`. Choose some numbers from the list `marks`. You may choose any of them, or none at all. Decide whether some choice of numbers adds up to exactly `target`. Return `1` if one does, and `0` if none does.
 
 ## Input
-`marks` holds the marks; `target` is the rite's mark. The empty choice sums to `0`.
+- `marks` (list of integers): the numbers you can choose from. They can be negative.
+- `target` (integer): the total you want.
 
 ## Output
-`1` when some subset sums to `target`, else `0`.
+Return `1` if some choice of numbers adds up to `target`, or `0` otherwise.
+
+## Notes
+- Choosing no numbers is allowed. Its total is `0`, so a `target` of `0` always gives `1`.
+- You can use each place in the list at most once.
 
 ## Examples
-- `can_summon([1, 2, 3], 3)` returns `1` — `{3}` or `{1, 2}`.
-- `can_summon([2, 4, 6], 5)` returns `0`.
-- `can_summon([], 0)` returns `1` — the empty choice.
+- `can_summon([1, 2, 3], 3)` returns `1`. Choosing just `3` works, and so does choosing `1` and `2`.
+- `can_summon([2, 4, 6], 5)` returns `0`. Every total is even, so `5` can never be made.
+- `can_summon([], 0)` returns `1`. Choosing nothing gives a total of `0`.
 
 ## Constraints
-- `0 <= len(marks) <= 30`, `-20 <= marks[i] <= 20`, `-40 <= target <= 40`
+- `0 <= len(marks) <= 20`
+- `-20 <= marks[i] <= 20`
+- `-40 <= target <= 40`

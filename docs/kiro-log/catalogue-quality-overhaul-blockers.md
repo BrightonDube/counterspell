@@ -340,3 +340,6 @@ Recorded only:
 
 ## 12 Dec 2026: T83 (ember-split, option B)
 - `ember-split` is migrated to `pack_version` 2 (see T83 in tasks.md). Needs Brighton's sign-off on version 2 (his gate, not touched). Re-solve notice list: `ember-split` (a pass can turn into a fail on inputs that mix zeros and positive values). No old stored value changed, so no hash is retired.
+
+## 12 Dec 2026: T84 (lower input limit)
+- `rune-gap` and `summon-rite` are migrated to `pack_version` 2 with a limit of 20 values (see T84 in tasks.md). Each needs Brighton's sign-off on version 2 (his gate, not touched). Seed unchanged, nothing retired. The tracker rows now read corrected and behavioural.
