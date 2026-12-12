@@ -1,7 +1,7 @@
 # The Relay Gap
 
 ## Task
-Write `relay_count(spans, gap)`. Each row `[start, end]` in `spans` is a request. You pick some requests and put them in order. After a picked request ends at `e`, the next picked request must start at `e + gap` or later. Return the largest number of requests you can pick.
+Write `relay_count(spans, gap)`. Each row `[start, end]` in `spans` is a request. You pick some requests and do them one after another, in time order, with no overlap. After a picked request ends at `e`, the next picked request must start at `e + gap` or later. Return the largest number of requests you can pick.
 
 ## Input
 - `spans` (list of lists of integers): each row is `[start, end]`.
@@ -12,7 +12,7 @@ Return the largest number of requests you can pick. Return `0` if `spans` is emp
 
 ## Notes
 - In every row, `start` is never more than `end`.
-- With `gap = 0`, the next pick may start at the same number where the last pick ends.
+- With `gap = 0`, the next pick may start at the same number where the last pick ends. So two requests that end at the same number can both be picked when the second one is a single point (its start equals its end).
 - With `gap = 1`, the next pick must start at least `1` after the end of the last pick.
 - The rows may be in any order, and two rows may be the same.
 

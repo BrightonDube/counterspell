@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Earliest end first still wins — skip any pick that starts before last_end + gap."
+text = "Which request is the best one to pick first, so that the most room is left for the others?"
 
 [[hint]]
 rung = 2
-text = "gap = 0 means the next pick may touch the last end: a >= end + 0."
+text = "Look at the requests in order of their end. After you pick one that ends at `e`, the next pick must start at `e + gap` or later."
 
 [[hint]]
 rung = 3
-text = "```\nsort by end\nfor (a,b): if a >= last_end + gap: take; last_end = b\n```"
+text = "```\nsort the requests by end, then by start\nlast_end = a very small number\nfor each request: if start >= last_end + gap, pick it and set last_end = its end\n```"
 
 [[hint]]
 rung = 4
-text = "Return the pick count."
+text = "If your count is too low at `gap = 0`, check two requests with the same end. The one that starts earlier must come first, so a single point at that end can still be picked after it."
