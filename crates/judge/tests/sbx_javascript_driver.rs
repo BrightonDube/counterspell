@@ -10,6 +10,7 @@
 
 mod sbx_support;
 
+use counterspell_judge::catalogue::starter::{starter, Lang, Param, Signature};
 use counterspell_judge::sandbox::backend::DriverChannel;
 use sbx_support::{ask, finish, int, list_of, signature, start, stderr_until_exit, Mode, Reply};
 use serde_json::{json, Value};
@@ -41,6 +42,75 @@ async fn sbx_javascript_named_export_is_checked_first() {
     assert_eq!(
         ask(&mut driver, 0, json!([4, 5])).await,
         Reply::Answer(json!(9))
+    );
+
+    finish(session).await;
+}
+
+// test-change: IDE-1 (the catalogue's JavaScript starter declares the function without
+// `module.exports`, so a learner who fills in the starter must still be judged)
+#[tokio::test]
+#[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned node image on the rootless daemon"]
+async fn sbx_javascript_filled_in_starter_without_export_answers() {
+    let params = [
+        Param {
+            name: "a",
+            kind: "int",
+        },
+        Param {
+            name: "b",
+            kind: "int",
+        },
+    ];
+    let header = Signature {
+        function_name: "add",
+        params: &params,
+        returns: "int",
+    };
+    let solution = starter(Lang::JavaScript, &header)
+        .expect("the starter builds")
+        .replace("throw new Error(\"not implemented\");", "return a + b;");
+    assert!(!solution.contains("module.exports"));
+    let sig = signature("add", &[("a", int()), ("b", int())], &int());
+    let (session, mut driver) = start(JAVASCRIPT, &solution, sig, Mode::Normal).await;
+
+    assert_eq!(
+        ask(&mut driver, 0, json!([2, 3])).await,
+        Reply::Answer(json!(5))
+    );
+
+    finish(session).await;
+}
+
+#[tokio::test]
+#[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned node image on the rootless daemon"]
+async fn sbx_javascript_export_wins_over_a_top_level_declaration() {
+    let solution = "function add(a, b) { return 0; }\nmodule.exports = { add: (a, b) => a + b };\n";
+    let sig = signature("add", &[("a", int()), ("b", int())], &int());
+    let (session, mut driver) = start(JAVASCRIPT, solution, sig, Mode::Normal).await;
+
+    assert_eq!(
+        ask(&mut driver, 0, json!([4, 5])).await,
+        Reply::Answer(json!(9))
+    );
+
+    finish(session).await;
+}
+
+#[tokio::test]
+#[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned node image on the rootless daemon"]
+async fn sbx_javascript_module_require_and_dynamic_import_still_work() {
+    let solution = "const os = module.require('os');\n\
+                    module.exports = { add: async (a, b) => {\n\
+                    const p = await import('node:path');\n\
+                    return os && p.sep === '/' ? a + b : 0;\n\
+                    } };\n";
+    let sig = signature("add", &[("a", int()), ("b", int())], &int());
+    let (session, mut driver) = start(JAVASCRIPT, solution, sig, Mode::Normal).await;
+
+    assert_eq!(
+        ask(&mut driver, 0, json!([1, 2])).await,
+        Reply::Answer(json!(3))
     );
 
     finish(session).await;

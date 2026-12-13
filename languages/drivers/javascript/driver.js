@@ -2,7 +2,7 @@
 /**
  * Counterspell Node.js driver, protocol version 1 (see languages/protocol.md).
  *
- * The driver loads the user's CommonJS solution once. It then reads one call per stdin line and
+ * The driver loads the user's CommonJS solution once (an exported or top-level function). It then reads one call per stdin line and
  * writes one answer line per call to stdout. It never prints a verdict, an expected value, a
  * timing or a complexity class: the trusted judge owns all of those. Diagnostics go to stderr.
  *
@@ -15,7 +15,10 @@
  */
 
 const fs = require('fs');
+const Module = require('module');
+const path = require('path');
 const readline = require('readline');
+const vm = require('vm');
 
 const PROTOCOL_VERSION = 1;
 const SIGNATURE_PATH = '/box/signature.json';
@@ -163,15 +166,42 @@ function parseCall(line, signature) {
   return { id: call.t, args };
 }
 
-/** Finds the function the signature names: the named export first, then a callable module. */
-function resolveFunction(moduleExports, name) {
+/**
+ * Finds the function the signature names: the named export first, then a callable module,
+ * then a top-level declaration such as the starter's `function name(...) {...}`.
+ */
+function resolveFunction(moduleExports, declared, name) {
   if (isPlainObject(moduleExports) && typeof moduleExports[name] === 'function') {
     return moduleExports[name];
   }
   if (typeof moduleExports === 'function') {
     return moduleExports;
   }
+  if (typeof declared === 'function') {
+    return declared;
+  }
   throw new DriverFailure(`the solution does not define ${name}`);
+}
+
+/**
+ * Runs the solution once as a CommonJS module. The appended line hands back a top-level
+ * binding named after the signature's function, so a starter without `module.exports`
+ * still resolves. `name` has already matched IDENTIFIER.
+ */
+function requireSolution(name) {
+  const source = fs.readFileSync(SOLUTION_PATH, 'utf8');
+  const params = ['exports', 'require', 'module', '__filename', '__dirname'];
+  // Compiled alone first, so a syntax error names the learner's own line.
+  vm.compileFunction(source, params, { filename: SOLUTION_PATH });
+  const body = `${source}\n;return typeof ${name} === 'function' ? ${name} : undefined;\n`;
+  const solutionModule = new Module(SOLUTION_PATH, null);
+  solutionModule.filename = SOLUTION_PATH;
+  solutionModule.paths = Module._nodeModulePaths(path.dirname(SOLUTION_PATH));
+  // `_compile` is what `require` runs, so `import()` and `module.require` behave as before; it
+  // returns the wrapper's value, which is the top-level binding.
+  const declared = solutionModule._compile(body, SOLUTION_PATH);
+  solutionModule.loaded = true;
+  return { exports: solutionModule.exports, declared };
 }
 
 /** The wrapper functions below live for the process's lifetime. A solution may cache one
@@ -260,7 +290,7 @@ function reportError(error) {
 async function loadFunction(signature) {
   let loaded;
   try {
-    ({ out: loaded } = await withCapturedOutput(() => require(SOLUTION_PATH)));
+    ({ out: loaded } = await withCapturedOutput(() => requireSolution(signature.functionName)));
   } catch (error) {
     // The driver line goes first: the judge reads the last stderr line as
     // the exception diagnostic, so the stack tail must stay last.
@@ -268,7 +298,7 @@ async function loadFunction(signature) {
     reportError(error);
     exitProcess(EXIT_PROTOCOL);
   }
-  return resolveFunction(loaded, signature.functionName);
+  return resolveFunction(loaded.exports, loaded.declared, signature.functionName);
 }
 
 /** Calls the user's function, awaiting a Promise result and captured stderr. */
