@@ -2,7 +2,7 @@
 // Each test names the break it catches. No test calls the network.
 import { describe, expect, it } from 'vitest';
 import { ContractError } from '../contract';
-import { parseCatalogue } from './types';
+import { CATALOGUE_CAP, parseCatalogue } from './types';
 
 const row = {
   slug: 'two-sum',
@@ -39,15 +39,28 @@ describe('parseCatalogue', () => {
     ).toBe(7);
   });
 
-  // Breaks if a response over the server's 200-row cap is rendered instead of rejected (requirement 19.5).
-  it('rejects a body with more than 200 rows', () => {
-    const problems = Array.from({ length: 201 }, (_, i) => ({
+  // Breaks if the full catalogue (205 published problems) is rejected by the old 200-row parser cap.
+  it('accepts a body with more than 200 rows, up to the list cap', () => {
+    for (const count of [205, CATALOGUE_CAP]) {
+      const problems = Array.from({ length: count }, (_, i) => ({
+        ...row,
+        slug: `problem-${i}`
+      }));
+      expect(
+        parseCatalogue({ problems, total_published: count }).problems
+      ).toHaveLength(count);
+    }
+  });
+
+  // Breaks if a response over the server's list-row cap is rendered instead of rejected (requirement 19.5).
+  it('rejects a body with more rows than the list cap', () => {
+    const problems = Array.from({ length: CATALOGUE_CAP + 1 }, (_, i) => ({
       ...row,
       slug: `problem-${i}`
     }));
-    expect(() => parseCatalogue({ problems, total_published: 201 })).toThrow(
-      ContractError
-    );
+    expect(() =>
+      parseCatalogue({ problems, total_published: CATALOGUE_CAP + 1 })
+    ).toThrow(ContractError);
   });
 
   // Breaks if an unknown status word is shown as a real progress state.

@@ -11,8 +11,8 @@ import {
 } from '../contract';
 import { DIFFICULTIES, type Difficulty } from '../dashboard/types';
 
-/** The most rows one list response holds. It matches the server's `LIST_CAP`. */
-export const CATALOGUE_CAP = 200;
+/** The most rows one list response holds. It matches the server's `LIST_CAP` (raised from 200 to 500). */
+export const CATALOGUE_CAP = 500;
 /** A learner's progress on one problem, or `null` for an anonymous caller. */
 export const SOLVE_STATUSES = ['solved', 'attempted', 'unattempted'] as const;
 export type SolveStatus = (typeof SOLVE_STATUSES)[number];

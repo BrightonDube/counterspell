@@ -19,7 +19,7 @@ const HEADING = /^(#{1,6})\s+(.*)$/;
 const FENCE = '```';
 
 /** Splits prose on backticks. Text between a pair of backticks is code. An unpaired backtick runs to the end. */
-function inline(text: string): InlineSegment[] {
+export function inline(text: string): InlineSegment[] {
   return text
     .split('`')
     .map((part, index) => ({ code: index % 2 === 1, text: part }))

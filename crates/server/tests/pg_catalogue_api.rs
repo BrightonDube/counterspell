@@ -96,11 +96,12 @@ async fn pg_list_shows_published_problems_and_hides_unpublished(pool: PgPool) {
 }
 
 /// PRB-1 and dashboard-grimoire-v3 Requirement 19.5: `total_published` counts every published
-/// problem, even when `LIST_CAP` (200) limits the rows and when a filter narrows them.
+/// problem, even when `LIST_CAP` (500) limits the rows and when a filter narrows them.
 #[ignore = "needs DATABASE_URL"]
 #[sqlx::test(migrations = "../../migrations")]
 async fn pg_total_published_counts_past_the_cap_and_ignores_filters(pool: PgPool) {
-    for n in 0..201 {
+    // More than the former 200-row cap, so a regression back to 200 would drop rows here.
+    for n in 0..205 {
         insert_published_fixture(&pool, &format!("bulk-{n:03}"), 1)
             .await
             .expect("published");
@@ -111,15 +112,39 @@ async fn pg_total_published_counts_past_the_cap_and_ignores_filters(pool: PgPool
     let reply = get(address, "/api/problems", &[]).await;
     assert_eq!(reply.status, 200);
     let body: Value = serde_json::from_str(&reply.body).expect("JSON");
-    assert_eq!(slugs(&body).len(), 200, "rows are capped at LIST_CAP");
-    assert_eq!(body["total_published"], 201);
+    assert_eq!(
+        slugs(&body).len(),
+        205,
+        "every published problem is listed past the former 200-row cap"
+    );
+    assert_eq!(body["total_published"], 205);
 
     let filtered = get(address, "/api/problems?difficulty=easy&track=arrays", &[]).await;
     let filtered: Value = serde_json::from_str(&filtered.body).expect("JSON");
     assert_eq!(
-        filtered["total_published"], 201,
+        filtered["total_published"], 205,
         "filters do not change the total"
     );
+}
+
+/// The list still has a safety ceiling: more published problems than `LIST_CAP` (500) return exactly
+/// `LIST_CAP` rows, while `total_published` reports the true count so the Grimoire can show its notice.
+#[ignore = "needs DATABASE_URL"]
+#[sqlx::test(migrations = "../../migrations")]
+async fn pg_list_rows_stop_at_the_list_cap(pool: PgPool) {
+    for n in 0..501 {
+        insert_published_fixture(&pool, &format!("bulk-{n:03}"), 1)
+            .await
+            .expect("published");
+    }
+    let fixture = Fixture::new();
+    let address = app(&pool, &fixture.dir).await;
+
+    let reply = get(address, "/api/problems", &[]).await;
+    assert_eq!(reply.status, 200);
+    let body: Value = serde_json::from_str(&reply.body).expect("JSON");
+    assert_eq!(slugs(&body).len(), 500, "rows are capped at LIST_CAP");
+    assert_eq!(body["total_published"], 501);
 }
 
 #[ignore = "needs DATABASE_URL"]

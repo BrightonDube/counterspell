@@ -117,3 +117,73 @@ describe('SpellTab', () => {
     );
   });
 });
+
+describe('SpellTab inline code', () => {
+  const bt = String.fromCharCode(96);
+  const code = (text: string) => bt + text + bt;
+
+  // Breaks if Constraints show literal backticks instead of inline code (live bug, 12 Dec 2026).
+  it('renders backticked constraint text as code elements without literal backticks', () => {
+    const view = render(SpellTab, {
+      props: {
+        problem: {
+          ...problem,
+          constraints: [
+            code('1 <= len(rotated) <= 40'),
+            '0 <= ' + code('rotated[i]') + ' <= 99'
+          ]
+        }
+      }
+    });
+    const section = view.container.querySelector(
+      'section[aria-labelledby="constraints-heading"]'
+    );
+    const items = Array.from(section?.querySelectorAll('li') ?? []);
+    expect(items).toHaveLength(2);
+    expect(items[0].querySelector('code')?.textContent).toBe(
+      '1 <= len(rotated) <= 40'
+    );
+    expect(items[1].querySelector('code')?.textContent).toBe('rotated[i]');
+    expect(section?.textContent).not.toContain(bt);
+  });
+
+  // Breaks if statement list items (Input, Notes) drop inline code styling.
+  it('renders backticked text in statement list items as code elements', () => {
+    const view = render(SpellTab, {
+      props: {
+        problem: {
+          ...problem,
+          statementMarkdown:
+            '## Input\n\n- ' +
+            code('rotated') +
+            ' (list of integers): the rotated list.\n\n## Output\n\nReturn it.'
+        }
+      }
+    });
+    const codes = Array.from(view.container.querySelectorAll('li code')).map(
+      (el) => el.textContent
+    );
+    expect(codes).toContain('rotated');
+    expect(view.container.textContent).not.toContain(bt);
+  });
+
+  // Breaks if markup inside a backticked constraint becomes an element (XSS).
+  it('renders markup inside constraint backticks as text', () => {
+    const hostile = '<img src=x onerror="alert(1)">';
+    const view = render(SpellTab, {
+      props: {
+        problem: {
+          ...problem,
+          constraints: [code(hostile) + ' and <script>alert(2)</script>']
+        }
+      }
+    });
+    const section = view.container.querySelector(
+      'section[aria-labelledby="constraints-heading"]'
+    );
+    expect(section?.querySelector('img')).toBeNull();
+    expect(section?.querySelector('script')).toBeNull();
+    expect(section?.querySelector('code')?.textContent).toBe(hostile);
+    expect(section?.textContent).toContain('<script>alert(2)</script>');
+  });
+});
