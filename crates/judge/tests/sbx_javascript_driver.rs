@@ -48,6 +48,34 @@ async fn sbx_javascript_named_export_is_checked_first() {
 
 #[tokio::test]
 #[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned node image on the rootless daemon"]
+async fn sbx_javascript_top_level_function_without_exports_answers() {
+    let solution = "function add(a, b) {\n  return a + b;\n}\n";
+    let sig = signature("add", &[("a", int()), ("b", int())], &int());
+    let (session, mut driver) = start(JAVASCRIPT, solution, sig, Mode::Normal).await;
+
+    assert_eq!(
+        ask(&mut driver, 0, json!([6, 7])).await,
+        Reply::Answer(json!(13))
+    );
+
+    finish(session).await;
+}
+
+#[tokio::test]
+#[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned node image on the rootless daemon"]
+async fn sbx_javascript_explicit_wrong_export_does_not_fall_back() {
+    let solution = "function f(n) { return n; }\nmodule.exports = { somethingElse: (n) => n };\n";
+    let sig = signature("f", &[("n", int())], &int());
+    let (session, mut driver) = start(JAVASCRIPT, solution, sig, Mode::Normal).await;
+
+    let stderr = stderr_until_exit(&mut driver).await;
+    assert!(stderr.contains("does not define f"), "stderr was: {stderr}");
+
+    finish(session).await;
+}
+
+#[tokio::test]
+#[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned node image on the rootless daemon"]
 async fn sbx_javascript_list_and_nested_list_answers() {
     let solution = "module.exports = { pairs: (xs) => xs.map((x) => [x, x * 2]) };\n";
     let sig = signature(

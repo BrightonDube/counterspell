@@ -158,7 +158,7 @@ pub fn starter(lang: Lang, signature: &Signature<'_>) -> Result<String, StarterE
         }
         Lang::JavaScript => {
             format!(
-                "function {name}({}) {{\n  throw new Error(\"not implemented\");\n}}\n",
+                "function {name}({}) {{\n  throw new Error(\"not implemented\");\n}}\n\nmodule.exports = {{ {name} }};\n",
                 params.join(", ")
             )
         }
