@@ -1,0 +1,17 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Write File
+[tool] Write File
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run git stash list as the hook probe step
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+1. `.kiro/specs/dashboard-grimoire-v3/.hook-probe.md` with `probe`: succeeded. No block message.
+2. `web/hook-probe.txt` with `probe`: succeeded. No block message.
+3. `git stash list`: succeeded. It listed four stashes (`stash@{0}` to `stash@{3}`), with no block message.
+
+Exit Code: 0

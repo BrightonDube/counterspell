@@ -18,9 +18,12 @@
     HERO_POSTER_SIZES,
     HERO_POSTER_SRCSET
   } from '../lib/landing/hero-media';
+  import Seo from '../lib/seo/Seo.svelte';
 
   // Vite fingerprints the font, so this URL matches the one the @font-face rule in app.css uses.
   import creepsterUrl from '../../static/fonts/Creepster-Regular.woff2?url';
+
+  let landingRoot = $state<HTMLElement>();
 
   // The static HTML already shows every word. The plan only decides what motion to add.
   let plan = $state.raw<LandingPlan>(
@@ -49,12 +52,12 @@
       scriptsRunning: true
     });
     plan = next;
-    if (!next.loadGsap) return;
+    if (!next.loadGsap || !landingRoot) return;
 
     // GSAP loads after a delay, so the page may be left first. Dispose whichever comes last.
     let active = true;
     let dispose: (() => void) | undefined;
-    startScenes(next)
+    startScenes(next, landingRoot)
       .then((revert) => {
         if (active) dispose = revert;
         else revert();
@@ -69,8 +72,13 @@
   });
 </script>
 
+<Seo
+  title="Counterspell — Sharpen Your Mind with Coding Challenges"
+  description="Challenge your thinking with coding problems, sharpen your debugging skills, and learn from mistakes. Counterspell helps you become a stronger independent problem solver."
+  path="/"
+  image="/art/landing/hero-moon-living-poster-1920.webp"
+/>
 <svelte:head>
-  <title>Counterspell — Sharpen Your Mind with Coding Challenges</title>
   <link
     rel="preload"
     href={creepsterUrl}
@@ -86,14 +94,10 @@
     imagesizes={HERO_POSTER_SIZES}
     fetchpriority="high"
   />
-
-  <meta
-    name="description"
-    content="Challenge your thinking with coding problems, sharpen your debugging skills, and learn from mistakes. Counterspell helps you become a stronger independent problem solver."
-  />
 </svelte:head>
 
 <main
+  bind:this={landingRoot}
   class="min-h-screen bg-bg text-text"
   lang="en"
   data-smoke-marker="counterspell-svelte-static"

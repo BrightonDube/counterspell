@@ -421,3 +421,68 @@ async fn pg_suggestions_skip_solved_and_unpublished_problems_and_stop_at_three(p
         "an unpublished problem was suggested"
     );
 }
+
+/// DSH-1 / 19.4: `ghost_found` is true only for a judged run with a stored `ghost` event. The
+/// event payload never reaches the dashboard body.
+#[ignore = "needs DATABASE_URL"]
+#[sqlx::test(migrations = "../../migrations")]
+async fn pg_ghost_found_marks_only_runs_with_a_stored_ghost_event(pool: PgPool) {
+    insert_published_fixture(&pool, "two-sum", 1)
+        .await
+        .expect("two-sum");
+    let learner = make_user(&pool, 701).await;
+    let with_ghost = insert_run(
+        &pool,
+        learner,
+        "two-sum",
+        "completed",
+        Some("wrong_answer"),
+        None,
+        "2026-11-14T10:00:00Z",
+    )
+    .await;
+    let without_ghost = insert_run(
+        &pool,
+        learner,
+        "two-sum",
+        "completed",
+        Some("accepted"),
+        None,
+        "2026-11-14T11:00:00Z",
+    )
+    .await;
+    sqlx::query(
+        "INSERT INTO run_events (submission_id, seq, attempt, type, payload) \
+         VALUES ($1, 1, 1, 'ghost', '{\"ghost_marker\": \"PAYLOAD-MARKER-7f3\"}'::jsonb)",
+    )
+    .bind(with_ghost)
+    .execute(&pool)
+    .await
+    .expect("ghost event");
+
+    let response = read_dashboard(&pool, learner, now())
+        .await
+        .expect("dashboard reads");
+
+    let flag = |id: Uuid| {
+        response
+            .recent_judged_submissions
+            .iter()
+            .find(|run| run.id == id)
+            .expect("the judged run is listed")
+            .ghost_found
+    };
+    assert!(flag(with_ghost));
+    assert!(!flag(without_ghost));
+
+    let body = response_text(&response);
+    assert!(
+        !body.contains("PAYLOAD-MARKER-7f3"),
+        "event payload must not leak"
+    );
+    assert!(
+        !body.contains("ghost_input"),
+        "the ghost input must not leak"
+    );
+    assert!(!body.contains("\"code\""), "submitted code must not leak");
+}

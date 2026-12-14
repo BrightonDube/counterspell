@@ -1,0 +1,40 @@
+slug = "candle-decode"
+title = "The Candle Cuts"
+status = "published"
+difficulty = "medium"
+track = "strings"
+concepts = ["recursion", "counting", "edge-cases"]
+origin = "original"
+author = "Brighton"
+licence = "MIT"
+pack_version = 3
+function = "candle_cuts"
+returns = "int"
+comparator = "exact"
+complexity_note = "One table of cut counts, filled left to right and looking back one or two digits: O(len(glyphs)) time and space."
+
+[[params]]
+name = "glyphs"
+type = "str"
+
+[limits]
+time_ms = 2000
+mem_mb = 256
+
+[input_schema]
+type = "tuple"
+items = [
+  { type = "string", alphabet = "0123456789", min_len = 0, max_len = 40 },
+]
+
+[[samples]]
+input = [""]
+expected = 1
+
+[[samples]]
+input = ["123"]
+expected = 3
+
+[[samples]]
+input = ["99"]
+expected = 1

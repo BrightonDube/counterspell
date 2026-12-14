@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "For each different number, ask how many times it appears in the list."
+
+[[hint]]
+rung = 2
+text = "Count how often each number appears. A map from number to count does this in one pass."
+
+[[hint]]
+rung = 3
+text = "After counting, look at each different number once. Add one to the answer when its count is at least two."
+
+[[hint]]
+rung = 4
+text = "A one-pass alternative: increase the answer when a count reaches the repeat threshold for the first time, not on subsequent occurrences."

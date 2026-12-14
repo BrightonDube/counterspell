@@ -1,0 +1,11 @@
+Write `tasks.md` for the existing Kiro spec `dashboard-grimoire-v3` in `.kiro/specs/dashboard-grimoire-v3/`. `requirements.md` and `design.md` are written and approved: read both fully, plus #[[file:docs/design-refs/dashboard-grimoire-v3/BRIEF.md]] and `web/static/art/scene/ANIMATION-NOTES.md`. Do not change `requirements.md` or `design.md`, and do not implement anything.
+
+Follow the tasks.md format of the existing specs in `.kiro/specs/` (for example `.kiro/specs/dashboard-redesign/tasks.md`): numbered checkbox tasks `- [ ]` with short sub-bullets, each referencing the requirement numbers it satisfies (`_Requirements: x.y_`). Rules for the tasks:
+- Strict TDD: each task starts with the failing test(s) it adds, then the implementation, then the check command to run (`npm --prefix web run test`, `npm --prefix web run check`, cargo tests for any API change). Use the real script names from `web/package.json`.
+- Small and independent enough for claude-haiku-5.5 to finish one task per session; the app must build and pass tests after every task. Order: shared tokens/type scale and favicon, data/API extensions, scene component and motion budget, dashboard sections, Grimoire sections, states (empty/loading/error), responsive, a11y and reduced-motion passes.
+- Every task lists the exact files it creates or changes.
+- Include HUMAN tasks for Brighton where needed (for example answering the open questions in requirements.md) and mark them `HUMAN:`.
+- End with a final visual-verification task for the Opus model: screenshots at 1440x900, 1024 and 390 wide plus reduced motion, compared with `docs/design-refs/dashboard-grimoire-v3/refs/`, with findings written to `.kiro/specs/dashboard-grimoire-v3/final-evidence.md`.
+- Mark nothing as done. Put the deferred items (draggable dividers, mobile tabbed workspace, persisted filters, animations toggle) in a short "Deferred after 5 Dec" note, not as tasks.
+
+Do not tick tasks; do not commit, branch-switch, push, merge or deploy (this overrides `.kiro/steering/spec-lifecycle.md` for this run); leave `infra/ansible/inventory/group_vars/counterspell/vault.yml` untouched; never read `~/.config/counterspell/vault-pass`. When done, reply with the number of tasks and a one-line summary of each.

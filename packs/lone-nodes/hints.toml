@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Make a list of `n` yes-or-no values, one for each node, all set to \"not touched\" at the start. Go through the edges and mark both ends of each edge as touched."
+
+[[hint]]
+rung = 2
+text = "A node that appears in any edge is touched, even if the edge goes from the node to itself."
+
+[[hint]]
+rung = 3
+text = "```\ntouched = [false] * n\nfor each edge (a, b): mark a and b as touched, but only if they are in 0 to n - 1\nreturn the number of nodes that are not touched\n```"
+
+[[hint]]
+rung = 4
+text = "Check each end separately before you mark it. An end outside `0` to `n - 1` is skipped, but the other end of the same edge is still marked."

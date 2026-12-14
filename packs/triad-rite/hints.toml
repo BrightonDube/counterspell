@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Pick the first number of a group by its position `i`. Then you need two numbers after position `i` that add up to `quota` minus that number."
+
+[[hint]]
+rung = 2
+text = "The list is sorted, so look for the two numbers with one marker at each end of the part that is left. If their sum is too small, move the left marker right. If it is too big, move the right marker left."
+
+[[hint]]
+rung = 3
+text = "```\nfor each position i: need = quota - marks[i]; left = i + 1; right = the last position\nwhile left < right: too small, move left; too big, move right; equal, count the groups and move on\n```"
+
+[[hint]]
+rung = 4
+text = "Equal numbers are the tricky part. If the two end numbers differ, count (copies at the left end) × (copies at the right end). If they are the same number, every pair of positions in that stretch counts. Positions make groups different, not values."

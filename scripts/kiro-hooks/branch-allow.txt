@@ -1,0 +1,8 @@
+# Exceptions to the branch policy guard (scripts/kiro-hooks/branch-policy-guard.sh).
+# Approved by Brighton on 7 Dec 2026 for the catalogue-quality-overhaul work. One name per line.
+# create-branch    one new branch, created once in each of the two repositories (public and private)
+# remove-worktree  the directory name of a worktree that `git worktree remove` may delete (no --force)
+# Remove these lines when the work is merged.
+create-branch fix/catalogue-quality-overhaul
+remove-worktree counterspell-wt-chess-bot-v3
+remove-worktree counterspell-wt-workspace-v3

@@ -1,0 +1,253 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Read gate summary and repo state
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Three steps failed: vitest, build and e2e. The working tree also has unrelated modified files, which I will leave out of my commits.
+[tool] Inspect vitest and build failure logs
+[tool] Inspect e2e failure log
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+The vitest failures are concentrated in `DashboardScreen.test.ts`. I'll list every failing vitest file and test, then read the build failure source.
+[tool] List failing vitest tests
+[tool] Locate build prerender failure source
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Inspect problems page and dashboard history
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The build failure comes from reading `page.url.searchParams` during prerender. I'll check how other routes handle this before choosing a fix.
+[tool] Survey searchParams and prerender usage
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The `[slug]` route already opts out of prerender with `export const prerender = false`. I'll use the same pattern for `/problems`, which the SPA fallback already covers. Next, the dashboard test failures.
+[tool] Read dashboard test failure detail and test head
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The DOM renders, but the expected landmarks (`Practice summary`, `Next practice`, `Difficulty distribution`) are missing. I'll compare the test expectations against the component markup.
+[tool] Compare component ARIA markup with test queries
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The test file expects a different set of landmarks than the component provides. Before deciding whether the code or the test is wrong, I'll check the spec and the test file's history.
+[tool] Find spec and test history for dashboard
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Inspect commit that changed dashboard test
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Commit T46 rebuilt `DashboardScreen.svelte` and left the older tests in place. I'll check the spec for the landmark names these tests expect before choosing between fixing the markup and updating the tests.
+[tool] Search spec for landmark names in tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Task T46 says old assertions on the replaced layout should change in the same edit, with a `test-change: DSH-1` marker. I need the spec's dashboard requirements to see which expectations still apply.
+[tool] Read dashboard requirement headings and section
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read dashboard requirements 10 to 14
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Several of the failing tests map onto new spec requirements (stats strip, ledger, hero), so they need updated queries. Others may test behaviour that the new layout dropped. I'll read the component and then the failing tests.
+[tool] Read DashboardScreen component
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read dashboard test file part 1
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read dashboard test file part 2
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read remaining dashboard test file section
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 18 failures trace back to the old layout's landmarks and copy. Next I'll read the new sub-components, so each updated test queries what the spec now renders.
+[tool] Read StatsStrip and RecentSubmissions
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read DashboardHero and CandleLedger markup
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Find hero copy and region markup in summary
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I have the new landmarks. Before rewriting, I'll check Requirement 9 (Familiar) and where the hero and recent panel place the Familiar, because the poison-lantern test depends on that.
+[tool] Read Familiar requirement and Familiar usage
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Extract failure messages for remaining dashboard tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The poison-lantern test conflicts with Requirement 9.3, which says an unscored result shows the neutral orange body. I'll check how `familiarModel` chooses the image and what field carries the mood.
+[tool] Inspect familiarModel and submission types
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Requirement 9 uses `familiar_mood` for the still and the neutral body otherwise, so the poison-lantern assertion is out of date. I also noticed `ConceptChips` is not rendered anywhere on the dashboard, although Requirement 13.2 needs "Concepts to revisit" in the ledger panel. I'll check that component and the neutral still path.
+[tool] Read ConceptChips and usage
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`ConceptChips` exists and has tests, but nothing renders it. That is a real wiring gap against Requirement 13.2. I'll check what its own test asserts before wiring it in, since the spec label is "Concepts to revisit" and the component says "Weak concepts".
+[tool] Read ConceptChips test and label usage
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I'll keep the existing "Weak concepts" heading because its test asserts it, and I'll note the spec-label difference in the blockers file. Now the build fix: I'll check the adapter fallback setting, then add the `/problems` prerender opt-out.
+[tool] Check adapter fallback and slug prerender pattern
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The `[slug]` route sets `prerender = false` in its `+page.js`. I'll mirror that for `/problems`, which reads `page.url` on the client, and then check that the static build still runs.
+[tool] Write File
+[tool] Check svelte config fallback and npm scripts
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Pending
+[tool] status: Completed
+The rules block contains only the standing frontend and dashboard constraints, and nothing new to act on. I'm continuing the gate fixes. Next is wiring the concept chips into the ledger panel, which Requirement 13.2 needs.
+[tool] Wire ConceptChips into the ledger panel
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Next I'll update the stale test queries to the spec layout. Each edit is marked `test-change: DSH-1`, and every assertion that still applies keeps its original intent.
+[tool] Update stale dashboard test queries to spec layout
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Next I'll run the dashboard test file on its own.
+[tool] Run DashboardScreen test file
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All 28 dashboard tests pass. Next I'll rerun only the build step.
+[tool] Rerun the web build step
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The build passes now. I'll commit the two fix groups by path, leaving the unrelated working-tree changes alone.
+[tool] Commit build and dashboard fixes by path
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Both commits are in. The e2e step has seven failures across five specs, so I'll read their error details before touching anything.
+[tool] Read e2e failure details
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read remaining e2e failure details
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The landing failure shows the headline missing from the static HTML. I'll check the landing source and the spec before deciding what to change.
+[tool] Locate landing headline and e2e expectations
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Find landing page source and headline
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Check landing copy and Hero ENTER label
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The landing copy now reads "Don't Just Fix the Code. Understand the Mistake.", and the e2e spec still expects the old headline. I'll check the landing spec's copy requirement before changing the test.
+[tool] Find which headline the spec names
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The landing-steel-night spec requires the headline "Learn why your code breaks.", so the code copy is the regression. I'll check which commit changed it.
+[tool] Trace headline change in landing copy
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The headline changed in commit 89054cde, outside this spec, and two unit tests now assert the new text. Choosing between the two copies is a product decision, so I'll leave it for Brighton and record it in the blockers file. Next is the break-room back link size.
+[tool] Inspect break-room back-link test and markup
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Inspect bot page back-link styling
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read bot footer link CSS
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The footer link is an inline element about 19.5 px tall. I'll give `.bot-footer a` a 24 px minimum hit area.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Next is the Grimoire `/` shortcut, which should focus the search input. I'll check the handler and the input markup.
+[tool] Inspect Grimoire slash-key test and handler
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read the slash-key handler
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The handler looks correct, so I'll rerun only that e2e file to see the real state. First I need to know how Playwright starts its server.
+[tool] Read Playwright config and gate scripts
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+E2E starts the test server through `cargo run`, and it needs `DATABASE_URL` from the environment. The disk-and-builds rule requires checking for other cargo processes first. After that I'll run only the failing e2e files, with the env file sourced without printing it.
+[tool] Check running builds, env file and disk space
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Other agents are running in this same repository: `chess-bot-v3` and `workspace-v3` processes are active, and the dashboard session has two processes. The disk-and-builds rule says to stop and tell Brighton when something else is running. So I won't start cargo or the e2e server now. I'll commit the small CSS fix I already made and record the remaining failures in the blockers file.
+[tool] Check existing blockers file state
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Commit break-room fix and blockers by path
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The gate is only partly fixed. I fixed the vitest and build failures, but the e2e step has not been rerun, and I left one failure for Brighton to decide.
+
+Other agents are running in this repository (`chess-bot-v3` and `workspace-v3`). The disk-and-builds rule says to stop when something else is running, so I did not start cargo or the e2e test server. The fixes below were checked only by the commands listed.
+
+| Step | Failure | Fix | Commit |
+|---|---|---|---|
+| build | `/problems` read `page.url.searchParams` during prerender | Added `web/src/routes/problems/+page.js` with `prerender = false`, matching `[slug]`. Build re-run: passes. | `e176af71` |
+| vitest | 18 tests in `DashboardScreen.test.ts` queried the old layout (T46 replaced it) | Updated queries to the spec's landmarks, marked `test-change: DSH-1`, kept the assertions. File re-run: 28/28 pass. | `7754c615` |
+| vitest (gap) | `ConceptChips` was built but never rendered (Requirement 13.2) | Rendered it in the ledger panel. | `7754c615` |
+| e2e | Break-room back link 19.5 px tall, needs 24 px | Added a 24 px minimum target to `.bot-footer a`. Not re-measured. | `d1ec5821` |
+| e2e | Landing headline mismatch | Not fixed. See below. | – |
+| e2e | Landing ENTER focus, Grimoire `/` key, dashboard tab order and ledger arrows, a11y | Not reproduced. Not fixed. | – |
+
+**Needs Brighton:**
+- **Landing headline.** `landing-steel-night` requires "Learn why your code breaks.", but commit `89054cde` changed the copy to "Don't Just Fix the Code. Understand the Mistake." Two unit tests now assert the new text, and the e2e test asserts the old one. This is a product copy choice, so I left it alone.
+- **Ledger group label.** Requirement 13.2 says "Concepts to revisit", but the chips show "Weak concepts", and that heading is asserted by a test. I left it unchanged.
+
+**Still to do once the other agents finish:** rerun the full vitest step and the e2e step. The remaining e2e failures are listed in `docs/kiro-log/dashboard-grimoire-v3-blockers.md`.

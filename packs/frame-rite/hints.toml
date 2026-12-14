@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "A fault with a full frame forces you to remove one page. Which page would hurt least to remove?"
+
+[[hint]]
+rung = 2
+text = "The one that is needed again the farthest in the future. A page that is never needed again is the best to remove."
+
+[[hint]]
+rung = 3
+text = "For each page in the frame, look ahead in the list for its next use. Remove the page whose next use is farthest, or that has none."
+
+[[hint]]
+rung = 4
+text = "Count the miss before changing the frame. Load the requested page into the empty spot, even when none of the previous pages will be needed again."

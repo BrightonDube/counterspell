@@ -1,0 +1,50 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Confirm branch and list open tasks
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Find files and importers of heatmap components
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Check PracticeCalendar usage and blockers file
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Log T45 blocker and commit the moved test cases
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Only T45 was worked on, and it is not finished. I stopped there and did not start the other open tasks.
+
+| Task | Status | Commit |
+|---|---|---|
+| T45 Retire the old heatmap component | Partial, left unticked | `ae6c19bb` |
+
+**What changed in T45**
+- I moved the heatmap assertions that `CandleLedger` can already satisfy into `web/src/lib/dashboard/CandleLedger.test.ts`. These cover the range group, the roving tab stop, arrow-key movement, the Home key at the edge, focus tooltips, the one-year range, the visible text list, cell names, the legend, and instance isolation.
+- I did not delete `ContributionHeatmap.svelte` or its test. Several heatmap cases need `CandleLedger` features it lacks: the status detail line, the UTC note, the outside-range text and class, the motion-safe focus classes, and inactive in-range list entries. The task says to delete the component only after its tests pass, so I kept it.
+- `PracticeCalendar.svelte` has no app importer, but I did not retire it. Its test file is not in the task's file list, and I did not read it.
+- I did not run any tests, type checks or builds, per the speed rule. The new `CandleLedger` tests are unverified.
+- The blocker entry is in `docs/kiro-log/dashboard-grimoire-v3-blockers.md`.
+
+**Not started:** T53 onward (Grimoire status icons, flame flicker, continue target, Grimoire header and sidebar, filters, responsive layout, guards, contrast, focus audit, and reduced-motion pass). The `tasks.md` checkboxes are unchanged except for nothing; T45 is still `[ ]`.

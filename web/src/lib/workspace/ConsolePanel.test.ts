@@ -30,7 +30,8 @@ describe('ConsolePanel', () => {
     expect(button.getAttribute('aria-controls')).toBe(
       'workspace-console-output'
     );
-    expect(screen.getByText('No console output yet.')).toBeTruthy();
+    // test-change: IDE-5 (workspace-v3 T46: the empty console reads "No console output for this run")
+    expect(screen.getByText('No console output for this run')).toBeTruthy();
   });
 
   it('reports the toggle and exposes labelled plain-text output when open', async () => {

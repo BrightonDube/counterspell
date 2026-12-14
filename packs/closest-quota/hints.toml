@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "The list is sorted. Add the first item and the last item. If the sum is too small, the only way to make it bigger is to move the left end to the right. If it is too big, move the right end to the left."
+
+[[hint]]
+rung = 2
+text = "Keep two positions, one at each end of the list. Move the one that brings the sum nearer to `quota`. Remember the best sum you have seen."
+
+[[hint]]
+rung = 3
+text = "```\nleft = 0; right = len(marks) - 1\nwhile left < right: total = marks[left] + marks[right]; keep it if it is the best so far\n    if total < quota: left = left + 1, otherwise right = right - 1\n```"
+
+[[hint]]
+rung = 4
+text = "A sum is closer when `abs(total - quota)` is smaller. When two sums are equally close, keep the smaller one. Return `0` when the list has fewer than two items."

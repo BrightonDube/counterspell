@@ -1,0 +1,30 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Read gate summary and current branch state
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Find error lines in failing gate logs
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Inspect cargo test and e2e failure details
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read the mcp failing test and its code
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Check private pack checkout and test helpers
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read mcp test helper functions
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read explain_verdict and known ghost lookup
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed

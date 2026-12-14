@@ -244,3 +244,38 @@ describe('applyEvent', () => {
     }
   });
 });
+
+describe('pipeline stage and ghost hunt flag', () => {
+  it('starts queued with no ghost hunt seen', () => {
+    const state = initialRunState('run-1');
+    expect(state.stage).toBe('queued');
+    expect(state.ghostHuntSeen).toBe(false);
+  });
+
+  it('moves compiling to preparing, a test row to running and ghost_hunting to judging', () => {
+    let state = initialRunState('run-1');
+    state = applyEvent(state, envelope(1, { kind: 'compiling' }));
+    expect(state.stage).toBe('preparing');
+    state = applyEvent(state, envelope(2, { kind: 'ghost_hunting' }));
+    expect(state.stage).toBe('judging');
+    expect(state.ghostHuntSeen).toBe(true);
+  });
+
+  it('never moves the stage backward, for example a test after ghost hunting', () => {
+    let state = initialRunState('run-1');
+    state = applyEvent(state, envelope(1, { kind: 'ghost_hunting' }));
+    state = applyEvent(state, envelope(2, { kind: 'compiling' }));
+    expect(state.stage).toBe('judging');
+  });
+
+  it('restarted resets the stage to queued and clears the ghost hunt flag', () => {
+    let state = initialRunState('run-1');
+    state = applyEvent(state, envelope(1, { kind: 'ghost_hunting' }));
+    state = applyEvent(
+      state,
+      envelope(2, { kind: 'restarted', attempt: 2 }, 2)
+    );
+    expect(state.stage).toBe('queued');
+    expect(state.ghostHuntSeen).toBe(false);
+  });
+});

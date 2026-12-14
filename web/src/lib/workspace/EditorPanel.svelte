@@ -4,6 +4,7 @@
   import { SvelteMap } from 'svelte/reactivity';
   import { byteLength } from '../contract';
   import MonacoEditor from '../editor/MonacoEditor.svelte';
+  import { editorRecovery } from '../editor/editor-recovery';
   import type { RunMode } from '../runs/api';
   import type { RunRequest } from './run-session';
   import type { LanguageSummary, ProblemDetail } from '../api/types';
@@ -13,14 +14,19 @@
     type SessionStatus
   } from './editor-session';
   import RunControls from './RunControls.svelte';
-  import GuessBubble from '../familiar/guess/GuessBubble.svelte';
+  import EditorSkeleton from './EditorSkeleton.svelte';
 
   let {
     problem,
     languages,
     busy = false,
     canRerunGhost = false,
-    onRequest
+    atmosphere = true,
+    retryKey = 0,
+    onready,
+    onfailed,
+    onRequest,
+    onGateReport
   }: {
     problem: ProblemDetail;
     languages: LanguageSummary[];
@@ -28,8 +34,51 @@
     busy?: boolean;
     /** Whether the last finished run produced a stored ghost that can be rerun. */
     canRerunGhost?: boolean;
+    /** Stage-4 atmosphere gate: the guess bubble mounts only after the editor is usable. */
+    atmosphere?: boolean;
+    /** Parent-driven remount of the Monaco editor. Bumping it retries the load. */
+    retryKey?: number;
+    /** Reports that Monaco is ready. */
+    onready?: () => void;
+    /** Reports that Monaco failed to load. */
+    onfailed?: () => void;
     onRequest?: (request: RunRequest) => void;
+    /** Reports the editor load state and source size, so the shell can build the run gate. */
+    onGateReport?: (report: {
+      editorState: 'loading' | 'ready' | 'failed';
+      sourceBytes: number;
+      limitBytes: number;
+    }) => void;
   } = $props();
+
+  $effect(() => {
+    onGateReport?.({ editorState, sourceBytes, limitBytes });
+  });
+
+  // Monaco load state. The skeleton holds the editor's shape until `ready`; a failure shows a box with
+  // Try again. Neither path touches the draft in the editor session.
+  let editorState = $state<'loading' | 'ready' | 'failed'>('loading');
+  let localRetry = $state(0);
+  const attemptKey = $derived(retryKey + localRetry);
+  // True when a failed retry could not reload the page by itself (one automatic reload per minute).
+  let reloadOffered = $state(false);
+  function retryEditor(): void {
+    editorState = 'loading';
+    localRetry += 1;
+  }
+  /** Writes every pending draft now, so a reload never loses the learner's code. */
+  function saveDrafts(): void {
+    session?.dispose();
+  }
+  // Failures are counted page-wide: a second one in a row reloads the page once, after the drafts are written.
+  function editorFailed(): void {
+    editorState = 'failed';
+    reloadOffered = editorRecovery.failed(saveDrafts) === 'blocked';
+    onfailed?.();
+  }
+  function reloadPage(): void {
+    editorRecovery.reloadNow(saveDrafts);
+  }
 
   // The catalogue only ever lists enabled languages, so the list is used as is.
   const offered = $derived(languages);
@@ -61,6 +110,16 @@
     });
   }
 
+  /** Runs the current source on the stored ghost input. The shell calls this from the Ghost card. */
+  export function runStoredGhost(): void {
+    requestGhost();
+  }
+
+  /** Runs or submits the current source. The shell's mobile run bar calls this. */
+  export function runMode(mode: RunMode): void {
+    request(mode);
+  }
+
   const statuses = new SvelteMap<string, SessionStatus>();
   // A raw state so the session object is not wrapped in a proxy.
   let session = $state.raw<EditorSession | null>(null);
@@ -86,7 +145,6 @@
   });
 
   const source = $derived(session && current ? session.source(current) : '');
-
   // The session is not reactive, so the byte count follows a copy of the text kept here.
   let liveSource = $derived(source);
   const sourceBytes = $derived(byteLength(liveSource));
@@ -132,15 +190,47 @@
   </div>
 
   {#if current && session}
-    <MonacoEditor
-      value={source}
-      language={current}
-      label={`${currentName} solution editor`}
-      onChange={(next) => {
-        session?.setSource(current, next);
-        liveSource = next;
-      }}
-    />
+    {#if editorState === 'loading'}
+      <EditorSkeleton />
+    {:else if editorState === 'failed'}
+      <div
+        class="flex flex-col items-start gap-2 rounded border border-danger bg-danger-bg p-4"
+        role="alert"
+      >
+        <p class="text-sm text-text">The editor could not load.</p>
+        <p class="text-sm text-text-muted">
+          Your code is still saved in this browser.
+        </p>
+        <button
+          type="button"
+          class="min-h-11 rounded border border-border-strong px-4 text-text"
+          onclick={reloadOffered ? reloadPage : retryEditor}
+        >
+          {reloadOffered ? 'Reload page' : 'Try again'}
+        </button>
+      </div>
+    {/if}
+    <div style:display={editorState === 'ready' ? 'block' : 'none'}>
+      {#key attemptKey}
+        <MonacoEditor
+          value={source}
+          language={current}
+          label={`${currentName} solution editor`}
+          onready={() => {
+            editorState = 'ready';
+            reloadOffered = false;
+            editorRecovery.ready();
+            onready?.();
+          }}
+          onfailed={editorFailed}
+          onChange={(next) => {
+            session?.setSource(current, next);
+            liveSource = next;
+          }}
+        />
+      {/key}
+    </div>
+    <p class="sr-only">Press Ctrl+M to move focus out of the editor.</p>
     <RunControls
       {busy}
       {sourceBytes}
@@ -150,7 +240,11 @@
       onSubmit={() => request('submit')}
       onRerunGhost={requestGhost}
     />
-    <GuessBubble source={liveSource} language={current} />
+    {#if atmosphere}
+      {#await import('../familiar/guess/GuessBubble.svelte') then { default: GuessBubble }}
+        <GuessBubble source={liveSource} language={current} />
+      {/await}
+    {/if}
   {:else}
     <p class="text-sm text-text-muted">
       No language is enabled for this problem.

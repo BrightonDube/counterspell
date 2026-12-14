@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "The overlap of two rectangles is a rectangle. Work out its width and its height one axis at a time."
+
+[[hint]]
+rung = 2
+text = "First put each pair of coordinates in order, so that the lower one comes first: do this for `x` and for `y` of each rectangle."
+
+[[hint]]
+rung = 3
+text = "On one axis, the overlap runs from the larger of the two lower edges to the smaller of the two upper edges. Its length is the difference, but never less than zero."
+
+[[hint]]
+rung = 4
+text = "Multiply the width of the overlap by its height. If either is zero, the area is zero, so rectangles that only touch get zero."

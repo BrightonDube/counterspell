@@ -1,0 +1,372 @@
+# The pack batches of catalogue-quality-overhaul, by name. Slugs only: no hidden value, no hash.
+# `scripts/pack-approve-batch.sh <batch>` reads this file. A batch is the next 10 packs with
+# `review_status = "unreviewed"` at the time it was planned, ordered by defect count, then slug.
+# Batch 01 starts with the ten hard-defect packs named in tasks.md.
+
+[batch.batch-01]
+packs = [
+  "digit-rite",
+  "kindred-path",
+  "bit-count",
+  "bit-isolate",
+  "ember-partition",
+  "rune-brackets",
+  "slice-count",
+  "tally-frames",
+  "sigil-board",
+  "retry-dedup",
+]
+
+# Batch 02 is the next ten packs by finding count, then slug: the eight below were corrected;
+# `chain-toll` and `ember-diameter` are blocked (see the blockers log) and unchanged, so they
+# need no new approval and are not listed.
+[batch.batch-02]
+packs = [
+  "calm-gaps",
+  "ring-haul",
+  "wood-span",
+  "coin-rite",
+  "ember-road",
+  "first-free",
+  "idle-stretch",
+  "merge-glow",
+]
+
+# Batch 03: the nine below were corrected. `shared-ancestor` is blocked and unchanged, so it
+# needs no new approval and is not listed.
+[batch.batch-03]
+packs = [
+  "key-count",
+  "lantern-watch",
+  "near-mark",
+  "prefix-echoes",
+  "shared-sigils",
+  "twin-ledgers",
+  "wide-ferry",
+  "brew-pace",
+  "bst-ward",
+]
+
+# Batch 04: the ten below were corrected (none blocked).
+[batch.batch-04]
+packs = [
+  "candle-compact",
+  "canopy-height",
+  "cauldron-queue",
+  "chain-length",
+  "climb-rite",
+  "closest-quota",
+  "collinear-marks",
+  "corner-turns",
+  "count-below",
+  "cover-span",
+]
+
+# Batch 05: the ten below were corrected (none blocked).
+[batch.batch-05]
+packs = [
+  "cycle-ward",
+  "deepest-ember",
+  "depend-rite",
+  "double-book",
+  "drift-alarm",
+  "ebb-road",
+  "ember-edges",
+  "ember-grid",
+  "ember-index",
+  "ember-isles",
+]
+
+# Batch 06: the ten below were corrected (none blocked).
+[batch.batch-06]
+packs = [
+  "ember-slate",
+  "first-clear",
+  "gap-blocks",
+  "glow-sum",
+  "grille-toll",
+  "group-tally",
+  "harvest-quota",
+  "highest-floor",
+  "join-span",
+  "leaf-lanterns",
+]
+
+# Batch 07: the ten below were corrected (none blocked).
+[batch.batch-07]
+packs = [
+  "light-isles",
+  "lit-combos",
+  "lit-order",
+  "lone-branches",
+  "lone-nodes",
+  "longest-rite",
+  "mark-cover",
+  "min-add",
+  "mirror-bough",
+  "nest-count",
+]
+
+# Batch 08: the eight below were corrected. `rotated-pantry` and `rush-slots` were blocked
+# (BLOCKED-generator) and are not listed.
+[batch.batch-08]
+packs = [
+  "order-count",
+  "reorder-embers",
+  "reverse-order",
+  "ring-width",
+  "row-join",
+  "rune-depth",
+  "rune-toll",
+  "shelf-toll",
+]
+
+# Batch 09: all ten were corrected (editorial). None was blocked.
+[batch.batch-09]
+packs = [
+  "sigil-bridge",
+  "signal-reach",
+  "signal-span",
+  "split-ward",
+  "stack-sigils",
+  "toll-count",
+  "toll-hop",
+  "triad-rite",
+  "twin-tides",
+  "twin-walls",
+]
+
+# Batch 10: all ten were corrected (nine editorial, `candle-decode` behavioural: one hidden case refreshed). None was blocked.
+[batch.batch-10]
+packs = [
+  "vault-split",
+  "warm-window",
+  "bead-run",
+  "burst-rite",
+  "calm-spell",
+  "candle-decode",
+  "candle-frequency",
+  "cluster-step",
+  "count-pairs",
+  "dot-rite",
+]
+
+# Batch 11: eight editorial corrections; both linked-list packs await a contract decision.
+[batch.batch-11]
+packs = [
+  "ember-echo",
+  "grid-nook",
+  "grille-paths",
+  "hop-limit",
+  "key-last",
+  "lru-rite",
+  "mask-rite",
+  "nonce-ward",
+]
+
+# Batch 12: nine editorial corrections; even-offering awaits a contract decision.
+[batch.batch-12]
+packs = [
+  "ember-braid",
+  "ember-drift",
+  "ember-floor",
+  "equal-embers",
+  "flood-line",
+  "gale-peaks",
+  "harbour-depths",
+  "harvest-tally",
+  "kth-ember",
+]
+
+# Batch 13: eight editorial corrections; lock-order and nth-tail await contract decisions.
+[batch.batch-13]
+packs = [
+  "lantern-streaks",
+  "median-ward",
+  "min-varied",
+  "next-lantern",
+  "next-rune",
+  "nook-cells",
+  "null-join",
+  "null-marks",
+]
+
+# Batch 14: seven editorial corrections; three contract blockers unchanged.
+[batch.batch-14]
+packs = [
+  "page-turn",
+  "prime-ward",
+  "quantum-tick",
+  "quiet-hours",
+  "route-count",
+  "sched-rite",
+  "serving-order",
+]
+
+# Batch 15: eight editorial corrections; two linked-list contract blockers unchanged.
+[batch.batch-15]
+packs = [
+  "shared-stem",
+  "sigil-dedup",
+  "sigil-groups",
+  "sorted-embers",
+  "split-rite",
+  "three-rune-windows",
+  "thrifty-pane",
+  "toll-stairs",
+]
+
+# Batch 16: nine editorial corrections; one rotation contract blocker unchanged.
+[batch.batch-16]
+packs = [
+  "twin-echoes",
+  "undo-ritual",
+  "ward-rows",
+  "warden-sums",
+  "alloc-rite",
+  "candle-choices",
+  "chunk-toll",
+  "cover-pick",
+  "deepest-lex",
+]
+
+# Batch 17: seven editorial corrections; three blocked packs unchanged.
+[batch.batch-17]
+packs = [
+  "ember-words",
+  "frame-rite",
+  "grille-ways",
+  "header-check",
+  "lantern-ledger",
+  "leak-check",
+  "lexicon-shrink",
+]
+
+# Batch 18: ten editorial corrections.
+[batch.batch-18]
+packs = [
+  "meld-slate",
+  "mirror-signal",
+  "miss-count",
+  "norm-rite",
+  "pack-shelf",
+  "prefix-tally",
+  "quad-mark",
+  "quorum-votes",
+  "rank-gain",
+  "rect-span",
+]
+
+# Batch 19: eight editorial corrections; two reference runtime blockers unchanged.
+[batch.batch-19]
+packs = [
+  "rune-dial",
+  "rune-lineup",
+  "scrawl-edit",
+  "serial-check",
+  "stale-tally",
+  "stem-harvest",
+  "tide-table",
+  "token-scope",
+]
+
+# Batch 20: ten editorial corrections.
+[batch.batch-20]
+packs = [
+  "token-window",
+  "top-marks",
+  "triage-mark",
+  "twin-stems",
+  "vector-clock",
+  "wall-span",
+  "wild-lexicon",
+  "wrap-rite",
+  "deadline-dial",
+  "drain-order",
+]
+
+# Batch 21: final five pack reviews; five editorial corrections.
+[batch.batch-21]
+packs = [
+  "meld-cost",
+  "mod-toll",
+  "sentry-gap",
+  "ward-spread",
+  "word-ward",
+]
+
+# Batch 22: two packs shaped for the tree generator (T76).
+[batch.batch-22]
+packs = [
+  "ember-diameter",
+  "shared-ancestor",
+]
+
+# Batch 23: five packs shaped for the linked-list generator (T77).
+[batch.batch-23]
+packs = [
+  "loop-entry",
+  "loop-flag",
+  "nth-tail",
+  "shared-link",
+  "tail-mark",
+]
+
+# Batch 24: two packs shaped for the rotated and valley generators (T78).
+[batch.batch-24]
+packs = [
+  "rotated-pantry",
+  "valley-low",
+]
+
+# Batch 25: three packs shaped for the interval generator (T79).
+[batch.batch-25]
+packs = [
+  "rush-slots",
+  "relay-gap",
+  "rate-gate",
+]
+
+# Batch 26: three packs shaped for their valid-input generators (T80).
+[batch.batch-26]
+packs = [
+  "peak-torch",
+  "even-offering",
+  "lock-order",
+]
+
+# Batch 27: one pack shaped for its valid-input generator (T81).
+[batch.batch-27]
+packs = [
+  "chain-toll",
+]
+
+# Batch 28: ember-split exact-count correction (T83).
+[batch.batch-28]
+packs = [
+  "ember-split",
+]
+
+# Batch 29: lower the input limit for two packs (T84).
+[batch.batch-29]
+packs = [
+  "rune-gap",
+  "summon-rite",
+]
+
+# Batch 30: two editorial rewrites (T85).
+[batch.batch-30]
+packs = [
+  "diagonal-total",
+  "longest-run-length",
+]
+
+# Batch 31: five packs shaped for the binary_tree generator (T86).
+[batch.batch-31]
+packs = [
+  "canopy-height",
+  "glow-sum",
+  "leaf-lanterns",
+  "lone-branches",
+  "mirror-bough",
+]

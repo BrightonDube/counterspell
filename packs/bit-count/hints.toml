@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Look at the lowest binary digit of `n` with `n % 2` (or `n & 1`). Then divide `n` by `2` and round down (or shift it right by one bit) to remove that digit. Repeat until `n` is `0`."
+
+[[hint]]
+rung = 2
+text = "In Python, Java and C++, `n & (n - 1)` removes the lowest `1` bit. Count how many times you can do that before `n` is `0`."
+
+[[hint]]
+rung = 3
+text = "```\ncount = 0\nwhile n: count += n & 1; n >>= 1\n```"
+
+[[hint]]
+rung = 4
+text = "Return the count. In JavaScript, use `n % 2` and `Math.floor(n / 2)` instead of `&` and `>>`."

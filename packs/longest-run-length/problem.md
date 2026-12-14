@@ -1,17 +1,23 @@
 # The Longest Run
 
 ## Task
-Call `longest_run(text)` and return the length of the longest group of consecutive matching letters as an integer.
+Write `longest_run(text)`. A run is a group of the same letter written one after another, with no other letter between them. Return the length of the longest run in `text`.
 
 ## Input
-A single text made of the letters a, b and c.
+- `text` (string): made only of the letters `a`, `b` and `c`. It can be empty.
 
 ## Output
-Return the length as an integer. Empty text has a longest run of 0.
+Return the length of the longest run as an integer. If `text` is empty, return `0`.
+
+## Notes
+- The same letter in two different places is two different runs, because other letters sit between them. They are not added together.
+- The longest run can be at the end of the text.
 
 ## Examples
-`longest_run("aabbbc")` returns `3`.
-The three consecutive b letters form the longest run.
+- `longest_run("aabbbc")` returns `3`. The three `b` letters in a row are the longest run.
+- `longest_run("abab")` returns `1`. No letter is next to the same letter.
+- `longest_run("")` returns `0`. An empty text has no letters.
 
 ## Constraints
-The text is at most 40 letters long. Each letter is a, b or c.
+- `0 <= len(text) <= 40`
+- Each letter of `text` is `a`, `b` or `c`.

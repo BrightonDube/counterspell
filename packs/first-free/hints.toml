@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Check the positions one by one, starting at `0`. The first position that no range covers is the answer."
+
+[[hint]]
+rung = 2
+text = "If every position that a range can name is covered, the answer is the position just after the highest one allowed (see the Constraints). Make sure your loop stops there and does not read past the end of a list."
+
+[[hint]]
+rung = 3
+text = "```\ncovered = set of all positions in all ranges\ni = 0; while i in covered: i += 1\nreturn i\n```"
+
+[[hint]]
+rung = 4
+text = "Return the first position that is not covered. Remember that a range with `a > b` covers nothing."

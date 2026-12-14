@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Split the string at the commas, ignore the empty entries, and remove repeated words."
+
+[[hint]]
+rung = 2
+text = "Look at every pair of different words. Decide which of the two is shorter."
+
+[[hint]]
+rung = 3
+text = "The pair counts when the longer word starts with the shorter one."
+
+[[hint]]
+rung = 4
+text = "Count each pair once, not twice. Two words that are the same are the same word, so they never form a pair."

@@ -11,6 +11,7 @@ pub mod breakroom;
 pub mod catalogue;
 pub mod client_ip;
 pub mod config;
+pub mod csp_report;
 pub mod dashboard;
 pub mod error;
 pub mod familiar;
@@ -21,11 +22,16 @@ pub mod reviews;
 pub mod runs;
 pub mod seams;
 pub mod spa;
+pub mod submissions;
 #[cfg(feature = "testkit")]
 pub mod testkit;
 pub mod validate;
 
-use std::{io, path::Path, sync::Arc};
+use std::{
+    io,
+    path::{Path, PathBuf},
+    sync::Arc,
+};
 
 use axum::{
     body::Body,
@@ -50,7 +56,7 @@ use tower_http::{
 
 use crate::{
     auth::{
-        csrf::{apply_api_hardening, WebOrigin},
+        csrf::{apply_api_hardening, cache_policy, WebOrigin},
         resolver::SessionUserResolver,
         AuthState,
     },
@@ -97,7 +103,12 @@ impl AppState {
     /// read from the catalogue through the server role (CAT-L2).
     #[must_use]
     pub fn new(pool: PgPool, config: ServerConfig, limiter: Limiter) -> Self {
-        let languages = LanguageCatalog::launch(config.limits.max_source_bytes);
+        let languages = LanguageCatalog::launch(
+            config
+                .limits
+                .max_source_bytes
+                .unwrap_or(crate::config::DEFAULT_MAX_SOURCE_BYTES),
+        );
         let problems = PgProblemLookup::new(pool.clone());
         let stream_slots = runs::streams::StreamSlots::new(config.sse.max_streams_per_user);
         let readiness = health::Readiness::new(vec![
@@ -164,6 +175,14 @@ impl AppState {
         self
     }
 
+    /// Replaces the accepted language catalogue. `main` builds it from the judge's
+    /// `LANGUAGES_FILE` so disabled drivers are never advertised or accepted (LC03).
+    #[must_use]
+    pub fn with_languages(mut self, languages: LanguageCatalog) -> Self {
+        self.languages = Arc::new(languages);
+        self
+    }
+
     /// Replaces the dependencies that readiness pings. Used by tests with fake dependencies.
     #[must_use]
     pub fn with_readiness(mut self, probes: Vec<Arc<dyn health::Probe>>) -> Self {
@@ -226,6 +245,10 @@ pub fn build_router(state: AppState) -> Router {
             get(catalogue::handlers::get_problem),
         )
         .route("/api/dashboard", get(dashboard::handler::get_dashboard))
+        .route(
+            "/api/submissions",
+            get(submissions::handler::get_submissions),
+        )
         .route("/api/reviews/due", get(reviews::handler::get_due_reviews))
         .route(
             "/api/reviews/{concept}",
@@ -248,13 +271,16 @@ pub fn build_router(state: AppState) -> Router {
             "/api/me/familiar",
             get(familiar::api::get_prefs).patch(familiar::api::patch_prefs),
         )
+        .route(csp_report::PATH, post(csp_report::receive))
         .route("/api", any(api_not_found))
         .nest("/api/breakroom", breakroom::router())
         .route("/api/{*path}", any(api_not_found))
         .with_state(state);
     let api = match hardening {
         Some((auth, origin)) => apply_api_hardening(api.merge(auth::router(auth)), origin),
-        None => api,
+        // Without auth there are no sessions, but the cache contract still applies: anonymous
+        // catalogue GETs stay shareable and everything else keeps `no-store`.
+        None => api.layer(middleware::from_fn(cache_policy)),
     };
 
     api.fallback_service(static_files)
@@ -262,6 +288,7 @@ pub fn build_router(state: AppState) -> Router {
             StaticFallback {
                 routes: Arc::new(spa_routes),
                 entry_file,
+                static_dir: static_dir.clone(),
             },
             static_response_policy,
         ))
@@ -270,6 +297,36 @@ pub fn build_router(state: AppState) -> Router {
             HeaderName::from_static("x-content-type-options"),
             HeaderValue::from_static("nosniff"),
         ))
+}
+
+/// adapter-static writes each prerendered route as `{path}.html` while browsers
+/// ask for the extensionless `{path}`: resolve the file first so crawlers see
+/// real titles and metadata, not the untitled `200.html` shell. Only `GET`/`HEAD`
+/// paths without an extension and without `..` segments are considered — a miss
+/// falls through to the declared-route fallback unchanged.
+fn resolve_prerendered_html(static_dir: &Path, mut request: Request<Body>) -> Request<Body> {
+    let path = request.uri().path();
+    let last_segment = path.rsplit('/').next().unwrap_or_default();
+    if (request.method() != Method::GET && request.method() != Method::HEAD)
+        || path.ends_with('/')
+        || last_segment.is_empty()
+        || last_segment.contains('.')
+        || path.split('/').any(|segment| segment == "..")
+    {
+        return request;
+    }
+    let candidate = static_dir.join(format!("{}.html", path.trim_start_matches('/')));
+    if !candidate.is_file() {
+        return request;
+    }
+    let rewritten = match request.uri().query() {
+        Some(query) => format!("{path}.html?{query}"),
+        None => format!("{path}.html"),
+    };
+    if let Ok(uri) = rewritten.parse() {
+        *request.uri_mut() = uri;
+    }
+    request
 }
 
 /// The static response contract: real files may receive a cache policy, and a
@@ -284,6 +341,7 @@ pub fn build_router(state: AppState) -> Router {
 struct StaticFallback {
     routes: Arc<spa::SpaRoutes>,
     entry_file: ServeFile,
+    static_dir: PathBuf,
 }
 
 async fn static_response_policy(
@@ -293,6 +351,7 @@ async fn static_response_policy(
 ) -> Response {
     let path = request.uri().path().to_owned();
     let wants_body = request.method() != Method::HEAD;
+    let request = resolve_prerendered_html(&fallback.static_dir, request);
     let mut response = next.run(request).await;
 
     if response.headers_mut().remove(SPA_FALLBACK_HEADER).is_some() {
@@ -329,7 +388,17 @@ async fn static_response_policy(
         let decoded_path = percent_encoding::percent_decode_str(&path)
             .decode_utf8()
             .map_or_else(|_| path.clone(), std::borrow::Cow::into_owned);
-        let policy = if decoded_path.starts_with("/_app/immutable/") {
+        // sitemaps.org registers the sitemap type as application/xml; mime_guess
+        // answers text/xml for every .xml, so pin the served type here.
+        if decoded_path == "/sitemap.xml" {
+            response.headers_mut().insert(
+                header::CONTENT_TYPE,
+                HeaderValue::from_static("application/xml"),
+            );
+        }
+        let policy = if decoded_path.starts_with("/_app/immutable/")
+            || decoded_path.starts_with("/break/stockfish/")
+        {
             Some("public, max-age=31536000, immutable")
         } else if decoded_path.starts_with("/art/")
             || decoded_path.starts_with("/fonts/")

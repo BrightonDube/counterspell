@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Count how many times `mark` appears in the first window. Then think about how the count changes when the window moves one step."
+
+[[hint]]
+rung = 2
+text = "When the window moves, one number leaves on the left and one number joins on the right. Add one if the new number is `mark`, and subtract one if the old number was."
+
+[[hint]]
+rung = 3
+text = "Keep the largest count you have seen so far after each step."
+
+[[hint]]
+rung = 4
+text = "First make `w` no larger than the length of the list. If `w` is zero or the list is empty, there is nothing to count."

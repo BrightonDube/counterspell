@@ -1,0 +1,236 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Check brief, refs and spec folder exist
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] List Directory
+[tool] status: InProgress
+[tool] List Directory
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Grep Search
+[tool] status: InProgress
+[tool] Grep Search
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Find spec-1 motion module definitions
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read spec-1 motion API and check worktree setup
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Inspect cm-chessboard API and piece sprite
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Inspect cm-chessboard API and piece sprite
+[tool] Inspect cm-chessboard API in main checkout
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Check dependency notices and test layout
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Check how cm-chessboard references piece sprite
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Prework
+[tool] status: Completed
+[tool] Append to File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Confirm only the design file changed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Confirm only spec folder files were added
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The `chess-bot-v3` spec now has `requirements.md` and `design.md`, and both pass the format check. There is no `tasks.md`, nothing is committed, and no code, tests, assets or config were changed.
+
+Three untracked files appeared during this run that weren't there at the start: `scripts/kiro-hooks/spec-phase-guard.sh`, `scripts/kiro-hooks/test-spec-phase-guard.sh` and `docs/kiro-prompts/chess-bot-v3-tasks-2026-12-02.md`. The spec writing didn't create them; they're probably from your setup scripts. Please check them before staging anything.
+
+**requirements.md**
+- **Real moves only:** the hands animate only the move `chess.js` returned, including Stockfish fallback moves. The official position appears when the piece is placed. Restarting, leaving the page or reviewing history cancels the animation.
+- **Idle and eyes:** both pages show the idle grip, with a small weight shift instead of the current 12 s patrol. New SVG pupils follow the move's file and rank. One existing test asserts the skull has no `svg`, so it has to change with a `test-change:` marker.
+- **Bot moves:**
+  - A quiet move takes about 2.0–2.5 s, with the board's own slide turned off.
+  - A capture uses both hands. En passant takes the pawn beside the landing square.
+  - Castling moves the king, then the rook.
+  - On promotion, the new piece cross-fades in before it is set down.
+  - Your moves are refused while the bot's hand is moving, and the status says "The bot is moving."
+- **Reduced motion:** the piece snaps into place with no travel. Hidden tabs and off-screen boards skip straight to the end. These checks come from spec 1 T15 (`motion-core.ts`) and T16 (`motion.svelte.ts`), with a local adapter until those merge.
+- **Failure states:** board not mounted, hand or piece image failing to load, Stockfish fallback, puzzle load failure, the game ending mid-move, restart and unmount are each covered.
+- **What's missing:** no server API is needed. The painted hand art doesn't exist yet, so it's a HUMAN task: eight poses (left and right hand × grip, reach, pinch, release). Deferred and out-of-scope items are listed.
+
+**design.md**
+- **Structure:** small pure modules in a new `web/src/lib/break/chess/sentinel/` folder handle board geometry (including the flipped board), the move plan for each move type, the frame at any time, the display mode and the pupils. A Svelte 5 runes runner plays the plan with an injected clock, so tests can control time.
+- **Board changes:** they go through four hooks (`hide`, `clear`, `place`, `reveal`). The move highlight, skull reaction and status update wait for the reveal, so the result dialog can't open before the piece lands. cm-chessboard, `chess.js` and the engines are not changed.
+- **Timings:** a quiet move is 2300 ms and castling is 3800 ms. On boards with squares under 40 px, only one piece is ever in the air.
+- **Motion budget:** at most three looping animations per chess page, all pausable.
+- **Spec 1:** motion is imported through one file, so switching to spec 1's modules later is a one-line change. Spec 1's scene and type-scale modules aren't needed here.
+- **Assets:** 32 hand files in `web/static/art/chess/hands/`, WebP and PNG at 1x and 2x, on a 160 × 256 px canvas with listed anchor points. Carried pieces reuse the existing piece sprite. Production keeps the hands off until the real art lands.
+- **Testing:**
+  - 17 property tests using real `chess.js` moves.
+  - Component, accessibility, reduced-motion and source checks.
+  - A final Opus visual check at desktop and 390 px wide, covering the idle grip, a quiet move, a capture, castling, promotion, the flipped board and reduced motion.
+- **Risky or too big:** the route wiring, the move-plan builder and the frame function. The design splits each into several small TDD slices.
+
+**Open questions for Brighton (defaults in brackets)**
+1. How should the hand behave under reduced motion? [Shown still at the destination for about 400 ms]
+2. Can you move while the bot's hand is moving? [No]
+3. Do captures use two hands from the start? [Yes]
+4. Are four poses per hand enough? [Yes; the pinch pose also covers lifting and carrying]
+5. Where do the placeholder hand sprites appear? [Development builds only]
+6. What if spec 1's motion modules haven't merged? [Use the local adapter, then switch to spec 1]
+7. Should the hand hover while the bot is thinking? [Off; optional and built last]
+8. Does the large skull in the result dialog get hands? [No]
+9. Should puzzle opponent replies be animated? [Deferred; the puzzle page shows only the idle grip]
+10. Is there a speed setting for bot moves? [None]
+11. Which requirement ID goes on the `test-change` marker? [`BRK-2`]
+12. How far from the board centre do the hands grip? The motion spec says 1.6 squares, but the images show about 1.0. [Start at 1.6, tune in the visual check]
+13. Which hand carries the piece? Read literally, the requirements make the right hand carry almost every piece. [Follow the requirements; switching to the left hand for files a–d is a one-line change]
+14. May I add `fast-check` as a dev dependency? Spec 1 is asking for the same approval. [Yes; if refused, use fixed-seed table tests]
+15. Can there be a development-only preview page at `/break/bot/hands-preview`? It returns 404 in production and is the only reliable way to show a bot capture, castling and promotion in the visual check. [Build it]
+16. When is the puzzle board's orientation set? [Read the solver's side once when the board mounts]
+
+This worktree has no `node_modules`, so cm-chessboard 8.15.8 was read from the main checkout. The pupil positions, grip offset and skull overlap still need checking in a browser.

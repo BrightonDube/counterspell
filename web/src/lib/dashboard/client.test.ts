@@ -16,8 +16,12 @@ const emptyDashboard = {
   streak: { current_days: 0, active_today: false, last_activity_date: null },
   weak_concepts: [],
   recent_submissions: [],
+  active_submissions: [],
   suggested_challenges: [],
-  activity_days: []
+  review_summary: null,
+  activity_days: [],
+  activity_stats: [],
+  recent_judged_submissions: []
 };
 
 describe('loadDashboard', () => {

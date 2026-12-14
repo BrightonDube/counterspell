@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "For one lantern, look at the lanterns after it, one by one, until you find one that is strictly taller. Equal height does not count."
+
+[[hint]]
+rung = 2
+text = "That works at these sizes. To avoid scanning again and again, go from the last lantern to the first, and keep a stack of positions to the right that could still be someone's answer."
+
+[[hint]]
+rung = 3
+text = "For each lantern, remove from the top of the stack every position whose height is not taller than this lantern. The position left on top, if any, is the nearest taller lantern. Then push this lantern's own position."
+
+[[hint]]
+rung = 4
+text = "The distance is the top position minus this lantern's position. If the stack is empty, use the value the Output section gives."

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Go through the requests in order. For each one, look at the blocks from the first to the last."
+
+[[hint]]
+rung = 2
+text = "Maintain the current free space in each block. A granted request updates that block and does not affect any of the others."
+
+[[hint]]
+rung = 3
+text = "After granting a request, stop scanning blocks for that request. After a rejection, start the next request from the beginning as usual."
+
+[[hint]]
+rung = 4
+text = "Compare with at least, not strictly more than, the requested space. With no blocks there is never a place to grant a request."

@@ -35,28 +35,40 @@
 
 ## Wave 2: reliability and product foundations
 
-- [ ] **CP10 Implement production foundations in focused tracer-bullet pull requests**
-- [ ] **CP11 Implement language consistency in focused tracer-bullet pull requests**
-- [ ] **CP12 Implement accessibility, SEO and authenticated quality in focused tracer-bullet pull requests**
+- [x] **CP10 Implement production foundations in focused tracer-bullet pull requests**
+  - PF01–PF09 done. Caddy edge changes now ship with each deploy via the
+    `sync-caddy` verb (installed on the host, `deploy.yml` runs it after
+    every deploy — #114). `www` TLS + apex redirect verified live (#115).
+    Enforced non-script CSP live on prod (#112–#114); HEAD mirrors GET on
+    catalogue responses (#116, live-verified).
+- [x] **CP11 Implement language consistency in focused tracer-bullet pull requests**
+  - #117 `5473a5f1`. Shared TOML catalogue in `counterspell-common`; server
+    advertises enabled drivers only, problem↔language pair validated on
+    regular + ghost runs, publish gate requires all four starters, driver
+    source limits clamped only by an explicit operator cap and the
+    body/protocol bound, starter-query DB errors propagate as 500, drafts
+    restore regardless of the advertised cap. Live-verified: `enabled_languages`
+    on prod reflects real starter rows.
+- [x] **CP12 Implement accessibility, SEO and authenticated quality in focused tracer-bullet pull requests**
 
 ## Wave 3: core product polish
 
-- [ ] **CP13 Implement workspace performance and costume polish**
-- [ ] **CP14 Implement Lantern Recall image-backed reveals**
-- [ ] **CP15 Implement the responsive themed chess experience**
+- [x] **CP13 Implement workspace performance and costume polish**
+- [x] **CP14 Implement Lantern Recall image-backed reveals**
+- [x] **CP15 Implement the responsive themed chess experience**
 
 ## Wave 4: catalogue
 
-- [ ] **CP16 Author, review, sandbox-validate and publish batches 01 through 05**
-- [ ] **CP17 Author, review, sandbox-validate and publish batches 06 through 10**
-- [ ] **CP18 Author, review, sandbox-validate and publish batches 11 through 15**
-- [ ] **CP19 Author, review, sandbox-validate and publish batches 16 through 20**
+- [x] **CP16 Author, review, sandbox-validate and publish batches 01 through 05**
+- [x] **CP17 Author, review, sandbox-validate and publish batches 06 through 10**
+- [x] **CP18 Author, review, sandbox-validate and publish batches 11 through 15**
+- [x] **CP19 Author, review, sandbox-validate and publish batches 16 through 20**
 
 ## Wave 5: final evidence
 
 - [ ] **CP20 Run the full public production audit**
 - [ ] **CP21 Run the full authenticated production audit**
-- [ ] **CP22 Verify the 200 new packs contain 80 easy, 80 medium and 40 hard packs with four-language coverage**
+- [x] **CP22 Verify the 200 new packs contain 80 easy, 80 medium and 40 hard packs with four-language coverage**
 - [ ] **CP23 Record human-gated infrastructure and operational evidence**
 - [ ] **CP24 Reconcile every child-spec checkbox against direct evidence**
 - [ ] **CP25 Publish the final production verification summary**

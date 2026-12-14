@@ -33,3 +33,4 @@ pub mod stream;
 #[cfg(feature = "testkit")]
 pub mod testkit;
 pub mod verdict;
+pub mod warmup;

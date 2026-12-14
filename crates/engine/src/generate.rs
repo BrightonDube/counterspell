@@ -126,11 +126,13 @@ pub fn generate_value(
                 .map(|item| generate_value(item, rng, size_cap, config))
                 .collect(),
         ),
+        // Shaped inputs are built by the shape builders; the plain draw is only a fallback.
+        Schema::Shaped { base, .. } => generate_value(base, rng, size_cap, config),
     }
 }
 
 /// Picks an integer in `min..=max`, favouring edge values when configured.
-fn int_value(rng: &mut SplitMix64, min: i64, max: i64, config: &GeneratorConfig) -> i64 {
+pub(crate) fn int_value(rng: &mut SplitMix64, min: i64, max: i64, config: &GeneratorConfig) -> i64 {
     if !rng.gen_bool(config.edge_int_percent) {
         return rng.gen_range(min, max);
     }
@@ -165,7 +167,7 @@ fn fresh_int(
 }
 
 /// Picks a collection length within the bounds, favouring edge lengths.
-fn pick_length(
+pub(crate) fn pick_length(
     rng: &mut SplitMix64,
     min_len: usize,
     max_len: usize,
@@ -187,7 +189,7 @@ fn pick_length(
 }
 
 /// Picks an index in `0..len`. Returns 0 for an empty range.
-fn index_below(rng: &mut SplitMix64, len: usize) -> usize {
+pub(crate) fn index_below(rng: &mut SplitMix64, len: usize) -> usize {
     to_usize(rng.gen_range(0, to_i64(len.saturating_sub(1))))
 }
 
@@ -249,11 +251,15 @@ pub struct CandidateStream {
     config: GeneratorConfig,
     seeds: VecDeque<Candidate>,
     enumeration: Odometer,
+    /// The fixed small and extreme inputs of a shaped schema, in place of the odometer.
+    shaped_edges: VecDeque<Value>,
     enumerated: usize,
     random_index: u64,
     consecutive_duplicates: u32,
     seen: HashSet<String>,
     invalid_seeds: u32,
+    rejected_edges: u32,
+    rejected_draws: u32,
     produced: u32,
     timeout_target: bool,
 }
@@ -283,18 +289,27 @@ impl CandidateStream {
                 }
             }
         }
-        let enumeration = Odometer::new(&schema);
+        let (enumeration, shaped_edges) = match &schema {
+            Schema::Shaped { base, shape } => (
+                Odometer::empty(),
+                shape.edge_inputs(base).into_iter().collect(),
+            ),
+            plain => (Odometer::new(plain), VecDeque::new()),
+        };
         Self {
             schema,
             rng: SplitMix64::new(seed),
             config,
             seeds,
             enumeration,
+            shaped_edges,
             enumerated: 0,
             random_index: 0,
             consecutive_duplicates: 0,
             seen: HashSet::new(),
             invalid_seeds,
+            rejected_edges: 0,
+            rejected_draws: 0,
             produced: 0,
             timeout_target: false,
         }
@@ -311,6 +326,20 @@ impl CandidateStream {
     #[must_use]
     pub fn invalid_seeds_skipped(&self) -> u32 {
         self.invalid_seeds
+    }
+
+    /// Counts the fixed edge inputs of a shaped schema dropped because they broke the schema.
+    ///
+    /// The stream hides them from the hunt, so a generator check reads this to see them.
+    #[must_use]
+    pub fn rejected_edges(&self) -> u32 {
+        self.rejected_edges
+    }
+
+    /// Counts the random shaped draws dropped because they broke the schema.
+    #[must_use]
+    pub fn rejected_draws(&self) -> u32 {
+        self.rejected_draws
     }
 
     /// Counts the candidates this stream has yielded so far.
@@ -350,7 +379,18 @@ impl CandidateStream {
         if self.enumerated >= self.config.enumeration_cap {
             return None;
         }
-        let next = self.enumeration.next_value()?;
+        let next = if let Schema::Shaped { .. } = self.schema {
+            // A fixed edge input that breaks the whole shaped schema is dropped.
+            loop {
+                let edge = self.shaped_edges.pop_front()?;
+                if self.schema.contains(&edge).is_ok() {
+                    break edge;
+                }
+                self.rejected_edges = self.rejected_edges.saturating_add(1);
+            }
+        } else {
+            self.enumeration.next_value()?
+        };
         self.enumerated += 1;
         Some(next)
     }
@@ -359,8 +399,26 @@ impl CandidateStream {
         while self.consecutive_duplicates < MAX_CONSECUTIVE_DUPLICATES {
             let cap = self.random_cap();
             self.random_index += 1;
-            let value = generate_value(&self.schema, &mut self.rng, cap, &self.config);
-            if self.first_time(&value) {
+            let value = match &self.schema {
+                Schema::Shaped { base, shape } => {
+                    let built = shape.build(base, &mut self.rng, cap, &self.config);
+                    let Some(built) = built else {
+                        // The shape could not build any input for this schema: the stream
+                        // ends, and a generator check must still see that a draw failed.
+                        self.rejected_draws = self.rejected_draws.saturating_add(1);
+                        return None;
+                    };
+                    built
+                }
+                plain => generate_value(plain, &mut self.rng, cap, &self.config),
+            };
+            // A shaped draw that breaks the whole schema is retried like a repeat.
+            let valid = !matches!(self.schema, Schema::Shaped { .. })
+                || self.schema.contains(&value).is_ok();
+            if !valid {
+                self.rejected_draws = self.rejected_draws.saturating_add(1);
+            }
+            if valid && self.first_time(&value) {
                 self.consecutive_duplicates = 0;
                 return Some(value);
             }
@@ -405,6 +463,17 @@ struct Odometer {
 }
 
 impl Odometer {
+    /// An odometer with nothing to walk.
+    fn empty() -> Self {
+        Self {
+            pools: Vec::new(),
+            digits: Vec::new(),
+            tuple: false,
+            started: false,
+            finished: true,
+        }
+    }
+
     fn new(schema: &Schema) -> Self {
         let (pools, tuple): (Vec<Vec<Value>>, bool) = match schema {
             Schema::Tuple { items } => (items.iter().map(tiny_pool).collect(), true),
@@ -517,7 +586,7 @@ fn tiny_pool(schema: &Schema) -> Vec<Value> {
                 .filter(|value| schema.contains(value).is_ok())
                 .collect()
         }
-        Schema::Tuple { .. } => Vec::new(),
+        Schema::Tuple { .. } | Schema::Shaped { .. } => Vec::new(),
     }
 }
 
@@ -589,6 +658,88 @@ mod tests {
             sorted: false,
             unique: false,
         }
+    }
+
+    /// A shaped schema whose count parameter (10 to 20) can never fit the list (1 to 5 long).
+    /// `check_definition` refuses it; the stream is built over it on purpose.
+    fn count_that_never_fits() -> Schema {
+        serde_json::from_value(json!({
+            "type":"shaped",
+            "base":{"type":"tuple","items":[
+                {"type":"int_array","min_len":1,"max_len":5,"min":0,"max":9},
+                {"type":"int","min":10,"max":20}
+            ]},
+            "shape":{"kind":"count_within","list":0,"count":1}
+        }))
+        .expect("shaped schema parses")
+    }
+
+    #[test]
+    fn rejected_draws_are_counted_when_every_shaped_draw_is_invalid() {
+        let schema = count_that_never_fits();
+        assert!(schema.check_definition().is_err());
+        let mut stream = CandidateStream::new(
+            schema,
+            3,
+            Vec::new(),
+            Vec::new(),
+            GeneratorConfig::default(),
+        );
+        let yielded: Vec<Candidate> = stream.by_ref().take(200).collect();
+        assert!(yielded.is_empty(), "no draw is valid, so none is judged");
+        assert!(
+            stream.rejected_draws() > 0,
+            "the draw that could not be built or did not fit is counted"
+        );
+    }
+
+    #[test]
+    fn rejected_edges_are_counted_when_a_fixed_edge_input_breaks_the_schema() {
+        // A rotated list is never sorted, so the sorted base list refuses the rotated edges.
+        let schema: Schema = serde_json::from_value(json!({
+            "type":"shaped",
+            "base":{"type":"tuple","items":[
+                {"type":"int_array","min_len":2,"max_len":5,"min":0,"max":9,"sorted":true}
+            ]},
+            "shape":{"kind":"rotated_sorted","list":0}
+        }))
+        .expect("shaped schema parses");
+        assert!(schema.check_definition().is_err());
+        let mut stream = CandidateStream::new(
+            schema,
+            3,
+            Vec::new(),
+            Vec::new(),
+            GeneratorConfig::default(),
+        );
+        let _ = stream.by_ref().take(200).count();
+        assert!(
+            stream.rejected_edges() > 0,
+            "the fixed edge inputs break the schema, so they are counted"
+        );
+    }
+
+    #[test]
+    fn a_valid_shaped_stream_rejects_nothing() {
+        let schema: Schema = serde_json::from_value(json!({
+            "type":"shaped",
+            "base":{"type":"tuple","items":[
+                {"type":"int_array","min_len":1,"max_len":5,"min":0,"max":9},
+                {"type":"int","min":1,"max":5}
+            ]},
+            "shape":{"kind":"count_within","list":0,"count":1}
+        }))
+        .expect("shaped schema parses");
+        assert!(schema.check_definition().is_ok());
+        let mut stream = CandidateStream::new(
+            schema,
+            3,
+            Vec::new(),
+            Vec::new(),
+            GeneratorConfig::default(),
+        );
+        assert!(stream.by_ref().take(200).count() > 0);
+        assert_eq!((stream.rejected_edges(), stream.rejected_draws()), (0, 0));
     }
 
     #[test]

@@ -125,6 +125,29 @@ Each text is 1 to 600 characters. A fenced code block inside a hint is at most 3
 
 Exactly one `reference/solution.py`, in the private tree. It must contain a line starting at column 0 with `def <function>(`. The static check reads the text and does not run Python. The sandbox check proves the behaviour.
 
+## Shaped packs (valid-input generator)
+
+A pack can ask for inputs that follow a structure, such as a binary tree, a linked list or a rotated sorted list. It does this with a `[shape]` table in its private `generator.toml`:
+
+```toml
+seed = 1              # invented; a real seed is never printed or committed to the public repo
+hidden_count = 12
+
+[shape]
+kind = "rotated_sorted"
+list = 0
+```
+
+Parameters are counted from `0`, in the order of `[[params]]`. The schema still sets all sizes and ranges. Every kind, its fields and the plain statement sentence for it are in `docs/catalogue-audit/encodings.md`.
+
+Rules for a shaped pack:
+
+- Opt in only when a task names the pack. A pack without `[shape]` keeps the old generator exactly.
+- Opting in needs a new `pack_version`, a new seed, the old hidden values retired in `retired-values.toml` and a `[[rotated]]` record for the new version (`SHP-06`). Never turn a shape on or change it at an existing version.
+- Every sample, curated hidden case and known-ghost input must follow the shape (`SHP-03`, `SHP-04`, `SHP-05`).
+- The statement says the input is always valid. It has no Notes about broken input, step limits or visiting orders.
+- The shape rules need the private files. `validate --public` skips them and lists `shape` as skipped. Without a private repository root, `SHP-06` is skipped and `shape-rotation` is listed as skipped. Skipped is not passed.
+
 ## Diagnostic codes
 
 Each code has a stable name and a severity. A code appears in one module only (`codes.rs`).
@@ -153,6 +176,12 @@ Each code has a stable name and a severity. A code appears in one module only (`
 | SMP-03 | error | Two samples have the same input. |
 | GEN-01 | error | The generator seed or hidden count is out of range. |
 | GEN-02 | error | The engine's first 200 candidates include an invalid or repeated value. |
+| SHP-01 | error | The `[shape]` table does not parse, names an unknown kind, or names a parameter that is missing or of the wrong type. |
+| SHP-02 | error | The shape cannot fit the schema's ranges. |
+| SHP-03 | error | A public sample input does not follow the shape. |
+| SHP-04 | error | A curated hidden case input does not follow the shape (the message gives the index only). |
+| SHP-05 | error | A known-ghost input does not follow the shape. |
+| SHP-06 | error | A shaped pack has no `[[rotated]]` record for its slug and `pack_version` in `retired-values.toml`. |
 | HNT-01 | error | `hints.toml` does not have exactly four hints in rung order 1 to 4. |
 | HNT-02 | error | A hint is too long, or has a code fence longer than 3 lines. |
 | KNG-01 | error | There are more than 10 known ghosts, or an `id` is duplicated or not kebab-case. |

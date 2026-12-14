@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Work along `s` from the left. For each position in `s`, keep a yes or no: can the text before this position be cut into dictionary words?"
+
+[[hint]]
+rung = 2
+text = "Position 0 is always yes, because nothing is before it. From a yes position, try every word. If the word matches `s` starting there, the position at the end of the word is a yes too."
+
+[[hint]]
+rung = 3
+text = "```\nok = yes at position 0, no at every other position\nfor each position i that is yes: for each word w that matches `s` at i, set position i + len(w) to yes\nreturn 1 if the last position is yes, otherwise 0\n```"
+
+[[hint]]
+rung = 4
+text = "A word can be used many times, and the first word that fits may lead to a dead end, so try every word at every yes position. Ignore empty pieces between commas."

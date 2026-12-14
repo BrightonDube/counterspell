@@ -17,8 +17,10 @@ use super::dto::{
 use crate::error::ApiError;
 use crate::seams::LanguageCatalog;
 
-/// The most problems one list response can hold (CAT-A3, design decision D15).
-pub const LIST_CAP: i64 = 200;
+/// The most problems one list response can hold (CAT-A3, design decision D15). Raised from 200 to 500
+/// so the Grimoire lists the whole published catalogue (205 problems on 12 Dec 2026) and keeps room to grow.
+/// The web parser's `CATALOGUE_CAP` must match this value.
+pub const LIST_CAP: i64 = 500;
 
 /// The filters a list request may carry. Each one is checked before any query runs.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -62,13 +64,19 @@ impl ProblemFilter {
     }
 }
 
-fn check_slug(value: &str, name: &str) -> Result<(), ApiError> {
-    let valid = !value.is_empty()
+/// The catalogue slug rule: 1 to 40 bytes, starting with a lower-case ASCII letter, then only lower-case
+/// letters, digits or hyphens. Shared with the submission-history filter so both use one rule.
+pub(crate) fn is_catalogue_slug(value: &str) -> bool {
+    !value.is_empty()
         && value.len() <= 40
         && value.starts_with(|c: char| c.is_ascii_lowercase())
         && value
             .chars()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+}
+
+fn check_slug(value: &str, name: &str) -> Result<(), ApiError> {
+    let valid = is_catalogue_slug(value);
     if valid {
         Ok(())
     } else {
@@ -250,6 +258,20 @@ pub async fn published_detail(
 
 fn decode(error: serde_json::Error) -> sqlx::Error {
     sqlx::Error::Decode(Box::new(error))
+}
+
+/// Counts every published problem, with no filter and no row cap (dashboard-grimoire-v3 19.5).
+/// The query reads no user data, so it needs no ownership check.
+///
+/// # Errors
+///
+/// Returns the database error when the query fails, or a decode error when the count is negative.
+pub async fn count_published(pool: &PgPool) -> Result<u64, sqlx::Error> {
+    let (count,): (i64,) =
+        sqlx::query_as("SELECT count(*) FROM problems WHERE publication_state = 'published'")
+            .fetch_one(pool)
+            .await?;
+    u64::try_from(count).map_err(|error| sqlx::Error::Decode(Box::new(error)))
 }
 
 type ListRow = (

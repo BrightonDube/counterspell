@@ -55,6 +55,10 @@ export function startScenes(
       deps
         .load()
         .then(({ gsap, ScrollTrigger }) => {
+          if (!root.isConnected) {
+            resolve(() => {});
+            return;
+          }
           gsap.registerPlugin(ScrollTrigger);
           const context = gsap.context(
             () => buildTimelines(gsap, plan, root),
@@ -86,13 +90,15 @@ function buildTimelines(
     }
   }
 
-  if (plan.layers.moon) {
+  const moon = root.querySelector('.hero-poster, .layer-moon');
+  if (plan.layers.moon && moon) {
     // A slow push-in on the poster. No opacity change, so the poster (the LCP image) is never hidden.
-    gsap.to('.layer-moon', { scale: 1.03, duration: 12, ease: 'sine.inOut' });
+    gsap.to(moon, { scale: 1.03, duration: 12, ease: 'sine.inOut' });
   }
 
-  if (plan.layers.far) {
-    gsap.to('.layer-far', {
+  const far = root.querySelector('.layer-far');
+  if (plan.layers.far && far) {
+    gsap.to(far, {
       yPercent: -8,
       ease: 'none',
       scrollTrigger: {
@@ -104,8 +110,9 @@ function buildTimelines(
     });
   }
 
-  if (plan.layers.near) {
-    gsap.to('.layer-near', {
+  const near = root.querySelector('.layer-near');
+  if (plan.layers.near && near) {
+    gsap.to(near, {
       yPercent: -16,
       ease: 'none',
       scrollTrigger: {
@@ -117,17 +124,19 @@ function buildTimelines(
     });
   }
 
-  if (plan.layers.smoke) {
+  const smoke = root.querySelector('.layer-smoke');
+  if (plan.layers.smoke && smoke) {
     gsap.fromTo(
-      '.layer-smoke',
+      smoke,
       { opacity: 0, y: 12 },
       { opacity: 0.35, y: 0, duration: 2, ease: 'power2.out' }
     );
   }
 
-  if (plan.bats) {
+  const bats = root.querySelector('.layer-bats');
+  if (plan.bats && bats) {
     gsap.fromTo(
-      '.layer-bats',
+      bats,
       { x: -200, opacity: 0 },
       { x: 200, opacity: 1, duration: 2.4, ease: 'power2.out', repeat: 0 }
     );

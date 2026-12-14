@@ -1,0 +1,146 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll read the approved spec files, the brief and the template first.
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+I've read the brief and the start of the requirements, design and template. Next I'll read the truncated remainder of each.
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+I have the requirements, design and the template structure. Before writing tasks, I'll confirm the existing code paths and web scripts the tasks will name.
+[tool] Check web scripts and existing workspace module paths
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The web scripts are `check`, `build`, `test` and `e2e`, and none of the spec-1 shared modules exist here yet, which confirms the ordering gate. I'll check a few remaining references before writing.
+[tool] Verify remaining referenced paths and dependencies
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The spec-1 shared modules are absent from this checkout (expected, since spec 1 is unmerged), and `fast-check` is not yet a dependency. The existing e2e files `workspace-motion.spec.js` and `workspace-perf.spec.js` must keep passing. The only file write tool I have is the shell, so I'll write `tasks.md` with a quoted heredoc. Then I'll run the spec validator on it.
+[tool] status: Failed
+
+[tool] Write tasks.md for the workspace-v3 spec
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The file is written (63 numbered checkboxes). The validator ran in parallel with the write, so I'll run it again now.
+[tool] status: Completed
+The validator rejects the dependency graph because its waves need numeric `id` keys. I'll fix just that block, leaving the rest of the file unchanged.
+[tool] Fix dependency graph JSON shape in tasks.md
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+The graph numbers are off by two. Wave A should run through checkbox 27 (T01 is checkbox 3), and Wave C through 58, with Wave D starting at 59. I'll correct those ranges and re-validate.
+[tool] Correct dependency graph task ranges
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The validator still flags checkboxes 26 and 27. I'll look at how those two tasks are written in the file.
+[tool] Inspect tasks 26 and 27 and the graph lines
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Both tasks are in the graph now. The previous validator run was launched in parallel with the edit, so it read the file before the change. I'll re-run it on its own.
+[tool] status: Completed
+`tasks.md` is written at `.kiro/specs/workspace-v3/tasks.md`, and the spec validator reports no format issues. I wrote it with a shell heredoc because no file-write tool was available to me. I changed nothing else, ticked nothing, and did not commit, push, merge or read the vault file.
+
+There are 63 numbered tasks: 2 HUMAN decisions (1–2) and 61 agent tasks (T01–T61). The last task is T61, the Opus visual check that writes `final-evidence.md`.
+
+1. **H01 HUMAN:** spec-1 ordering gate (T01, T15–T27 merged to `main`, then rebase).
+2. **H02 HUMAN:** answer the 13 open questions and approve or decline Requirement 28, the mood derivatives, and `fast-check`.
+3. **T01:** viewport breakpoints and Property 1.
+4. **T02:** reducer `stage` and `ghostHuntSeen` fields.
+5. **T03:** recorded run-event fixtures (test-only).
+6. **T04:** pipeline step model, examples.
+7. **T05:** pipeline Property 2 and test-count label (Property 3).
+8. **T06:** run duration formatting and Property 4.
+9. **T07:** result rows model, examples.
+10. **T08:** result rows Property 5.
+11. **T09:** outcome model and Property 6.
+12. **T10:** statement de-duplication and Property 7.
+13. **T11:** sample rows and spell view, Property 8.
+14. **T12:** run gate and Property 9.
+15. **T13:** offered languages and Property 10.
+16. **T14:** hints client `nextRung` and revealed-hints loader.
+17. **T15:** hint ladder `hydrate`/`markComplete` and Property 11.
+18. **T16:** submissions client `problem` option, row model, Property 12.
+19. **T17:** efficiency view model and Property 13.
+20. **T18:** ghost card model and Property 14.
+21. **T19:** Familiar still model and Property 15.
+22. **T20:** complexity meter model and Property 17.
+23. **T21:** live announcements and Property 19.
+24. **T22:** session snapshot fields and `reload`.
+25. **T23:** reconnect signal, or a logged gap if too large.
+26. **T24:** malformed-data contract property (Property 20).
+27. **T25:** 256 and 512 px mood derivatives and SVG repoint.
+28. **T26 (conditional):** Rust `problem` query parameter parser.
+29. **T27 (conditional):** SQL filter and `pg_` tests.
+30. **T28:** verdict icons beside the candle icons.
+31. **T29:** contrast rows for the workspace.
+32. **T30:** live reaction decision and Property 16.
+33. **T31:** loop budget and Property 18.
+34. **T32:** `SceneStage` `foot` variant.
+35. **T33:** `SceneStage` `rail` variant.
+36. **T34:** page loading, not-found and error states.
+37. **T35:** shell grid and CSS breakpoints.
+38. **T36:** remove the tablet drawers.
+39. **T37:** toolbar with run gate.
+40. **T38:** problem pane tabs and Spell tab.
+41. **T39:** art band.
+42. **T40:** Hints tab and shell ladder flow.
+43. **T41:** Submissions tab.
+44. **T42:** editor column, skeleton and failure state.
+45. **T43:** run pipeline component.
+46. **T44:** results tabs and test rows.
+47. **T45:** outcome strip and "Run again".
+48. **T46:** Console and Efficiency tabs.
+49. **T47:** request failure states in the editor column.
+50. **T48:** Ghost Engine card and Ghost hunt tab.
+51. **T49:** rail scene and Familiar panel.
+52. **T50:** Familiar still, idle bob and hidden state.
+53. **T51:** reaction wiring in the shell.
+54. **T52:** speech bubble states and rail controls.
+55. **T53:** complexity meter and guess line.
+56. **T54:** mobile run bar and tablet/mobile layout.
+57. **T55:** retire the old layout and motion modules.
+58. **T56:** retire the old panels and `Familiar.svelte`.
+59. **T57:** reduced-motion and loop-pausing component pass.
+60. **T58:** source and CSS guard extension for the workspace.
+61. **T59:** Playwright workspace spec and axe states.
+62. **T60:** full gates.
+63. **T61 (Opus):** final visual verification and `final-evidence.md`.
+
+Two things I found while reading the existing code:
+- `fast-check` is not in `web/package.json`, so T01 adds it if it is still absent.
+- The Requirement 28 change to the submissions error text needs a `test-change:` marker that names a `docs/requirements.md` ID for submission history. I could not confirm one exists, so T26 says to stop for H02 if none fits.

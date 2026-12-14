@@ -170,6 +170,10 @@ fn healthcheck() -> ExitCode {
     }
 }
 
+/// The most time one language's compiler warm-up may take at start-up.
+#[cfg(feature = "sandbox")]
+const WARMUP_BUDGET: std::time::Duration = std::time::Duration::from_secs(60);
+
 /// How often each language's sandbox preflight is re-probed while the worker runs.
 #[cfg(feature = "sandbox")]
 const PREFLIGHT_INTERVAL: std::time::Duration = std::time::Duration::from_secs(60);
@@ -196,6 +200,7 @@ async fn sandbox_executor(
     use counterspell_judge::sandbox::preflight::{self, PreflightState};
     use counterspell_judge::sandbox::reaper;
     use counterspell_judge::sandbox::sandbox_executor::SandboxExecutor;
+    use counterspell_judge::sandbox::warmup;
     use std::sync::Arc;
 
     let cfg = SandboxConfig::from_env()?;
@@ -229,6 +234,23 @@ async fn sandbox_executor(
             stop.subscribe(),
         ));
     }
+
+    // Compile one tiny solution per slow compiler before the first job is claimed, so the
+    // cold disk reads happen here and not inside a learner's compile budget. Bounded per
+    // language; a failure is logged and never stops the judge (judge-sandbox T90).
+    let driver_root = cfg.languages_file.parent().map_or_else(
+        || std::path::PathBuf::from("."),
+        std::path::Path::to_path_buf,
+    );
+    warmup::warm_compilers(
+        &BollardBackend::new(docker.clone(), cfg.api_timeout),
+        &catalog,
+        &driver_root,
+        WARMUP_BUDGET,
+        cfg.runtime,
+        WARMUP_BUDGET,
+    )
+    .await;
 
     Ok(SandboxExecutor::new(
         catalog,

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "If the walk never reaches `-1`, it must land on some cell a second time. How could your code notice that?"
+
+[[hint]]
+rung = 2
+text = "Write down each cell index as you visit it, and check what you have written before every new step."
+
+[[hint]]
+rung = 3
+text = "```\nif nxt is empty, return 0\nseen = empty set, i = 0\nwhile i is not -1 and i is not in seen: add i to seen, then i = nxt[i]\n```"
+
+[[hint]]
+rung = 4
+text = "When the loop stops, look at `i`. If `i` is `-1`, the walk ended, so return `0`. Otherwise the walk came back to a cell it had seen, so return `1`."

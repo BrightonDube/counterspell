@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Go through the list once and remember the position of the lowest number you have seen so far."
+
+[[hint]]
+rung = 2
+text = "At the start there is no best position yet. Take the first number as the best, then compare the later ones."
+
+[[hint]]
+rung = 3
+text = "Replace the best position only when a number is strictly lower than the best one."
+
+[[hint]]
+rung = 4
+text = "A number that is equal to the best must not replace it, so that the earliest position stays. An empty list has no position to return, so check for it first."

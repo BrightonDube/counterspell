@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Get the last digit with `n % 10` and remove it with `n // 10`. Repeat until no digits are left. Keep a copy of the original `n`: you test the original number, not the part that is left."
+
+[[hint]]
+rung = 2
+text = "Skip the digit `0`. It never counts, and dividing by it would crash."
+
+[[hint]]
+rung = 3
+text = "```\nd = n % 10\nif d != 0 and original % d == 0: count += 1\nn = n // 10\n```"
+
+[[hint]]
+rung = 4
+text = "Return the count."

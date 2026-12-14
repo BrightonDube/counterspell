@@ -164,9 +164,9 @@ describe('Hero', () => {
   it('defers every overlay until after first paint, so the poster is the only first-load image (T18)', async () => {
     const { container } = render(Hero, { props: { plan: STATIC } });
     expect(sourcesOf(container)).not.toContain('/art/fx/fog-layer-cold.webp');
-    expect(sourcesOf(container)).not.toContain('/art/fx/embers-1200.avif');
+    expect(sourcesOf(container)).not.toContain('/art/fx/embers.webp');
     await waitFor(
-      () => expect(sourcesOf(container)).toContain('/art/fx/embers-1200.avif'),
+      () => expect(sourcesOf(container)).toContain('/art/fx/embers.webp'),
       {
         timeout: 3000
       }
@@ -177,9 +177,9 @@ describe('Hero', () => {
     const { container } = await renderSettled(STATIC);
     const sources = sourcesOf(container);
     expect(sources).toContain('/art/fx/fog-layer-cold.webp');
-    expect(sources).toContain('/art/fx/embers-1200.avif');
+    expect(sources).toContain('/art/fx/embers.webp');
     expect(sources).not.toContain('/art/fx/smoke-plume-ash.webp');
-    expect(sources).not.toContain('/art/fx/bat-swarm-1000.avif');
+    expect(sources).not.toContain('/art/fx/bat-swarm.webp');
   });
 
   it('adds smoke and bats in the motion plan, hidden until GSAP sets them (T16)', async () => {
@@ -187,10 +187,49 @@ describe('Hero', () => {
     const smoke = container.querySelector('img.layer-smoke');
     const bats = container.querySelector('img.layer-bats');
     expect(smoke?.getAttribute('src')).toBe('/art/fx/smoke-plume-ash.webp');
-    expect(bats?.getAttribute('src')).toBe('/art/fx/bat-swarm-1000.avif');
+    expect(bats?.getAttribute('src')).toBe('/art/fx/bat-swarm.webp');
     // Starts invisible so the overlays do not pop in before the scene timelines load.
     expect(smoke?.getAttribute('style')).toContain('opacity: 0');
     expect(bats?.getAttribute('style')).toContain('opacity: 0');
+  });
+
+  it('restores the three transparent WebP overlay layers with their intrinsic sizes (L02)', async () => {
+    const { container } = await renderSettled(MOTION);
+    const far = container.querySelector('img.layer-far');
+    const near = container.querySelector('img.layer-near');
+    const bats = container.querySelector('img.layer-bats');
+
+    expect(far?.getAttribute('src')).toBe('/art/fx/fog-layer-cold.webp');
+    expect(far?.getAttribute('width')).toBe('1600');
+    expect(far?.getAttribute('height')).toBe('400');
+    // The far fog sits in a plain image, not inside a <picture> with an AVIF source.
+    expect(far?.closest('picture')).toBeNull();
+
+    expect(near?.getAttribute('src')).toBe('/art/fx/embers.webp');
+    expect(near?.getAttribute('width')).toBe('400');
+    expect(near?.getAttribute('height')).toBe('300');
+
+    expect(bats?.getAttribute('src')).toBe('/art/fx/bat-swarm.webp');
+    expect(bats?.getAttribute('width')).toBe('1600');
+    expect(bats?.getAttribute('height')).toBe('500');
+  });
+
+  it('gives no overlay layer an AVIF source; only the opaque poster may use AVIF (L02)', async () => {
+    const { container } = await renderSettled(MOTION);
+    const avifSources = Array.from(
+      container.querySelectorAll('source[type="image/avif"]')
+    );
+    expect(avifSources.length).toBeGreaterThan(0);
+    for (const source of avifSources) {
+      expect(source.getAttribute('srcset')).toContain(
+        'hero-moon-living-poster'
+      );
+    }
+    for (const layer of container.querySelectorAll(
+      'img.layer-far, img.layer-near, img.layer-smoke, img.layer-bats'
+    )) {
+      expect(layer.closest('picture')).toBeNull();
+    }
   });
 
   it('drops the far fog layer when the plan turns it off (phone rule, R26)', async () => {

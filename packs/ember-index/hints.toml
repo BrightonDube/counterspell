@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "The list is sorted. If you look at the middle item, you can tell which half of the list can hold `target`, and you can throw the other half away."
+
+[[hint]]
+rung = 2
+text = "Keep two bounds, `lo` and `hi`. Each step cuts the part that is left in half. This is called binary search. When `lo` reaches `hi`, nothing is left to check."
+
+[[hint]]
+rung = 3
+text = "```\nlo = 0; hi = len(embers)\nwhile lo < hi: mid = (lo + hi) // 2; if embers[mid] < target then lo = mid + 1, otherwise hi = mid\n```"
+
+[[hint]]
+rung = 4
+text = "After the loop, `lo` is the place where `target` would be. Check that `lo` is inside the list and that `embers[lo]` equals `target`. If both are true, return `lo`. Otherwise `target` is not there, so return the not-found answer."

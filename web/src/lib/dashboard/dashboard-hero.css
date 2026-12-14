@@ -1,0 +1,101 @@
+/* dashboard-grimoire-v3 T32: hero layout at 1440 px. The hero is 1200 px wide, 270 px high, with 32 px padding and a
+   55 to 45 split between the text zone and the art zone. The buttons keep 24 px of space below them (Requirements 2.2,
+   5.5, 5.7, 10.8). */
+
+.dashboard-hero {
+  width: min(1200px, 100%);
+  min-height: 270px;
+  margin: 0 auto;
+  padding: 32px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 55fr 45fr;
+  gap: 32px;
+  align-items: stretch;
+}
+
+.dashboard-hero .hero-art {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  display: grid;
+  align-items: end;
+}
+
+.dashboard-hero .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 24px;
+}
+
+.dashboard-hero .random-btn {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--accent-moss-muted);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dashboard-hero .random-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.dashboard-hero .random-status {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+/* The pale wraith sits at right 6 %, top 10 % of the art zone, at 96 px wide. */
+.dashboard-hero .wraith-slot {
+  position: absolute;
+  right: 6%;
+  top: 10%;
+  width: 96px;
+}
+
+.dashboard-hero .wraith-slot :global(img) {
+  width: 96px;
+  height: 128px;
+}
+
+@media (max-width: 767px) {
+  .dashboard-hero {
+    min-height: 0;
+    padding: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'art' 'text';
+    gap: 16px;
+  }
+
+  .dashboard-hero .hero-art {
+    grid-area: art;
+    min-height: 128px;
+  }
+
+  /* The art zone is only 128 px high here and clips overflow, so the wraith shrinks to 72 by 96 and sits 8 px
+     from the top; its feet then end at 104 px, clear of the clip even at the top of its float. */
+  .dashboard-hero .wraith-slot {
+    top: 8px;
+    width: 72px;
+  }
+
+  .dashboard-hero .wraith-slot :global(img) {
+    width: 72px;
+    height: 96px;
+  }
+
+  .dashboard-hero .hero-text {
+    grid-area: text;
+  }
+
+  .dashboard-hero .hero-actions {
+    margin-bottom: 0;
+  }
+}

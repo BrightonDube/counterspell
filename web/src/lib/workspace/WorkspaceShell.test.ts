@@ -1,4 +1,5 @@
 // Component tests for the responsive workspace shell (ide-workspace T09). Each test names the layout break it catches.
+// test-change: T38. The Hints panel mounts only when its tab is selected (Spell is selected on load, Requirement 3.3), so the hint tests select the Hints tab first. Assertions are unchanged.
 import {
   cleanup,
   fireEvent,
@@ -8,10 +9,12 @@ import {
 } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LanguageSummary, ProblemDetail } from '../api/types';
+import { ApiRequestError } from '../api/client';
 
 vi.mock('../editor/monaco-loader', () => ({
   CRYPT_THEME_NAME: 'crypt',
-  loadMonaco: () => new Promise(() => {})
+  loadMonaco: () => new Promise(() => {}),
+  loadMonacoLanguage: () => Promise.resolve()
 }));
 
 // The run API is replaced so no test calls the network. The real module is kept for its other exports.
@@ -27,6 +30,8 @@ vi.mock('../runs/api', async (importOriginal) => {
 });
 
 import { startRunAction } from '../runs/api';
+import { session } from '../auth/session.svelte.js';
+import type { FamiliarPrefs } from '../api/familiar';
 import { initialRunState, type RunStreamState } from '../runs/reducer';
 import { parseRunView } from '../runs/types';
 import type { GhostView } from '../ghost/types';
@@ -35,6 +40,8 @@ import WorkspaceShell from './WorkspaceShell.svelte';
 
 afterEach(() => {
   cleanup();
+  session.status = 'unknown';
+  vi.restoreAllMocks();
 });
 
 /** A minimal wrong-answer ghost, as the trusted judge's stream payload parses it. */
@@ -146,17 +153,28 @@ describe('WorkspaceShell', () => {
   // Breaks if a region is unnamed, so a screen-reader user cannot jump between problem, editor and results.
   it('exposes the problem, editor and results as named landmarks', () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'desktop' }
+      props: { problem, languages }
     });
     expect(screen.getByRole('complementary', { name: 'Problem' })).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Editor' })).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Results' })).toBeTruthy();
   });
 
+  // Breaks if the costume ember is exposed to assistive tech, or missing when
+  // the Steel Night frame is supposed to wear it.
+  it('dresses the frame with a decorative ember hidden from assistive tech', () => {
+    const { container } = render(WorkspaceShell, {
+      props: { problem, languages }
+    });
+    const ember = container.querySelector('.workspace-ember');
+    expect(ember, 'costume ember').not.toBeNull();
+    expect(ember?.getAttribute('aria-hidden')).toBe('true');
+  });
+
   // Breaks if the problem column cannot be collapsed, which leaves no room for the editor on a tablet.
   it('collapses and restores the problem column from its toggle', async () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'desktop' }
+      props: { problem, languages }
     });
     const toggle = screen.getByRole('button', { name: 'Hide problem' });
     const aside = screen.getByRole('complementary', { name: 'Problem' });
@@ -171,7 +189,7 @@ describe('WorkspaceShell', () => {
   // Breaks if a double click on Run queues two runs for one learner action.
   it('sends one run when Run is clicked twice', async () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'desktop' }
+      props: { problem, languages }
     });
     const run = screen.getByRole('button', { name: 'Run samples' });
     await fireEvent.click(run);
@@ -185,55 +203,90 @@ describe('WorkspaceShell', () => {
     });
   });
 
-  // Breaks if the tablet layout leaves the problem or results inline, so the editor and
-  // controls no longer remain the only persistent regions.
-  it('moves the problem and results behind labelled triggers on tablet', () => {
+  // test-change: IDE-5 — the tablet drawers were removed (T36); panels stay visible at tablet width.
+  // Breaks if the tablet layout hides the problem or results behind a trigger again.
+  it('keeps the problem and results visible on tablet with no drawer', () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'tablet' }
+      props: { problem, languages }
     });
     expect(screen.getByRole('region', { name: 'Editor' })).toBeTruthy();
-    for (const name of ['Problem', 'Results']) {
-      const trigger = screen.getByRole('button', { name });
-      expect(trigger.getAttribute('aria-expanded')).toBe('false');
-    }
+    expect(screen.getByRole('complementary', { name: 'Problem' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Results' })).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.queryByRole('complementary')).toBeNull();
-  });
-
-  // Breaks if opening a drawer does not move focus inside it, or Escape does not close
-  // the drawer and return focus to its trigger.
-  it('tablet drawer moves focus inside and Escape returns focus to the trigger', async () => {
-    render(WorkspaceShell, {
-      props: { problem, languages, layout: 'tablet' }
-    });
-    const trigger = screen.getByRole('button', { name: 'Problem' });
-    trigger.focus();
-    await fireEvent.click(trigger);
-    expect(trigger.getAttribute('aria-expanded')).toBe('true');
-
-    const drawer = screen.getByRole('dialog', { name: 'Problem' });
-    expect(drawer.contains(document.activeElement)).toBe(true);
-
-    await fireEvent.keyDown(drawer, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(document.activeElement).toBe(trigger);
+    expect(screen.queryByRole('button', { name: 'Problem' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Results' })).toBeNull();
   });
 
   // Breaks if the tablet layout loses the persistent status strip, so a learner cannot
   // see the run phase or terminal verdict while the results drawer is closed.
   it('shows a persistent status strip on tablet', () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'tablet' }
+      props: { problem, languages }
     });
     const strip = screen.getByRole('status', { name: 'Run status' });
     expect(strip.textContent).toContain('No run yet');
+  });
+
+  it('keeps a request pending until the server queues it and shows a refused start', async () => {
+    const message =
+      'Source does not parse as python: error at line 1, column 1.';
+    const { promise, reject } = Promise.withResolvers<string>();
+    const deps = ghostSessionDeps(initialRunState('run-1'));
+    render(WorkspaceShell, {
+      props: {
+        problem,
+        languages,
+        sessionDeps: {
+          ...deps,
+          startAction: () => ({ key: 'refused', send: () => promise })
+        }
+      }
+    });
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Run samples' }));
+    const strip = screen.getByRole('status', { name: 'Run status' });
+    expect(strip.textContent).toContain('Starting the run');
+    expect(strip.textContent).not.toContain('Queued');
+    reject(new ApiRequestError(400, 'source_does_not_parse', message));
+    await vi.waitFor(() =>
+      expect(strip.textContent).toContain('Run could not start')
+    );
+    expect(screen.getByRole('alert').textContent).toContain(message);
+  });
+
+  it('names the required entry point when a runtime error has no counterexample', async () => {
+    const stream: RunStreamState = {
+      ...initialRunState('run-ghost'),
+      status: 'completed',
+      ghostHuntSeen: true,
+      terminal: {
+        kind: 'done',
+        verdict: 'runtime_error',
+        passed: 0,
+        total: 2,
+        score: 0
+      }
+    };
+    render(WorkspaceShell, {
+      props: { problem, languages, sessionDeps: ghostSessionDeps(stream) }
+    });
+    await fireEvent.click(
+      within(screen.getByRole('region', { name: 'Editor' })).getByRole(
+        'button',
+        {
+          name: 'Submit'
+        }
+      )
+    );
+    const card = await screen.findByRole('region', { name: 'Ghost Engine' });
+    expect(card.textContent).toContain('Check that your code defines two_sum');
   });
 
   // Breaks if the narrow layout reorders regions away from the design's single column:
   // problem summary, then the editor and controls, then tests and results.
   it('stacks problem, editor and results in reading order when narrow', () => {
     render(WorkspaceShell, {
-      props: { problem, languages, layout: 'narrow' }
+      props: { problem, languages }
     });
     const problemRegion = screen.getByRole('complementary', {
       name: 'Problem'
@@ -262,7 +315,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream)
       }
     });
@@ -272,7 +324,14 @@ describe('WorkspaceShell', () => {
     });
     await fireEvent.click(runButton);
 
+    // test-change: T56. The ghost card lives in the Ghost hunt tab, which renders only once selected.
     const results = screen.getByRole('region', { name: 'Results' });
+    await vi.waitFor(() => {
+      within(results).getByRole('tab', { name: 'Ghost hunt' });
+    });
+    await fireEvent.click(
+      within(results).getByRole('tab', { name: 'Ghost hunt' })
+    );
     await vi.waitFor(() => {
       expect(
         within(results).getByRole('region', { name: 'Ghost input' })
@@ -302,7 +361,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps
       }
     });
@@ -330,6 +388,7 @@ describe('WorkspaceShell', () => {
 
   // Breaks if "speech off" still sends the learner's code to the server for a bubble (R11.9).
   it('does not ask for the Familiar speech when the learner turned speech off', async () => {
+    session.status = 'signed_in';
     const requestSpeech = vi.fn(() =>
       Promise.resolve({
         kind: 'ready' as const,
@@ -350,9 +409,9 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream),
-        familiarDeps: { loadPreferences, savePreferences, requestSpeech }
+        familiarDeps: { loadPreferences, savePreferences, requestSpeech },
+        atmosphere: true
       }
     });
     await vi.waitFor(() => expect(loadPreferences).toHaveBeenCalled());
@@ -368,6 +427,7 @@ describe('WorkspaceShell', () => {
   // Breaks if the speech request fires before the terminal read, or fires more
   // than once for the same run across republished stream states.
   it('asks for the Familiar speech once, after the run finishes', async () => {
+    session.status = 'signed_in';
     const requestSpeech = vi.fn(() =>
       Promise.resolve({
         kind: 'ready' as const,
@@ -388,9 +448,9 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream),
-        familiarDeps: { loadPreferences, savePreferences, requestSpeech }
+        familiarDeps: { loadPreferences, savePreferences, requestSpeech },
+        atmosphere: true
       }
     });
 
@@ -406,7 +466,117 @@ describe('WorkspaceShell', () => {
       expect(requestSpeech).toHaveBeenCalledWith('run-ghost');
     });
     expect(requestSpeech).toHaveBeenCalledTimes(1);
-    expect(await screen.findByText(/Looks linear\./)).toBeTruthy();
+    // The Familiar chunk loads lazily and the speech resolves a tick later. Under the full
+    // parallel suite that can take longer than the 1 s default, so wait explicitly.
+    expect(
+      await screen.findByText(/Looks linear\./, undefined, { timeout: 5000 })
+    ).toBeTruthy();
+  });
+
+  // Breaks if an anonymous visit asks for per-user familiar state: the
+  // preference and speech endpoints need a session (WP04/AUD-19).
+  it('never asks for familiar preferences or speech when signed out', async () => {
+    session.status = 'signed_out';
+    const loadPreferences = vi.fn(() => Promise.resolve(null));
+    const requestSpeech = vi.fn(() =>
+      Promise.resolve({ kind: 'unavailable' as const, text: '' })
+    );
+    const stream: RunStreamState = {
+      ...initialRunState('run-anon'),
+      status: 'completed',
+      terminal: {
+        kind: 'done',
+        verdict: 'accepted',
+        passed: 2,
+        total: 2,
+        score: 1
+      }
+    };
+    render(WorkspaceShell, {
+      props: {
+        problem,
+        languages,
+        sessionDeps: ghostSessionDeps(stream, 'run-anon'),
+        familiarDeps: {
+          loadPreferences,
+          savePreferences: vi.fn(() => Promise.resolve({ synced: true })),
+          requestSpeech
+        }
+      }
+    });
+    await fireEvent.click(
+      await screen.findByRole('button', { name: 'Run samples' })
+    );
+    const announcer = await screen.findByRole('status', {
+      name: 'Run announcements'
+    });
+    await vi.waitFor(() => expect(announcer.textContent).toContain('Accepted'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(loadPreferences).not.toHaveBeenCalled();
+    expect(requestSpeech).not.toHaveBeenCalled();
+  });
+
+  // Breaks if a direct signed-in visit leaves the store at `unknown` — the
+  // Familiar gates would stay shut forever even though a cookie session exists.
+  it('resolves an unknown session before gating Familiar requests', async () => {
+    session.status = 'unknown';
+    const loadSpy = vi.spyOn(session, 'load').mockImplementation(async () => {
+      session.status = 'signed_in';
+    });
+    const loadPreferences = vi.fn(() =>
+      Promise.resolve({ muted: false, hidden: false })
+    );
+    render(WorkspaceShell, {
+      props: {
+        problem,
+        languages,
+        atmosphere: true,
+        familiarDeps: {
+          loadPreferences,
+          savePreferences: vi.fn(() => Promise.resolve({ synced: true })),
+          requestSpeech: vi.fn(() =>
+            Promise.resolve({ kind: 'unavailable' as const, text: '' })
+          )
+        }
+      }
+    });
+    await vi.waitFor(() => expect(loadSpy).toHaveBeenCalled());
+    await vi.waitFor(() => expect(loadPreferences).toHaveBeenCalled());
+  });
+
+  // Breaks if a toggle that beats the preference read sends the untouched
+  // sibling field and clobbers its saved value — the server merges every
+  // named field, so only the changed one may go.
+  it('sends only the changed field when a toggle beats the preference read', async () => {
+    session.status = 'signed_in';
+    let resolveLoad: (prefs: FamiliarPrefs | null) => void = () => {};
+    const pending = new Promise<FamiliarPrefs | null>((resolve) => {
+      resolveLoad = resolve;
+    });
+    const savePreferences = vi.fn(() => Promise.resolve({ synced: true }));
+    render(WorkspaceShell, {
+      props: {
+        problem,
+        languages,
+        atmosphere: true,
+        familiarDeps: {
+          loadPreferences: () => pending,
+          savePreferences,
+          requestSpeech: vi.fn(() =>
+            Promise.resolve({ kind: 'unavailable' as const, text: '' })
+          )
+        }
+      }
+    });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Mute' }));
+    expect(savePreferences).toHaveBeenCalledWith({ muted: true });
+    // The late read still applies the field the learner never touched.
+    resolveLoad({ muted: false, hidden: true, speech: 'off' });
+    await vi.waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Show the Familiar' })
+      ).toBeTruthy();
+    });
   });
 
   // Breaks if the authored ladder is not reachable from the workspace, so a learner who fails
@@ -425,25 +595,25 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream, 'run-hints'),
         familiarDeps: familiarOff(),
         requestHint
       }
     });
-    expect(screen.queryByRole('button', { name: 'Show hint 1' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reveal hint 1' })).toBeNull();
 
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Run samples' })
     );
+    await fireEvent.click(screen.getByRole('tab', { name: 'Hints' }));
     await fireEvent.click(
-      await screen.findByRole('button', { name: 'Show hint 1' })
+      await screen.findByRole('button', { name: 'Reveal hint 1' })
     );
     expect(await screen.findByText('Authored rung 1.')).toBeTruthy();
     expect(requestHint).toHaveBeenCalledWith('run-hints', 1);
 
     await fireEvent.click(
-      await screen.findByRole('button', { name: 'Show hint 2' })
+      await screen.findByRole('button', { name: 'Reveal hint 2' })
     );
     expect(await screen.findByText('Authored rung 2.')).toBeTruthy();
     expect(requestHint.mock.calls.map((call) => call[1])).toEqual([1, 2]);
@@ -497,7 +667,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: deps,
         familiarDeps: familiarOff(),
         requestHint
@@ -505,8 +674,9 @@ describe('WorkspaceShell', () => {
     });
     const run = await screen.findByRole('button', { name: 'Run samples' });
     await fireEvent.click(run);
+    await fireEvent.click(screen.getByRole('tab', { name: 'Hints' }));
     await fireEvent.click(
-      await screen.findByRole('button', { name: 'Show hint 1' })
+      await screen.findByRole('button', { name: 'Reveal hint 1' })
     );
     expect(requestHint).toHaveBeenLastCalledWith('run-a', 1);
 
@@ -516,13 +686,15 @@ describe('WorkspaceShell', () => {
       expect(
         (
           screen.getByRole('button', {
-            name: 'Show hint 1'
+            name: 'Reveal hint 1'
           }) as HTMLButtonElement
         ).disabled
       ).toBe(false);
     });
     // Run B asks for its own rung 1, then run A's old reply for rung 1 arrives first.
-    await fireEvent.click(screen.getByRole('button', { name: 'Show hint 1' }));
+    await fireEvent.click(
+      screen.getByRole('button', { name: 'Reveal hint 1' })
+    );
     expect(requestHint).toHaveBeenLastCalledWith('run-b', 1);
     pending.get('run-a')?.({ rung: 1, text: 'Stale rung 1.' });
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -547,7 +719,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream, 'run-hints-fail'),
         familiarDeps: familiarOff(),
         requestHint
@@ -556,19 +727,20 @@ describe('WorkspaceShell', () => {
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Run samples' })
     );
+    await fireEvent.click(screen.getByRole('tab', { name: 'Hints' }));
     await fireEvent.click(
-      await screen.findByRole('button', { name: 'Show hint 1' })
+      await screen.findByRole('button', { name: 'Reveal hint 1' })
     );
     await screen.findByText('Authored rung 1.');
     await fireEvent.click(
-      await screen.findByRole('button', { name: 'Show hint 2' })
+      await screen.findByRole('button', { name: 'Reveal hint 2' })
     );
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(screen.getByText('Authored rung 1.')).toBeTruthy();
     expect(screen.queryByText(/Authored rung 2/)).toBeNull();
     expect(document.body.textContent).not.toContain('upstream secret');
-    // The failed rung can be asked for again.
-    expect(screen.getByRole('button', { name: 'Show hint 2' })).toBeTruthy();
+    // test-change: T40. A failed rung shows "Try again" (HintsTab, T40), so the failed rung is asked for again through it.
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
   // Breaks if the browser performance check cannot see the workspace phases, or if a mark
@@ -586,7 +758,6 @@ describe('WorkspaceShell', () => {
         props: {
           problem,
           languages,
-          layout: 'desktop',
           sessionDeps: ghostSessionDeps(stream, 'run-marks-91c2'),
           familiarDeps: familiarOff()
         }
@@ -594,7 +765,8 @@ describe('WorkspaceShell', () => {
       await fireEvent.click(
         await screen.findByRole('button', { name: 'Run samples' })
       );
-      await screen.findByRole('button', { name: 'Show hint 1' });
+      await fireEvent.click(screen.getByRole('tab', { name: 'Hints' }));
+      await screen.findByRole('button', { name: 'Reveal hint 1' });
       const names = mark.mock.calls.map((call) => call[0]);
       expect(
         names.filter((n) => n === 'workspace-shell-interactive')
@@ -611,6 +783,7 @@ describe('WorkspaceShell', () => {
   // Breaks if leaving the page and coming back to the same finished run sends a second
   // speech request (FAM-6: at most one bubble per run, whatever the page does).
   it('sends one speech request for a run across a remount', async () => {
+    session.status = 'signed_in';
     const posts: string[] = [];
     vi.stubGlobal(
       'fetch',
@@ -641,8 +814,8 @@ describe('WorkspaceShell', () => {
           props: {
             problem,
             languages,
-            layout: 'desktop',
-            sessionDeps: ghostSessionDeps(stream, 'run-remount')
+            sessionDeps: ghostSessionDeps(stream, 'run-remount'),
+            atmosphere: true
           }
         });
         await fireEvent.click(
@@ -677,7 +850,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps: ghostSessionDeps(stream)
       }
     });
@@ -769,7 +941,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps,
         familiarDeps: familiarOff()
       }
@@ -778,6 +949,8 @@ describe('WorkspaceShell', () => {
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Run samples' })
     );
+    // test-change: IDE-5 — the console now lives behind the Console tab (T46), so the learner selects it first.
+    await fireEvent.click(await screen.findByRole('tab', { name: /Console/ }));
     const toggle = await screen.findByRole('button', { name: 'Console' });
     await vi.waitFor(() => {
       expect(toggle.getAttribute('aria-expanded')).toBe('true');
@@ -812,7 +985,6 @@ describe('WorkspaceShell', () => {
       props: {
         problem,
         languages,
-        layout: 'desktop',
         sessionDeps
       }
     });

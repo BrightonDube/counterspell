@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Work out, for each item, the length of the longest chain that starts at it. That length is 1 plus the longest chain that starts at any item it must come before."
+
+[[hint]]
+rung = 2
+text = "Remember each item's length once you have it, so you do not work it out again. If you reach an item that you are still working on, the rules go in a circle."
+
+[[hint]]
+rung = 3
+text = "```\nlength(u) = 1 + the largest length(w) over every rule [u, w]   (just 1 if there is none)\nif a rule leads back to an item you are still working on, the WHOLE answer is 0: stop everything, or pass a loop flag up\nreturn the largest length(u)\n```"
+
+[[hint]]
+rung = 4
+text = "Ignore rules with a number outside `0` to `n - 1`, and count a repeated rule once. A rule `[a, a]` means return `0`. When `n` is `0`, return `0`."

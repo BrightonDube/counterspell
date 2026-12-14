@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Given two rows, how can you count their pairs without listing individual sacks?"
+
+[[hint]]
+rung = 2
+text = "For each row, pair its sacks only with sacks in later rows. That counts each pair in one direction."
+
+[[hint]]
+rung = 3
+text = "```\nremaining = sum(rows)\nfor each row: subtract its size from remaining\nadd row size times remaining to the answer\n```"
+
+[[hint]]
+rung = 4
+text = "The running count saves a second loop over later rows. Subtract the current row before multiplying so that you never count a pair from within that row."

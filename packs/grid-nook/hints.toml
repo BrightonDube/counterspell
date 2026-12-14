@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Start at the top-left. Which cells can you reach by stepping up, down, left or right only onto open cells?"
+
+[[hint]]
+rung = 2
+text = "If the first cell is blocked, return the count for an empty group. Otherwise keep a list of cells still to visit."
+
+[[hint]]
+rung = 3
+text = "Check that each neighbour is inside the grid and open before adding it. Mark it as visited when you add it so it cannot be added twice."
+
+[[hint]]
+rung = 4
+text = "When there are no more cells to visit, return the size of the visited set."

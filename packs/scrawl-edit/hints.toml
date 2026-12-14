@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Instead of changing the whole string at once, compare prefixes. Matching final letters can be kept at no additional cost."
+
+[[hint]]
+rung = 2
+text = "If they differ, you can replace one letter, delete one letter from `first`, or insert one letter into `first`. Try all three and take the cheapest."
+
+[[hint]]
+rung = 3
+text = "Let `d[i][j]` be the fewest changes to turn the first `i` letters of `first` into the first `j` letters of `second`. Fill the table from small `i` and `j` to large."
+
+[[hint]]
+rung = 4
+text = "The edges of the table are the lengths: turning `i` letters into nothing takes `i` deletes, and turning nothing into `j` letters takes `j` inserts. The answer is the last cell."

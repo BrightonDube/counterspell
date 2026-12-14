@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "You need two positions: where the run of `target` starts, and the position just after where it ends. Binary search can find each in `O(log n)` steps."
+
+[[hint]]
+rung = 2
+text = "Search for the first index whose number is at least `target`. That is the start of the run. Search again for the first index whose number is at least `target + 1`. That is just after the end of the run."
+
+[[hint]]
+rung = 3
+text = "```\nfirst_at_least(v): the first index i with embers[i] >= v, or len(embers) if there is none (use binary search)\nstart = first_at_least(target); end = first_at_least(target + 1) - 1\n```"
+
+[[hint]]
+rung = 4
+text = "Before you answer, check that `start` is inside the list and that `embers[start]` is really `target`. If it is not, `target` is absent, so return the answer that the Output section gives for that case."

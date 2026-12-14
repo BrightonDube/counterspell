@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Go through the cells from left to right. At each cell, decide whether to put a marker in it."
+
+[[hint]]
+rung = 2
+text = "If you put a marker in a cell, the next cell must stay empty, so you move on by two cells. If you leave a cell empty, you move on by one."
+
+[[hint]]
+rung = 3
+text = "Count a placement when there are no markers left to place. If you run out of cells while markers are still left, that choice does not count."
+
+[[hint]]
+rung = 4
+text = "Reuse the result whenever two paths reach the same number of positions and markers left. This avoids repeating work."

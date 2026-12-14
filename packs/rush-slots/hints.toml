@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Think about which request you should pick first so that it leaves the most room for the others."
+
+[[hint]]
+rung = 2
+text = "A request that ends early leaves more numbers free. Look at the requests in order of their end number. A request that starts on the number your last pick ended on shares that number."
+
+[[hint]]
+rung = 3
+text = "```\nsort the requests by end number, and set last_end = -1\nfor each [start, end] in that order:\n    if start > last_end, pick it and set last_end = end\n```"
+
+[[hint]]
+rung = 4
+text = "Compare with `start > last_end`, not `start >= last_end`, because a request that starts on `last_end` shares that number. Return how many requests you picked."

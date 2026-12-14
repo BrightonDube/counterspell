@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Both lists are in order. Put one finger (an index) at the start of each list and compare the two numbers under the fingers."
+
+[[hint]]
+rung = 2
+text = "If one number is lower, move that list's finger forward, because the lower number cannot match anything later in the other list. If the two numbers are equal, you found a shared number."
+
+[[hint]]
+rung = 3
+text = "```\nwhile both fingers are inside their lists\n  move the finger with the lower number\n  if equal: record the number once, then move both fingers\n```"
+
+[[hint]]
+rung = 4
+text = "Record a shared number only if it is not the same as the last number you recorded. Then move both fingers."

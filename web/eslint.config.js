@@ -56,6 +56,7 @@ export default defineConfig(
       '.svelte-kit/**',
       'build/**',
       'node_modules/**',
+      'static/break/stockfish/**',
       // Git-ignored runtime artifacts of the real-API harness (see .gitignore).
       'tests/real-api/.scratch/**'
     ]

@@ -321,6 +321,15 @@ Conventions:
   - A reviewer other than the author (a separate Kiro session with a reviewer prompt, or the planned sandbox-auditor sub-agent if it exists) walks `design.md` section 4's checklist against the code: the Docker request builder, the only places `Pass` and `Accepted` are built, the import boundaries, every `unwrap`/`expect` (none in production code), and the hostile corpus for programs that could return a correct answer. Fix findings, rerun T36 and the model tests.
   - Depends on: T37.
 
+## Post-launch fixes
+
+- [x] **T90 [S] (2 h) Cold C++ compile fits the container limit** (5 Dec 2026)
+  - Files: `languages/languages.toml`, `languages/drivers/cpp/driver.cpp`, `languages/protocol.md`, `crates/judge/src/sandbox/{warmup,session,testkit,mod}.rs`, `crates/judge/src/main.rs`, `crates/judge/tests/{model_languages,model_drivers,model_warmup,sbx_stretch_languages}.rs`, `crates/judge/tests/sbx_support/mod.rs`, `crates/judge/tests/fixtures/cpp/`.
+  - Root cause and plan: `docs/kiro-log/cpp-cold-compile-plan.md`. On a cold page cache the kernel charges the compiler's file pages to the compile container, so at 256 MB the compile thrashed for minutes (more than 240 s locally, about 110 s on the VPS).
+  - Done: (1) the cpp compile line adds `-pipe --param ggc-min-expand=30 --param ggc-min-heapsize=32768`; (2) the driver uses POSIX `pthread`, `clock_gettime` and `nanosleep` instead of `<thread>` and `<chrono>`; (3) real-daemon test `sbx_cpp_compile_fits_384_mb_without_reclaim` (plain includes and `<bits/stdc++.h>`, peak under the limit, `memory.max` 0); (4) bounded, logged warm-up compile of C++ and Java at judge start (`sandbox::warmup`, never fatal; `Session::close` keeps the container in the Drop guard if the budget cancels cleanup); (5) C++ environment notes in `languages/protocol.md`. Brighton chose D1 (b) on 5 Dec 2026 (t308u): `[cpp] mem_mb = 384` so a cold compile of `<bits/stdc++.h>` fits (guarded by `cpp_keeps_the_384_mb_limit_and_10_s_compile_budget`). The compile budget stays 10 s.
+  - Evidence: measured cold and warm numbers, including the 384 MB `<bits/stdc++.h>` cases, are under "Results" in the plan file.
+  - Requirements: R37, IDE-1.
+
 ## Dependency summary and parallel waves
 
 - **Wave 0:** T00 first. T01 and T02 after it (T02 is human work on the VPS, in parallel with T01). T03 after T02.

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "For each position `i`, work out the longest increasing choice that ends with `marks[i]`. It is `1` more than the best choice that ends at an earlier, smaller number."
+
+[[hint]]
+rung = 2
+text = "Start every position at `1`, because one number alone is a valid choice. Look at every earlier position `j`, and use it only when `marks[j]` is smaller than `marks[i]`."
+
+[[hint]]
+rung = 3
+text = "```\nd[i] = 1\nfor j < i: if marks[j] < marks[i]: d[i] = max(d[i], d[j] + 1)\nreturn max(d)\n```"
+
+[[hint]]
+rung = 4
+text = "The answer is the biggest value in `d`, not the last one. Return `0` for an empty list."

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Any route that has not reached the goal starts by moving either right or down."
+
+[[hint]]
+rung = 2
+text = "An off-grid position or a blocked cell gives no routes. Once you reach an open goal cell, there is exactly one way to finish: stay there."
+
+[[hint]]
+rung = 3
+text = "Write a function that takes a position. After checking those base cases, add the outputs for the cell to the right and the cell below."
+
+[[hint]]
+rung = 4
+text = "Start the function at the top-left. For larger grids, remember the result for each position so you do not compute it again."

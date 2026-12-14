@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Both lists are sorted, so the smallest number not yet used is at the front of one of them."
+
+[[hint]]
+rung = 2
+text = "Keep a position in each list. Compare the two front numbers and take the smaller one."
+
+[[hint]]
+rung = 3
+text = "Move forward in the list you took from, and repeat. If the two front numbers are equal, take either one: both end up in the answer."
+
+[[hint]]
+rung = 4
+text = "When one list runs out, add everything that is left of the other list to the end."

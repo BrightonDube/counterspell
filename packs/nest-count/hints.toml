@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "A pair nests when one span starts strictly after the other starts and ends strictly before the other ends. Both comparisons are strict."
+
+[[hint]]
+rung = 2
+text = "Check each pair of positions once: `i` from the start of the list, and `j` after `i`. For each pair, test both directions, because either span can be the outer one."
+
+[[hint]]
+rung = 3
+text = "```\nfor i < j: (a, b) = spans[i]; (c, d) = spans[j]\n    if (a < c and d < b) or (c < a and b < d): count = count + 1\n```"
+
+[[hint]]
+rung = 4
+text = "Count each pair of positions once. With fewer than two spans the loops do not run and the answer is `0`. Return `count`."

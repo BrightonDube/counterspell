@@ -1618,3 +1618,9 @@ The validator pushes one `Diagnostic` per problem into a `Report` instead of ret
 
 ## production-foundations PF02: a middleware that sees the whole reply
 `from_fn_with_state` hands the middleware owned state (a `(PathBuf, Arc<SpaRoutes>)` tuple) plus the `Request`, and `next.run(request).await` yields the `Response` — so one layer can inspect a request, let the rest of the stack answer, then rewrite the reply. `ServeDir` percent-decodes a URI before looking it up on disk, so the middleware decodes with `percent_decode_str` too, and `Cow<str>` (from `decode_utf8`) borrows the original text when nothing was encoded instead of cloning. `#[must_use]` on `is_app_route` is a compiler-checked contract: clippy flags a `pub` method whose return value a caller could silently drop.
+
+## dashboard-grimoire-v3 T09: total_published on GET /api/problems
+
+- A database count comes back as `i64`, which can be negative. `u64::try_from(count)` turns it into an unsigned number and gives an error if the value does not fit, instead of wrapping silently.
+- The new `count_published` query reads no user data, so it needs no ownership check. The list endpoint still uses `?` to pass any error up to the handler.
+- A `pg_` test that seeds 201 rows shows that the row cap (200) and the total (201) are separate numbers.

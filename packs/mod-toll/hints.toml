@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Add up all the values first. A running total works well."
+
+[[hint]]
+rung = 2
+text = "Then take the remainder of the total when it is divided by `m`."
+
+[[hint]]
+rung = 3
+text = "In some languages the remainder of a negative number is negative. The answer must always be at least zero."
+
+[[hint]]
+rung = 4
+text = "If your language gives a negative remainder, add the divisor to bring it into the required range."

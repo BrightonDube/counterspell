@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "From the source, look at direct neighbours first. Then repeat from each newly reached node."
+
+[[hint]]
+rung = 2
+text = "Ignore links with an endpoint outside the network. Each remaining link adds a neighbour to both of its nodes."
+
+[[hint]]
+rung = 3
+text = "Keep a set of nodes you have reached, starting with the source, and a queue of nodes still to visit. For each node you take from the queue, add every neighbour that is not in the set."
+
+[[hint]]
+rung = 4
+text = "If there is no source node, there is nothing to visit. Otherwise, exclude the source itself from your reachable count."

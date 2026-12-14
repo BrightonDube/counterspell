@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "There are `n` pieces and `n` rows, and no two pieces can share a row. So each row holds exactly one piece. Fill the rows from the top down, and try each column in each row."
+
+[[hint]]
+rung = 2
+text = "A new piece clashes on a diagonal with an earlier piece when the number of rows between them equals the number of columns between them. Skip any column that is already used or that clashes."
+
+[[hint]]
+rung = 3
+text = "```\nfor c in range(n):\n  skip if c in cols or |r-rr|==|c-cc| for any (rr,cc)\n  else place c and recurse to r+1\n```"
+
+[[hint]]
+rung = 4
+text = "When every row has a piece, that is one valid way: count `1`. Add up the counts from all the choices. For `n = 0` there is nothing to place, so the answer is `1`."

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "To arrive at a cell, you come from the cell above it or the cell to its left."
+
+[[hint]]
+rung = 2
+text = "Add the route counts from the valid predecessor cells. The start is the base case, not an ordinary cell with predecessors."
+
+[[hint]]
+rung = 3
+text = "Every cell in the top row and in the left column can be reached in exactly one way: straight along the edge."
+
+[[hint]]
+rung = 4
+text = "Fill a table row by row. The answer is the number in the bottom-right cell. If the grid has no cells, return the value the Output section gives."

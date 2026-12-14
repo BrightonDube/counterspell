@@ -30,6 +30,10 @@ export const SUGGESTION_REASONS = [
 ] as const;
 export type SuggestionReason = (typeof SUGGESTION_REASONS)[number];
 
+/** Execution modes from the run-lifecycle `submissions.mode` CHECK constraint. */
+export const RUN_MODES = ['run', 'submit'] as const;
+export type RunMode = (typeof RUN_MODES)[number];
+
 /** Run lifecycle values from the run-lifecycle `submissions.status` CHECK constraint. */
 export const RUN_STATUSES = [
   'queued',
@@ -69,6 +73,8 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** The server caps every list. These limits match the server and reject a response that exceeds them. */
 const MAX_RECENT = 10;
+const MAX_RECENT_JUDGED = 5;
+const MAX_ACTIVE_SUBMISSIONS = 100;
 const MAX_SUGGESTIONS = 3;
 const MAX_WEAK = 10;
 const MAX_CONCEPTS = 50;
@@ -82,6 +88,8 @@ const INT32_MAX = 2_147_483_647;
 export interface SolvedSummary {
   total: number;
   byDifficulty: Record<Difficulty, number>;
+  /** Every published problem, or `null` when the server does not send the count yet. */
+  publishedTotal: number | null;
 }
 
 export interface StreakSummary {
@@ -103,11 +111,20 @@ export interface ProblemSummary {
   difficulty: Difficulty;
 }
 
+export interface ActivityDayStats {
+  date: string;
+  distinctProblems: number;
+  completedSubmits: number;
+  acceptedSubmits: number;
+  /** Run and Submit rows for the day, or `null` when the server does not send the count. */
+  attempts: number | null;
+}
+
 export interface RecentSubmission {
   id: string;
   problem: ProblemSummary;
   lang: string;
-  mode: string;
+  mode: RunMode;
   status: string;
   verdict: string | null;
   passed: number | null;
@@ -116,6 +133,16 @@ export interface RecentSubmission {
   createdAt: string;
   finishedAt: string | null;
 }
+
+/** An additive active/judged dashboard row. It keeps the recorded slug even when catalogue metadata is absent. */
+export type DashboardSubmission = Omit<RecentSubmission, 'problem'> & {
+  problemSlug: string;
+  problem: ProblemSummary | null;
+  /** The Familiar mood from 1 to 5 for a judged run, or `null` when none was recorded. */
+  familiarMood: number | null;
+  /** Whether a stored ghost event exists for the run, or `null` when the server does not send it. */
+  ghostFound: boolean | null;
+};
 
 export interface ConceptRef {
   slug: string;
@@ -135,7 +162,10 @@ export interface DashboardView {
   streak: StreakSummary;
   activityDays: string[];
   weakConcepts: WeakConcept[];
+  activityStats: ActivityDayStats[];
   recentSubmissions: RecentSubmission[];
+  activeSubmissions: DashboardSubmission[];
+  recentJudgedSubmissions: DashboardSubmission[];
   suggestedChallenges: SuggestedChallenge[];
   reviewSummary: ReviewSummary | null;
 }
@@ -170,6 +200,21 @@ export function parseDashboard(raw: unknown): DashboardView {
   const path = 'dashboard';
   const record = asRecord(raw, path);
   const solved = asRecord(record.solved, `${path}.solved`);
+  const solvedTotal = readInt(solved, 'total', `${path}.solved`, 0, MAX_COUNT);
+  const publishedTotal =
+    readOptionalInt(
+      solved,
+      'published_total',
+      `${path}.solved`,
+      0,
+      MAX_COUNT
+    ) ?? null;
+  if (publishedTotal !== null && publishedTotal < solvedTotal) {
+    throw new ContractError(
+      `${path}.solved.published_total`,
+      'is below solved.total'
+    );
+  }
   const byDifficulty = asRecord(
     solved.by_difficulty,
     `${path}.solved.by_difficulty`
@@ -190,7 +235,14 @@ export function parseDashboard(raw: unknown): DashboardView {
     'recent_submissions',
     path,
     MAX_RECENT,
-    parseRecent
+    parseRecentSubmission
+  );
+  const activeSubmissions = readArray(
+    record,
+    'active_submissions',
+    path,
+    MAX_ACTIVE_SUBMISSIONS,
+    parseDashboardSubmission
   );
   const suggestedChallenges = readArray(
     record,
@@ -205,6 +257,20 @@ export function parseDashboard(raw: unknown): DashboardView {
     path,
     MAX_ACTIVITY_DAYS,
     parseActivityDay
+  );
+  const activityStats = readArray(
+    record,
+    'activity_stats',
+    path,
+    MAX_ACTIVITY_DAYS,
+    parseActivityStats
+  );
+  const recentJudgedSubmissions = readArray(
+    record,
+    'recent_judged_submissions',
+    path,
+    MAX_RECENT_JUDGED,
+    parseDashboardSubmission
   );
   requireUnique(
     weakConcepts,
@@ -221,10 +287,22 @@ export function parseDashboard(raw: unknown): DashboardView {
     (challenge) => challenge.slug,
     `${path}.suggested_challenges`
   );
+  requireUnique(
+    activeSubmissions,
+    (run) => run.id,
+    `${path}.active_submissions`
+  );
   requireUnique(activityDays, (day) => day, `${path}.activity_days`);
+  requireUnique(activityStats, (day) => day.date, `${path}.activity_stats`);
+  requireUnique(
+    recentJudgedSubmissions,
+    (run) => run.id,
+    `${path}.recent_judged_submissions`
+  );
   return {
     solved: {
-      total: readInt(solved, 'total', `${path}.solved`, 0, MAX_COUNT),
+      total: solvedTotal,
+      publishedTotal,
       byDifficulty: {
         easy: readInt(
           byDifficulty,
@@ -251,8 +329,11 @@ export function parseDashboard(raw: unknown): DashboardView {
     },
     streak,
     activityDays,
+    activityStats,
     weakConcepts,
     recentSubmissions,
+    activeSubmissions,
+    recentJudgedSubmissions,
     suggestedChallenges,
     reviewSummary:
       record.review_summary === null || record.review_summary === undefined
@@ -275,6 +356,43 @@ function parseActivityDay(value: unknown, path: string): string {
     throw new ContractError(path, 'expected a real UTC date');
   }
   return value;
+}
+
+function parseActivityStats(value: unknown, path: string): ActivityDayStats {
+  const record = asRecord(value, path);
+  const distinctProblems = readInt(
+    record,
+    'distinct_problems',
+    path,
+    0,
+    MAX_COUNT
+  );
+  const completedSubmits = readInt(
+    record,
+    'completed_submits',
+    path,
+    0,
+    MAX_COUNT
+  );
+  const attempts =
+    readOptionalInt(record, 'attempts', path, 0, MAX_COUNT) ?? null;
+  // Every completed run is an attempt, and every distinct problem had at least one attempt.
+  if (
+    attempts !== null &&
+    (attempts < completedSubmits || attempts < distinctProblems)
+  ) {
+    throw new ContractError(
+      `${path}.attempts`,
+      'is below the completed runs or the distinct problems of the day'
+    );
+  }
+  return {
+    date: parseActivityDay(record.date, `${path}.date`),
+    distinctProblems,
+    completedSubmits,
+    acceptedSubmits: readInt(record, 'accepted_submits', path, 0, MAX_COUNT),
+    attempts
+  };
 }
 
 function parseStreak(record: RawRecord, path: string): StreakSummary {
@@ -308,7 +426,7 @@ function parseWeakConcept(value: unknown, path: string): WeakConcept {
   };
 }
 
-function parseProblem(value: unknown, path: string): ProblemSummary {
+export function parseProblem(value: unknown, path: string): ProblemSummary {
   const record = asRecord(value, path);
   return {
     slug: readString(record, 'slug', path, TOKEN),
@@ -317,13 +435,14 @@ function parseProblem(value: unknown, path: string): ProblemSummary {
   };
 }
 
-function parseRecent(value: unknown, path: string): RecentSubmission {
-  const record = asRecord(value, path);
+export function parseSubmissionFields(
+  record: RawRecord,
+  path: string
+): Omit<RecentSubmission, 'problem'> {
   return {
     id: readMatching(record, 'id', path, UUID),
-    problem: parseProblem(record.problem, `${path}.problem`),
     lang: readString(record, 'lang', path, TOKEN),
-    mode: readString(record, 'mode', path, TOKEN),
+    mode: readEnum(record, 'mode', path, RUN_MODES),
     status: readEnum(record, 'status', path, RUN_STATUSES),
     verdict: readOptionalEnum(record, 'verdict', path, VERDICTS),
     passed: readOptionalInt(record, 'passed', path, 0, MAX_COUNT) ?? null,
@@ -332,6 +451,46 @@ function parseRecent(value: unknown, path: string): RecentSubmission {
     createdAt: readMatching(record, 'created_at', path, TIMESTAMP),
     finishedAt:
       readOptionalMatch(record, 'finished_at', path, TIMESTAMP) ?? null
+  };
+}
+
+export function parseRecentSubmission(
+  value: unknown,
+  path: string
+): RecentSubmission {
+  const record = asRecord(value, path);
+  return {
+    problem: parseProblem(record.problem, `${path}.problem`),
+    ...parseSubmissionFields(record, path)
+  };
+}
+
+/** Parses an additive active/judged row whose catalogue metadata may be absent for legacy rows. */
+function parseDashboardSubmission(
+  value: unknown,
+  path: string
+): DashboardSubmission {
+  const record = asRecord(value, path);
+  const problemSlug = readString(record, 'problem_slug', path, TOKEN);
+  const familiarMood =
+    readOptionalInt(record, 'familiar_mood', path, 1, 5) ?? null;
+  const ghostFound = readOptionalBoolean(record, 'ghost_found', path);
+  const problem =
+    record.problem === null
+      ? null
+      : parseProblem(record.problem, `${path}.problem`);
+  if (problem !== null && problem.slug !== problemSlug) {
+    throw new ContractError(
+      `${path}.problem_slug`,
+      'does not match the catalogue problem slug'
+    );
+  }
+  return {
+    problemSlug,
+    problem,
+    familiarMood,
+    ghostFound,
+    ...parseSubmissionFields(record, path)
   };
 }
 
@@ -419,6 +578,16 @@ function readOptionalMatch(
 ): string | undefined {
   if (record[key] === undefined || record[key] === null) return undefined;
   return readMatching(record, key, path, pattern);
+}
+
+/** Reads an optional boolean. Absent or `null` gives `null`; any other non-boolean throws. */
+function readOptionalBoolean(
+  record: RawRecord,
+  key: string,
+  path: string
+): boolean | null {
+  if (record[key] === undefined || record[key] === null) return null;
+  return readBool(record, key, path);
 }
 
 /** Reads an optional string that must be one of the allowed values when it is present. */

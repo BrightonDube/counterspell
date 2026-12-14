@@ -18,6 +18,9 @@ pub struct DashboardResponse {
     pub weak_concepts: Vec<WeakConcept>,
     /// The learner's most recent runs, newest first. At most ten.
     pub recent_submissions: Vec<RecentSubmission>,
+    /// The learner's active unfinished runs, newest first. At most one hundred, covering the
+    /// maximum configured active-run cap independently of the compatibility-limited recent list.
+    pub active_submissions: Vec<DashboardSubmission>,
     /// Unsolved published problems to try next. At most three.
     pub suggested_challenges: Vec<SuggestedChallenge>,
     /// The [stretch] due-review summary (dashboard-fsrs T17). `null` when no card is due.
@@ -26,6 +29,26 @@ pub struct DashboardResponse {
     /// UTC dates (`YYYY-MM-DD`) with at least one completed run, newest first. Bounded by the
     /// dashboard activity window; an empty list means no completed run yet.
     pub activity_days: Vec<String>,
+    /// Per-day practice facts for the contribution heatmap, newest first. Additive (DR-4).
+    pub activity_stats: Vec<ActivityDayStats>,
+    /// The newest final Submit-mode rows, at most five. Additive (DR-5).
+    pub recent_judged_submissions: Vec<DashboardSubmission>,
+}
+
+/// Practice facts for one UTC day. Intensity uses distinct problems, so repeated executions of one
+/// problem do not inflate the heatmap.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ActivityDayStats {
+    /// The UTC calendar date.
+    pub date: String,
+    /// Distinct problems with at least one completed Run or Submit that day.
+    pub distinct_problems: u32,
+    /// Completed Submit-mode rows that day.
+    pub completed_submits: u32,
+    /// Completed Submit-mode rows with an accepted verdict that day.
+    pub accepted_submits: u32,
+    /// Completed Run and Submit rows that day, so a Run-only day still shows practice.
+    pub attempts: u32,
 }
 
 /// The learner's spaced-repetition summary. Never fabricated: it exists only when at least one
@@ -43,6 +66,9 @@ pub struct ReviewSummary {
 pub struct SolvedSummary {
     /// Every solved problem, across all difficulties.
     pub total: u32,
+    /// Published problems in the catalogue, however many the learner has solved. Public and
+    /// ownership-free, so it is the same for every learner. Additive (dashboard-grimoire-v3 T03).
+    pub published_total: u32,
     /// Solved problems per difficulty. Each level is present, even when its count is zero.
     pub by_difficulty: DifficultyCounts,
 }
@@ -95,7 +121,7 @@ pub struct WeakConcept {
 }
 
 /// The public problem fields that dashboard rows show.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProblemSummary {
     /// The problem's URL-safe slug.
     pub slug: String,
@@ -130,6 +156,42 @@ pub struct RecentSubmission {
     pub created_at: String,
     /// When the run finished, in RFC 3339 UTC, or `null` while it is still active.
     pub finished_at: Option<String>,
+}
+
+/// One additive dashboard row. Unlike the compatibility `recent_submissions` feed, these rows
+/// keep their durable problem slug and remain visible when legacy catalogue metadata is missing.
+/// It holds no code, hidden test data or judge diagnostics.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct DashboardSubmission {
+    /// The run id.
+    pub id: Uuid,
+    /// The problem slug recorded on the submission row.
+    pub problem_slug: String,
+    /// Public catalogue metadata, or `null` when the legacy problem reference no longer resolves.
+    pub problem: Option<ProblemSummary>,
+    /// The language name, such as `python`.
+    pub lang: String,
+    /// `run` for sample tests or `submit` for hidden tests.
+    pub mode: String,
+    /// The lifecycle status, such as `queued` or `completed`.
+    pub status: String,
+    /// The user-code verdict. Present only once the run has completed.
+    pub verdict: Option<String>,
+    /// Tests passed, when known.
+    pub passed: Option<i32>,
+    /// Tests in the run, when known.
+    pub total: Option<i32>,
+    /// The score, when known.
+    pub score: Option<i32>,
+    /// When the run was saved, in RFC 3339 UTC.
+    pub created_at: String,
+    /// When the run finished, in RFC 3339 UTC, or `null` while it is still active.
+    pub finished_at: Option<String>,
+    /// The Efficiency Familiar's measured mood, from 1 (furious) to 5 (laughing). `null` when no
+    /// mood was measured for this run.
+    pub familiar_mood: Option<u8>,
+    /// True when the run stored a public `ghost` event, so the row can show the ghost marker.
+    pub ghost_found: bool,
 }
 
 /// A concept shown next to a problem.
@@ -173,12 +235,14 @@ mod tests {
 
     #[test]
     fn default_dashboard_is_the_empty_shape_with_zero_counts() {
+        // test-change: DSH-1 (additive `solved.published_total`, T03)
         let value = serde_json::to_value(DashboardResponse::default()).expect("serialise");
         assert_eq!(
             value,
             json!({
                 "solved": {
                     "total": 0,
+                    "published_total": 0,
                     "by_difficulty": {"easy": 0, "medium": 0, "hard": 0}
                 },
                 "streak": {
@@ -188,9 +252,12 @@ mod tests {
                 },
                 "weak_concepts": [],
                 "recent_submissions": [],
+                "active_submissions": [],
                 "suggested_challenges": [],
                 "review_summary": null,
-                "activity_days": []
+                "activity_days": [],
+                "activity_stats": [],
+                "recent_judged_submissions": []
             })
         );
     }

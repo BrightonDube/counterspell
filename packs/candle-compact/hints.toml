@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Look at each item once. An item stays when it is not equal to `cursed`."
+
+[[hint]]
+rung = 2
+text = "Keep a counter that starts at `0`. Add `1` each time you see an item that is different from `cursed`."
+
+[[hint]]
+rung = 3
+text = "```\nkept = 0\nfor each item in marks: if item is not cursed: kept = kept + 1\nreturn kept\n```"
+
+[[hint]]
+rung = 4
+text = "Count the items that differ from `cursed`, and return that count. An empty list gives `0`. If `cursed` is not in the list, the count is the length of the list."

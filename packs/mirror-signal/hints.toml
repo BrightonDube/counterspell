@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Which rune is the same distance from the other end of the strip?"
+text = "Which letter is the partner of the first letter? Which is the partner of the second?"
 
 [[hint]]
 rung = 2
-text = "Keep a position at each end of the signal. Compare their runes, then move both positions toward the middle."
+text = "Keep a position at each end of the string. Compare the two letters, then move both positions toward the middle."
 
 [[hint]]
 rung = 3
-text = "```\nwhile the left position is before the right position\n  add to the count if the runes differ\n  move both positions inward\n```"
+text = "Add one to the count when the two letters differ. Stop when the two positions meet or cross."
 
 [[hint]]
 rung = 4
-text = "Start the left position at the first rune and the right position at the last rune. After each comparison, advance left and move right back. Return the mismatch count when the positions meet or cross."
+text = "In a string with an odd length, the middle letter is never compared. A string with fewer than two letters has no pairs."

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "A word survives when no other, different word starts with it."
+
+[[hint]]
+rung = 2
+text = "Repeated entries are the same word. Remove the repeats first, and ignore empty entries."
+
+[[hint]]
+rung = 3
+text = "For each different word, check every other different word. If another one starts with this word, this one does not survive."
+
+[[hint]]
+rung = 4
+text = "If you sort the distinct words, a word can be removed when the very next word starts with it. All longer words with the same prefix appear beside it."

@@ -1,0 +1,74 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by reading the spec's task list and the current branch state.
+[tool] Check branch, status and open tasks
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read T33/T34 and hand asset anchors
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The spec-1 modules are present, so T34 is a swap rather than a wait. Next I'll check the hand files, the current `hand-assets.js`, and the sentinel motion adapter.
+[tool] Inspect hand files, anchors and sentinel modules
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Two findings change the plan. `motion-adapter.svelte.js` is already gone and `motion.js` already re-exports the spec-1 modules, so T34 is the no-op the chess notes describe. For T33, the anchors and 32 files are present. I'll check the requirement text, where `HANDS_MODE` and `handArt` are used, and the PNG header sizes.
+[tool] Find HANDS_MODE usage, requirement text and PNG sizes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T33 has everything it needs: 32 files at the right sizes, and anchors that match `anchors.json`. T34 is already in place. I'll check the remaining inputs before editing: the art README, the 15.x requirements, and the existing motion test.
+[tool] Read requirement 15, art README and consumers
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I have what I need. The plan for T33:
+- `hand-assets.js`: set `HANDS_MODE` to `'production'` outside dev, add a production map with the anchors copied from `anchors.json`.
+- `hand-assets.test.js`: add the file, size and anchor checks, and change the old "off outside development" assertion with a `test-change: BRK-2` marker, because the requirement changed.
+- Commit the 32 art files and `hand-art/` on their own, then the code commit.
+
+I'll write the module first.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+The module is written. Next I'll update its test file. The "off outside development" assertion changes because the requirement changed, so it gets a `test-change: BRK-2` marker. I'm also adding file, PNG size and anchor checks that read `anchors.json`.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Next is the provenance line in the art README. I'm recording only what the notes confirm: the hand art was approved by Brighton and its anchors live in `anchors.json`.
+[tool] Append provenance line to the art README
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Next I'll commit the 32 hand files and the `hand-art/` folder on their own, as the notes ask. I'm staging by explicit path under the lock.
+[tool] Commit production hand art files on their own
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The art commit is in (35 files: 32 hand images plus three `hand-art/` files). Next I'll re-read `tasks.md` and tick only T33 and T34, then commit the code with the blocker notes.
+[tool] Tick T33 and T34 and record blocker notes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The diff holds only my changes: two checkbox lines, six log lines, and the code and test edits. Next I'll commit the code task under the lock.
+[tool] Commit T33 code and T34 tick with lock
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+T33 and T34 are done and committed. I did not run any tests, builds or lint, per the speed rule.
+
+| Task | Result | Commit |
+|---|---|---|
+| T33 Land the production hand art | Done. The 32 hand files and `hand-art/` are committed on their own first. Code wires the anchors from `anchors.json`, sets `HANDS_MODE` to `'production'` outside dev, and updates the tests. | `2c284348` (art), `673309c4` (code) |
+| T34 Swap the adapter for spec-1 T15/T16 | Ticked as a no-op. `motion.js` already re-exports the spec-1 modules, and the adapter was never built. | `673309c4` (combined with T33) |
+
+Skipped by instruction: T35 (final visual check and `final-evidence.md`) and the full-gate task. No other open tasks remain in the spec.
+
+Notes for the gate run:
+- T34 shares a commit with T33, not its own, because I staged both in one change. The log says so.
+- The 2x hand images are committed but not wired. `SentinelHands` reads a single `src`, so production uses the 1x WebP only.
+- `hand-assets.test.js` changes the "off outside development" assertion to "production". It is marked `test-change: BRK-2`.
+- Gate commands to run first: `npm --prefix web run test -- sentinel`, then `npm --prefix web run check`, then `npm --prefix web run build`.
+- The blocker log has the run notes. Earlier runs were also never tested, so the gate covers T01 to T34.

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Once the task number changes, the task that just ended must never come back."
+
+[[hint]]
+rung = 2
+text = "Keep a set of tasks that have finished. A task is finished when the next entry is a different task number."
+
+[[hint]]
+rung = 3
+text = "Go through the list. If the current number is in the finished set, the list is interleaved."
+
+[[hint]]
+rung = 4
+text = "When the current number is different from the one just before it, add the previous number to the finished set, and carry on. If you get to the end without finding a number in the finished set, the list is serial."

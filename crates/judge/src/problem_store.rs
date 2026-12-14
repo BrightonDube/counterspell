@@ -510,6 +510,31 @@ mod tests {
     }
 
     #[test]
+    fn a_shaped_input_schema_reaches_the_hunt_unchanged() {
+        let mut shaped = pinned();
+        shaped.bench = None;
+        shaped.reference_complexity = None;
+        shaped.input_schema = json!({
+            "type": "shaped",
+            "base": {
+                "type": "tuple",
+                "items": [
+                    {"type": "int_array", "min_len": 0, "max_len": 30, "min": -50, "max": 50},
+                    {"type": "int", "min": -50, "max": 50}
+                ]
+            },
+            "shape": {"kind": "rotated_sorted", "list": 0, "target": 1}
+        });
+        let spec =
+            pinned_spec(shaped, None, Vec::new(), Vec::new()).expect("a shaped version maps");
+        let schema = spec.input_schema.expect("the schema is parsed");
+        assert!(matches!(schema, Schema::Shaped { .. }));
+        assert_eq!(counterspell_engine::generator_version(&schema), "shape-1");
+        assert!(schema.contains(&json!([[3, 4, 1, 2], 4])).is_ok());
+        assert!(schema.contains(&json!([[3, 1, 4, 2], 4])).is_err());
+    }
+
+    #[test]
     fn pinned_spec_maps_every_column() {
         let spec = pinned_spec(
             pinned(),
