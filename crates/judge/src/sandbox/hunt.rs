@@ -9,6 +9,8 @@
 //! owns the sandbox machinery and the verdict — a hunt can only add events,
 //! never change what the stored suite already decided.
 
+use std::fmt::Write as _;
+
 use counterspell_common::events::{BoundedJson, PublicEvent};
 use counterspell_common::status::{RunMode, Verdict};
 use counterspell_engine::shrink::{ShrinkReport, ShrinkStep};
@@ -52,7 +54,7 @@ pub(crate) fn request(
     };
     let identity = HuntIdentity {
         problem_slug: spec.slug.clone(),
-        code_sha256: format!("{:x}", Sha256::digest(run.code.as_bytes())),
+        code_sha256: sha256_hex(run.code.as_bytes()),
         language: run.lang.clone(),
         problem_version: spec.version,
         image_digest: image_digest.to_owned(),
@@ -71,6 +73,16 @@ pub(crate) fn request(
     request.known_ghosts.clone_from(&spec.known_ghosts);
     request.concept_tags.clone_from(&spec.concept_tags);
     Some(request)
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    let digest = Sha256::digest(bytes);
+    digest
+        .iter()
+        .fold(String::with_capacity(digest.len() * 2), |mut out, byte| {
+            let _ = write!(out, "{byte:02x}");
+            out
+        })
 }
 
 /// Maps a finished hunt to the public events it may emit. `Found` produces one
@@ -332,11 +344,13 @@ mod tests {
     #[test]
     fn the_request_identifies_the_run() {
         let run = run();
-        let digest = format!("{:x}", Sha256::digest(run.code.as_bytes()));
         let request = request(&run, &spec(), "sha256:img", Verdict::WrongAnswer)
             .expect("a failing submit on a schemad problem hunts");
         assert_eq!(request.identity.problem_slug, "add-two");
-        assert_eq!(request.identity.code_sha256, digest);
+        assert_eq!(
+            request.identity.code_sha256,
+            "4efacf76cce23c0e19c1936c04dd4256fbaa8296edf866e7a75e62d7e7411522"
+        );
         assert_eq!(request.identity.language, "python");
         assert_eq!(request.identity.problem_version, 3);
         assert_eq!(request.identity.image_digest, "sha256:img");

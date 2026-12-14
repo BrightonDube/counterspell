@@ -116,6 +116,18 @@ fn the_same_key_answers_for_the_same_inputs() {
 }
 
 #[test]
+fn key_matches_known_hmac_sha256_vector() {
+    let limits = limiter_in_memory();
+    let key = limits
+        .key(Action::OAuthStart, Scope::Ip, "203.0.113.7")
+        .expect("key");
+    assert_eq!(
+        key,
+        "rl:auth:oauth_start:ip:e3d2400b0b06facea1eb19081eb5da01d1f5489be241303b13007b3c34ff887d"
+    );
+}
+
+#[test]
 fn an_unknown_pair_is_refused() {
     let limits = limiter_in_memory();
     // test-change: ACC-1
