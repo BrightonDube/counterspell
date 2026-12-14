@@ -15,7 +15,7 @@ counterspell-common = { path = "../common" }
 redis = { version = "0.32", default-features = false, features = ["tokio-comp", "script"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-sha2 = "0.10"
+sha2 = "0.11"
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "uuid", "json", "migrate", "macros", "time"] }
 thiserror = "2"
 tokio = { version = "1.48.0", features = ["io-util", "macros", "net", "rt-multi-thread", "time"] }
@@ -31,7 +31,7 @@ uuid = { version = "1", features = ["v4", "serde"] }
 fsrs = "7.0.0"
 futures-util = "0.3.34"
 argon2 = "0.5.3"
-hmac = "0.12.1"
+hmac = "0.13.0"
 rand = "0.9.5"
 base64 = "0.23.1"
 hex = "0.4.3"

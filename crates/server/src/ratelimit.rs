@@ -209,7 +209,7 @@ pub fn user_key(user: UserId) -> String {
 #[must_use]
 pub fn ip_key(address: IpAddr) -> String {
     let digest = Sha256::digest(address.to_string().as_bytes());
-    format!("rl:runs:ip:{digest:x}")
+    format!("rl:runs:ip:{}", hex::encode(digest))
 }
 
 fn decide(count: u64, ttl_secs: u64, limit: u64) -> Decision {
