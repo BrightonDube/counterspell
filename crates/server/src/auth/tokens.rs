@@ -5,7 +5,7 @@
 //! parts: generating and hashing.
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
-use rand::{rngs::OsRng, TryRngCore};
+use rand::{rngs::SysRng, TryRng};
 use sha2::{Digest, Sha256};
 use time::Duration;
 
@@ -25,7 +25,7 @@ impl RawToken {
     /// Returns [`AuthError::Internal`] when the operating system cannot supply randomness.
     pub fn generate() -> Result<Self, AuthError> {
         let mut bytes = [0_u8; 32];
-        OsRng
+        SysRng
             .try_fill_bytes(&mut bytes)
             .map_err(|_| AuthError::Internal)?;
         Ok(Self(URL_SAFE_NO_PAD.encode(bytes)))
@@ -75,6 +75,16 @@ mod tests {
         assert!(text
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_'));
+    }
+
+    #[test]
+    fn generated_tokens_decode_to_32_random_bytes() {
+        let token = RawToken::generate().expect("operating-system randomness");
+        let decoded = URL_SAFE_NO_PAD
+            .decode(token.expose())
+            .expect("valid unpadded base64url");
+        assert_eq!(decoded.len(), 32);
+        assert_ne!(decoded, [0_u8; 32]);
     }
 
     #[test]
