@@ -45,7 +45,7 @@ oauth2 = { version = "5.0", default-features = false, features = ["reqwest", "ru
 ring = "0.17"
 data-encoding = "2.9"
 webauthn-rs = { version = "=0.6.2", features = ["conditional-ui", "danger-allow-state-serialisation"] }
-webauthn-rs-proto = "=0.5.5"
+webauthn-rs-proto = "=0.6.2"
 tree-sitter-java = "0.23.5"
 tree-sitter-cpp = "0.23.4"
 

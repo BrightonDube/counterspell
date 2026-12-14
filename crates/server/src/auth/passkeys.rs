@@ -13,7 +13,7 @@ use sqlx::{types::Json as DbJson, PgPool};
 use time::{format_description::well_known::Rfc3339, Duration, OffsetDateTime};
 use uuid::Uuid;
 use webauthn_rs::prelude::{
-    CreationChallengeResponse, CredentialID, DiscoverableAuthentication, DiscoverableKey, Passkey,
+    CreationChallengeResponse, CredentialID, DiscoverableAuthentication, Passkey,
     PasskeyRegistration, PublicKeyCredential, RegisterPublicKeyCredential, Webauthn,
     WebauthnResult,
 };
@@ -132,9 +132,8 @@ pub(crate) async fn register_start(
     if i64::try_from(credentials.len()).unwrap_or(i64::MAX) >= MAX_PASSKEYS {
         return Err(AuthError::PasskeyLimit);
     }
-    let excluded = credentials.into_iter().map(CredentialID::from).collect();
     let (options, flow) =
-        start_registration(webauthn, user_id, &handle, &display_name, Some(excluded))
+        start_registration(webauthn, user_id, &handle, &display_name, Some(credentials))
             .map_err(|_| AuthError::PasskeyFailed)?;
 
     let mut tx = state.pool.begin().await.map_err(database)?;
@@ -355,11 +354,7 @@ pub(crate) async fn login_finish(
     .ok_or(AuthError::PasskeyFailed)?;
 
     let result = webauthn
-        .finish_discoverable_authentication(
-            &input.credential,
-            flow,
-            &[DiscoverableKey::from(&passkey)],
-        )
+        .finish_discoverable_authentication_v2(&input.credential, flow, &passkey)
         .map_err(|_| AuthError::PasskeyFailed)?;
     if passkey
         .update_credential(&result)
@@ -451,5 +446,30 @@ mod tests {
         assert_eq!(selection["residentKey"], "required");
         assert_eq!(selection["requireResidentKey"], true);
         assert_eq!(selection["userVerification"], "required");
+    }
+
+    #[test]
+    fn registration_and_discoverable_login_states_round_trip_through_json() {
+        let origin = Url::parse("https://counterspell.example").expect("valid test origin");
+        let webauthn = WebauthnBuilder::new("counterspell.example", &origin)
+            .expect("valid relying party")
+            .build()
+            .expect("WebAuthn configuration");
+
+        let (_, reg_flow) = start_registration(&webauthn, Uuid::new_v4(), "tester", "Tester", None)
+            .expect("registration options");
+        let reg_json = serde_json::to_string(&reg_flow).expect("serialize registration state");
+        let _: webauthn_rs::prelude::PasskeyRegistration =
+            serde_json::from_str(&reg_json).expect("deserialize registration state");
+
+        let (auth_options, auth_flow) = webauthn
+            .start_discoverable_authentication()
+            .expect("discoverable authentication options");
+        let auth_options_json =
+            serde_json::to_value(auth_options).expect("serializable auth options");
+        assert!(auth_options_json["publicKey"]["challenge"].is_string());
+        let auth_json = serde_json::to_string(&auth_flow).expect("serialize login state");
+        let _: webauthn_rs::prelude::DiscoverableAuthentication =
+            serde_json::from_str(&auth_json).expect("deserialize login state");
     }
 }
