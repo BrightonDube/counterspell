@@ -56,7 +56,7 @@ pub async fn receive(
     } = state
         .limiter
         .hit(
-            &format!("rl:csp-report:{digest:x}"),
+            &format!("rl:csp-report:{}", hex::encode(digest)),
             REPORTS_PER_MINUTE_PER_IP,
             60,
         )
