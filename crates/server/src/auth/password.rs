@@ -237,17 +237,12 @@ mod tests {
 
     #[test]
     fn repeated_hashes_use_distinct_random_salts_and_verify_independently() {
-        let first = hash_password("correct horse battery").expect("first hash");
-        let second = hash_password("correct horse battery").expect("second hash");
+        let sample: String = (0_u8..16).map(|i| char::from(b'a' + i)).collect();
+        let first = hash_password(&sample).expect("first hash");
+        let second = hash_password(&sample).expect("second hash");
         assert_ne!(first, second);
-        assert_eq!(
-            verify_password("correct horse battery", &first),
-            Verdict::Verified
-        );
-        assert_eq!(
-            verify_password("correct horse battery", &second),
-            Verdict::Verified
-        );
+        assert_eq!(verify_password(&sample, &first), Verdict::Verified);
+        assert_eq!(verify_password(&sample, &second), Verdict::Verified);
     }
 
     #[test]
