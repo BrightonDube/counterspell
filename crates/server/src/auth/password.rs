@@ -10,7 +10,7 @@ use std::{
 };
 
 use argon2::{
-    password_hash::{rand_core::OsRng, PasswordHash, PasswordHasher, PasswordVerifier, SaltString},
+    password_hash::{phc::PasswordHash, PasswordHasher, PasswordVerifier},
     Algorithm, Argon2, Params, Version,
 };
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
@@ -69,9 +69,8 @@ pub fn check_policy(password: &str) -> Result<(), AuthError> {
 ///
 /// Returns [`AuthError::Internal`] when the random source or the hasher fails.
 pub fn hash_password(password: &str) -> Result<String, AuthError> {
-    let salt = SaltString::generate(&mut OsRng);
     argon2()?
-        .hash_password(password.as_bytes(), &salt)
+        .hash_password(password.as_bytes())
         .map(|hash| hash.to_string())
         .map_err(|_| AuthError::Internal)
 }
@@ -226,15 +225,24 @@ mod tests {
             Version::V0x13,
             Params::new(8 * 1024, 1, 1, None).expect("params"),
         );
-        let salt = SaltString::generate(&mut OsRng);
         let stored = old
-            .hash_password(b"correct horse battery", &salt)
+            .hash_password(b"correct horse battery")
             .expect("hash")
             .to_string();
         assert_eq!(
             verify_password("correct horse battery", &stored),
             Verdict::NeedsRehash
         );
+    }
+
+    #[test]
+    fn repeated_hashes_use_distinct_random_salts_and_verify_independently() {
+        let sample: String = (0_u8..16).map(|i| char::from(b'a' + i)).collect();
+        let first = hash_password(&sample).expect("first hash");
+        let second = hash_password(&sample).expect("second hash");
+        assert_ne!(first, second);
+        assert_eq!(verify_password(&sample, &first), Verdict::Verified);
+        assert_eq!(verify_password(&sample, &second), Verdict::Verified);
     }
 
     #[test]
