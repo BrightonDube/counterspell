@@ -15,7 +15,7 @@
  */
 
 const fs = require('fs');
-const { createRequire } = require('module');
+const { Module, createRequire } = require('module');
 const path = require('path');
 const readline = require('readline');
 const vm = require('vm');
@@ -276,11 +276,17 @@ async function loadFunction(signature) {
     } = await withCapturedOutput(() => {
       const raw = fs.readFileSync(SOLUTION_PATH, 'utf8');
       const source = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
-      const moduleObj = { exports: {} };
+      const solutionDir = path.dirname(SOLUTION_PATH);
+      const moduleObj = new Module(SOLUTION_PATH, module);
+      moduleObj.filename = SOLUTION_PATH;
+      moduleObj.paths = Module._nodeModulePaths(solutionDir);
       const wrapped = vm.compileFunction(
         `${source}\n;return typeof ${name} === 'function' ? ${name} : undefined;\n`,
         ['exports', 'require', 'module', '__filename', '__dirname'],
-        { filename: SOLUTION_PATH }
+        {
+          filename: SOLUTION_PATH,
+          importModuleDynamically: vm.constants.USE_MAIN_CONTEXT_DEFAULT_LOADER,
+        }
       );
       const localFn = wrapped.call(
         moduleObj.exports,
@@ -288,8 +294,9 @@ async function loadFunction(signature) {
         createRequire(SOLUTION_PATH),
         moduleObj,
         SOLUTION_PATH,
-        path.dirname(SOLUTION_PATH)
+        solutionDir
       );
+      moduleObj.loaded = true;
       return { loaded: moduleObj.exports, declared: localFn };
     }));
   } catch (error) {
