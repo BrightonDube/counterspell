@@ -7,6 +7,8 @@
 use std::fs;
 use std::path::PathBuf;
 
+use counterspell_judge::catalogue::starter::{starter, Lang, Param, Signature};
+
 fn driver(name: &str) -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../languages/drivers")
@@ -90,6 +92,39 @@ fn cpp_driver_does_not_include_chrono_thread_or_bits() {
         assert!(
             !source.contains(symbol),
             "the C++ driver must not use {symbol}"
+        );
+    }
+}
+
+// Regression test: the JavaScript starter defines a plain top-level `function <name>(...)`
+// without `module.exports`, so the JavaScript driver must resolve top-level declarations as
+// well as CommonJS exports.
+#[test]
+fn javascript_driver_resolves_starter_top_level_function() {
+    let params = [Param {
+        name: "strand",
+        kind: "string",
+    }];
+    let code = starter(
+        Lang::JavaScript,
+        &Signature {
+            function_name: "longest_bead",
+            params: &params,
+            returns: "int",
+        },
+    )
+    .expect("starter must render");
+    assert!(code.contains("function longest_bead(strand)"));
+
+    if !code.contains("module.exports") {
+        let js_driver = driver("javascript/driver.js");
+        assert!(
+            js_driver.contains("vm.compileFunction"),
+            "javascript driver must evaluate top-level declarations when the starter omits module.exports"
+        );
+        assert!(
+            js_driver.contains("typeof declared === 'function'"),
+            "javascript driver must fall back to a top-level declared function"
         );
     }
 }

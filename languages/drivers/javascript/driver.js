@@ -15,7 +15,10 @@
  */
 
 const fs = require('fs');
+const { createRequire } = require('module');
+const path = require('path');
 const readline = require('readline');
+const vm = require('vm');
 
 const PROTOCOL_VERSION = 1;
 const SIGNATURE_PATH = '/box/signature.json';
@@ -163,13 +166,19 @@ function parseCall(line, signature) {
   return { id: call.t, args };
 }
 
-/** Finds the function the signature names: the named export first, then a callable module. */
-function resolveFunction(moduleExports, name) {
+/**
+ * Finds the function the signature names: the named export first, then a callable module
+ * export, then a top-level declaration with the signature's name (matching the JS starter).
+ */
+function resolveFunction(moduleExports, name, declared) {
   if (isPlainObject(moduleExports) && typeof moduleExports[name] === 'function') {
     return moduleExports[name];
   }
   if (typeof moduleExports === 'function') {
     return moduleExports;
+  }
+  if (typeof declared === 'function') {
+    return declared;
   }
   throw new DriverFailure(`the solution does not define ${name}`);
 }
@@ -258,9 +267,31 @@ function reportError(error) {
 
 /** Loads the solution once and returns the function named in the signature. */
 async function loadFunction(signature) {
+  const name = signature.functionName;
   let loaded;
+  let declared;
   try {
-    ({ out: loaded } = await withCapturedOutput(() => require(SOLUTION_PATH)));
+    ({
+      out: { loaded, declared },
+    } = await withCapturedOutput(() => {
+      const raw = fs.readFileSync(SOLUTION_PATH, 'utf8');
+      const source = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+      const moduleObj = { exports: {} };
+      const wrapped = vm.compileFunction(
+        `${source}\n;return typeof ${name} === 'function' ? ${name} : undefined;\n`,
+        ['exports', 'require', 'module', '__filename', '__dirname'],
+        { filename: SOLUTION_PATH }
+      );
+      const localFn = wrapped.call(
+        moduleObj.exports,
+        moduleObj.exports,
+        createRequire(SOLUTION_PATH),
+        moduleObj,
+        SOLUTION_PATH,
+        path.dirname(SOLUTION_PATH)
+      );
+      return { loaded: moduleObj.exports, declared: localFn };
+    }));
   } catch (error) {
     // The driver line goes first: the judge reads the last stderr line as
     // the exception diagnostic, so the stack tail must stay last.
@@ -268,7 +299,7 @@ async function loadFunction(signature) {
     reportError(error);
     exitProcess(EXIT_PROTOCOL);
   }
-  return resolveFunction(loaded, signature.functionName);
+  return resolveFunction(loaded, name, declared);
 }
 
 /** Calls the user's function, awaiting a Promise result and captured stderr. */
