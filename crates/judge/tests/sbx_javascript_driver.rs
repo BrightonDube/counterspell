@@ -33,8 +33,23 @@ async fn sbx_javascript_callable_module_export_answers() {
 
 #[tokio::test]
 #[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned node image on the rootless daemon"]
+async fn sbx_javascript_top_level_function_declaration_answers() {
+    let solution = "function add(a, b) {\n  return a + b;\n}\n";
+    let sig = signature("add", &[("a", int()), ("b", int())], &int());
+    let (session, mut driver) = start(JAVASCRIPT, solution, sig, Mode::Normal).await;
+
+    assert_eq!(
+        ask(&mut driver, 0, json!([2, 3])).await,
+        Reply::Answer(json!(5))
+    );
+
+    finish(session).await;
+}
+
+#[tokio::test]
+#[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned node image on the rootless daemon"]
 async fn sbx_javascript_named_export_is_checked_first() {
-    let solution = "module.exports = { add: (a, b) => a + b, other: () => 0 };\n";
+    let solution = "function add(a, b) { return 0; }\nmodule.exports = { add: (a, b) => a + b, other: () => 0 };\n";
     let sig = signature("add", &[("a", int()), ("b", int())], &int());
     let (session, mut driver) = start(JAVASCRIPT, solution, sig, Mode::Normal).await;
 

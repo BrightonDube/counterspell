@@ -145,10 +145,12 @@ as the user's wrong answer.
 
 - **Python:** the solution defines a top-level function with the name in
   `signature.json`. The driver loads `/box/solution.py` once, without importing the reference.
-- **JavaScript (CommonJS):** the solution assigns the function to `module.exports`, either
-  directly (`module.exports = function two_sum(nums, target) {...}`) or as a named property
-  (`module.exports = { two_sum }`). The driver checks the named export first, then accepts a
-  callable default module export when the declared function name is not an export.
+- **JavaScript (CommonJS):** the solution defines a top-level function with the name in
+  `signature.json` (matching the generated starter), or assigns the function to
+  `module.exports`, either directly (`module.exports = function two_sum(nums, target) {...}`)
+  or as a named property (`module.exports = { two_sum }`). The driver checks the named export
+  first, then a callable default module export, then a top-level declaration with the
+  declared function name.
 - **Java [stretch]:** the solution declares `public class Solution` with a `public static`
   method named after the signature's function. Parameter and return types are the driver's
   mapped Java types: `int` -> `long` (`Long` when nullable), `float` -> `double` (`Double`),
