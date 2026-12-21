@@ -46,6 +46,9 @@ async fn pg_signed_in_learner_gets_every_dashboard_section(pool: PgPool) {
         "streak",
         "weak_concepts",
         "recent_submissions",
+        "active_submissions",
+        "recent_judged_submissions",
+        "activity_stats",
         "suggested_challenges",
     ] {
         assert!(json.get(section).is_some(), "missing {section} in {json}");
@@ -108,7 +111,10 @@ async fn pg_active_run_has_no_verdict_and_the_response_never_carries_code(pool: 
     assert_eq!(
         keys,
         [
+            "active_submissions",
             "activity_days",
+            "activity_stats",
+            "recent_judged_submissions",
             "recent_submissions",
             "review_summary",
             "solved",
@@ -119,6 +125,7 @@ async fn pg_active_run_has_no_verdict_and_the_response_never_carries_code(pool: 
     );
     let run = &json["recent_submissions"][0];
     assert_eq!(run["status"], "queued");
+    assert_eq!(json["active_submissions"][0]["id"], run["id"]);
     assert!(
         run["verdict"].is_null(),
         "an active run has no verdict: {run}"

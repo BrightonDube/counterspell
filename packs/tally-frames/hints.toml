@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Only the cells where the row number and the column number are equal count. Walk down the diagonal."
+
+[[hint]]
+rung = 2
+text = "Add `m[i][i]` for every row `i` that also has a column `i`."
+
+[[hint]]
+rung = 3
+text = "```\nreturn sum(m[i][i] for i in range(len(m)) if i < len(m[i]))\n```"
+
+[[hint]]
+rung = 4
+text = "If the table is not square, stop at the smaller of the number of rows and the number of columns."

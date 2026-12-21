@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "The widest pair may not win if one of its posts is short. You can compare every pair for a first solution."
+
+[[hint]]
+rung = 2
+text = "For a faster solution, start at the two ends. If you keep the shorter post but move the taller post inward, the width shrinks and the water level cannot rise."
+
+[[hint]]
+rung = 3
+text = "```\nmeasure the current pair and save the best result\nmove the shorter post inward (either one if tied)\nrepeat while the positions are different\n```"
+
+[[hint]]
+rung = 4
+text = "Each move rules out all closer pairs using the shorter post: none can hold more than the pair you just measured."

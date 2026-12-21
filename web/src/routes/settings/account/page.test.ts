@@ -29,6 +29,20 @@ vi.mock('#lib/auth/client.js', () => ({
   }),
   logout: vi.fn(),
   logoutEverywhere: vi.fn(),
+  patchProfile: vi.fn().mockResolvedValue({
+    user: {
+      handle: 'witch-hunter',
+      display_name: 'Night Walker',
+      email: 'witch@example.com',
+      country: 'ZA',
+      profile_complete: true,
+      avatar_url: '/art/creatures/skull-green-eyes.webp',
+      avatar_editable: false,
+      providers: ['github'],
+      is_demo: false
+    },
+    capabilities: { edit_profile: true }
+  }),
   startProviderLink: vi.fn().mockResolvedValue(undefined)
 }));
 vi.mock('#lib/auth/delete-account.js', () => ({
@@ -60,12 +74,17 @@ vi.mock('#lib/auth/session.svelte.js', () => ({
       display_name: 'Witch Hunter',
       email: 'witch@example.com',
       providers: ['github'],
+      country: 'ZA',
+      profile_complete: true,
+      avatar_url: '/art/creatures/skull-green-eyes.webp',
+      avatar_editable: false,
       is_demo: false
     },
     capabilities: {
       link_provider: true,
       logout_everywhere: true,
-      delete_account: true
+      delete_account: true,
+      edit_profile: true
     },
     load: vi.fn().mockResolvedValue(undefined)
   }
@@ -102,6 +121,57 @@ describe('settings account costume polish', () => {
       'img[src="/art/objects/cursed-crt.webp"]'
     );
     expect(decoration?.getAttribute('loading')).toBe('lazy');
+
+    const avatar = container.querySelector<HTMLImageElement>(
+      'img.profile-avatar[src="/art/creatures/skull-green-eyes.webp"]'
+    );
+    expect(avatar).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Edit profile' })).toBeTruthy();
+  });
+
+  // The signed-in profile must not expose internal storage configuration.
+  it('keeps avatar storage implementation details out of the profile', async () => {
+    render(Page);
+
+    await screen.findByRole('heading', { name: 'Witch Hunter' });
+    expect(screen.queryByText(/storage is configured/i)).toBeNull();
+  });
+
+  // CPX-2: name is the primary identity heading, @handle is distinct,
+  // the country renders as a readable name, and email lives once in
+  // private account details — not in the identity block.
+  it('presents name-first identity with a readable country', async () => {
+    const { container } = render(Page);
+
+    await screen.findByRole('heading', { name: 'Witch Hunter' });
+    const identityBlock = container.querySelector('.profile-identity');
+    expect(identityBlock).not.toBeNull();
+    expect(identityBlock?.textContent).toContain('@witch-hunter');
+    expect(identityBlock?.textContent).toContain('South Africa');
+    expect(identityBlock?.textContent).not.toContain('witch@example.com');
+    // Avatar is circular and sits above the text (first child on mobile).
+    const avatar = identityBlock?.querySelector('img.profile-avatar');
+    expect(avatar?.getAttribute('src')).toBe(
+      '/art/creatures/skull-green-eyes.webp'
+    );
+
+    // Email appears exactly once, inside private account details.
+    const details = container.querySelector('.account-details');
+    expect(details?.textContent).toContain('witch@example.com');
+    expect(container.textContent?.match(/witch@example\.com/g)).toHaveLength(1);
+  });
+
+  // CPX-2: an unset country is omitted rather than showing a raw code.
+  it('omits the country row when no country is set', async () => {
+    const { session } = await import('#lib/auth/session.svelte.js');
+    (session.user as Record<string, unknown>).country = null;
+    const { container } = render(Page);
+
+    await screen.findByRole('heading', { name: 'Witch Hunter' });
+    const identityBlock = container.querySelector('.profile-identity');
+    expect(identityBlock?.textContent).not.toContain('South Africa');
+    expect(identityBlock?.textContent).not.toContain('Country');
+    (session.user as Record<string, unknown>).country = 'ZA';
   });
 
   // Breaks if linking another provider loses its visible key affordance or accessible name.

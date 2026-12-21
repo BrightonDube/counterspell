@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Read the string from left to right and keep a count of the `(` that are still waiting to be closed."
+
+[[hint]]
+rung = 2
+text = "When you read `(`, add `1` to the waiting count. When you read `)`, close one waiting `(` if there is one. If none is waiting, you must insert a `(`, so add `1` to a second count."
+
+[[hint]]
+rung = 3
+text = "```\nwaiting = 0; inserts = 0\nfor each character: if it is \"(\": waiting += 1; else if waiting > 0: waiting -= 1; else: inserts += 1\nreturn inserts + waiting\n```"
+
+[[hint]]
+rung = 4
+text = "At the end, every `(` that is still waiting needs one inserted `)`. Add the waiting count to the insertions you already counted, and return the total."

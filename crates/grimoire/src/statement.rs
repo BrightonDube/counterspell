@@ -1,4 +1,4 @@
-//! Statement checks (STM-01, STM-02) for `problem.md`.
+//! Statement checks (STM-01, STM-02) for `problem.md`. `## Notes` is optional (statement format v2).
 
 use crate::codes;
 use crate::report::{Diagnostic, Report};
@@ -12,15 +12,25 @@ const HEADINGS: [&str; 5] = [
     "## Constraints",
 ];
 
+/// The optional heading that may sit between Output and Examples (statement format v2).
+const NOTES_HEADING: &str = "## Notes";
+
+/// The position `## Notes` may take in the heading list: right after Task, Input and Output.
+const NOTES_POSITION: usize = 3;
+
 /// The longest statement, in characters.
 const MAX_CHARACTERS: usize = 8000;
 
 /// Checks the title line, the heading order, the length and the absence of raw HTML.
 pub fn check(problem: &str, title: &str, report: &mut Report) {
-    let headings: Vec<&str> = problem
+    let mut headings: Vec<&str> = problem
         .lines()
         .filter(|line| line.starts_with("## "))
         .collect();
+    // `## Notes` is optional, and only valid between Output and Examples.
+    if headings.get(NOTES_POSITION) == Some(&NOTES_HEADING) {
+        headings.remove(NOTES_POSITION);
+    }
     let expected_title = format!("# {title}");
     let first_line = problem.lines().next().unwrap_or_default();
     if first_line != expected_title {
@@ -36,7 +46,7 @@ pub fn check(problem: &str, title: &str, report: &mut Report) {
             codes::STM_01,
             "problem.md",
             None,
-            "the headings must be Task, Input, Output, Examples and Constraints, in that order",
+            "the headings must be Task, Input, Output, an optional Notes, Examples and Constraints, in that order",
         ));
     }
     if problem.chars().count() > MAX_CHARACTERS {
@@ -106,6 +116,36 @@ mod tests {
     #[test]
     fn missing_heading_is_stm_01() {
         let text = statement("Count the Pairs").replace("## Output\nA number.\n\n", "");
+
+        assert_eq!(codes_for(&text, "Count the Pairs"), ["STM-01"]);
+    }
+
+    #[test]
+    fn notes_between_output_and_examples_is_allowed() {
+        let text = statement("Count the Pairs").replace(
+            "## Examples",
+            "## Notes\nAn empty list gives 0.\n\n## Examples",
+        );
+
+        assert_eq!(codes_for(&text, "Count the Pairs"), Vec::<String>::new());
+    }
+
+    #[test]
+    fn notes_after_examples_is_stm_01() {
+        let text = statement("Count the Pairs").replace(
+            "## Constraints",
+            "## Notes\nAn empty list gives 0.\n\n## Constraints",
+        );
+
+        assert_eq!(codes_for(&text, "Count the Pairs"), ["STM-01"]);
+    }
+
+    #[test]
+    fn two_notes_sections_is_stm_01() {
+        let text = statement("Count the Pairs").replace(
+            "## Examples",
+            "## Notes\nOne.\n\n## Notes\nTwo.\n\n## Examples",
+        );
 
         assert_eq!(codes_for(&text, "Count the Pairs"), ["STM-01"]);
     }

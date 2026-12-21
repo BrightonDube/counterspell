@@ -313,3 +313,46 @@ proptest! {
         prop_assert_eq!(python.max_time_ms_per_test(), max);
     }
 }
+
+fn shipped_cpp() -> counterspell_judge::languages::LanguageCatalog {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../languages/languages.toml");
+    LanguageCatalog::load(&path).expect("languages/languages.toml loads with its real drivers")
+}
+
+// The compiler's own heap is bounded by flags because GCC sizes its garbage collector
+// from host RAM, not from the 384 MB cgroup. Without them, a cold page cache makes the
+// compile thrash against the limit for minutes (judge-sandbox T90).
+#[test]
+fn cpp_compile_bounds_the_compiler_heap_and_skips_temp_files() {
+    let catalog = shipped_cpp();
+    let cpp = catalog.get("cpp").unwrap();
+
+    assert_eq!(
+        cpp.compile().to_vec(),
+        strings(&[
+            "g++",
+            "-O2",
+            "-std=c++20",
+            "-pthread",
+            "-pipe",
+            "--param",
+            "ggc-min-expand=30",
+            "--param",
+            "ggc-min-heapsize=32768",
+            "-o",
+            "/box/main",
+            "driver.cpp"
+        ])
+    );
+}
+
+// Guards the C++ limits Brighton chose: 384 MB so a cold compile of <bits/stdc++.h>
+// fits (judge-sandbox T90, t308u on 5 Dec 2026), and a 10 s compile budget.
+#[test]
+fn cpp_keeps_the_384_mb_limit_and_10_s_compile_budget() {
+    let catalog = shipped_cpp();
+    let cpp = catalog.get("cpp").unwrap();
+
+    assert_eq!(cpp.mem_mb(), 384);
+    assert_eq!(cpp.compile_budget_ms(), 10_000);
+}

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Think of each task as a point and each rule `[a, b]` as an arrow from `a` to `b`. The rules can be followed when you can never follow arrows and arrive back where you started."
+
+[[hint]]
+rung = 2
+text = "Try marking tasks in three states: unseen, in progress, and finished. Start a new walk from each task you have not reached."
+
+[[hint]]
+rung = 3
+text = "An arrow back to an in-progress task closes a cycle. An arrow to a finished task does not."
+
+[[hint]]
+rung = 4
+text = "Mark a task finished only after following all of its outgoing arrows. A self-rule immediately leads back to the current task."

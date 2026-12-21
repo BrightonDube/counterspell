@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Carry a lower limit and an upper limit with each node. A node's number must be strictly between them. Going to a left child lowers the upper limit. Going to a right child raises the lower limit."
+
+[[hint]]
+rung = 2
+text = "Checking each node only against its parent misses mistakes that sit deeper in the tree. Keep the two limits, not just the parent's number."
+
+[[hint]]
+rung = 3
+text = "```\nwork = [(0, -inf, inf)]\nfail when lo < vals[i] < hi is false\nleft -> (lo, vals[i]); right -> (vals[i], hi)\n```"
+
+[[hint]]
+rung = 4
+text = "Return `1` only when every node you visit is strictly inside its limits. Treat a child index outside the list as no child."

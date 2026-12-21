@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Think of placing the markers from left to right. After one marker, the next one cannot be placed until the required empty posts have passed."
+
+[[hint]]
+rung = 2
+text = "At each post you have two choices: put a marker here and skip past the empty posts that must follow it, or leave this post empty and move on by one."
+
+[[hint]]
+rung = 3
+text = "When no markers are left to place, you have found one valid layout. If you run out of posts while markers are still left, that path counts for nothing."
+
+[[hint]]
+rung = 4
+text = "Reuse the result whenever two paths reach the same number of positions and markers left. This avoids repeating work."

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Start by separating positive, negative, and axis coordinates."
+
+[[hint]]
+rung = 2
+text = "Test whether the point is on an axis before checking signs."
+
+[[hint]]
+rung = 3
+text = "Otherwise, decide first whether `y` is positive or negative. That picks the upper or lower half of the plane."
+
+[[hint]]
+rung = 4
+text = "Match the remaining sign combination to the labels in the task, keeping the two coordinates in the right order."

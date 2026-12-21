@@ -1,15 +1,15 @@
 [[hint]]
 rung = 1
-text = "Ask what a pair of positions needs before you count it."
+text = "A pair is two different positions in the list. Decide what you must check for each pair: do the two values add up to the target?"
 
 [[hint]]
 rung = 2
-text = "Think about the two positions as a loop over each first item, then a loop over the items after it."
+text = "Use two loops. The outer loop picks a first position `i`. The inner loop picks a second position `j` that comes after `i`. This way every pair is looked at exactly once."
 
 [[hint]]
 rung = 3
-text = "```\nfor each position i\n  for each position j after i\n    count the pair if its sum matches the target\n```"
+text = "```\nfor i from the first position to the last: for j from i + 1 to the last position:\n  if values[i] + values[j] equals target: add 1 to the count\n```"
 
 [[hint]]
 rung = 4
-text = "Start each inner scan after its outer position. Add to the count whenever the two values sum to the target."
+text = "Start the inner loop at `i + 1`, not at `i`, so a position is not paired with itself and no pair is counted twice. Count positions, not distinct values: equal values at different positions make separate pairs. An empty list or a one-item list gives a count of 0."

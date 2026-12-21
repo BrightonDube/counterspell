@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Walk down from node `0` and remember how deep each node is. Count the root as depth `1`. The answer is the largest depth you see."
+
+[[hint]]
+rung = 2
+text = "An empty `vals` gives `0`. A tree with only the root gives `1`. Count nodes, not edges."
+
+[[hint]]
+rung = 3
+text = "```\nstack = [(0, 1)]\nwhile stack: pop (i, d); best = max(best, d)\n    push the children of i with depth d + 1\n```"
+
+[[hint]]
+rung = 4
+text = "A child index of `-1` means there is no child, so do not follow it. Check for an empty tree first. Return the largest depth when the stack is empty."

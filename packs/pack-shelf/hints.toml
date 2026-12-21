@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "For each item you have two choices: leave it, or take it and use up its weight."
+
+[[hint]]
+rung = 2
+text = "Keep a table where `d[w]` is the best worth you can get using at most weight `w`. Start with every entry at zero."
+
+[[hint]]
+rung = 3
+text = "For each item, go through the weights from `cap` down to the item's weight. Set `d[w]` to the larger of its current value and `d[w - weight] + worth`."
+
+[[hint]]
+rung = 4
+text = "Process capacities from high to low so each update reads values from before the current item was added. Read the entry for the full capacity at the end."

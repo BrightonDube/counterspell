@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Squaring makes negative numbers positive, so the order can change. Squaring everything and sorting works at these sizes."
+
+[[hint]]
+rung = 2
+text = "In a sorted list, the largest absolute value is at one of the ends. Compare absolute values or compare their squares."
+
+[[hint]]
+rung = 3
+text = "Fill the answer from the back. Compare the sizes of the two end numbers, write the larger square at the back, and move that end inward."
+
+[[hint]]
+rung = 4
+text = "If only one item remains, still write its square. Stop when the two pointers cross."

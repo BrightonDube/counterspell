@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Keep a counter of how many levels are open right now. Also keep the highest value the counter has reached."
+
+[[hint]]
+rung = 2
+text = "On `(`, add `1` to the counter and update the highest value. On `)`, subtract `1` only if the counter is above `0`."
+
+[[hint]]
+rung = 3
+text = "```\ndepth = 0; deepest = 0\nfor each character: if it is \"(\": depth += 1 and deepest = max(deepest, depth); else if depth > 0: depth -= 1\nreturn deepest\n```"
+
+[[hint]]
+rung = 4
+text = "A `)` that finds no open level is ignored. It must not push the counter below `0`. Return the highest value, not the final value."

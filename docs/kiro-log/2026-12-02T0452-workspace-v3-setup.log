@@ -1,0 +1,25 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Inspect branch, steering style and referenced files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] Confirm the new steering file is the only change
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+I created `.kiro/steering/workspace-v3.md`. It is the only file I changed, and it is still uncommitted.
+
+- **Frontmatter:** `inclusion: fileMatch` with a `fileMatchPattern` list covering the six paths you named. I used the list form that `sandbox.md` uses.
+- **Body:** ten bullets summarising the fixed decisions in the brief. They cover fonts, the Monaco skeleton, loading/empty/error states, real run states, the Familiar, spec-1 module reuse, reduced motion and the motion budget, accessibility, deferred items, and the no-commit/push/merge rule.
+- **Closing references:** `#[[file:docs/design-refs/workspace-v3/BRIEF.md]]` and `#[[file:web/static/art/scene/ANIMATION-NOTES.md]]`.
+
+I did not tick any tasks, commit, switch branches, push, merge or deploy. I did not read `vault-pass` or use `git add -A`.
+
+The working tree already had other uncommitted and untracked changes before this task, including `scripts/kiro-hooks/guard-secrets.sh`, `docs/design-refs/`, `web/static/art/scene/` and several `docs/kiro-prompts/workspace-v3-*` files. I left them alone.

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "If memory is full, what information tells you which page should leave?"
+
+[[hint]]
+rung = 2
+text = "Keep the pages in memory in a list, ordered from least recently used at the front to most recently used at the back."
+
+[[hint]]
+rung = 3
+text = "On a hit, move the page to the back of the list. On a miss, count it. If the list is full, remove its first page before adding the new one at the back."
+
+[[hint]]
+rung = 4
+text = "Only a miss adds to the count. A page that is found in the list never counts, even though it moves."

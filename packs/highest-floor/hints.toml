@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "The list is sorted, so the items that are not more than `reach` come first. The answer is the last of them. Find where that group ends."
+
+[[hint]]
+rung = 2
+text = "Use binary search. Keep two bounds, `lo` and `hi`. If the middle item is not more than `reach`, the group goes at least up to it, so move `lo` past it. Otherwise move `hi` down to it. When the loop ends, `lo` is the number of items that fit."
+
+[[hint]]
+rung = 3
+text = "```\nlo = 0; hi = len(steps)\nwhile lo < hi: mid = (lo + hi) // 2; if steps[mid] <= reach then lo = mid + 1, otherwise hi = mid\n```"
+
+[[hint]]
+rung = 4
+text = "If `lo` is more than `0`, the answer is the item just before position `lo`. If `lo` is `0`, no item fits, so return the none answer from the Output section."

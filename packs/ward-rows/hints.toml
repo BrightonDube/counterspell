@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Sort the possible arrangements by the size of their final piece. Removing that piece leaves a shorter row."
+
+[[hint]]
+rung = 2
+text = "For every allowed final piece, add the count for the remaining length if that length is nonnegative."
+
+[[hint]]
+rung = 3
+text = "Build a table `d` where `d[i]` is the number of ways for length `i`. Set `d[0]` to one way. Fill in the table from small lengths to large ones."
+
+[[hint]]
+rung = 4
+text = "A row shorter than zero has no ways. For lengths below `3`, ignore the shorter rows that do not exist."

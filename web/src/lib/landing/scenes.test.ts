@@ -32,7 +32,9 @@ function fakeGsap() {
   const targetName = (t: unknown) =>
     typeof t === 'string'
       ? t
-      : ((t as { selector?: string }).selector ?? 'element');
+      : t instanceof Element
+        ? `.${[...t.classList].find((name) => name.startsWith('layer-') || name === 'hero-poster') ?? 'element'}`
+        : 'element';
   const gsap = {
     registerPlugin: (...plugins: unknown[]) =>
       calls.push({ method: 'registerPlugin', vars: { count: plugins.length } }),
@@ -189,5 +191,17 @@ describe('startScenes', () => {
     expect(moon?.vars?.scale).toBe(1.03);
     expect(moon?.vars?.opacity).toBeUndefined();
     expect(moon?.from?.opacity).toBeUndefined();
+  });
+
+  it('animates the mounted poster and skips missing layers', async () => {
+    const root = document.createElement('main');
+    root.innerHTML = '<img class="hero-poster" alt="">';
+    document.body.appendChild(root);
+    const stub = fakeGsap();
+    await startScenes(MOTION, root, deps(stub));
+    expect(
+      stub.calls.filter((call) => call.target).map((call) => call.target)
+    ).toEqual(['.hero-poster']);
+    root.remove();
   });
 });

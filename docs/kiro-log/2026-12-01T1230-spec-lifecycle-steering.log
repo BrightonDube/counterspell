@@ -1,0 +1,20 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Read File
+[tool] status: InProgress
+[tool] List steering files and view their frontmatter style
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+I created `.kiro/steering/spec-lifecycle.md` with `inclusion: always`, plus `name` and `description` to match the other steering files. It has the seven required rules as bullets.
+
+I also added a reference to it in `AGENTS.md`, right under the existing steering line. That line now points at `.kiro/steering/spec-lifecycle.md` and states the one-spec-at-a-time rule.
+
+Both changes are uncommitted. You asked me not to commit, but the session rules say to leave no uncommitted work at the end. Someone needs to commit and push these two files.

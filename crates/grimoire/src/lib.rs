@@ -24,6 +24,7 @@ pub mod report;
 pub mod runner;
 pub mod samples;
 pub mod sandbox;
+mod shape;
 pub mod signature;
 pub mod statement;
 
@@ -58,6 +59,20 @@ const META_STAGES: [&str; 7] = [
 ///
 /// Returns an I/O error only when the pack directory itself cannot be read.
 pub fn validate_static(root: &Path) -> io::Result<Report> {
+    validate_static_with_retired(root, None)
+}
+
+/// [`validate_static`] with the text of the private repository's rotation file.
+/// A shaped pack needs it for `SHP-06`; with `None` that rule is skipped and the report
+/// lists `shape-rotation` as skipped.
+///
+/// # Errors
+///
+/// Returns an I/O error only when the pack directory itself cannot be read.
+pub fn validate_static_with_retired(
+    root: &Path,
+    retired_values: Option<&str>,
+) -> io::Result<Report> {
     let pack_name = root
         .file_name()
         .and_then(|name| name.to_str())
@@ -65,7 +80,14 @@ pub fn validate_static(root: &Path) -> io::Result<Report> {
         .to_owned();
     let mut report = Report::new(pack_name.clone());
     let pack = pack::load(root, &mut report)?;
-    validate_pack(&pack_name, dogfood_scope(root), false, &pack, &mut report);
+    validate_pack(
+        &pack_name,
+        dogfood_scope(root),
+        false,
+        &pack,
+        retired_values,
+        &mut report,
+    );
     Ok(report)
 }
 
@@ -86,7 +108,14 @@ pub fn validate_static_public(root: &Path) -> io::Result<Report> {
         .to_owned();
     let mut report = Report::new(pack_name.clone());
     let pack = pack::load_public(root, &mut report)?;
-    validate_pack(&pack_name, dogfood_scope(root), true, &pack, &mut report);
+    validate_pack(
+        &pack_name,
+        dogfood_scope(root),
+        true,
+        &pack,
+        None,
+        &mut report,
+    );
     Ok(report)
 }
 
@@ -98,6 +127,23 @@ pub fn validate_static_public(root: &Path) -> io::Result<Report> {
 ///
 /// Returns an I/O error only when a tree directory cannot be read.
 pub fn validate_static_pair(public_root: &Path, private_root: &Path) -> io::Result<Report> {
+    validate_static_pair_with_retired(
+        public_root,
+        private_root,
+        rotation_file_beside(private_root).as_deref(),
+    )
+}
+
+/// [`validate_static_pair`] with the rotation file text given by the caller.
+///
+/// # Errors
+///
+/// Returns an I/O error only when a tree directory cannot be read.
+pub fn validate_static_pair_with_retired(
+    public_root: &Path,
+    private_root: &Path,
+    retired_values: Option<&str>,
+) -> io::Result<Report> {
     let pack_name = public_root
         .file_name()
         .and_then(|name| name.to_str())
@@ -110,9 +156,27 @@ pub fn validate_static_pair(public_root: &Path, private_root: &Path) -> io::Resu
         dogfood_scope(public_root),
         false,
         &pack,
+        retired_values,
         &mut report,
     );
     Ok(report)
+}
+
+/// The text of `retired-values.toml` in the private repository that holds `private_pack_dir`
+/// (`<repo>/packs/<slug>`). `None` when the folder is not in that layout, so the shape
+/// rotation rule (SHP-06) is skipped rather than passed. A repository without the file
+/// counts as a file with no records.
+fn rotation_file_beside(private_pack_dir: &Path) -> Option<String> {
+    let packs = private_pack_dir.parent()?;
+    if packs.file_name().and_then(|name| name.to_str()) != Some("packs") {
+        return None;
+    }
+    let repo = packs.parent()?;
+    match std::fs::read_to_string(repo.join("retired-values.toml")) {
+        Ok(text) => Some(text),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Some(String::new()),
+        Err(_) => None,
+    }
 }
 
 /// The name the known-ghosts underscore rule (KNG-06) checks against. An
@@ -138,6 +202,7 @@ fn validate_pack(
     dogfood_scope: &str,
     public_only: bool,
     pack: &pack::Pack,
+    retired_values: Option<&str>,
     report: &mut Report,
 ) {
     report.mark_checked("layout");
@@ -172,15 +237,7 @@ fn validate_pack(
     // meta check; the file form supplies the values instead.
     let mut meta = meta;
     match pack.text("generator.toml") {
-        Some(text) => match toml::from_str::<meta::Generator>(text) {
-            Ok(generator) => meta.generator = Some(generator),
-            Err(_) => report.push(Diagnostic::new(
-                codes::GEN_01,
-                "generator.toml",
-                None,
-                "generator.toml does not parse",
-            )),
-        },
+        Some(text) => meta.generator = shape::parse_generator(text, report),
         None if !public_only => report.push(Diagnostic::new(
             codes::LAY_01,
             "generator.toml",
@@ -204,6 +261,12 @@ fn validate_pack(
     } else {
         generator::check(&meta, meta.generator.as_ref(), report);
         report.mark_checked("generator");
+    }
+    // The shape lives in the private generator.toml, so public-only mode cannot see it.
+    if public_only {
+        report.mark_skipped("shape");
+    } else {
+        shape::check(&meta, pack, retired_values, report);
     }
 
     match pack.text("known_ghosts.toml") {

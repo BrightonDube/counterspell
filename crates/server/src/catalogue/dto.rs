@@ -104,6 +104,8 @@ pub struct LimitsView {
 pub struct ProblemListResponse {
     /// The published problems that match the filters, in track order then slug order.
     pub problems: Vec<ProblemSummary>,
+    /// The number of published problems, independent of filters and of the row cap (`LIST_CAP`).
+    pub total_published: u64,
 }
 
 /// One problem in the list.

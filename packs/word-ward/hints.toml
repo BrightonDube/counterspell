@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Split the string at the commas to get the entries."
+
+[[hint]]
+rung = 2
+text = "Ignore the empty entries. They are not words."
+
+[[hint]]
+rung = 3
+text = "Compare each entry with `word` as a whole. The two strings must be exactly equal."
+
+[[hint]]
+rung = 4
+text = "Stop after the first exact match. If none of the nonempty entries matches, return the result for a missing word."

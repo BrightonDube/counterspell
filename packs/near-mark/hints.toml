@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Go through the edges one at a time. Keep the lowest cost you have seen among the edges where either end is node `0`."
+
+[[hint]]
+rung = 2
+text = "Check both ends of an edge, not only the first one. An edge from node `0` to itself counts, and two edges between the same nodes can have different costs."
+
+[[hint]]
+rung = 3
+text = "```\nbest = None\nfor each edge (a, b) with its weight w:\n  if a == 0 or b == 0: best = w if best is None else min(best, w)\n```"
+
+[[hint]]
+rung = 4
+text = "Return `best`, or `-1` if no edge touched node `0`."

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "You cannot pick the winner until you know how many times each number appears. First count every number."
+
+[[hint]]
+rung = 2
+text = "Keep a count for each number from 1 to 9, or use a dictionary. Go through the list once and add 1 to the count of each number you see. Then look at the counts to choose the winner."
+
+[[hint]]
+rung = 3
+text = "```\ncount how many times each number appears\nkeep the number with the highest count\nif two counts are equal, keep the smaller number\n```"
+
+[[hint]]
+rung = 4
+text = "Return the number itself, not its count. When you compare, replace your current winner only if a number has a higher count, or an equal count and a smaller value. For an empty list there is no winner, so return 0."

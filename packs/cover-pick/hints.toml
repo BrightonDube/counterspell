@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Keep a record of which towers are already lit. Each round, count for every lamp how many dark towers it would light."
+
+[[hint]]
+rung = 2
+text = "A lamp's new towers are its lit bits, ignoring bits at position `n` or higher, that are not yet lit."
+
+[[hint]]
+rung = 3
+text = "Pick the lamp with the most new towers. If several tie, take the first of them in the list. Add its towers to the lit set and count one lamp."
+
+[[hint]]
+rung = 4
+text = "Stop when the best lamp lights nothing new, or when every tower is lit. A lamp that was already turned on lights nothing new, so it is never taken twice."

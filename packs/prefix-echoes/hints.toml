@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Each question only looks at the start of the list. Numbers after position `k - 1` do not count for that question."
+
+[[hint]]
+rung = 2
+text = "For every question, take only the first `k` numbers of the list and count how many equal `v`."
+
+[[hint]]
+rung = 3
+text = "```\nfor each question [k, v]\n  end = min(k, len(marks))\n  count how many of marks[0 .. end - 1] equal v\n```\nCount the indexes from `0` up to but not including `end`. When `k` is larger than `len(marks)`, `end` is `len(marks)`, so you stop at the end of the list."
+
+[[hint]]
+rung = 4
+text = "In Python, `marks[:k]` gives the first `k` numbers and stops at the end of the list on its own. Keep one answer per question, in order."

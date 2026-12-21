@@ -60,6 +60,43 @@ function setup(maxReconnects?: number) {
   return { watch, sources, states, done, closed, failures };
 }
 
+describe('reconnecting signal (Requirement 17.5)', () => {
+  function setupWithSignal() {
+    const sources: FakeSource[] = [];
+    const flags: boolean[] = [];
+    const watch = watchRun({
+      runId: 'run-1',
+      createEventSource: (url) => {
+        const source = new FakeSource(url);
+        sources.push(source);
+        return source;
+      },
+      onState: () => undefined,
+      onDone: () => undefined,
+      onClosed: () => undefined,
+      onFailure: () => undefined,
+      onReconnecting: (value) => flags.push(value)
+    });
+    return { watch, sources, flags };
+  }
+
+  it('reports true while the browser retries and false after a valid event arrives again', () => {
+    const { sources, flags } = setupWithSignal();
+    const source = sources[0];
+    source.readyState = 0;
+    source.onerror?.({});
+    expect(flags).toEqual([true]);
+    source.emit('compiling', 1, { kind: 'compiling' });
+    expect(flags).toEqual([true, false]);
+  });
+
+  it('reports nothing for a stream that never drops', () => {
+    const { sources, flags } = setupWithSignal();
+    sources[0].emit('compiling', 1, { kind: 'compiling' });
+    expect(flags).toEqual([]);
+  });
+});
+
 const compiling = {};
 const passRow = { sample: false, ordinal: 1, verdict: 'pass', time_ms: 12 };
 const doneOk = { verdict: 'accepted', passed: 1, total: 1, score: 100 };

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Walk both chains at the same time. Keep one current cell for each chain, starting at cell `0`. Output the lower of the two current numbers, then move that chain to its next cell."
+
+[[hint]]
+rung = 2
+text = "When one chain runs out, output the rest of the other chain, one cell after another."
+
+[[hint]]
+rung = 3
+text = "```\nwhile cell i is real and cell j is real:\n    if am[i] <= bm[j]: out.append(am[i]); i = an[i]\n    else: out.append(bm[j]); j = bn[j]\n```"
+
+[[hint]]
+rung = 4
+text = "Write one small helper that answers: is cell `k` real, that is `0 <= k`, `k < len(marks)` and `k < len(links)`? Call it before every read of `marks[k]` or `links[k]`, in all three loops. Also count the numbers you add, and stop when the count reaches `len(amarks) + len(bmarks) + 1`."

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Think about how many tokens the bucket gains between two requests, and the limit it can never go above."
+
+[[hint]]
+rung = 2
+text = "For each request, first add the tokens for the ticks since the previous request, but keep the bucket at or below `capacity`. Then compare `take` with what is in the bucket."
+
+[[hint]]
+rung = 3
+text = "```\nbucket = capacity, last = 0, passed = 0\nfor each [tick, take] in events:\n    bucket = the smaller of capacity and (bucket + (tick - last) * refill)\n```"
+
+[[hint]]
+rung = 4
+text = "After refilling, set `last = tick`. If `take` is at most `bucket`, subtract `take` from the bucket and add 1 to `passed`. If it is more, change nothing and do not remove any tokens."

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Call the first two points `(x0, y0)` and `(x1, y1)`. Look at the cases with no line before you do anything else."
+
+[[hint]]
+rung = 2
+text = "You can test whether a point is on the line using only multiplication. No division is needed."
+
+[[hint]]
+rung = 3
+text = "```\ndx = x1 - x0; dy = y1 - y0\npoint (x, y) is on the line when (x - x0) * dy == (y - y0) * dx\n```"
+
+[[hint]]
+rung = 4
+text = "Count every point that passes the test, including the first two. Return `-1` when there are fewer than two points or when the first two points are equal."

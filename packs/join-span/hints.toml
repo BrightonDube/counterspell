@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Take each row of `a` and each row of `b` in turn. A pair counts only when two things are both true: the keys are equal, and the value from `a` is smaller than the value from `b`."
+
+[[hint]]
+rung = 2
+text = "Check the comparison with care. The value from `a` must be strictly smaller, so use `<`, and not `<=`."
+
+[[hint]]
+rung = 3
+text = "```\ncount = 0\nfor x in a: for y in b: if x[0] == y[0] and x[1] < y[1]: count = count + 1\n```"
+
+[[hint]]
+rung = 4
+text = "Both tables can be empty. Then the loops do not run, and `count` stays `0`. Return `count`."

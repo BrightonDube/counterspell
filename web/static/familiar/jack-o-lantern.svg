@@ -10,11 +10,11 @@
   </defs>
   <g id="fam-body">
     <ellipse cx="512" cy="560" rx="470" ry="420" fill="url(#fam-glow)"/>
-    <image id="fam-mood-1" href="/art/familiar/moods/familiar-1-furious.webp" x="0" y="0" width="1024" height="1024" preserveAspectRatio="xMidYMid meet"/>
-    <image id="fam-mood-2" href="/art/familiar/moods/familiar-2-angry.webp" x="0" y="0" width="1024" height="1024" preserveAspectRatio="xMidYMid meet"/>
-    <image id="fam-mood-3" href="/art/familiar/moods/familiar-3-uneasy.webp" x="0" y="0" width="1024" height="1024" preserveAspectRatio="xMidYMid meet"/>
-    <image id="fam-mood-4" href="/art/familiar/moods/familiar-4-pleased.webp" x="0" y="0" width="1024" height="1024" preserveAspectRatio="xMidYMid meet"/>
-    <image id="fam-mood-5" href="/art/familiar/moods/familiar-5-laughing.webp" x="0" y="0" width="1024" height="1024" preserveAspectRatio="xMidYMid meet"/>
+    <image id="fam-mood-1" href="/art/familiar/moods/familiar-1-furious-256.webp" x="0" y="0" width="1024" height="1024" preserveAspectRatio="xMidYMid meet"/>
+    <image id="fam-mood-2" href="/art/familiar/moods/familiar-2-angry-256.webp" x="0" y="0" width="1024" height="1024" preserveAspectRatio="xMidYMid meet"/>
+    <image id="fam-mood-3" href="/art/familiar/moods/familiar-3-uneasy-256.webp" x="0" y="0" width="1024" height="1024" preserveAspectRatio="xMidYMid meet"/>
+    <image id="fam-mood-4" href="/art/familiar/moods/familiar-4-pleased-256.webp" x="0" y="0" width="1024" height="1024" preserveAspectRatio="xMidYMid meet"/>
+    <image id="fam-mood-5" href="/art/familiar/moods/familiar-5-laughing-256.webp" x="0" y="0" width="1024" height="1024" preserveAspectRatio="xMidYMid meet"/>
   </g>
   <g id="fam-fx"></g>
 </svg>

@@ -1,5 +1,6 @@
 //! Strict JSON schemas and their definition checks.
 
+use crate::shape::Shape;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashSet;
@@ -66,18 +67,48 @@ pub enum Schema {
         /// The argument schemas in their driver order.
         items: Vec<Schema>,
     },
+    /// A base schema plus a structure rule the whole input must follow.
+    ///
+    /// A value is accepted only when the base accepts it and the shape accepts it.
+    Shaped {
+        /// The plain schema (a tuple) that sets every length and value range.
+        base: Box<Schema>,
+        /// The structure rule.
+        shape: Shape,
+    },
 }
 
 /// A human-readable schema-definition failure.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SchemaError {
     message: String,
+    /// Set when a shape names a parameter that is missing or of the wrong type.
+    shape_reference: bool,
 }
 
 impl SchemaError {
     fn new(message: impl Into<String>) -> Self {
         Self {
             message: message.into(),
+            shape_reference: false,
+        }
+    }
+
+    /// Whether a shape declaration named a parameter that does not exist or has the
+    /// wrong type, as opposed to a shape that cannot fit the schema's ranges.
+    #[must_use]
+    pub fn is_shape_reference(&self) -> bool {
+        self.shape_reference
+    }
+
+    pub(crate) fn new_shape(message: impl Into<String>) -> Self {
+        Self::new(message)
+    }
+
+    pub(crate) fn new_shape_reference(message: impl Into<String>) -> Self {
+        Self {
+            message: message.into(),
+            shape_reference: true,
         }
     }
 }
@@ -192,12 +223,19 @@ impl Schema {
                     return Err(SchemaError::new("tuple must contain at least one item"));
                 }
                 for item in items {
-                    if matches!(item, Self::Tuple { .. }) {
+                    if matches!(item, Self::Tuple { .. } | Self::Shaped { .. }) {
                         return Err(SchemaError::new("nested tuples are not supported"));
                     }
                     item.check_definition()?;
                 }
                 Ok(())
+            }
+            Self::Shaped { base, shape } => {
+                if !matches!(**base, Self::Tuple { .. }) {
+                    return Err(SchemaError::new("a shaped schema needs a tuple base"));
+                }
+                base.check_definition()?;
+                shape.check_definition(base)
             }
         }
     }
@@ -348,6 +386,12 @@ impl Schema {
                     schema.contains_at(item, &child_path(path, index))?;
                 }
                 Ok(())
+            }
+            Self::Shaped { base, shape } => {
+                base.contains_at(value, path)?;
+                shape
+                    .accepts(value)
+                    .map_err(|reason| Violation::new(path, reason))
             }
         }
     }
@@ -856,6 +900,7 @@ pub(crate) mod tests {
                     max,
                 } => arb_matrix_value(*min_rows, *max_rows, *min_cols, *max_cols, *min, *max),
                 Schema::Tuple { items } => arb_tuple_value(items),
+                Schema::Shaped { base, .. } => arb_value(base),
             }
         }
 
@@ -945,7 +990,7 @@ pub(crate) mod tests {
                 Schema::Str { .. } => json!(0),
                 Schema::IntArray { .. } => json!({}),
                 Schema::Matrix { .. } => json!(true),
-                Schema::Tuple { .. } => Value::Null,
+                Schema::Tuple { .. } | Schema::Shaped { .. } => Value::Null,
             }
         }
 

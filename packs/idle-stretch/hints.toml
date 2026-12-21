@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Make a list of `t + 1` flags, one for each position `0` to `t`. Mark a position busy when a range covers it. Then scan the flags for the longest run that is not busy."
+
+[[hint]]
+rung = 2
+text = "A range can reach past `t`. Only mark the positions from `0` to `t`, so stop at `min(b, t)`."
+
+[[hint]]
+rung = 3
+text = "```\nbusy[i] = any range covers position i, for i in 0..t\nrun = 0 if busy[i] else run + 1; best = max(best, run)\n```"
+
+[[hint]]
+rung = 4
+text = "Return the best run length. It is `0` if every position is busy."

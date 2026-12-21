@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "You do not have to do every job. It helps to do jobs with early deadlines first."
+
+[[hint]]
+rung = 2
+text = "Go through the jobs in order of deadline. Add each one to your schedule and keep a running total of the time used."
+
+[[hint]]
+rung = 3
+text = "If the running total goes past the current job's deadline, remove the longest job you have scheduled so far. It may be the job you just added."
+
+[[hint]]
+rung = 4
+text = "Removing the longest job frees the most time. A heap that holds the durations gives you the longest one quickly. At the end, the jobs still in the heap are the answer, so count them."

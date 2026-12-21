@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Think about which beginnings of the text can be cut into words."
+
+[[hint]]
+rung = 2
+text = "Use a table indexed by prefix length. Mark the empty prefix as possible before examining any letters."
+
+[[hint]]
+rung = 3
+text = "For each `i`, try each word. If the word is the last piece of the first `i` letters, and the part before it can be cut, mark the first `i` letters as possible."
+
+[[hint]]
+rung = 4
+text = "The answer is the table entry for the whole text. Words can be reused, so you do not need to remember which ones you used."

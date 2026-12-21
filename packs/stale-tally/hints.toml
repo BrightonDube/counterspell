@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Look at the two lists position by position. Position `i` in both lists is the same seat."
+
+[[hint]]
+rung = 2
+text = "An event is stale when its version is different from the seat's current version."
+
+[[hint]]
+rung = 3
+text = "Stop comparing as soon as either list ends. Only add to the count when a pair of entries differs."
+
+[[hint]]
+rung = 4
+text = "Equal numbers are fresh and add nothing. The answer is the count of positions where the numbers differ."

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Only the end of the list matters. Which lantern should you look at first?"
+
+[[hint]]
+rung = 2
+text = "Start at the last lantern and move toward the first one, counting lit lanterns."
+
+[[hint]]
+rung = 3
+text = "Stop counting at the first dark lantern, or when you run out of lanterns."
+
+[[hint]]
+rung = 4
+text = "An empty list, or a list that ends in a dark lantern, has nothing to count. Make sure your loop handles both without an error."

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Check two conditions independently: time and whether all required codes appear. Both conditions must pass."
+
+[[hint]]
+rung = 2
+text = "The first check is the time: `now` must be strictly less than `expiry`."
+
+[[hint]]
+rung = 3
+text = "The second check is the codes: for each required code, ask whether it is in `granted`. All of them must be."
+
+[[hint]]
+rung = 4
+text = "Empty requirements pass the code check, but never waive the separate time check."

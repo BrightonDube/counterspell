@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Before looking at any letters, compare the length of the result with the combined length of both sources."
+
+[[hint]]
+rung = 2
+text = "The state `(i, j)` means you have used `i` letters from `first` and `j` letters from `second`. The next position in `text` depends only on those counts."
+
+[[hint]]
+rung = 3
+text = "```\nstart with both sources unused\nif the next letter matches, advance that source\nremember which pairs of counts you have reached\n```"
+
+[[hint]]
+rung = 4
+text = "If both source letters match, consider both choices. A match succeeds only if you can reach the state where both sources are exhausted."

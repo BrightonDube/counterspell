@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Group the flat list into pairs: urgency and id."
+
+[[hint]]
+rung = 2
+text = "Order the pairs by urgency first. Lower urgency comes first."
+
+[[hint]]
+rung = 3
+text = "When two pairs have the same urgency, order them by id. The lower id comes first."
+
+[[hint]]
+rung = 4
+text = "After sorting, take the id from each pair, in order, to make the answer."

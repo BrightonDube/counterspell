@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "The fewest rooms you need equals the largest number of bookings that are active at the same time."
+
+[[hint]]
+rung = 2
+text = "Turn each booking into two events: one when it starts and one when it ends. Walk through the events in time order and keep a running count of rooms in use. The Notes say which event goes first when two events have the same time."
+
+[[hint]]
+rung = 3
+text = "```\nevents = (a, +1) and (b, -1) for each booking, sorted by time with starts first\ntotal = 0; best = 0\nfor each event: total = total + change; best = max(best, total)\n```"
+
+[[hint]]
+rung = 4
+text = "Start `best` at `0` so that an empty list gives `0`. Return `best` after the last event."

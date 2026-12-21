@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "For each number, work out its slot and its tag with `%` and `//`."
+
+[[hint]]
+rung = 2
+text = "Keep one stored tag for each slot. A slot that is empty has no tag yet."
+
+[[hint]]
+rung = 3
+text = "If the stored tag in the slot equals the new tag, it is a hit. Otherwise it is a miss: add one to the count and store the new tag."
+
+[[hint]]
+rung = 4
+text = "Represent an empty slot with a marker that is distinct from every valid tag. This distinguishes a never-used slot from a stored tag at the bottom of the valid range."

@@ -466,11 +466,12 @@ pub fn check(
             retired: None,
         })
     });
+    let schema = meta.effective_schema();
     let inputs = SandboxInputs {
         comparator: meta.engine_comparator(),
         returns: &meta.returns,
         limit,
-        schema: &meta.input_schema,
+        schema: &schema,
         samples: &samples,
         curated: &curated,
         generated,

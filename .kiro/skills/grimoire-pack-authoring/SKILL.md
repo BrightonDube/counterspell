@@ -16,7 +16,8 @@ Write one original problem as a pack. A pack has a public part (`problem.md`, `m
 5. **Ghosts.** Write at least two incorrect programs, each a realistic beginner mistake. Hand-trace the `got` value of each ghost. Never describe a ghost as the smallest possible input.
 6. **Hints.** Write exactly four rungs in order (`HNT-01`). Rung 3 is pseudo-code of three lines at most. A code fence longer than three lines is an error (`HNT-02`). No rung may quote a sample, hidden or ghost value.
 7. **Metadata.** Keep `origin = "original"`, `licence = "MIT"` and `pack_version = 1` for a new pack. A missing or wrong field is `MET-02`. Do not add `reference_complexity` or `[bench]` in this pipeline.
-8. **Never run pack code on the host.** The validator reads files only. Code runs only through the judge sandbox, when the operator asks for it.
+8. **Shapes only when a task names the pack.** A `[shape]` table in the private `generator.toml` makes the generator build only valid inputs (a tree, a linked list, a rotated list). It needs a new `pack_version`, a new seed, the old hidden values retired and a `[[rotated]]` record (`SHP-06`). Every sample, hidden case and ghost input must follow it (`SHP-03` to `SHP-05`). The statement says the input is always valid. Kinds and sentences: `docs/catalogue-audit/encodings.md`.
+9. **Never run pack code on the host.** The validator reads files only. Code runs only through the judge sandbox, when the operator asks for it.
 
 ## Checks
 

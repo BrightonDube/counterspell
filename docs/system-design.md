@@ -493,7 +493,7 @@ Browser checks are UX only and can be skipped (for example with curl). The serve
 - **Host:** **OVH VPS-2 2027** (4 vCore, 8 GB, 75 GB NVMe), month-to-month, in an EU datacentre (DE or GRA/RBX), per the VPS research of 11 Nov [D 12 Nov]. Ubuntu LTS (or OVH's Debian 12 image), Docker Engine and the Compose plugin for the main daemon, plus a **rootless Docker daemon for sandboxes only**, run as a systemd user service of an unprivileged `sandbox` user. Sandbox images are pre-pulled into that daemon.
 - **`docker-compose.yml` services:**
   - `caddy` on ports 80/443, with volumes `caddy_data` and `caddy_config`;
-  - `server`, built from a multi-stage Dockerfile (`cargo build --release` plus `npm run build`), with the SvelteKit `build/` copied into the image and served by `ServeDir` and an SPA fallback;
+  - `server`, built from a multi-stage Dockerfile (`cargo build --release` plus `npm run build`), with the SvelteKit `build/` copied into the image and served by `ServeDir` and an SPA fallback (fallback hits keep 200 only for declared routes in `routes.json`; everything else answers an honest `404 no-store`);
   - `judge`, which mounts **only the rootless sandbox daemon's socket** (never the main Docker socket), is on an internal network only, has no published ports and gets only its own DB URL (limited Postgres role) [D 12 Nov];
   - `postgres:17` with the `pgdata` volume, on an internal network only;
   - `valkey/valkey:8` for cache and rate limits only (no persistence needed), on an internal network only;
@@ -562,7 +562,8 @@ The worker concurrency defaults to **`JUDGE_CONCURRENCY=2`** until benchmarked o
 | **GSAP** | Proprietary "Standard No Charge" (commercial use allowed; no visual-animation-builder competing with Webflow) | ⚠ OK to use as a dependency. Fallback: Motion (MIT) |
 | Lichess puzzle DB | CC0 | ✅. **Not** the AGPL `lichess-org/database` code |
 | CPython / Node.js / OpenJDK / GCC (run inside sandboxes only) | PSF / MIT / GPL-2.0+CPE / GPL-3.0+Runtime Exception | ✅ only executed, never distributed or linked |
-| **Excluded:** Stockfish, chessground, Judge0, `rs-fsrs` (non-standard licence) | GPL / AGPL / non-standard | ❌ keep out |
+| `stockfish-19-lite-single` browser WASM assets | GPL-3.0 | ⚠ owner-approved exception for issue #160 only; unmodified, pinned, lazy-loaded, licence and corresponding-source pointer required |
+| **Excluded:** chessground, Judge0, `rs-fsrs` (non-standard licence) and other GPL/AGPL libraries | GPL / AGPL / non-standard | ❌ keep out |
 
 Run `cargo deny check licenses` in CI with an allow-list of MIT, Apache-2.0, BSD-2/3, ISC, Unicode-3.0, Zlib, MPL-2.0 (file-level copyleft, fine as a dependency) and CC0-1.0. The allow-list is my proposal; adjust it when the first `cargo deny` run reports.
 

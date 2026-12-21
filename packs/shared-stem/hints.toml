@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Compare the words letter by letter, starting from the first letter of each."
+
+[[hint]]
+rung = 2
+text = "The shared beginning ends at the first position where two words have different letters, or where one of the words ends."
+
+[[hint]]
+rung = 3
+text = "Split on commas, ignore empty entries, then take the first remaining word as your candidate. Shorten it until each later word starts with it."
+
+[[hint]]
+rung = 4
+text = "After processing every word, return the length of the candidate. If no entries remain after filtering, the candidate starts and stays empty."

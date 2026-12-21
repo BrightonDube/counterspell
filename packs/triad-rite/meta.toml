@@ -1,0 +1,45 @@
+slug = "triad-rite"
+title = "The Triad Rite"
+status = "published"
+difficulty = "hard"
+track = "arrays"
+concepts = ["arrays", "two-pointers", "pairs", "nested-loops", "deduplication"]
+origin = "original"
+author = "Brighton"
+licence = "MIT"
+pack_version = 2
+function = "triads_at_quota"
+returns = "int"
+comparator = "exact"
+complexity_note = "Fix one number, then move two markers inward from both ends of the rest, counting runs of equal numbers together: O(n²) time and O(1) extra space. Three nested loops also pass at 40 numbers: O(n³)."
+
+[[params]]
+name = "marks"
+type = "list[int]"
+
+[[params]]
+name = "quota"
+type = "int"
+
+[limits]
+time_ms = 2000
+mem_mb = 256
+
+[input_schema]
+type = "tuple"
+items = [
+  { type = "int_array", min_len = 0, max_len = 40, min = 0, max = 30, sorted = true },
+  { type = "int", min = 0, max = 90 },
+]
+
+[[samples]]
+input = [[2, 2, 2, 2], 6]
+expected = 4
+
+[[samples]]
+input = [[1, 2, 3], 6]
+expected = 1
+
+[[samples]]
+input = [[0, 5, 10], 14]
+expected = 0

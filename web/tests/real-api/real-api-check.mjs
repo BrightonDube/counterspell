@@ -12,6 +12,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { typeSource } from './support.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const BASE = process.env.REAL_API_BASE ?? 'http://127.0.0.1:8088';
@@ -38,6 +39,16 @@ page.on('console', (m) => {
 // The page makes every run request itself; the harness only observes the ids
 // so it can read the authoritative terminal model afterwards.
 const runIds = [];
+let expectedSource;
+page.on('request', (request) => {
+  if (request.method() !== 'POST' || !request.url().endsWith('/api/runs'))
+    return;
+  const { code, mode } = request.postDataJSON();
+  check(
+    `${mode}: request contains the exact pasted source`,
+    code === expectedSource
+  );
+});
 page.on('response', (r) => {
   if (
     (r.url().endsWith('/api/runs') || r.url().endsWith('/api/runs/ghost')) &&
@@ -108,17 +119,16 @@ await page.waitForSelector('button:has-text("Run samples")', {
 });
 check('problem: page loads through Axum', await page.isVisible('text=Add Two'));
 
-// Monaco's hidden textarea stays readonly until the editor is focused; fill()
-// cannot drive it. Focus the editor surface, select all, then insertText.
 async function setSource(src) {
-  await page.locator('.monaco-editor .view-lines').first().click();
-  await page.waitForSelector('.monaco-editor.focused', { timeout: 10000 });
-  await page.keyboard.press('Control+a');
-  await page.keyboard.insertText(src);
+  await typeSource(page, src);
+  expectedSource = src;
 }
 
+const correctSource =
+  'def add_two(a, b):\n    if a == 0:\n        return b\n    return a + b\n';
+
 // --- Correct source: the draft survives a reload, then Run samples ---
-await setSource('def add_two(a, b):\n    return a + b\n');
+await setSource(correctSource);
 await page.waitForTimeout(1500); // the draft saver is debounced
 await page.reload({ waitUntil: 'networkidle' });
 await page.waitForSelector('button:has-text("Run samples")', {
@@ -314,7 +324,7 @@ check(
 );
 
 // --- Fix the source, resubmit, reach the real Accepted verdict ---
-await setSource('def add_two(a, b):\n    return a + b\n');
+await setSource(correctSource);
 await page.getByRole('button', { name: 'Submit', exact: true }).click();
 const fixed = await page
   .waitForSelector('text=Accepted', { timeout: 180000 })

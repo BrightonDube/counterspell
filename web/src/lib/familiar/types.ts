@@ -12,6 +12,15 @@ import {
 /** The five measured moods, from furious (1) to laughing (5). */
 export type Mood = 1 | 2 | 3 | 4 | 5;
 
+/** The lowercase mood names used in the mood art file names and the screen-reader label. */
+export const MOOD_NAMES: Record<Mood, string> = {
+  1: 'furious',
+  2: 'angry',
+  3: 'uneasy',
+  4: 'pleased',
+  5: 'laughing'
+};
+
 export const CONFIDENCE_LEVELS = ['low', 'medium', 'high'] as const;
 export type Confidence = (typeof CONFIDENCE_LEVELS)[number];
 

@@ -1,0 +1,18 @@
+{
+  "routes": [
+    "/",
+    "/break",
+    "/break/bot",
+    "/break/bot/hands-preview",
+    "/break/memory",
+    "/break/puzzle",
+    "/dashboard",
+    "/dashboard/submissions",
+    "/login",
+    "/onboarding",
+    "/problems",
+    "/problems/*",
+    "/prototype/ide-workspace",
+    "/settings/account"
+  ]
+}

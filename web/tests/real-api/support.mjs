@@ -115,12 +115,14 @@ export async function focusEditorByKeyboard(page) {
   return Boolean(await page.$('.monaco-editor.focused'));
 }
 
-/** Replaces the source with the keyboard. */
+/** Pastes source through Monaco so Python indentation stays byte-for-byte intact. */
 export async function typeSource(page, source) {
   if (!(await focusEditorByKeyboard(page)))
     throw new Error('the editor could not be reached with Tab');
   await page.keyboard.press('Control+a');
-  await page.keyboard.insertText(source);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate((text) => navigator.clipboard.writeText(text), source);
+  await page.keyboard.press('Control+v');
   // Confirm the editor took the text, so a lost keystroke cannot pass as a wrong answer.
   const marker = source.includes('a * b') ? 'a * b' : 'a + b';
   await page.waitForFunction(

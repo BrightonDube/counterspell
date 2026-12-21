@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Keep a dictionary (a map from key to total). For each row, add its value to the total of its key."
+
+[[hint]]
+rung = 2
+text = "When the table is empty there are no groups, so there is nothing to take the largest of. Return `0` in that case and do not let your code fail."
+
+[[hint]]
+rung = 3
+text = "```\ntotal = empty map\nfor each row (key, value): total[key] = total.get(key, 0) + value\nreturn the largest value in total, or 0 if total is empty\n```"
+
+[[hint]]
+rung = 4
+text = "The key is the first number of each row. Return the largest of the group totals."

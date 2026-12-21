@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "The last match is about position in the list, not how large the value is."
+
+[[hint]]
+rung = 2
+text = "Go from the first row to the last. Keep one answer and replace it whenever the row has the key you want."
+
+[[hint]]
+rung = 3
+text = "Start with the missing-key result from the task. Compare the key of each row, not its value."
+
+[[hint]]
+rung = 4
+text = "Alternatively, scan from the end so you can stop at the first matching row you encounter."

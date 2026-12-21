@@ -90,6 +90,20 @@ pub const ENGINE_VERSION: &str = "0.1.0";
 /// The candidate-generation and shrinking algorithm version.
 pub const GENERATOR_VERSION: &str = "gen-1";
 
+/// The generator version of a shaped pack (valid-shape builders).
+pub const SHAPED_GENERATOR_VERSION: &str = "shape-1";
+
+/// The generator version to record for `schema`: `shape-1` when it is shaped,
+/// `gen-1` otherwise.
+#[must_use]
+pub fn generator_version(schema: &Schema) -> &'static str {
+    if matches!(schema, Schema::Shaped { .. }) {
+        SHAPED_GENERATOR_VERSION
+    } else {
+        GENERATOR_VERSION
+    }
+}
+
 /// The honest product label for a bounded shrinking result.
 pub const GHOST_LABEL: &str = "minimized counterexample";
 
@@ -111,6 +125,8 @@ mod hunt;
 mod oracle;
 mod rng;
 mod schema;
+/// Valid-shape inputs: structure rules beyond the plain schema.
+pub mod shape;
 mod size;
 
 pub use autopsy::{build_autopsy, AuthoredMistake, Autopsy, Difference, KnownGhost};
@@ -126,6 +142,7 @@ pub use hunt::{
 pub use oracle::{Clock, ManualClock, Oracle, OracleError, SystemClock};
 pub use rng::derive_seed;
 pub use schema::{Schema, SchemaError, Violation};
+pub use shape::{LinkEnd, Shape};
 pub use size::{compare_size, size_of, SizeMetric};
 #[cfg(test)]
 mod tests {

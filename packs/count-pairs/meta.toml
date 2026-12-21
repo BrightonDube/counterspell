@@ -7,12 +7,12 @@ concepts = ["arrays", "pairs", "nested-loops"]
 origin = "original"
 author = "Brighton"
 licence = "MIT"
-pack_version = 5
+pack_version = 6
 function = "count_pairs"
 returns = "int"
 comparator = "exact"
 reference_complexity = "n^2"
-complexity_note = "The reference checks every pair in quadratic time and uses constant extra space. A map of value counts supports a linear-time approach."
+complexity_note = "The reference checks every pair of positions with two loops: O(len(values)^2) time and O(1) extra space. A map from each value to how many times it appeared gives a linear-time solution."
 
 [[params]]
 name = "values"

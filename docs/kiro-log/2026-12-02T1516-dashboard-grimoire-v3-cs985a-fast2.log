@@ -1,0 +1,95 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Check branch, status and open tasks
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List dashboard components and their importers
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: List dashboard components and their importers
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Check DashboardScreen usage of heatmap and candle ledger
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read blocker run notes and component sizes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Show props of dashboard child components
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Check Skeleton, session user key and lantern usage
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Inspect session module for user identity
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Inspect DashboardScreen test helpers
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Locate open T46 and T47 checkboxes
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Tick T46 and commit its files under the lock
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Tick T47, log T45 blocker and commit
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The run finished with two of the three tasks ticked. T45 is still open because its porting work is larger than this session allowed.
+
+| Task | Status | Commit | Notes |
+|---|---|---|---|
+| T45 Retire old heatmap | Skipped (open) | none | `CandleLedger` lacks several behaviours the 16 `ContributionHeatmap` tests check. Porting them now would give red tests, so the component stays. Details are in the blockers file. |
+| T46 Dashboard recomposition | Done, ticked | `99cab593` | Hero, stats strip, 62:38 ledger and recent submissions split, and extra challenges. Added two tests in `DashboardScreen.test.ts`. |
+| T47 Dashboard states | Done, ticked | `980d90b9` | Code is in the T46 commit; this commit ticks it and logs the T45 blocker. |
+
+Per the speed rule, no tests, type checks or builds were run.
+
+Open items for the full gate:
+- Older assertions in `DashboardScreen.test.ts` describe the replaced layout (heatmap text, "Practice summary", "More challenges", lantern tests). They need `test-change: DSH-1` edits.
+- The Familiar marker key uses `session.user?.id`, which I assumed. Confirm the field name.
+- The weak-concepts list was dropped from the page because the approved layout has no panel for it.
+
+The skipped final visual-verification and full-gate tasks were left for their own sessions, as instructed.

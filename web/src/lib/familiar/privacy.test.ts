@@ -49,7 +49,8 @@ describe('Familiar sources', () => {
     const names = files.map((f) => f.path);
     expect(names).toContain(join('mascot', 'Mascot.svelte'));
     expect(names).toContain(join('bubble', 'SpeechBubble.svelte'));
-    expect(names).toContain('Familiar.svelte');
+    // test-change: FAM-1 (T56). Familiar.svelte was retired; FamiliarRail.svelte is the rail component now.
+    expect(names).toContain('FamiliarRail.svelte');
     expect(names).toContain('familiar-state.ts');
   });
 

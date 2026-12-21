@@ -1,0 +1,233 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll read the approved requirements and design, the brief, the animation notes and the format reference first.
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] List design refs, spec folder and web scripts
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I still need the rest of `requirements.md` and `design.md`, since both reads were truncated. Reading from where they stopped.
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+Requirements are complete now. The last part of the design is the Testing Strategy section, which the tasks must follow.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+I have the full requirements and design now. Before writing tasks, I'll confirm the file paths they will name actually exist, so the task file doesn't cite missing files.
+[tool] Check existing paths referenced by the spec
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Most paths check out. `web/src/lib/catalogue`, `grimoire`, `scene` and `motion` are new directories, as the design expects. Checking the scene assets, favicon files and app shell next.
+[tool] Check scene assets, favicon links and key server files
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I have what I need. The spec folder holds only `requirements.md` and `design.md`, so `tasks.md` is new. Writing it now.
+[tool] Check heatmap labels and retired component imports
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] write_file
+[tool] status: Failed: write_file: Tool "write_file" is not available.
+There is no file-write tool in this session, so I'll create `tasks.md` through the shell with a quoted heredoc. That avoids any variable expansion in the content.
+[tool] Write tasks.md for dashboard-grimoire-v3 spec
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The file is written with 77 checkboxes, none ticked. Reviewing it, I see three defects to fix: T40 points at the wrong icon task (T51 should be T53), T72's title is garbled, and T12 names a helper I have not confirmed exists. Fixing those, then validating the format.
+[tool] status: Completed
+
+[tool] Fix three task references and verify checkbox state
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Fix three task references and verify checkbox state
+The validator wants an `# Implementation Plan:` title, a `## Task Dependency Graph` section, and an Overview, Tasks and Notes structure. The other specs use the same headings, so I'll add them without changing any task text.
+[tool] Add required headings and dependency graph to tasks.md
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Failed: Add required headings and dependency graph to tasks.md
+The validator still reports the same errors even though the headings are present. I'll check the raw bytes of the file to see whether something is different from what I expect.
+[tool] Inspect file bytes and reference spec heading format
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The file bytes are correct. To see what the validator expects, I'll compare with a spec in the repo that uses the Implementation Plan heading and passes validation.
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+No other spec in the repo uses this heading, so the validator may expect something the existing specs lack. I'll add a Mermaid dependency block, which the design docs already use, then validate once more.
+[tool] status: Completed
+
+[tool] Add a Mermaid dependency diagram to tasks.md
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The validator is stricter than the existing specs. It wants each task as `- [ ] N.` with a sequential number, plus a JSON block of wave definitions. I'll keep the bold T and H IDs for cross-references, add the numbers, and add the JSON block.
+[tool] Number tasks and add wave JSON block
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Number tasks and add wave JSON block
+[tool] status: Completed
+My first command had a stray `cp` that failed and stopped the chain, so nothing was edited. Rerunning the same steps without it.
+[tool] Apply task numbering and wave JSON block
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+The numbering worked. The JSON block is still rejected, so I'll check whether it was inserted, and where.
+[tool] Locate section headings and code fences in tasks.md
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The validator wants the JSON inside the Task Dependency Graph section, but I put it under its own heading. I'll turn that heading into a plain line so the block sits inside the section.
+[tool] status: Completed
+
+[tool] Move wave JSON inside the dependency graph section
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+It is still failing. The validator may read the first code block in the section, which is the Mermaid diagram. I'll move the JSON block ahead of the diagram.
+[tool] status: Completed
+
+[tool] Place wave JSON before the Mermaid diagram
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The validator now wants the graph to use task numbers, not T and H IDs. I'll rewrite the wave JSON with the sequential numbers, keeping the same wave membership. T01 is number 3, T74 is 76, and H03 is 77.
+[tool] Rewrite wave JSON with numeric task references
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The JSON block was dropped during the earlier move, so the replacement found nothing. I'll insert it directly before the Mermaid fence.
+[tool] status: Completed
+
+[tool] Insert the wave JSON block into the dependency section
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The JSON block is in place now, but the validator still cannot find it. I'll check that the JSON parses and look at the exact content.
+[tool] Validate the wave JSON parses correctly
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The JSON is valid, with 10 waves and 77 tasks. The validator may expect a `wave` key rather than `id`, so I'll try that.
+[tool] status: Completed
+
+[tool] Rename wave key to match validator schema
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The validator now passes. I'll do a final check that nothing is ticked, that `requirements.md` and `design.md` are unchanged, and that the only new file is `tasks.md`.
+[tool] Verify no ticks and design docs unchanged
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`tasks.md` is written at `.kiro/specs/dashboard-grimoire-v3/tasks.md`. It has 77 tasks: 74 for agents (T01–T74) and 3 for Brighton (H01–H03). All are unticked. `requirements.md` and `design.md` are unchanged, and nothing was committed.
+
+1. H01 HUMAN: answer the 12 open questions in `requirements.md`
+2. H02 HUMAN: confirm `fast-check`, create `.config.kiro`, and approve the bat `visibility` flap
+3. T01: Page type scale and focus classes
+4. T02: Skull favicon and manifest icons
+5. T03: Server `solved.published_total` in types and mapper
+6. T04: Server `published_total` in SQL, with a `pg_` test
+7. T05: Server `activity_stats[].attempts`, unit and SQL
+8. T06: Server `attempts` ownership `pg_` test
+9. T07: Server `familiar_mood` (1–5, nullable)
+10. T08: Server `ghost_found` and privacy test
+11. T09: Server `total_published` on `/api/problems`
+12. T10: Web dashboard parser accepts the new fields
+13. T11: Web `fast-check` and parser property tests (blocked until H02a)
+14. T12: Web typed catalogue client and parser
+15. T13: Grimoire route reads through the typed client
+16. T14: `summariseActivity(today)` and its property test
+17. T15: Motion core gate functions and property test
+18. T16: Motion controller runes wrapper
+19. T17: Scene layer table, checked against the notes
+20. T18: SceneStage static render, lazy loading, error hiding
+21. T19: SceneStage crop and mask CSS
+22. T20: Scene keyframes and motion budget
+23. T21: Bats: one near, one distant
+24. T22: Scene pause and reduced-motion still
+25. T23: Wraith float
+26. T24: Lantern and candle glow props
+27. T25: Skeleton primitive
+28. T26: Familiar reaction decision and marker store
+29. T27: Familiar reaction property test
+30. T28: Familiar pure dashboard model
+31. T29: `DashboardFamiliar` component
+32. T30: Hero text zone
+33. T31: Random unsolved picker and property test
+34. T32: Hero random button and art zone sizing
+35. T33: Stats strip
+36. T34: Difficulty breakdown and property test
+37. T35: Heatmap model extensions
+38. T36: Heatmap property tests
+39. T37: Ledger keyboard model and property test
+40. T38: CandleLedger grid, legend, range control
+41. T39: Ledger focus, tooltip, text alternative
+42. T40: Ledger empty state and month labels
+43. T41: Concept chips
+44. T42: Recent submissions judged rows
+45. T43: Recent submissions active rows, history link, empty state
+46. T44: Extra challenges rows
+47. T45: Retire the old heatmap component
+48. T46: Dashboard screen recomposition
+49. T47: Dashboard loading, signed-out, error and empty states
+50. T48: Catalogue view model and grouping property
+51. T49: Unsolved-first sort and property test
+52. T50: Filter model and search
+53. T51: Filter chips, clear-all, property test
+54. T52: Concept query and school expansion, with properties
+55. T53: Candle status icons
+56. T54: Flame flicker on row hover and focus
+57. T55: Continue target
+58. T56: Grimoire header band
+59. T57: Sidebar and streak nudge
+60. T58: Filter toolbar, chips, live count
+61. T59: Toolbar actions and the `/` shortcut
+62. T60: Grimoire list rows and school headers
+63. T61: Grimoire loading, error, no-match and empty states
+64. T62: Grimoire screen composition and dashboard isolation
+65. T63: Grimoire route reduced to the screen; neutral difficulty colours
+66. T64: Dashboard responsive layout
+67. T65: Grimoire responsive layout
+68. T66: No horizontal page scroll
+69. T67: Source guard for both pages
+70. T68: CSS motion guard
+71. T69: Contrast table
+72. T70: Focus, keyboard and live-region audit
+73. T71: Reduced-motion pass on both pages
+74. T72: E2E and axe checks
+75. T73: Full gates
+76. T74: Final visual verification for Opus, writing `final-evidence.md`
+77. H03 HUMAN: review `final-evidence.md` and decide
+
+Deviations from the format you asked for:
+- **Numbered tasks.** The spec validator rejects `- [ ] **T01 …**`. Each task is now `- [ ] N. **T01 …**`, and the bold IDs stay for cross-references.
+- **Headings and graph.** The validator also requires `# Implementation Plan:`, a `## Task Dependency Graph` section with a JSON wave list, and an Overview and Notes. The validator now passes with no issues.
+- **Deferred note.** The deferred items are in a "Deferred after 5 Dec" section, with no tasks.
+
+Other things to know:
+- **`.config.kiro` is missing.** I did not create it, because you asked me not to touch that area. H02b covers it.
+- **No file-write tool here.** I created the file with a shell heredoc, so its path is not covered by the usual write tooling.

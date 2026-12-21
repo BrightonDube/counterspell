@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "For one position, which of its two surrounding walls sets the water level?"
+
+[[hint]]
+rung = 2
+text = "Count the post itself in both searches for the tallest post. Then the water depth is never negative."
+
+[[hint]]
+rung = 3
+text = "```\nfind each position's tallest height from the left\nrepeat from the right\nsum the smaller bound minus the post height at each position\n```"
+
+[[hint]]
+rung = 4
+text = "You can avoid storing both lists by moving inward from both ends. Track the maximum seen on each side. Advance whichever side has the lower maximum, since the other side is already tall enough."

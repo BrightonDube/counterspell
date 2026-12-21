@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Which values can you copy straight into the result without waiting to see the rest of the list?"
+
+[[hint]]
+rung = 2
+text = "Read from left to right and collect the nonzero values. Keep count of the zeros you skip."
+
+[[hint]]
+rung = 3
+text = "```\nfor each value: append it if nonzero; otherwise count it\nappend the zeros after the scan\n```"
+
+[[hint]]
+rung = 4
+text = "Check that the result is as long as the input. If all values are zero, you still need to return every one of them."

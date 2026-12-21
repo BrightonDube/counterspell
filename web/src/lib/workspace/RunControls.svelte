@@ -69,7 +69,7 @@
   <div class="flex flex-wrap gap-2">
     <button
       type="button"
-      class="min-h-11 rounded border border-border-strong px-4 text-text disabled:opacity-60"
+      class="run-toolbar min-h-11 rounded border border-border-strong px-4 text-text disabled:opacity-60"
       disabled={blocked}
       aria-describedby="run-shortcuts"
       onclick={onRun}
@@ -78,7 +78,7 @@
     </button>
     <button
       type="button"
-      class="min-h-11 rounded bg-accent-candle px-4 font-semibold text-bg disabled:opacity-60"
+      class="run-toolbar min-h-11 rounded bg-accent-candle px-4 font-semibold text-bg disabled:opacity-60"
       disabled={blocked}
       aria-describedby="run-shortcuts"
       onclick={onSubmit}
@@ -110,3 +110,12 @@
   {/if}
   <StatusAnnouncer message={saveMessage} />
 </div>
+
+<style>
+  /* Below 768 px the mobile run bar carries Run and Submit (workspace-v3 T54). */
+  @media (max-width: 767px) {
+    .run-toolbar {
+      display: none;
+    }
+  }
+</style>

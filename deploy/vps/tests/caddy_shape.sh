@@ -42,7 +42,33 @@ expect 'X-Content-Type-Options "nosniff"' "nosniff header"
 expect 'Referrer-Policy' "Referrer-Policy header"
 expect 'Permissions-Policy' "Permissions-Policy header"
 expect 'X-Frame-Options "DENY"' "X-Frame-Options header"
-expect 'Content-Security-Policy' "Content-Security-Policy header (report-only until Q17 is decided)"
+expect 'Content-Security-Policy' "Content-Security-Policy header"
+expect 'report-uri /api/csp-report' "violation reports are collected (PF08 stage 0)"
+
+# PF08 stage 1: non-script directives are enforced; script-src stays report-only until Q17.
+expect 'Content-Security-Policy "style-src' "an enforcing CSP covers the non-script directives"
+expect "frame-ancestors 'none'" "frame-ancestors is enforced"
+expect "font-src 'self' data:" "enforced font-src allows Vite-inlined data: fonts (browser E2E finding)"
+expect "media-src 'self'" "enforced media-src allows first-party video/audio artwork"
+enforced="$(grep -F 'Content-Security-Policy "' "$CADDYFILE" | head -1)"
+if printf '%s' "$enforced" | grep -q "script-src\|default-src"; then
+  fail "the enforcing CSP must not name default-src or script-src (the script-src fallback would block the inline bootstrap)"
+else
+  pass "the enforcing CSP leaves scripts to the report-only policy"
+fi
+if printf '%s' "$enforced" | grep -Fq 'report-uri /api/csp-report'; then
+  pass "the enforcing CSP reports violations too"
+else
+  fail "the enforcing CSP needs report-uri /api/csp-report or enforced blocks are invisible"
+fi
+shared_csp="$(grep -F 'Content-Security' "$SHARED_CADDYFILE")"
+if printf '%s' "$shared_csp" | grep -Fq 'Content-Security-Policy "style-src' \
+  && printf '%s' "$shared_csp" | grep -Fq 'Content-Security-Policy-Report-Only' \
+  && printf '%s' "$shared_csp" | grep -Fq 'report-uri /api/csp-report'; then
+  pass "shared edge carries the enforced CSP, the report-only policy and the report URI"
+else
+  fail "shared edge must carry the enforced CSP, the report-only policy and the report URI"
+fi
 expect '-Server' "Server header is removed"
 
 # Compression stays on the normal routes.
@@ -58,6 +84,27 @@ if grep -Fq 'handle /api/ready {' "$SHARED_CADDYFILE" \
   pass "shared edge handles readiness and redacts auth query secrets"
 else
   fail "shared edge needs a readiness handler and auth query redaction"
+fi
+
+# PF06: the shared edge redirects www to the apex over TLS (AUD-02). The block is prod-only —
+# the local Caddyfile uses the :80 site-address variable, so no www site is asserted there.
+if grep -Fq 'www.{{ caddy_site_address }} {' "$SHARED_CADDYFILE" \
+  && grep -Fq 'redir https://{{ caddy_site_address }}{uri} permanent' "$SHARED_CADDYFILE"; then
+  pass "shared edge redirects www.<site> to the apex permanently"
+else
+  fail "shared edge needs a www.<site> block that 301s to the apex (PF06, AUD-02)"
+fi
+
+# R6.3 applies to every response, including the www 301s: the www site needs the same header set.
+www_block="$(sed -n '/www\.{{ caddy_site_address }} {/,/^}/p' "$SHARED_CADDYFILE")"
+if printf '%s' "$www_block" | grep -Fq 'Strict-Transport-Security' \
+  && printf '%s' "$www_block" | grep -Fq 'X-Content-Type-Options' \
+  && printf '%s' "$www_block" | grep -Fq 'X-Frame-Options' \
+  && printf '%s' "$www_block" | grep -Fq 'Content-Security-Policy' \
+  && printf '%s' "$www_block" | grep -Fq -- '-Server'; then
+  pass "www redirect responses carry the R6.3 header set"
+else
+  fail "the www site must send the R6.3 headers and remove Server on its redirects"
 fi
 
 expect 'encode zstd gzip' "compression is kept for normal routes"

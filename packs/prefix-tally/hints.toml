@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Split the string at the commas to get the words."
+
+[[hint]]
+rung = 2
+text = "Ignore the empty pieces. They are not words."
+
+[[hint]]
+rung = 3
+text = "For each word, check whether it begins with the prefix. Add one to the count each time it does."
+
+[[hint]]
+rung = 4
+text = "An empty prefix begins every word, so do not treat it as a special case that gives zero. A word equal to the prefix also counts."

@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Give the two values opposite scores. A balanced part then has a total score of zero."
+
+[[hint]]
+rung = 2
+text = "Keep a running total. If the same total appears at two positions, the values between those positions have added nothing overall."
+
+[[hint]]
+rung = 3
+text = "```\nrecord a zero balance before the first item\nfor each item, update the balance\nif seen, compare the distance to its first position; otherwise record it\n```"
+
+[[hint]]
+rung = 4
+text = "Keep the earliest position for each balance. It gives the longest matching part ending at the current position."

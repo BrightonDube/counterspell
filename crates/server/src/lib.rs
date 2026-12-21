@@ -11,6 +11,7 @@ pub mod breakroom;
 pub mod catalogue;
 pub mod client_ip;
 pub mod config;
+pub mod csp_report;
 pub mod dashboard;
 pub mod error;
 pub mod familiar;
@@ -20,28 +21,42 @@ pub mod ratelimit;
 pub mod reviews;
 pub mod runs;
 pub mod seams;
+pub mod spa;
+pub mod submissions;
 #[cfg(feature = "testkit")]
 pub mod testkit;
 pub mod validate;
 
-use std::{io, path::Path, sync::Arc};
+use std::{
+    io,
+    path::{Path, PathBuf},
+    sync::Arc,
+};
 
 use axum::{
-    http::{header::HeaderName, HeaderValue},
+    body::Body,
+    extract::State,
+    http::{
+        header::{self, HeaderName},
+        HeaderValue, Method, Request, StatusCode,
+    },
+    middleware::{self, Next},
+    response::Response,
     routing::{any, get, post},
     Json, Router,
 };
 use serde_json::{json, Value};
 use sqlx::PgPool;
+use tower::ServiceExt;
 use tower_http::{
     limit::RequestBodyLimitLayer,
     services::{ServeDir, ServeFile},
-    set_header::SetResponseHeaderLayer,
+    set_header::{SetResponseHeader, SetResponseHeaderLayer},
 };
 
 use crate::{
     auth::{
-        csrf::{apply_api_hardening, WebOrigin},
+        csrf::{apply_api_hardening, cache_policy, WebOrigin},
         resolver::SessionUserResolver,
         AuthState,
     },
@@ -88,7 +103,12 @@ impl AppState {
     /// read from the catalogue through the server role (CAT-L2).
     #[must_use]
     pub fn new(pool: PgPool, config: ServerConfig, limiter: Limiter) -> Self {
-        let languages = LanguageCatalog::launch(config.limits.max_source_bytes);
+        let languages = LanguageCatalog::launch(
+            config
+                .limits
+                .max_source_bytes
+                .unwrap_or(crate::config::DEFAULT_MAX_SOURCE_BYTES),
+        );
         let problems = PgProblemLookup::new(pool.clone());
         let stream_slots = runs::streams::StreamSlots::new(config.sse.max_streams_per_user);
         let readiness = health::Readiness::new(vec![
@@ -155,6 +175,14 @@ impl AppState {
         self
     }
 
+    /// Replaces the accepted language catalogue. `main` builds it from the judge's
+    /// `LANGUAGES_FILE` so disabled drivers are never advertised or accepted (LC03).
+    #[must_use]
+    pub fn with_languages(mut self, languages: LanguageCatalog) -> Self {
+        self.languages = Arc::new(languages);
+        self
+    }
+
     /// Replaces the dependencies that readiness pings. Used by tests with fake dependencies.
     #[must_use]
     pub fn with_readiness(mut self, probes: Vec<Arc<dyn health::Probe>>) -> Self {
@@ -180,13 +208,29 @@ impl AppState {
 /// File name of the single-page fallback. The `SvelteKit` static adapter writes it, so `/` keeps its own prerendered `index.html`.
 pub const SPA_FALLBACK_FILE: &str = "200.html";
 
+/// Marks responses that came from the SPA entry file, so the policy layer can
+/// tell a fallback hit from a real file without re-deriving the request path.
+const SPA_FALLBACK_HEADER: HeaderName = HeaderName::from_static("x-counterspell-spa-fallback");
+
 /// Builds the router: `/api/*` routes, then the static web app with its single-page fallback.
 ///
 /// Unknown `/api/*` paths return a JSON `404`, never the HTML fallback.
 pub fn build_router(state: AppState) -> Router {
     let static_dir = state.config.static_dir.clone();
     let index_file = static_dir.join(SPA_FALLBACK_FILE);
-    let static_files = ServeDir::new(static_dir).fallback(ServeFile::new(index_file));
+    let entry_file = ServeFile::new(index_file);
+    let spa_entry = SetResponseHeader::overriding(
+        entry_file.clone(),
+        SPA_FALLBACK_HEADER,
+        HeaderValue::from_static("1"),
+    );
+    let static_files = ServeDir::new(static_dir.clone()).fallback(spa_entry);
+    let spa_routes = spa::SpaRoutes::load(&static_dir).unwrap_or_else(|error| {
+        tracing::warn!(
+            "SPA route manifest unavailable ({error}); every fallback hit will be a 404"
+        );
+        spa::SpaRoutes::default()
+    });
     let body_limit =
         usize::try_from(state.config.limits.request_body_limit_bytes).unwrap_or(usize::MAX);
 
@@ -201,6 +245,10 @@ pub fn build_router(state: AppState) -> Router {
             get(catalogue::handlers::get_problem),
         )
         .route("/api/dashboard", get(dashboard::handler::get_dashboard))
+        .route(
+            "/api/submissions",
+            get(submissions::handler::get_submissions),
+        )
         .route("/api/reviews/due", get(reviews::handler::get_due_reviews))
         .route(
             "/api/reviews/{concept}",
@@ -223,21 +271,153 @@ pub fn build_router(state: AppState) -> Router {
             "/api/me/familiar",
             get(familiar::api::get_prefs).patch(familiar::api::patch_prefs),
         )
+        .route(csp_report::PATH, post(csp_report::receive))
         .route("/api", any(api_not_found))
         .nest("/api/breakroom", breakroom::router())
         .route("/api/{*path}", any(api_not_found))
         .with_state(state);
     let api = match hardening {
         Some((auth, origin)) => apply_api_hardening(api.merge(auth::router(auth)), origin),
-        None => api,
+        // Without auth there are no sessions, but the cache contract still applies: anonymous
+        // catalogue GETs stay shareable and everything else keeps `no-store`.
+        None => api.layer(middleware::from_fn(cache_policy)),
     };
 
     api.fallback_service(static_files)
+        .layer(middleware::from_fn_with_state(
+            StaticFallback {
+                routes: Arc::new(spa_routes),
+                entry_file,
+                static_dir: static_dir.clone(),
+            },
+            static_response_policy,
+        ))
         .layer(RequestBodyLimitLayer::new(body_limit))
         .layer(SetResponseHeaderLayer::overriding(
             HeaderName::from_static("x-content-type-options"),
             HeaderValue::from_static("nosniff"),
         ))
+}
+
+/// adapter-static writes each prerendered route as `{path}.html` while browsers
+/// ask for the extensionless `{path}`: resolve the file first so crawlers see
+/// real titles and metadata, not the untitled `200.html` shell. Only `GET`/`HEAD`
+/// paths without an extension and without `..` segments are considered — a miss
+/// falls through to the declared-route fallback unchanged.
+fn resolve_prerendered_html(static_dir: &Path, mut request: Request<Body>) -> Request<Body> {
+    let path = request.uri().path();
+    let last_segment = path.rsplit('/').next().unwrap_or_default();
+    if (request.method() != Method::GET && request.method() != Method::HEAD)
+        || path.ends_with('/')
+        || last_segment.is_empty()
+        || last_segment.contains('.')
+        || path.split('/').any(|segment| segment == "..")
+    {
+        return request;
+    }
+    let candidate = static_dir.join(format!("{}.html", path.trim_start_matches('/')));
+    if !candidate.is_file() {
+        return request;
+    }
+    let rewritten = match request.uri().query() {
+        Some(query) => format!("{path}.html?{query}"),
+        None => format!("{path}.html"),
+    };
+    if let Ok(uri) = rewritten.parse() {
+        *request.uri_mut() = uri;
+    }
+    request
+}
+
+/// The static response contract: real files may receive a cache policy, and a
+/// `200.html` fallback hit keeps its 200 only for a declared SPA route — every
+/// other miss is an honest `404 no-store` (the body stays the app shell so the
+/// client can render its own not-found view). The fallback service marks its
+/// own replies, so this layer never has to guess what the static layer served.
+///
+/// `entry_file` re-serves the shell when a conditional miss answered 304/206
+/// without a body.
+#[derive(Clone)]
+struct StaticFallback {
+    routes: Arc<spa::SpaRoutes>,
+    entry_file: ServeFile,
+    static_dir: PathBuf,
+}
+
+async fn static_response_policy(
+    State(fallback): State<StaticFallback>,
+    request: Request<Body>,
+    next: Next,
+) -> Response {
+    let path = request.uri().path().to_owned();
+    let wants_body = request.method() != Method::HEAD;
+    let request = resolve_prerendered_html(&fallback.static_dir, request);
+    let mut response = next.run(request).await;
+
+    if response.headers_mut().remove(SPA_FALLBACK_HEADER).is_some() {
+        let status = response.status();
+        if !fallback.routes.is_app_route(&path)
+            && (status.is_success() || status == StatusCode::NOT_MODIFIED)
+        {
+            if wants_body && status != StatusCode::OK {
+                // A conditional miss answered 304/206 without the shell body;
+                // re-serve the entry file so the 404 renders the app.
+                response = fallback
+                    .entry_file
+                    .clone()
+                    .oneshot(
+                        Request::get("/")
+                            .body(Body::empty())
+                            .expect("valid request"),
+                    )
+                    .await
+                    .expect("serving the SPA entry file cannot fail")
+                    .map(Body::new);
+            }
+            *response.status_mut() = StatusCode::NOT_FOUND;
+            response
+                .headers_mut()
+                .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+        }
+        return response;
+    }
+
+    if response.status().is_success() || response.status() == StatusCode::NOT_MODIFIED {
+        // `ServeDir` percent-decodes before the disk lookup, so the policy
+        // branches are keyed by the decoded path it actually served.
+        let decoded_path = percent_encoding::percent_decode_str(&path)
+            .decode_utf8()
+            .map_or_else(|_| path.clone(), std::borrow::Cow::into_owned);
+        // sitemaps.org registers the sitemap type as application/xml; mime_guess
+        // answers text/xml for every .xml, so pin the served type here.
+        if decoded_path == "/sitemap.xml" {
+            response.headers_mut().insert(
+                header::CONTENT_TYPE,
+                HeaderValue::from_static("application/xml"),
+            );
+        }
+        let policy = if decoded_path.starts_with("/_app/immutable/")
+            || decoded_path.starts_with("/break/stockfish/")
+        {
+            Some("public, max-age=31536000, immutable")
+        } else if decoded_path.starts_with("/art/")
+            || decoded_path.starts_with("/fonts/")
+            || decoded_path.starts_with("/landing/")
+        {
+            Some("public, max-age=604800")
+        } else if decoded_path == "/robots.txt" {
+            Some("public, max-age=3600")
+        } else {
+            None
+        };
+        if let Some(policy) = policy {
+            response
+                .headers_mut()
+                .insert(header::CACHE_CONTROL, HeaderValue::from_static(policy));
+        }
+    }
+
+    response
 }
 
 async fn health() -> Json<Value> {
@@ -248,11 +428,13 @@ async fn api_not_found() -> ApiError {
     ApiError::not_found("API route not found")
 }
 
-/// Checks that the static directory and its SPA fallback file (`200.html`) exist, so a bad deploy fails at start-up.
+/// Checks that the static directory, its SPA fallback file (`200.html`) and its
+/// route manifest (`routes.json`) exist, so a bad deploy fails at start-up.
 ///
 /// # Errors
 ///
-/// Returns an error naming the missing path when the directory or the entry file is absent.
+/// Returns an error naming the missing path when the directory, the entry file
+/// or the manifest is absent or malformed.
 pub fn ensure_static_files(static_dir: &Path) -> Result<(), io::Error> {
     let metadata = std::fs::metadata(static_dir).map_err(|error| {
         io::Error::new(
@@ -286,6 +468,23 @@ pub fn ensure_static_files(static_dir: &Path) -> Result<(), io::Error> {
             format!("SPA fallback {} is not a file", index_file.display()),
         ));
     }
+
+    let manifest_file = static_dir.join(spa::ROUTES_MANIFEST);
+    let raw_manifest = std::fs::read_to_string(&manifest_file).map_err(|error| {
+        io::Error::new(
+            error.kind(),
+            format!(
+                "SPA route manifest {} is unavailable: {error}",
+                manifest_file.display()
+            ),
+        )
+    })?;
+    spa::SpaRoutes::parse(&raw_manifest).map_err(|message| {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("{}: {message}", manifest_file.display()),
+        )
+    })?;
 
     Ok(())
 }

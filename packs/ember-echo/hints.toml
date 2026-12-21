@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Think about smaller versions of the problem: what is the best length using only the first few letters of each string?"
+
+[[hint]]
+rung = 2
+text = "Let d[i][j] be the best length for the first i letters of first and the first j letters of second. Fill the row and column for empty prefixes with zero."
+
+[[hint]]
+rung = 3
+text = "For two nonempty prefixes, compare their last letters, not the letters just beyond the prefixes. If they match, extend the best result for both shorter prefixes with that letter. Otherwise, take the better result from dropping the last letter of either prefix."
+
+[[hint]]
+rung = 4
+text = "Fill the table in increasing prefix length so the cell above, the cell to the left, and the diagonal cell are already available. Return the cell for both complete strings."

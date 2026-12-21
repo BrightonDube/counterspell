@@ -17,14 +17,34 @@ declare module 'cm-chessboard' {
   }
   export class Chessboard {
     constructor(context: HTMLElement, props?: Record<string, unknown>);
+    /** Resize state from the pinned cm-chessboard 8.x view. */
+    view?: {
+      container: HTMLElement;
+      width: number;
+      handleResize(): void;
+    };
     setPosition(fen: string, animated?: boolean): Promise<void>;
     getPosition(): string;
-    setPiece(square: string, piece?: string, animated?: boolean): Promise<void>;
+    /** `null` removes the piece from the square. */
+    setPiece(
+      square: string,
+      piece?: string | null,
+      animated?: boolean
+    ): Promise<void>;
     enableMoveInput(
       eventHandler: (event: MoveInputEvent) => boolean | undefined,
       color?: string
     ): void;
     disableMoveInput(): void;
     destroy(): void;
+    /** Attached by the Markers extension at mount. */
+    addMarker?(
+      markerType: { class: string; slice: string },
+      square: string
+    ): void;
+    removeMarkers?(
+      markerType?: { class: string; slice: string },
+      square?: string
+    ): void;
   }
 }

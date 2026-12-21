@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Build the row one item at a time. An item may go next only when every item that must come before it is already in the row."
+
+[[hint]]
+rung = 2
+text = "Count every choice, not just one. At each step, try each item that is allowed to go next, and add up how many complete rows each choice leads to."
+
+[[hint]]
+rung = 3
+text = "```\ncount(row): if the row has n items, return 1\nreturn the sum of count(row + [x]) for each item x not in row whose earlier items are all in row\n```"
+
+[[hint]]
+rung = 4
+text = "Before you count, drop repeated rules and rules with a number outside `0` to `n - 1`. If a rule has the same number on both sides, return `0`."

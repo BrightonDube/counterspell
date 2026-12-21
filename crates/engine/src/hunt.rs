@@ -16,7 +16,7 @@ use crate::rng::derive_seed;
 use crate::schema::Schema;
 use crate::shrink::{Driver, ShrinkReport, ShrinkStep, ShrinkStop};
 use crate::size::{size_of, SizeMetric};
-use crate::{ENGINE_VERSION, GENERATOR_VERSION};
+use crate::{generator_version, ENGINE_VERSION};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fmt::{self, Display, Formatter};
@@ -277,7 +277,7 @@ pub fn hunt(req: &HuntRequest, oracle: &mut dyn Oracle, clock: &dyn Clock) -> Hu
     });
     let provenance = Provenance {
         seed,
-        generator_version: GENERATOR_VERSION.to_owned(),
+        generator_version: generator_version(&req.schema).to_owned(),
         engine_version: ENGINE_VERSION.to_owned(),
         problem_version: req.identity.problem_version,
         image_digest: req.identity.image_digest.clone(),
@@ -872,7 +872,10 @@ mod tests {
             report.provenance.seed,
             derive_seed("pair-count", "ab12", "python")
         );
-        assert_eq!(report.provenance.generator_version, GENERATOR_VERSION);
+        assert_eq!(
+            report.provenance.generator_version,
+            crate::GENERATOR_VERSION
+        );
         assert_eq!(report.provenance.image_digest, "sha256:test");
     }
 

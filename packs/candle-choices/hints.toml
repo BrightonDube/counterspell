@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Look at one candle. Either it is in the group or it is not. Count the groups in each case and add them."
+
+[[hint]]
+rung = 2
+text = "In the case where you pick this candle, reduce both the remaining supply and the number you still need. If you skip it, only the supply shrinks."
+
+[[hint]]
+rung = 3
+text = "Stop in two cases: if you need no more candles, there is exactly one way; if you need more candles than are left, there are no ways."
+
+[[hint]]
+rung = 4
+text = "You can fill in a table for every `n` and `k` from small to large, so no value is worked out twice."

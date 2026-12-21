@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Which end of a list sorted from smallest to largest contains the values you want?"
+
+[[hint]]
+rung = 2
+text = "Sort by numeric value. Negative values come before nonnegative ones, and repeated values count separately."
+
+[[hint]]
+rung = 3
+text = "```\nordered = sorted(marks)\nend = min(k, len(ordered))\nadd the values in ordered before end\n```"
+
+[[hint]]
+rung = 4
+text = "With a loop, stop at the earlier of the requested count and the end of the list. With slicing, a stop past the end simply takes the whole list."

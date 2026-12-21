@@ -14,6 +14,10 @@ name = "Matrices"
 slug = "strings"
 name = "Strings"
 
+[[tracks]]
+slug = "math"
+name = "Mathematics"
+
 [[concepts]]
 slug = "arrays"
 name = "Arrays"
@@ -45,3 +49,148 @@ name = "Strings"
 [[concepts]]
 slug = "scanning"
 name = "Scanning"
+
+[[concepts]]
+slug = "counting"
+name = "Counting"
+
+[[concepts]]
+slug = "frequency-maps"
+name = "Frequency Maps"
+
+[[concepts]]
+slug = "prefixes"
+name = "Prefix Information"
+
+[[concepts]]
+slug = "grouping"
+name = "Grouping"
+
+[[concepts]]
+slug = "hashing"
+name = "Hashing"
+
+[[concepts]]
+slug = "two-pointers"
+name = "Two Pointers"
+
+[[concepts]]
+slug = "partitioning"
+name = "Partitioning"
+
+[[concepts]]
+slug = "deduplication"
+name = "Deduplication"
+
+[[concepts]]
+slug = "merging"
+name = "Merging"
+
+[[concepts]]
+slug = "stacks"
+name = "Stacks"
+
+[[concepts]]
+slug = "queues"
+name = "Queues"
+
+[[concepts]]
+slug = "simulation"
+name = "Simulation"
+
+[[concepts]]
+slug = "parsing"
+name = "Parsing"
+
+[[concepts]]
+slug = "sliding-window"
+name = "Sliding Window"
+
+[[concepts]]
+slug = "streaming"
+name = "Streaming"
+
+[[concepts]]
+slug = "binary-search"
+name = "Binary Search"
+
+[[concepts]]
+slug = "linked-chains"
+name = "Linked Chains"
+
+[[concepts]]
+slug = "trees"
+name = "Trees"
+
+[[concepts]]
+slug = "tries"
+name = "Tries"
+
+[[concepts]]
+slug = "recursion"
+name = "Recursion"
+
+[[concepts]]
+slug = "heaps"
+name = "Heaps"
+
+[[concepts]]
+slug = "greedy"
+name = "Greedy"
+
+[[concepts]]
+slug = "backtracking"
+name = "Backtracking"
+
+[[concepts]]
+slug = "graphs"
+name = "Graphs"
+
+[[concepts]]
+slug = "math"
+name = "Mathematics"
+
+[[concepts]]
+slug = "digits"
+name = "Digit Manipulation"
+
+[[concepts]]
+slug = "bits"
+name = "Bit Manipulation"
+
+[[concepts]]
+slug = "geometry"
+name = "Geometry"
+
+[[concepts]]
+slug = "modular"
+name = "Modular Arithmetic"
+
+[[concepts]]
+slug = "primes"
+name = "Primes and Sieves"
+
+[[concepts]]
+slug = "intervals"
+name = "Intervals"
+
+[[concepts]]
+slug = "systems"
+name = "Operating Systems and Concurrency"
+
+[[concepts]]
+slug = "caching"
+name = "Caching and Memory Hierarchy"
+
+[[concepts]]
+slug = "databases"
+name = "Databases and Relations"
+
+
+[[concepts]]
+slug = "ai"
+name = "Machine Learning and AI"
+
+[[concepts]]
+slug = "ranking"
+name = "Ranking and Metrics"

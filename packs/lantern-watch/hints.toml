@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Sort the ranges by their end `b`. Look at the first range that has no point yet. Place a point at its end `b`: that point is inside as many of the remaining ranges as possible."
+
+[[hint]]
+rung = 2
+text = "A range that starts exactly at the point is inside it, because both ends of a range count. Skip every range with `a <= p`, where `p` is the point you just placed."
+
+[[hint]]
+rung = 3
+text = "```\nsort by end; p = end of the first range without a point; count one point\nskip every range with a <= p, then repeat\n```"
+
+[[hint]]
+rung = 4
+text = "Return the number of points you placed. Ignore any range with `a > b`. With no ranges the answer is `0`."

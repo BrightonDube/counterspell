@@ -44,6 +44,34 @@ impl Fixture {
         std::fs::write(dir.join("index.html"), "<main>landing</main>").expect("index");
         std::fs::write(dir.join("200.html"), "<main>spa-entry</main>").expect("fallback");
         std::fs::write(dir.join("asset.txt"), "plain-asset").expect("asset");
+        for path in [
+            "_app/immutable",
+            "art",
+            "fonts",
+            "landing",
+            "break/stockfish/v19.0.1",
+        ] {
+            std::fs::create_dir_all(dir.join(path)).expect("asset fixture dir");
+        }
+        std::fs::write(dir.join("_app/immutable/app.js"), "immutable").expect("immutable asset");
+        std::fs::write(dir.join("art/ghost.png"), "art").expect("art asset");
+        std::fs::write(dir.join("fonts/coven.woff2"), "font").expect("font asset");
+        std::fs::write(dir.join("landing/hero.webp"), "landing").expect("landing asset");
+        std::fs::write(dir.join("landing/hero image.webp"), "spaced-landing")
+            .expect("spaced landing asset");
+        std::fs::write(
+            dir.join("break/stockfish/v19.0.1/stockfish-19-lite-single.wasm"),
+            "wasm",
+        )
+        .expect("stockfish asset");
+        std::fs::create_dir_all(dir.join("docs")).expect("docs fixture dir");
+        std::fs::write(dir.join("docs/index.html"), "<main>docs-index</main>").expect("docs index");
+        std::fs::write(dir.join("robots.txt"), "User-agent: *").expect("robots");
+        std::fs::write(
+            dir.join("routes.json"),
+            r#"{"routes":["/","/dashboard","/problems","/problems/*"]}"#,
+        )
+        .expect("routes manifest");
         Self { dir }
     }
 }
@@ -96,6 +124,21 @@ pub async fn serve(router: Router) -> SocketAddr {
 /// Sends a `GET` with extra headers and reads the whole reply.
 pub async fn get(address: SocketAddr, path: &str, headers: &[(&str, &str)]) -> Reply {
     let mut request = String::from("GET ");
+    request.push_str(path);
+    request.push_str(" HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n");
+    for (name, value) in headers {
+        request.push_str(name);
+        request.push_str(": ");
+        request.push_str(value);
+        request.push_str("\r\n");
+    }
+    request.push_str("\r\n");
+    exchange(address, &request).await
+}
+
+/// Sends a `HEAD` with extra headers and reads the whole reply.
+pub async fn head(address: SocketAddr, path: &str, headers: &[(&str, &str)]) -> Reply {
+    let mut request = String::from("HEAD ");
     request.push_str(path);
     request.push_str(" HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n");
     for (name, value) in headers {
@@ -163,9 +206,27 @@ async fn exchange(address: SocketAddr, request: &str) -> Reply {
 }
 
 /// Builds the app state for tests with no database and an in-memory rate limiter.
+/// The language catalogue is the repo's real `languages/languages.toml`, so tests
+/// exercise the same enabled-driver contract production uses (LC03).
 pub fn state_for(static_dir: &std::path::Path) -> AppState {
     let limiter = Limiter::Memory(Arc::new(MemoryLimiter::default()));
-    AppState::new(lazy_pool(), config_for(static_dir), limiter)
+    let catalogue_file = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../languages/languages.toml"
+    );
+    let judge_catalogue =
+        counterspell_common::languages::LanguageCatalog::load(std::path::Path::new(catalogue_file))
+            .expect("repo language catalogue loads");
+    let config = config_for(static_dir);
+    let source_cap = config.limits.max_source_bytes;
+    let body_limit = config.limits.request_body_limit_bytes;
+    AppState::new(lazy_pool(), config, limiter).with_languages(
+        counterspell_server::seams::LanguageCatalog::from_enabled(
+            &judge_catalogue,
+            source_cap,
+            body_limit,
+        ),
+    )
 }
 
 /// Publishes `two-sum` version 1 through the judge's fixture, so that a run can be queued for it

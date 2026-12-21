@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Check each of the four numbers against its own rule, one at a time."
+
+[[hint]]
+rung = 2
+text = "Some fields use a membership check, and others use inclusive lower and upper bounds. Match each field to its own rule."
+
+[[hint]]
+rung = 3
+text = "Combine the four checks so that the header is valid only if all of them are true."
+
+[[hint]]
+rung = 4
+text = "Compare both endpoints of each inclusive range. A value equal to either endpoint is still in range."

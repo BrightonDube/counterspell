@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Go through the tree one level at a time, starting with the root. Keep a count of how many nodes you find on each level."
+
+[[hint]]
+rung = 2
+text = "You only need one count per level. You do not need to remember which nodes are on which level."
+
+[[hint]]
+rung = 3
+text = "```\nqueue = [(0, 0)]   # (cell, level)\nfor each (cell, level) taken from the queue: count[level] += 1, then add its children with level + 1\nreturn the largest count\n```"
+
+[[hint]]
+rung = 4
+text = "Skip a cell you have already counted, and treat a child index outside `0` to `len(vals) - 1` as no child. An empty `vals` returns `0`."

@@ -15,3 +15,8 @@ vault_google_oauth_client_secret:
 vault_session_secret:
 # Optional, only when email sign-in is wanted later:
 # vault_resend_api_key:
+
+# Optional, only when the judge demo account should be offered (auth R16):
+# vault_demo_account_email:
+# vault_demo_account_password:
+

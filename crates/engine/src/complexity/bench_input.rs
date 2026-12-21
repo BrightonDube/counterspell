@@ -139,7 +139,9 @@ fn sized_value(schema: &Schema, n: u64, rng: &mut SplitMix64) -> Result<Value, B
                 .collect();
             Ok(Value::Array(rows))
         }
-        Schema::Int { .. } | Schema::Tuple { .. } => Err(BenchInputError::UnsupportedSizeParameter),
+        Schema::Int { .. } | Schema::Tuple { .. } | Schema::Shaped { .. } => {
+            Err(BenchInputError::UnsupportedSizeParameter)
+        }
     }
 }
 

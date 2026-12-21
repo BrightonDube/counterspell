@@ -1,0 +1,100 @@
+{
+ "hand-left-grip": {
+  "anchor1x": [
+   91,
+   179
+  ],
+  "anchor2x": [
+   182,
+   358
+  ],
+  "knuckle_span_1x": 71.9,
+  "scale": 0.539
+ },
+ "hand-left-reach": {
+  "anchor1x": [
+   103,
+   209
+  ],
+  "anchor2x": [
+   207,
+   418
+  ],
+  "knuckle_span_1x": 55.3,
+  "scale": 0.477
+ },
+ "hand-left-pinch": {
+  "anchor1x": [
+   107,
+   183
+  ],
+  "anchor2x": [
+   214,
+   366
+  ],
+  "knuckle_span_1x": 71.1,
+  "scale": 0.51
+ },
+ "hand-left-release": {
+  "anchor1x": [
+   69,
+   206
+  ],
+  "anchor2x": [
+   138,
+   412
+  ],
+  "knuckle_span_1x": 66.8,
+  "scale": 0.52
+ },
+ "hand-right-grip": {
+  "anchor1x": [
+   68,
+   179
+  ],
+  "anchor2x": [
+   137,
+   358
+  ],
+  "knuckle_span_1x": 71.9,
+  "scale": 0.539,
+  "mirrored_from": "hand-left-grip"
+ },
+ "hand-right-reach": {
+  "anchor1x": [
+   56,
+   205
+  ],
+  "anchor2x": [
+   113,
+   410
+  ],
+  "knuckle_span_1x": 60.5,
+  "scale": 0.515
+ },
+ "hand-right-pinch": {
+  "anchor1x": [
+   71,
+   196
+  ],
+  "anchor2x": [
+   142,
+   391
+  ],
+  "knuckle_span_1x": 66.3,
+  "scale": 0.539
+ },
+ "hand-right-release": {
+  "anchor1x": [
+   90,
+   206
+  ],
+  "anchor2x": [
+   181,
+   412
+  ],
+  "knuckle_span_1x": 66.8,
+  "scale": 0.52,
+  "mirrored_from": "hand-left-release"
+ }
+}

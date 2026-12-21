@@ -95,12 +95,19 @@ vi.mock(
   () => ({})
 );
 
+// The real probe reads computed styles, which need Monaco's CSS. The fake editor has no DOM, so each
+// test sets whether the core stylesheet counts as applied.
+const probe = vi.hoisted(() => ({ styled: true }));
+vi.mock('./monaco-style-probe', () => ({
+  isMonacoStyled: () => probe.styled
+}));
 import MonacoEditor from './MonacoEditor.svelte';
 
 beforeEach(() => {
   harness.state.models.length = 0;
   harness.state.editors.length = 0;
   harness.state.failCreate = false;
+  probe.styled = true;
 });
 
 afterEach(() => {
@@ -242,5 +249,33 @@ describe('MonacoEditor', () => {
       expect(screen.getByRole('alert').textContent).toContain('could not load')
     );
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
+  // Breaks if an editor created without Monaco's stylesheet is reported as ready (the live unstyled-editor
+  // bug): it must be torn down and reported as a failure, so the panel shows its failure box.
+  it('reports an unstyled editor as failed, not ready, and disposes it', async () => {
+    probe.styled = false;
+    const mark = vi.spyOn(performance, 'mark');
+    const onready = vi.fn();
+    const onfailed = vi.fn();
+    try {
+      render(MonacoEditor, {
+        props: {
+          value: 'print(1)',
+          language: 'python',
+          label: 'Solution editor',
+          onChange: () => {},
+          onready,
+          onfailed
+        }
+      });
+      await waitFor(() => expect(onfailed).toHaveBeenCalledTimes(1));
+      expect(onready).not.toHaveBeenCalled();
+      expect(mark.mock.calls.map((c) => c[0])).not.toContain('monaco-ready');
+      expect(harness.state.editors).toHaveLength(1);
+      expect(harness.state.editors[0].disposed).toBe(true);
+    } finally {
+      mark.mockRestore();
+    }
   });
 });

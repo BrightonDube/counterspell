@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "A drop can only be seen by comparing two neighbouring hours."
+
+[[hint]]
+rung = 2
+text = "Start with the second reading, since only readings after the first have a previous reading."
+
+[[hint]]
+rung = 3
+text = "Stop at the first reading that is lower than the one before it, and return its position."
+
+[[hint]]
+rung = 4
+text = "If you reach the end without finding one, return the value the Output section gives for no drop."

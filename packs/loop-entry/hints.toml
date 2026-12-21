@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "As you follow the links from cell `0`, how can you tell that you have been on a cell before?"
+
+[[hint]]
+rung = 2
+text = "Write down each cell index as you visit it. A visited set is a good place to keep them. When the next cell is one you have already written down, you have found the answer."
+
+[[hint]]
+rung = 3
+text = "```\nif nxt is empty, return -1\nseen = empty set; i = 0\nwhile i != -1 and i is not in seen: add i to seen, then i = nxt[i]\n```"
+
+[[hint]]
+rung = 4
+text = "When the loop stops, `i` is the answer to return. It is `-1` if the walk ended, and it is the repeated cell if the walk looped."

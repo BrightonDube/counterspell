@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "What do you need to add up? Does the shape of the tree change which numbers belong in the sum?"
+
+[[hint]]
+rung = 2
+text = "Every node is part of the tree, so every number in `vals` belongs in the sum. Think about whether you need to follow the children at all."
+
+[[hint]]
+rung = 3
+text = "```\ntotal = 0\nfor each number in vals: add it to total\nreturn total\n```"
+
+[[hint]]
+rung = 4
+text = "An empty list gives `0`. The sum can be negative, so start from `0` and add every number, including the negative ones."

@@ -112,6 +112,79 @@ body {
   }
 }
 
+/* A chessboard is always a square: reserve the space before cm-chessboard mounts
+   so the puzzle and bot pages do not shift layout as the board appears (AQ07).
+   Sizing is bounded by BOTH content width and viewport height (CH03): the board
+   takes the smaller of the column and ~72dvh, capped so wide screens get real
+   size without pushing controls off-screen. */
+.break-board {
+  /* clamp floor: 100dvh - 20rem is <=0 on ~320px-tall viewports — without the
+     floor the board collapses to zero width and is unplayable (PR #124). */
+  inline-size: min(100%, clamp(280px, calc(100dvh - 20rem), 640px));
+  max-inline-size: 640px;
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+/* Steel Night board theme for cm-chessboard (CH04): squares, frame,
+   coordinates and move-state markers all come from palette tokens. */
+.cm-chessboard.steel-night .board .square.white {
+  fill: var(--accent-moss);
+}
+.cm-chessboard.steel-night .board .square.black {
+  fill: var(--accent-moss-deep);
+}
+.cm-chessboard.steel-night.border-type-frame .board .border {
+  fill: var(--border);
+}
+.cm-chessboard.steel-night.border-type-frame .board .border-inner {
+  fill: var(--border-strong);
+  stroke: var(--border-strong);
+  stroke-width: 0.7%;
+}
+.cm-chessboard.steel-night .coordinates .coordinate {
+  fill: var(--text-muted);
+}
+.cm-chessboard.steel-night .coordinates .coordinate.black {
+  fill: var(--text);
+}
+.cm-chessboard.steel-night .coordinates .coordinate.white {
+  fill: var(--accent-moss-deep);
+}
+.cm-chessboard.steel-night .markers .marker.marker-frame {
+  stroke: var(--accent-candle);
+  stroke-width: 1.8px;
+  opacity: 0.6;
+}
+.cm-chessboard.steel-night .markers .marker.marker-frame-primary {
+  /* last-move frame: brighter than the ephemeral input frame */
+  stroke: var(--accent-candle-glow);
+  stroke-width: 2px;
+  opacity: 0.75;
+}
+.cm-chessboard.steel-night .markers .marker.marker-dot {
+  fill: var(--accent-candle-glow);
+  opacity: 0.55;
+}
+.cm-chessboard.steel-night .markers .marker.marker-bevel,
+.cm-chessboard.steel-night .markers .marker.marker-square {
+  fill: var(--accent-candle);
+  opacity: 0.2;
+}
+.cm-chessboard.steel-night .markers .marker.marker-circle-danger,
+.cm-chessboard.steel-night .markers .marker.marker-circle-danger-filled {
+  stroke: var(--danger);
+  fill: var(--danger);
+}
+
+/* The chess opponent skull is the approved raster sentinel; its gaze,
+   state-driven bounded motion and reduced-motion handling are scoped in
+   SkullSentinel. */
+.skull-sentinel {
+  pointer-events: none;
+  user-select: none;
+}
+
 /* landing: begin */
 .cta {
   transition-duration: 200ms;
@@ -224,4 +297,36 @@ body {
     transform: scale(0.99, 1.02) skewX(-0.7deg);
     opacity: 0.98;
   }
+}
+
+/* Workspace costume: a thin candle-light hairline that drifts and breathes
+   along the top of the workspace frame (WP06). Transform and opacity only, so
+   it stays on the compositor; the global reduced-motion collapse stills it. */
+@keyframes ember-drift {
+  0%,
+  100% {
+    transform: translateX(-8%) scaleX(0.6);
+    opacity: 0.18;
+  }
+  50% {
+    transform: translateX(8%) scaleX(1);
+    opacity: 0.5;
+  }
+}
+.workspace-ember {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  block-size: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent-candle),
+    var(--accent-candle-glow),
+    var(--accent-candle),
+    transparent
+  );
+  transform-origin: center;
+  animation: ember-drift 9s ease-in-out infinite;
 }

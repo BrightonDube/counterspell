@@ -93,10 +93,19 @@ impl<S: BackendSession + 'static> Session<S> {
     ///
     /// Returns the daemon error when the removal fails.
     pub async fn close(mut self) -> Result<(), InfraError> {
-        match self.container.take() {
-            Some(mut container) => finish(&mut container).await,
-            None => Ok(()),
+        // Leave the container in the Session until finish completes. If this future is
+        // cancelled (for example the warm-up budget fires during close), Drop still sees
+        // the container and can spawn the kill-and-remove. Taking it first would drop a
+        // live backend session with no destructor, and the container would sit until the
+        // sweeper ran (judge-sandbox T90).
+        let Some(container) = self.container.as_mut() else {
+            return Ok(());
+        };
+        let result = finish(container).await;
+        if result.is_ok() {
+            self.container.take();
         }
+        result
     }
 }
 
@@ -187,7 +196,18 @@ async fn prepare<S: BackendSession + 'static>(
     archive: &[u8],
 ) -> Result<S::Driver, SessionError> {
     let container = session.container_mut()?;
+    stage(container, lang, archive).await?;
+    let driver = container.open_driver(&ExecSpec::driver(lang)).await?;
+    Ok(driver)
+}
 
+/// Brings a container to the end of the compile step: read the configuration back, start,
+/// unpack `archive` and compile. The driver is not started.
+async fn stage<S: BackendSession>(
+    container: &mut S,
+    lang: &LanguageDefinition,
+    archive: &[u8],
+) -> Result<(), SessionError> {
     let readback = container.read_policy().await?;
     let violations = readback.hardening_violations();
     if !violations.is_empty() {
@@ -209,9 +229,35 @@ async fn prepare<S: BackendSession + 'static>(
         let budget = Duration::from_millis(lang.compile_budget_ms());
         compile_step(container, &compile, budget).await?;
     }
+    Ok(())
+}
 
-    let driver = container.open_driver(&ExecSpec::driver(lang)).await?;
-    Ok(driver)
+/// Opens a container exactly as [`open_session`] does, runs the compile step, and closes the
+/// container again without starting the driver. The judge uses it to warm the compiler's
+/// file cache. Every path closes the container.
+///
+/// # Errors
+///
+/// Returns the same errors as [`open_session`].
+pub async fn compile_session<B: Backend>(
+    backend: &B,
+    spec: &SessionSpec,
+    lang: &LanguageDefinition,
+    archive: &[u8],
+) -> Result<(), SessionError> {
+    let violations = spec.policy.hardening_violations();
+    if !violations.is_empty() {
+        return Err(SessionError::PolicyViolations(violations));
+    }
+    let mut session = Session::new(backend.create(spec).await?);
+    let result = match session.container_mut() {
+        Ok(container) => stage(container, lang, archive).await,
+        Err(error) => Err(error.into()),
+    };
+    if let Err(close_error) = session.close().await {
+        tracing::warn!(%close_error, "closing a compile-only session did not confirm removal");
+    }
+    result
 }
 
 /// Runs the compile command within its budget and checks its exit code and output size.

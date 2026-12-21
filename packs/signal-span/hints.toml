@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Work out how many hops each node is from node `0`. A hop is one step along one edge."
+
+[[hint]]
+rung = 2
+text = "Node `0` is 0 hops away. Its neighbours are 1 hop away. Their new neighbours are 2 hops away, and so on. Never give a node a second number."
+
+[[hint]]
+rung = 3
+text = "```\nhops = {0: 0}; queue = [0]\nfor each node in queue: give each neighbour not in hops the value hops[node] + 1, and add it to queue\nreturn the largest value in hops\n```"
+
+[[hint]]
+rung = 4
+text = "Nodes that cannot be reached have no number, so leave them out. If `n` is `0`, there is no node `0`. Ignore any edge with an end outside `0` to `n - 1`."

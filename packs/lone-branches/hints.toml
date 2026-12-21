@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "For each node, look at its two child slots. The node counts when exactly one of them holds a child."
+
+[[hint]]
+rung = 2
+text = "Ask two yes-or-no questions: does the node have a left child, and does it have a right child? The node counts when the two answers are different."
+
+[[hint]]
+rung = 3
+text = "```\nhas_left = left[i] != -1; has_right = right[i] != -1\nif has_left != has_right: count = count + 1\n```"
+
+[[hint]]
+rung = 4
+text = "Every node belongs to the tree, so you can check the nodes one by one. Return `count` after you have checked every node."

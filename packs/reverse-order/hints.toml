@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Follow the links from cell `0` and write down each number you meet. Then reverse that list."
+
+[[hint]]
+rung = 2
+text = "The last cell you visit is not always the last cell in the list. Follow the links to find where the chain really ends."
+
+[[hint]]
+rung = 3
+text = "```\norder = []; i = 0\nwhile i is a position in nxt: add marks[i] only if i < len(marks); then i = nxt[i]\nreturn order reversed\n```"
+
+[[hint]]
+rung = 4
+text = "Stop the walk at `-1`, at an index outside `nxt`, or after `len(nxt) + 1` cells in case the links loop back. An empty `nxt` gives an empty list."

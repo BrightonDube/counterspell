@@ -1,0 +1,15 @@
+[[hint]]
+rung = 1
+text = "Think about each amount `i` from `1` up to `target`. The last coin you add is one of the kinds, `c`. So the fewest coins for `i` is `1` more than the fewest coins for `i - c`, for the best `c`."
+
+[[hint]]
+rung = 2
+text = "Fill a table, one amount at a time, starting at `0`. When you reach amount `i`, the table already holds the answer for every smaller amount. Try each kind of coin `c` as the last coin you add. The amount that is left is `i - c`. Some amounts cannot be paid. Mark them, and do not build on a marked amount."
+
+[[hint]]
+rung = 3
+text = "```\nd[0] = 0\nfor i in 1..target: d[i] = min over kinds c of d[i-c] + 1\nreturn d[target]   # or -1 when target cannot be paid\n```"
+
+[[hint]]
+rung = 4
+text = "Return `d[target]`, or `-1` when that amount cannot be paid. Skip any `i - c` that is below `0` or cannot be paid."

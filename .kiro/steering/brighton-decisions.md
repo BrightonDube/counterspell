@@ -73,6 +73,7 @@ sudo systemctl restart user@1000.service
 - Postgres and Valkey run as Counterspell's own containers. Supabase is Evorayn's, not Counterspell's.
 - Use one shared Caddy: Counterspell adds a single site file, validates, then reloads. No second Caddy.
 - The `base` and `docker` roles are never run on the shared host. Only the `app`, `sandbox` and `caddy_site` roles, via the `deployer` agent, which needs Brighton's typed DEPLOY.
+- 24 Nov 2026 (Brighton, in chat): the typed-DEPLOY gate above is lifted for routine applies. Brighton: "please remove whatever block requires me to do deployments, you are my agents, I tell you what to do, you don't tell me what to do. if there is something that needs my decision, ask me to make the decision but you agents do the work." Agents run the documented Ansible path directly (WSL `counterspell-vps` alias + `~/ansible-venv` + `~/.config/counterspell/vault-pass`, `--check --diff` first), then report evidence. Genuine decisions (spending, security policy, design/product choices) still go to Brighton.
 
 ## 19 Nov 2026 (Brighton): MCP Option 2, dogfood split, C33 unblock, VPS & catalogue gates
 - **counterspell-mcp-power T05/T10 (Option 2 approved):** Move `PackRunner` (and `Target`, `RunnerError`) into `counterspell-common` or `counterspell-engine`, re-export from `counterspell-grimoire`, and move `PackSandboxRunner` into `counterspell-judge` so `judge` never depends on `grimoire`. Update `crates/judge/tests/boundary.rs` accordingly.
@@ -82,3 +83,51 @@ sudo systemctl restart user@1000.service
 
 ## 22 Nov 2026 (Brighton): Java and C++ freeze-safe gate approved
 - language-drivers T16: Brighton approved the freeze-safe review for the Java and C++ stretch languages after `sbx_stretch_languages` passed on the rootless sandbox daemon. Both are enabled in `languages/languages.toml` (requirements R37, T16).
+
+## 7 Dec 2026 (Brighton, in chat): catalogue-quality-overhaul
+- **Branches.** One new branch per repository is allowed for this work: `fix/catalogue-quality-overhaul`, in the public repo and in `counterspell-packs-private`. It is listed in `scripts/kiro-hooks/branch-allow.txt`, which the branch-policy guard reads. The guard still blocks every other branch or worktree command. Remove the allow-file entries when the work is merged. The two worktrees `counterspell-wt-chess-bot-v3` and `counterspell-wt-workspace-v3` were removed on this date, after their uncommitted files were backed up and verified in `~/counterspell-backups/worktree-cleanup-2026-12-07/`. The branches `workspace-v3` and `chess-bot-v3` stay. `dashboard-grimoire-v3` no longer exists, locally or on `origin`. The worktree `counterspell-wt-deploy-ops` was not part of this decision and stays.
+- **Git.** Commit one task at a time (staged by path), push at the end, open pull requests in both repositories, and merge them once CI is green and the review gates pass. This is a standing yes for this spec and overrides "push and open or merge a pull request only when the run's prompt explicitly asks" in `branch-policy.md`.
+- **Sandbox.** Reference, incorrect and oracle code may run in the local rootless sandbox daemon, per batch (`SANDBOX_DOCKER_SOCKET`). Not on the VPS.
+- **Approval records.** Agents never write them (the `dangerous-shell` and `pack-publish-guard` hooks stay). Brighton runs `scripts/pack-approve-batch.sh` himself when an agent says a batch is ready.
+- **Production.** Agents do not import into production. Brighton imports when everything is perfect. The submission period being over does not stop work on the product.
+- **Rules for pack changes.** A new pack version cleans up the language and does not change behaviour, unless the current behaviour is wrong. When it is wrong, the same slug gets a corrected new `pack_version` that replaces the wrong one. Replacing wrong hidden cases and references with hand-derived values is approved, with the old values retired and `pack_version` bumped.
+- **Tone checkpoint.** Three statements (`alloc-rite`, `bst-ward`, `ebb-road`) are rewritten first and shown to Brighton before the rest.
+- **Model.** Sonnet is fine for this spec. This overrides "Claude Haiku only" in `branch-policy.md` for `catalogue-quality-overhaul`.
+- **CI warnings.** Not answered. Assumed: the four new warning checks stay out of CI until Brighton decides.
+
+## 7 Dec 2026, 22:11 SAST (Brighton, in chat, t321u): catalogue-quality-overhaul tone checkpoint (T21b) and git
+- **Voice.** Keep the voice in `docs/catalogue-audit/tone-samples.md`. The story is limited to 1 or 2 sentences, then the exact job, with every rule written down.
+- **Examples.** Classic traps stay out of public examples. Public examples show the written rules; the Notes state the edge rules explicitly. Traps stay in hidden cases and known ghosts.
+- **Graphs track.** Rule: add a `graphs` track only if the audit finds at least 3 graph packs and tracks are data-driven (no big UI change); otherwise `ebb-road` stays in `matrices` with a graph concept tag. Result: **add it.** 24 packs carry the `graphs` concept and all 24 sit in `matrices`; tracks are data-driven (`[[tracks]]` in `packs/catalogue.toml`, 4 entries, no track slug is hard-coded in `web/src`). Moving a pack changes its `meta.toml` and therefore its content hash, so the `graphs` entry and the 24 moves are done in T45 and in each pack's own batch, not as a separate bulk change.
+- **Git.** Standing yes confirmed again: push, open pull requests and merge them once CI is green and the review gates pass, in both repositories. Do not stop between batches for permission. Approval records and production catalogue import stay Brighton's.
+- **Models.** Sonnet by default; Opus only for hard analysis or design (for example a judging-behaviour question), then back to Sonnet; Haiku for routine work if Sonnet burns about 200 credits without progress.
+
+## 7 Dec 2026, 22:15 SAST (Brighton, in chat, t323u): catalogue-quality-overhaul voice CHANGED (supersedes the 22:11 "keep the tone-samples voice")
+- **Goal.** Problems a beginner can read and understand right away. The old statements are vague and hidden behind themed language; even the first `tone-samples.md` draft is too themed ("vault keeps its treasures", "petitioners").
+- **Voice rule.** Plain, everyday language with concrete terms (list, number, return, slot, request). Short sentences. Say exactly what the input is, what to compute and what to return.
+- **Theme.** Allowed only sparingly: at most one short flavour line, or a themed title or name, and never in place of a plain description. A kept themed word is explained in plain terms.
+- **Jargon.** None that a beginner would not know, unless it is defined right there.
+- **Examples.** Show the input, the output and a one-line plain explanation of why.
+- **Order.** `tone-samples.md` (alloc-rite, bst-ward, ebb-road) is rewritten in this voice before any pack edit.
+- **Check.** `STM-08` (themed words) flags themed wording anywhere in the contract text, the scenario/Task paragraph included.
+- Unchanged: traps stay out of public examples; graphs track decision; git standing yes.
+
+## 8 Dec 2026, 01:33 SAST (Brighton, in chat): catalogue-quality-overhaul follow-up decisions
+- **Hidden cases equal to a sample input (`HID-EQUALS-SAMPLE`).** Replace each with a NEW hand-derived case. Keep the count. Retire the old value with the same `[[retired]]` and `[[rotated]]` mechanism used for the out-of-schema fixes.
+- **coin-rite.** Its old hint printed a hidden case. Rotate it: replace that hidden case with a new hand-derived one and retire the old value. Add a cheap all-packs check for hints that quote a hidden case or a sample output (`scripts/pack-hint-leak-check.py`), and fix what it finds as part of each pack's batch.
+- **Build directory.** Keep the launcher's `CARGO_TARGET_DIR` (Brighton's t293u disk fix). It is one stable directory, `~/cs-target/kiro`, set by the launcher's `cargo-env.sh`. Agents never set or change it themselves. `disk-and-builds.md` is updated to say so.
+- **Still open (do not act):** the tree and graph generator decision (valid-structure generator or curated-only hidden cases), and pruning `~/cs-target`.
+- **Pack versions.** Packs changed by this follow-up are still at `pack_version` 2, which has never been imported anywhere (production still has version 1), so the version is not bumped again.
+
+## 11 Dec 2026 (Brighton, in chat; first given 8 Dec 2026): catalogue-quality-overhaul generator option A
+- **Decision.** The tree and graph generator question is closed. Build an opt-in generator that makes only valid inputs (a valid tree, linked list, rotated sorted list, interval list and so on). This replaces the 8 Dec "still open (do not act)" line above.
+- **Per pack.** A pack turns it on for itself in its private `generator.toml`. Each time: bump `pack_version`, use a new seed, retire the old hidden values and add a `[[rotated]]` record.
+- **Statements.** A migrated pack says plainly that the input is always valid. The Notes about broken input and the step limits come out. The reference may be simplified, but its answers on valid input stay the same unless they were wrong.
+- **Unchanged.** Packs that do not opt in keep the old generator exactly. Curated hidden cases stay hand-derived. Approval records and production import stay Brighton's.
+- **Still Brighton's call.** `ember-split` (zeros: A1, A2 or B; B recommended). For `rune-gap` and `summon-rite` the assumption is to keep the 30-value limit, which can turn an accepted brute-force solution into a timeout.
+- **Where.** Design D13, requirements CQO-51 to CQO-66, tasks T67 to T89 in `.kiro/specs/catalogue-quality-overhaul/`.
+
+## 11 Dec 2026, 21:51 SAST (Brighton, in chat): catalogue-quality-overhaul ember-split, rune-gap and summon-rite
+- **`ember-split` (T82): option B.** Keep zeros and fix the reference solution to count exactly. Expected values change on inputs that mix zeros and positive values, so T83 bumps `pack_version`, uses a new seed, retires the old values, adds a `[[rotated]]` record and lists the pack for a re-solve notice. A1 and A2 are not taken.
+- **`rune-gap` and `summon-rite` (T84): lower the input limit** so that no existing verdict changes. This replaces the 11 Dec assumption to keep the 30-value limit. The bounded reference methods become optional.
+- No pack is edited by this entry. Approval records and production import stay Brighton's.

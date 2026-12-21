@@ -24,9 +24,12 @@
     startTotp,
     supportsPasskeys
   } from '#lib/auth/security.ts';
+  import ProfileForm from '#lib/auth/ProfileForm.svelte';
+  import { countryName } from '#lib/auth/countries.js';
   import SecurityIcon from '#lib/auth/SecurityIcon.svelte';
   import { session } from '#lib/auth/session.svelte.js';
   import AppShell from '#lib/shell/AppShell.svelte';
+  import Seo from '#lib/seo/Seo.svelte';
 
   type Area =
     'account' | 'methods' | 'totp' | 'passkeys' | 'sessions' | 'delete';
@@ -69,6 +72,7 @@
   let removingPasskey = $state('');
   let confirmRemovePasskey = $state<HTMLButtonElement>();
   let deleteOpen = $state(false);
+  let profileOpen = $state(false);
   let deleteInput = $state<HTMLInputElement>();
   let deleteAction = $state<HTMLButtonElement>();
   let confirmText = $state('');
@@ -325,9 +329,12 @@
   }
 </script>
 
-<svelte:head>
-  <title>Account · Counterspell</title>
-</svelte:head>
+<Seo
+  title="Account · Counterspell"
+  description="Manage your Counterspell profile, sign-in methods and account settings."
+  path="/settings/account"
+  social={false}
+/>
 
 {#snippet feedback(area: Area)}
   {#if issue?.area === area}
@@ -385,23 +392,49 @@
         (provider) => !linkedProviders.includes(provider)
       )}
       <div class="identity">
-        <div class="min-w-0">
-          <h2
-            class="text-xl font-semibold tracking-tight [overflow-wrap:anywhere]"
-          >
-            {user.display_name || user.handle}
-          </h2>
-          <p
-            class="mt-1 text-sm text-accent-moss-strong [overflow-wrap:anywhere]"
-          >
-            @{user.handle}
-          </p>
-          {#if user.email}
-            <p class="mt-1 text-sm text-text-muted [overflow-wrap:anywhere]">
-              {user.email}
+        <div class="profile-identity">
+          <img
+            class="profile-avatar"
+            src={user.avatar_url || '/art/creatures/skull-green-eyes.webp'}
+            width="88"
+            height="88"
+            alt=""
+          />
+          <div class="min-w-0 profile-text">
+            <h2
+              class="text-xl font-semibold tracking-tight [overflow-wrap:anywhere]"
+            >
+              {user.display_name || user.handle}
+            </h2>
+            <p
+              class="mt-1 text-sm text-accent-moss-strong [overflow-wrap:anywhere]"
+            >
+              @{user.handle}
             </p>
-          {/if}
+            {#if user.country}
+              <p class="mt-1 text-sm text-text-muted [overflow-wrap:anywhere]">
+                {countryName(user.country)}
+              </p>
+            {/if}
+            {#if can.edit_profile}
+              <button
+                class={button}
+                type="button"
+                onclick={() => (profileOpen = !profileOpen)}
+              >
+                {profileOpen ? 'Close profile' : 'Edit profile'}
+              </button>
+            {/if}
+          </div>
         </div>
+        {#if user.email}
+          <dl class="account-details">
+            <div class="account-detail">
+              <dt>Email</dt>
+              <dd class="[overflow-wrap:anywhere]">{user.email}</dd>
+            </div>
+          </dl>
+        {/if}
         <!-- The costume key is a deliberate focus target so keyboard users get the same cue. -->
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <span
@@ -422,6 +455,11 @@
           />
         </span>
       </div>
+      {#if profileOpen && can.edit_profile}
+        <div class="profile-panel">
+          <ProfileForm />
+        </div>
+      {/if}
 
       <section class="section" aria-labelledby="sign-in-methods">
         <header>
@@ -998,6 +1036,84 @@
     );
     border: 1px solid var(--border-strong);
     border-radius: 0.75rem;
+  }
+
+  .profile-identity {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 1rem;
+  }
+
+  .profile-avatar {
+    flex: none;
+    inline-size: clamp(4rem, 14vw, 5.5rem);
+    block-size: auto;
+    border-radius: 50%;
+    filter: drop-shadow(
+      0 0 0.5rem color-mix(in srgb, var(--accent-candle) 40%, transparent)
+    );
+  }
+
+  .account-details {
+    margin: 0;
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .account-detail {
+    display: flex;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .account-detail dt {
+    color: var(--text-muted);
+  }
+
+  .account-detail dd {
+    margin: 0;
+    color: var(--text);
+  }
+
+  /* Mobile: avatar centred above the name, decorative art stays out of
+     the way; identity reads top-to-bottom without horizontal squeeze. */
+  @media (max-width: 640px) {
+    .identity {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .profile-identity {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.75rem;
+    }
+
+    .profile-text {
+      display: grid;
+      justify-items: center;
+      gap: 0.125rem;
+    }
+
+    .profile-text button {
+      justify-self: center;
+      margin-block-start: 0.375rem;
+    }
+
+    .crypt-key-wrap {
+      display: none;
+    }
+  }
+
+  .profile-panel {
+    margin-block-start: 0.875rem;
+    padding: 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+    background: var(--surface);
   }
 
   .crypt-key-wrap {
