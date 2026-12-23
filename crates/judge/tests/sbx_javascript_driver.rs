@@ -82,6 +82,22 @@ async fn sbx_javascript_filled_in_starter_answers_without_an_export() {
 
 #[tokio::test]
 #[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned node image on the rootless daemon"]
+async fn sbx_javascript_unexported_function_keeps_exported_helpers() {
+    let solution = "module.exports.plus = (a, b) => a + b;\n\
+        function add(a, b) { return module.exports.plus(a, b); }\n";
+    let sig = signature("add", &[("a", int()), ("b", int())], &int());
+    let (session, mut driver) = start(JAVASCRIPT, solution, sig, Mode::Normal).await;
+
+    assert_eq!(
+        ask(&mut driver, 0, json!([2, 3])).await,
+        Reply::Answer(json!(5))
+    );
+
+    finish(session).await;
+}
+
+#[tokio::test]
+#[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned node image on the rootless daemon"]
 async fn sbx_javascript_list_and_nested_list_answers() {
     let solution = "module.exports = { pairs: (xs) => xs.map((x) => [x, x * 2]) };\n";
     let sig = signature(

@@ -269,7 +269,7 @@ function exportTopLevelFunction(name) {
   const suffix =
     `\n;if (typeof module === 'object' && typeof module.exports !== 'function' && ` +
     `typeof module.exports?.${name} !== 'function' && typeof ${name} === 'function') ` +
-    `module.exports = { ${name} };\n`;
+    `module.exports = { ...module.exports, ${name} };\n`;
   Module.prototype._compile = function compileSolution(content, filename, ...rest) {
     const source = filename === solution ? content + suffix : content;
     return compile.call(this, source, filename, ...rest);
