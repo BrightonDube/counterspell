@@ -74,6 +74,15 @@ fn every_driver_marks_call_boundaries_and_mirrors_stderr_live() {
     assert!(catalogue.contains("\"-pthread\""));
 }
 
+// ACC-6, IDE-1: the generated starter declares the function without `module.exports`, so the
+// driver must export it. `sbx_javascript_driver` runs the same contract on the real daemon.
+#[test]
+fn javascript_driver_exports_the_unexported_starter_function() {
+    let source = driver("javascript/driver.js");
+    assert!(source.contains("exportTopLevelFunction(signature.functionName);"));
+    assert!(source.contains("typeof ${name} === 'function'"));
+}
+
 // judge-sandbox T90: these headers alone push cc1plus past the 256 MB compile limit
 // (<chrono> 156 MB, <thread> 90 MB, <bits/stdc++.h> far more), so the driver must not
 // include them. Solutions are compiled in the same translation unit.
