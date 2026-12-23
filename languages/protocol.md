@@ -149,6 +149,8 @@ as the user's wrong answer.
   directly (`module.exports = function two_sum(nums, target) {...}`) or as a named property
   (`module.exports = { two_sum }`). The driver checks the named export first, then accepts a
   callable default module export when the declared function name is not an export.
+  When the solution exports neither, the driver uses a top-level declaration with that name,
+  which is the shape of the generated starter code.
 - **Java [stretch]:** the solution declares `public class Solution` with a `public static`
   method named after the signature's function. Parameter and return types are the driver's
   mapped Java types: `int` -> `long` (`Long` when nullable), `float` -> `double` (`Double`),

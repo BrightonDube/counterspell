@@ -15,6 +15,7 @@
  */
 
 const fs = require('fs');
+const Module = require('module');
 const readline = require('readline');
 
 const PROTOCOL_VERSION = 1;
@@ -163,7 +164,8 @@ function parseCall(line, signature) {
   return { id: call.t, args };
 }
 
-/** Finds the function the signature names: the named export first, then a callable module. */
+/** Finds the function the signature names: the named export first, then a callable module.
+ * `exportTopLevelFunction` has already turned an unexported declaration into a named export. */
 function resolveFunction(moduleExports, name) {
   if (isPlainObject(moduleExports) && typeof moduleExports[name] === 'function') {
     return moduleExports[name];
@@ -256,9 +258,28 @@ function reportError(error) {
   process.stderr.write(`${error && error.stack ? error.stack : String(error)}\n`);
 }
 
+/**
+ * Exports a top-level function named `name` when the solution exports nothing callable itself.
+ * The starter code declares the function without `module.exports`. The line goes after the
+ * source, so stack traces keep the user's line numbers.
+ */
+function exportTopLevelFunction(name) {
+  const solution = require.resolve(SOLUTION_PATH);
+  const compile = Module.prototype._compile;
+  const suffix =
+    `\n;if (typeof module === 'object' && typeof module.exports !== 'function' && ` +
+    `typeof module.exports?.${name} !== 'function' && typeof ${name} === 'function') ` +
+    `module.exports = { ...module.exports, ${name} };\n`;
+  Module.prototype._compile = function compileSolution(content, filename, ...rest) {
+    const source = filename === solution ? content + suffix : content;
+    return compile.call(this, source, filename, ...rest);
+  };
+}
+
 /** Loads the solution once and returns the function named in the signature. */
 async function loadFunction(signature) {
   let loaded;
+  exportTopLevelFunction(signature.functionName);
   try {
     ({ out: loaded } = await withCapturedOutput(() => require(SOLUTION_PATH)));
   } catch (error) {

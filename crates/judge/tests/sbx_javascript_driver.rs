@@ -10,6 +10,7 @@
 
 mod sbx_support;
 
+use counterspell_judge::catalogue::starter::{starter, Lang, Param, Signature};
 use counterspell_judge::sandbox::backend::DriverChannel;
 use sbx_support::{ask, finish, int, list_of, signature, start, stderr_until_exit, Mode, Reply};
 use serde_json::{json, Value};
@@ -41,6 +42,55 @@ async fn sbx_javascript_named_export_is_checked_first() {
     assert_eq!(
         ask(&mut driver, 0, json!([4, 5])).await,
         Reply::Answer(json!(9))
+    );
+
+    finish(session).await;
+}
+
+#[tokio::test]
+#[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned node image on the rootless daemon"]
+async fn sbx_javascript_filled_in_starter_answers_without_an_export() {
+    let solution = starter(
+        Lang::JavaScript,
+        &Signature {
+            function_name: "add",
+            params: &[
+                Param {
+                    name: "a",
+                    kind: "int",
+                },
+                Param {
+                    name: "b",
+                    kind: "int",
+                },
+            ],
+            returns: "int",
+        },
+    )
+    .expect("a valid signature must render")
+    .replace("throw new Error(\"not implemented\");", "return a + b;");
+    let sig = signature("add", &[("a", int()), ("b", int())], &int());
+    let (session, mut driver) = start(JAVASCRIPT, &solution, sig, Mode::Normal).await;
+
+    assert_eq!(
+        ask(&mut driver, 0, json!([2, 3])).await,
+        Reply::Answer(json!(5))
+    );
+
+    finish(session).await;
+}
+
+#[tokio::test]
+#[ignore = "real daemon: needs SANDBOX_DOCKER_SOCKET and the pinned node image on the rootless daemon"]
+async fn sbx_javascript_unexported_function_keeps_exported_helpers() {
+    let solution = "module.exports.plus = (a, b) => a + b;\n\
+        function add(a, b) { return module.exports.plus(a, b); }\n";
+    let sig = signature("add", &[("a", int()), ("b", int())], &int());
+    let (session, mut driver) = start(JAVASCRIPT, solution, sig, Mode::Normal).await;
+
+    assert_eq!(
+        ask(&mut driver, 0, json!([2, 3])).await,
+        Reply::Answer(json!(5))
     );
 
     finish(session).await;
